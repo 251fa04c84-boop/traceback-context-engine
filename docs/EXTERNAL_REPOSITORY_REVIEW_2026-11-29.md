@@ -45,3 +45,55 @@ Latest commit SHAs inspected:
 - precedent: `9b2c9ba31e186923d1aaa26d35ca5f72b2bfca76`
 
 These snapshots are review anchors, not claims that every file in each repository was exhaustively inspected.
+
+
+## Targeted source-inspection addendum
+
+This addendum records the concrete files inspected after the initial inventory so the reuse decisions are traceable.
+
+### Forge Skills — concrete security-review assets
+
+Additional paths inspected:
+- `skills/forge-app-builder/references/apis-permissions-and-egress.md`
+- `skills/forge-app-builder/references/validation-and-release.md`
+- `skills/forge-security-review/SKILL.md`
+- `skills/forge-security-review/assets/opengrep-rules/forge-security-rules.yaml`
+- `skills/forge-security-review/assets/security-rules/forge-authn-authz/*`
+- `skills/forge-security-review/assets/security-rules/forge-tenant-isolation/*`
+- `skills/forge-security-review/assets/security-rules/forge-manifest-config/*`
+- `skills/forge-security-review/evals/fixtures/*` and `expected-results.json`
+
+The strongest reusable contribution is a repeatable review structure and test fixture design: manifest permission inventory, resolver authorization review, tenant-isolation checks, egress/CSP checks, and safe-versus-vulnerable fixtures. The rule pack is a review aid, not a substitute for actual app-specific source review or staging tests. We have not executed its OpenGrep scripts.
+
+### Forge Inspired — concrete Rovo example boundary
+
+The inspected `forge-guru-agent/solution/manifest.yml` declares `rovo:agent` and an action schema for `create-ticket`; `src/index.js` validates fields and calls Jira issue creation. The manifest includes `write:jira-work`. This is evidence that the sample is write-capable, not an example TraceBack should copy. Its flat Rovo action argument handling and context URL hygiene are useful implementation lessons only if covered by TraceBack's own schema and authorization tests.
+
+The repo contains additional examples, including implementation-plan and sprint-ready agents; their individual manifests and action handlers must be reviewed before borrowing any specific pattern. The phrase “Rovo example app” is not a security classification.
+
+### Atlassian MCP Server — actual repository boundary
+
+The inspected root `mcp.json` declares a Streamable HTTP endpoint at `https://mcp.atlassian.com/v2/mcp`. The README documents OAuth 2.1 or API-token authentication. The tree contains public plugin metadata, `server.json`, skill content, and client/plugin validation scripts; it does not expose the hosted service implementation. Therefore this review cannot make claims about server-internal tool authorization or implementation error handling. It can only inform client setup and authentication expectations.
+
+### Teamwork Graph CLI — actual search and context instructions
+
+The inspected `skills/twg-agentic-search/SKILL.md` says to preserve exact identifiers, hydrate and verify returned identity, report skipped connectors and partial results, retry temporary failures at most once, and not repeat searches to work around permissions. `skills/twg-context-discovery/SKILL.md` recommends anchor-first discovery and using source relationships only when supported. These are strong fit-for-purpose rules for TraceBack's issue-to-Graph flow. The repo README says the CLI distribution is separately hosted; this source review does not inspect or execute the CLI binary.
+
+### DRS — inspected implementation risk
+
+The inspected `src/index.js` fetches Bitbucket commit history and selects the first commit whose message contains a keyword such as `auth`, `fix`, or `hotfix`; it then fetches a diff. This is a heuristic lead generator at best, not verified root-cause analysis. The inspected manifest declares `write:jira-work`, `storage:app`, a Bitbucket remote and permissive inline/eval CSP. The README describes token-based configuration and ticket creation. TraceBack should not copy these behaviors.
+
+### Precedent — inspect the permission helper, not only its README
+
+The inspected `src/permissions.ts` implements per-viewer Jira/Confluence source visibility checks and fail-closed behavior when the check throws. `test/permissions.test.ts` tests that helper with a mocked `SourceAccess`, including hidden sources, batching, malformed IDs and a thrown check. That is useful unit-test evidence, but not a live two-account tenant test.
+
+The inspected `src/twg/client.ts` caps owner/work-item fan-out and deduplicates Graph IDs; `test/twg.test.ts` covers query caps, null fields and duplicate Graph IDs. The inspected `src/conflicts/check.ts` separates explicit rule conflicts from merely related candidates. It also includes a background `asApp()` Jira read path; do not generalize the viewer-facing helper into a claim that every Precedent execution path is current-user-only. The inspected `linksForViewer` helper re-checks document links but does not apply the same per-object check to all non-document link types; cached cross-viewer links require additional scrutiny.
+
+## Updated competitive positioning
+
+- DRS demonstrates the appeal of quickly connecting incident tickets to code changes, but its inspected keyword selection cannot establish causation.
+- Precedent is a strong competitor with provenance and per-viewer permission checks in its decision domain; do not claim otherwise.
+- TraceBack's strongest defensible pitch is **incident evidence integrity**: preserve source identity, expose inspectable Jira/PR/deployment evidence, distinguish event time from latest state, show coverage and access gaps, and label unverified causal explanations as hypotheses with concrete checks.
+- The evaluation must score these claims against adversarial cases. A marketing statement is not proof.
+
+No source code was copied and no dependency was added by this addendum.
