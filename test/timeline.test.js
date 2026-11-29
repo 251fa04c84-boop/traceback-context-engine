@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildIncidentTimeline } = require('../src/domain/timeline');
 
-test('reconstructs a chronological timeline from Jira, deployment and pull-request timestamps', () => {
+test('reconstructs a chronological timeline without projecting latest states onto creation timestamps', () => {
   const timeline = buildIncidentTimeline({
     issue: {
       key: 'PAY-42',
@@ -43,7 +43,12 @@ test('reconstructs a chronological timeline from Jira, deployment and pull-reque
   ]);
   assert.equal(timeline[0].url, 'https://example.test/pull/7');
   assert.equal(timeline[2].url, '/browse/PAY-42');
-  assert.equal(timeline[3].summary, 'Payments production rollout · FAILED · Production');
+  assert.equal(timeline[0].summary, 'Change payment retries');
+  assert.equal(timeline[3].summary, 'Payments production rollout · Production');
+  assert.doesNotMatch(timeline[0].summary, /MERGED/i);
+  assert.doesNotMatch(timeline[3].summary, /FAILED/i);
+  assert.match(timeline[1].summary, /latest recorded status: MERGED/i);
+  assert.match(timeline[4].summary, /latest recorded state: FAILED/i);
   assert.match(timeline[5].provenance, /not a complete change history/i);
 });
 
@@ -95,7 +100,6 @@ test('preserves partial evidence without pretending the timeline is complete', (
   assert.equal(timeline[1].provenance, 'Deployment createdAt timestamp from Atlassian Teamwork Graph.');
 });
 
-
 test('accepts Jira timezone offsets but rejects ambiguous non-ISO date strings', () => {
   const timeline = buildIncidentTimeline({
     issue: {
@@ -136,7 +140,6 @@ test('does not show a last-updated marker when it represents the same instant as
     'issue-created'
   ]);
 });
-
 
 test('rejects impossible calendar dates and out-of-range offsets in every timeline source', () => {
   const timeline = buildIncidentTimeline({
