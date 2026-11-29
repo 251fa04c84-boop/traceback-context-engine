@@ -21,17 +21,14 @@ function resolveActionIssueKey(requestedIssueKey, contextualIssueKey, contextual
   const urlContextual = issueKeyFromContextUrl(contextualIssueUrl);
   const directContextual = contextual && isValidIssueKey(contextual) ? contextual : '';
   const activeContext = directContextual || urlContextual;
-  // A supplied context key is authoritative metadata, not an optional hint.
-  // Do not silently fall back to a URL when that key is malformed or has the wrong type.
-  const hasContextKey = typeof contextualIssueKey === 'string'
-    ? contextualIssueKey.length > 0
-    : contextualIssueKey !== undefined && contextualIssueKey !== null;
+  const hasContextKey = (typeof contextualIssueKey === 'string' && Boolean(contextual)) ||
+    (contextualIssueKey !== undefined && contextualIssueKey !== null && typeof contextualIssueKey !== 'string');
   const hasContextUrl = typeof contextualIssueUrl === 'string' && Boolean(contextualIssueUrl.trim());
 
   if (directContextual && urlContextual && directContextual !== urlContextual) {
     throw new Error('The active Jira issue context is inconsistent.');
   }
-  if ((hasContextKey && !directContextual) || (hasContextUrl && !urlContextual && !directContextual)) {
+  if ((hasContextKey && !directContextual && !urlContextual) || (hasContextUrl && !urlContextual && !directContextual)) {
     throw new Error('The active Jira issue context is invalid.');
   }
   if (requested && !isValidIssueKey(requested)) {

@@ -23,11 +23,15 @@ This is a source-level authorization and trust-boundary inventory for the curren
 7. The inspected source contains no `asApp()` calls, app-owned evidence cache, storage-backed cross-user investigation history, Jira write action, or production mutation operation.
 8. The manifest declares read scopes only: `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`.
 
-## Input validation hardening in this change
+## Rovo context compatibility
 
-The Rovo action context may contain both an issue key and a Jira URL. Previously, if the key field was malformed but the URL contained a valid-looking key, the resolver accepted the URL-derived key. That fallback can conceal inconsistent or malformed active context.
+Atlassian's Rovo Action documentation describes `payload.context` as platform-populated Atlassian context and distinguishes it from model-extracted action inputs. The documented example includes an issue-key field whose sample value is not a string, and the documentation discusses validating model-extracted inputs separately from platform context.
 
-The resolver now fails closed whenever a non-empty context key is supplied but is not a valid Jira issue key, even if a URL is also present. URL fallback remains available only when the key field is absent/empty. A valid key and valid URL must still agree.
+TraceBack therefore retains a compatibility fallback: when the context issue-key field is absent or unusable but the platform-provided Jira URL contains a valid issue key, the URL-derived key can identify the active issue. If both context key and URL provide valid keys, they must agree. A model-extracted `payload.issueKey` must still be valid and must match the active context when present.
+
+This fallback is not treated as authorization. The action still fetches the issue through `api.asUser().requestJira()`, validates the returned issue identity, and only then performs the current-user Teamwork Graph lookup. The runtime must still be tested in the actual Forge/Rovo invocation contexts before making deployment or permission claims.
+
+Reference: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/
 
 ## Residual risks and evidence gaps
 
