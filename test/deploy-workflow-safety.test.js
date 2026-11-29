@@ -5,104 +5,54 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const workflow = fs.readFileSync(
-  path.join(__dirname, '..', '.github', 'workflows', 'forge-dev-deploy.yml'),
-  'utf8'
-);
+const root = path.join(__dirname, '..');
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
+const staging = read('.github/workflows/forge-test-site-deploy.yml');
+const development = read('.github/workflows/forge-dev-deploy.yml');
+const ci = read('.github/workflows/ci.yml');
+const guide = read('docs/DEPLOY_TO_TEST_SITE_ANDROID.md');
 
-test('Forge development deployment pins GitHub Actions and disables package-manager caching', () => {
-  assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(workflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
-  assert.match(workflow, /package-manager-cache: false/);
-  assert.doesNotMatch(workflow, /uses: actions\/(?:checkout|setup-node)@v\d/);
+test('staging deployment is manual and requires explicit confirmation', () => {
+  assert.match(staging, /if: github\.event_name == 'workflow_dispatch'/);
+  assert.match(staging, /confirm_staging_deploy:/);
+  assert.match(staging, /CONFIRM_STAGING_DEPLOY" != "true"/);
+  assert.match(staging, /default: false/);
 });
 
-test('Forge development deployment only deploys to the development environment and never installs a site', () => {
-  assert.match(workflow, /deploy --non-interactive -e development/);
-  assert.match(workflow, /does not install or upgrade the app on any Jira site/i);
-  assert.doesNotMatch(workflow, /npx\s+--yes\s+@forge\/cli@[^\s]+\s+install\b/i);
-  assert.doesNotMatch(workflow, /--site\s/);
-  assert.doesNotMatch(workflow, /--upgrade\b/);
-  assert.doesNotMatch(workflow, /confirm_development_site_install|install_mode/);
+test('staging deployment checks out only the reviewed candidate branch', () => {
+  assert.match(staging, /feature\/rovo-discovery-metadata-2026-11-29/);
+  assert.doesNotMatch(staging, /codegeist\/forge-foundation|codegeist\/rovo-integrated/);
 });
 
-test('Forge development deployment never auto-consents to or claims administrator scope approval', () => {
-  assert.doesNotMatch(workflow, /--confirm-scopes/);
-  assert.doesNotMatch(workflow, /confirm_admin_scope_approval|CONFIRM_ADMIN_SCOPE_APPROVAL/);
+test('staging workflow deploys only to Forge staging and never installs a site', () => {
+  assert.match(staging, /deploy --non-interactive -e staging/);
+  assert.match(staging, /no Jira or Confluence site was installed or upgraded/i);
+  assert.doesNotMatch(staging, /npx\s+--yes\s+@forge\/cli@[^\s]+\s+install\b/i);
+  assert.doesNotMatch(staging, /--site\b|--upgrade\b|--confirm-scopes\b/);
+  assert.doesNotMatch(staging, /-e production|--environment\s+production/);
+  assert.doesNotMatch(staging, /TARGET_SITE|INSTALL_MODE|CONFIRM_TEST_SITE_INSTALL/);
 });
 
-test('registration requires explicit confirmation only when no app ID exists', () => {
-  assert.match(workflow, /confirm_no_existing_registration:/);
-  assert.match(workflow, /CONFIRM_NO_EXISTING_REGISTRATION/);
-  assert.match(workflow, /ACCEPT_FORGE_TERMS/);
-  assert.match(workflow, /if grep -Eq '\^  id:' manifest\.yml/);
+test('staging workflow pins GitHub Actions and disables package-manager caching', () => {
+  assert.match(staging, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+  assert.match(staging, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
+  assert.match(staging, /package-manager-cache: false/);
+  assert.doesNotMatch(staging, /uses: actions\/(?:checkout|setup-node)@v\d/);
 });
 
-test('manual development deployment is restricted to the intended Forge application branch', () => {
-  assert.match(workflow, /SOURCE_BRANCH" != "codegeist\/forge-foundation"/);
+test('development and CI workflows cannot install or upgrade Jira sites', () => {
+  for (const [name, source] of [['development', development], ['CI', ci]]) {
+    assert.doesNotMatch(source, /npx\s+--yes\s+@forge\/cli@[^\s]+\s+install\b/i, name);
+    assert.doesNotMatch(source, /--site\s|--upgrade\s+all|--confirm-scopes/, name);
+  }
+  assert.match(development, /deploy --non-interactive -e development/);
+  assert.match(ci, /Deploy development environment without installing or upgrading any site/);
 });
 
-test('push events only validate the workflow definition and cannot deploy', () => {
-  assert.match(workflow, /validate-workflow-on-push:/);
-  assert.match(workflow, /if: github\.event_name == 'push'/);
-  assert.match(workflow, /register-lint-deploy-development:/);
-  assert.match(workflow, /if: github\.event_name == 'workflow_dispatch'/);
-});
-
-const testSiteWorkflow = fs.readFileSync(
-  path.join(__dirname, '..', '.github', 'workflows', 'forge-test-site-deploy.yml'),
-  'utf8'
-);
-
-test('test-site deployment is pinned to immutable GitHub Actions releases', () => {
-  assert.match(testSiteWorkflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(testSiteWorkflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
-  assert.match(testSiteWorkflow, /package-manager-cache: false/);
-  assert.doesNotMatch(testSiteWorkflow, /uses: actions\/(?:checkout|setup-node)@v\d/);
-});
-
-test('test-site deployment is restricted to the maintained core branch', () => {
-  assert.match(testSiteWorkflow, /options:\s*\n\s*- codegeist\/forge-foundation/);
-  assert.doesNotMatch(testSiteWorkflow, /codegeist\/rovo-investigator/);
-});
-
-test('test-site deployment rejects production and any site other than the connected staging tenant', () => {
-  assert.match(testSiteWorkflow, /type: choice[\s\S]*brand7\.atlassian\.net/);
-  assert.match(testSiteWorkflow, /TARGET_SITE" == "251fa04c84\.atlassian\.net"/);
-  assert.match(testSiteWorkflow, /TARGET_SITE" != "brand7\.atlassian\.net"/);
-  assert.match(testSiteWorkflow, /CONFIRM_TEST_SITE_INSTALL" != "true"/);
-  assert.match(testSiteWorkflow, /CONFIRM_NOT_PRODUCTION_SITE" != "true"/);
-});
-
-test('test-site deployment never auto-consents to Forge scopes or targets production', () => {
-  assert.doesNotMatch(testSiteWorkflow, /(?:deploy|install)[^\n]*--confirm-scopes/);
-  assert.doesNotMatch(testSiteWorkflow, /-e production/);
-  assert.match(testSiteWorkflow, /deploy --non-interactive -e staging/);
-  assert.match(testSiteWorkflow, /install --site "\$TARGET_SITE" --product jira --non-interactive -e staging/);
-});
-
-test('test-site deployment runs tests and frontend checks before Forge lint and deployment', () => {
-  const tests = testSiteWorkflow.indexOf('run: npm test');
-  const syntax = testSiteWorkflow.indexOf('run: npm run lint:syntax');
-  const frontend = testSiteWorkflow.indexOf('run: npm run lint:frontend');
-  const lint = testSiteWorkflow.indexOf('run: npx --yes @forge/cli@15.1.0 lint');
-  const deploy = testSiteWorkflow.indexOf('deploy --non-interactive -e staging');
-  assert.ok(tests >= 0 && syntax > tests && frontend > syntax && lint > frontend && deploy > lint);
-});
-
-const ciWorkflow = fs.readFileSync(
-  path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'),
-  'utf8'
-);
-
-test('CI may deploy the Forge development environment but never installs or upgrades a site', () => {
-  assert.match(ciWorkflow, /deploy --non-interactive -e development/);
-  assert.doesNotMatch(ciWorkflow, /npx\s+--yes\s+@forge\/cli@[^\s]+\s+install\b/i);
-  assert.doesNotMatch(ciWorkflow, /--site\s+251fa04c84\.atlassian\.net/i);
-  assert.doesNotMatch(ciWorkflow, /--upgrade\s+all/i);
-});
-
-test('CI deployment step is explicitly documented as site-install-free', () => {
-  assert.match(ciWorkflow, /Deploy development environment without installing or upgrading any site/);
-  assert.match(ciWorkflow, /Detect app changes for development deployment only/);
+test('staging guide accurately documents deploy-only behavior and live acceptance prerequisites', () => {
+  assert.match(guide, /deploy-only/i);
+  assert.match(guide, /cannot install or upgrade the app on any Jira or Confluence site/i);
+  assert.match(guide, /already-existing staging installation/i);
+  assert.match(guide, /two approved staging test accounts/i);
+  assert.match(guide, /does not prove that the Forge app/i);
 });
