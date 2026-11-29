@@ -49,6 +49,33 @@ function safeHttpsUrl(value) {
   }
 }
 
+function classifyGraphFailure(errors) {
+  const codes = (Array.isArray(errors) ? errors : []).map((error) => (
+    String(error?.extensions?.code || error?.code || '').toUpperCase()
+  )).join(' ');
+  if (/PERMISSION|FORBIDDEN|UNAUTH|HTTP_40[13]/.test(codes)) return 'permission-denied';
+  if (/RATE_LIMIT|HTTP_429/.test(codes)) return 'rate-limited';
+  if (/TIMEOUT/.test(codes)) return 'timeout';
+  if (/ARI/.test(codes)) return 'ari-not-resolved';
+  return 'upstream-error';
+}
+
+function graphFailureWarning(reason) {
+  if (reason === 'permission-denied') {
+    return 'Graph evidence unavailable: permission denied. Jira issue evidence remains available; verify the granted Teamwork Graph scopes and the current user’s access.';
+  }
+  if (reason === 'rate-limited') {
+    return 'Graph evidence unavailable: the Teamwork Graph service rate-limited this request after bounded retries. Try again later.';
+  }
+  if (reason === 'timeout') {
+    return 'Some connected evidence could not be loaded: Graph evidence unavailable because the Teamwork Graph request timed out within its safety budget.';
+  }
+  if (reason === 'ari-not-resolved') {
+    return 'Graph evidence unavailable: Jira issue ARI could not be resolved. Verify the numeric issue ID and Atlassian site context.';
+  }
+  return 'Some connected evidence could not be loaded. Graph evidence unavailable: the upstream Teamwork Graph request failed. Jira issue evidence remains available.';
+}
+
 function normalizeTeamworkGraphResponse(response) {
   const empty = {
     source: 'Atlassian Teamwork Graph',
@@ -56,7 +83,8 @@ function normalizeTeamworkGraphResponse(response) {
     goals: [],
     deployments: [],
     pullRequests: [],
-    warning: 'Connected Atlassian context is temporarily unavailable.',
+    warning: 'Graph evidence unavailable: connected Atlassian context is temporarily unavailable.',
+    reason: 'unavailable',
     truncatedCategories: []
   };
 
@@ -114,16 +142,17 @@ function normalizeTeamworkGraphResponse(response) {
 
   const hasItems = goals.length > 0 || deployments.length > 0 || pullRequests.length > 0;
   const hasErrors = Array.isArray(response.errors) && response.errors.length > 0;
+  const reason = hasErrors ? classifyGraphFailure(response.errors) : (hasItems ? null : 'empty-or-filtered');
   const truncatedCategories = Array.isArray(response.truncatedCategories)
     ? [...new Set(response.truncatedCategories.filter((category) => TRUNCATABLE_CATEGORIES.has(category)))]
     : [];
 
   let status = 'empty';
-  let warning = 'No linked deployment, pull request, or goal records were returned. This can mean no records are linked, an upstream connector is not configured, or required Teamwork Graph scopes or user permissions are missing.';
+  let warning = 'No linked deployment, pull request, or goal records were returned. This may mean no records are linked, an upstream connector is not configured, or required Teamwork Graph scopes or user permissions filtered results; it does not prove the absence of related evidence.';
 
   if (hasErrors) {
     status = hasItems ? 'partial' : 'unavailable';
-    warning = 'Some connected evidence could not be loaded. Check the app’s Teamwork Graph scopes and the user’s Jira access.';
+    warning = graphFailureWarning(reason);
   } else if (hasItems) {
     status = 'available';
     warning = '';
@@ -150,11 +179,14 @@ function normalizeTeamworkGraphResponse(response) {
     deployments,
     pullRequests,
     warning,
+    reason,
     truncatedCategories
   };
 }
 
 module.exports = {
   buildJiraIssueAri,
-  normalizeTeamworkGraphResponse
+  normalizeTeamworkGraphResponse,
+  classifyGraphFailure,
+  graphFailureWarning
 };
