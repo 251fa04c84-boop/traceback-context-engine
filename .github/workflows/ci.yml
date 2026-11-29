@@ -29,6 +29,8 @@ jobs:
             exit 1
           fi
           npm ci
+      - name: Verify complete locked dependency tree
+        run: npm ls --all
       - name: Validate patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
