@@ -84,7 +84,7 @@ function normalizeRelatedIssues(issueLinks) {
   return related;
 }
 
-function normalizeIssue(issue) {
+function normalizeIssue(issue, expectedIssueKey) {
   if (
     !issue ||
     typeof issue !== 'object' ||
@@ -96,9 +96,16 @@ function normalizeIssue(issue) {
   ) {
     throw new TypeError('A valid Jira issue is required');
   }
+  const normalizedKey = issue.key.trim();
+  if (expectedIssueKey !== undefined) {
+    const expectedKey = typeof expectedIssueKey === 'string' ? expectedIssueKey.trim() : '';
+    if (!isValidIssueKey(expectedKey) || normalizedKey !== expectedKey) {
+      throw new TypeError('Jira returned an issue that does not match the requested issue.');
+    }
+  }
   const fields = issue.fields;
   return {
-    key: issue.key.trim(),
+    key: normalizedKey,
     summary: String(fields.summary || 'Untitled issue'),
     description: plainText(fields.description).slice(0, 4000),
     issueType: fields.issuetype?.name || 'Unknown',

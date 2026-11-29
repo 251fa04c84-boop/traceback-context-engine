@@ -178,3 +178,25 @@ test('resolver handles missing site cloud context without failing Jira issue ren
   assert.equal(result.key, 'DEMO-9');
   assert.equal(result.teamworkGraph.status, 'unavailable');
 });
+
+test('resolver rejects a Jira response for a different issue before querying Teamwork Graph', async () => {
+  const { handler, calls } = loadResolverHandler({
+    jiraResponse: {
+      status: 200,
+      ok: true,
+      async json() {
+        return {
+          id: '10007',
+          key: 'DEMO-10',
+          fields: { summary: 'Unexpected issue response' }
+        };
+      }
+    }
+  });
+  await assert.rejects(
+    handler({ payload: { issueKey: 'DEMO-9' }, context: ISSUE_CONTEXT }),
+    /does not match the requested issue/i
+  );
+  assert.equal(calls.jira.length, 1);
+  assert.equal(calls.graph.length, 0);
+});

@@ -19,7 +19,7 @@ async function runIssueContextResolver({
     ),
     defaultJiraRequestTimeoutMs
   );
-  const normalizedIssue = normalizeIssue(issue);
+  const normalizedIssue = normalizeIssue(issue, issueKey);
   const teamworkGraph = await fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId);
 
   return {

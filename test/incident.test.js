@@ -54,3 +54,16 @@ test('accepts valid Jira issue keys and rejects malformed or unsafe values', () 
   assert.equal(isValidIssueKey('TCE/7'), false);
   assert.equal(isValidIssueKey(null), false);
 });
+
+test('rejects a Jira response whose issue key differs from the requested issue', () => {
+  const issue = { key: 'TCE-8', fields: { summary: 'Different issue' } };
+  assert.throws(
+    () => normalizeIssue(issue, 'TCE-7'),
+    /does not match the requested issue/i
+  );
+  assert.equal(normalizeIssue(issue, ' TCE-8 ').key, 'TCE-8');
+  assert.throws(
+    () => normalizeIssue(issue, 'invalid-key'),
+    /does not match the requested issue/i
+  );
+});

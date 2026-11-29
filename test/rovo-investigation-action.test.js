@@ -10,7 +10,7 @@ function route(strings, ...values) {
 }
 
 function dependencies(overrides = {}) {
-  const calls = { asUser: 0, asApp: 0, jira: [], graph: [] };
+  const calls = { asUser: 0, asApp: 0, jira: [], graph: [], normalizedIssueKeys: [] };
   const api = {
     asUser() {
       calls.asUser += 1;
@@ -36,10 +36,13 @@ function dependencies(overrides = {}) {
     },
     defaultJiraRequestTimeoutMs: 8000,
     resolveActionIssueKey,
-    normalizeIssue: (issue) => ({
+    normalizeIssue: (issue, expectedIssueKey) => {
+      calls.normalizedIssueKeys.push(expectedIssueKey);
+      return {
       ...issue,
       relatedWorkItems: [{ key: 'PAY-122', status: 'In Progress' }]
-    }),
+    };
+    },
     fetchTeamworkGraphEvidence: async (client, issueId, cloudId) => {
       calls.graph.push({ client, issueId, cloudId });
       return { status: 'available', goals: [], deployments: [], pullRequests: [] };
@@ -78,6 +81,7 @@ test('runs the action as the invoking user and passes the documented Jira contex
   assert.equal(calls.graph[0].client, deps.api);
   assert.equal(calls.graph[0].issueId, '10001');
   assert.equal(calls.graph[0].cloudId, 'cloud-123');
+  assert.deepEqual(calls.normalizedIssueKeys, ['PAY-123']);
   assert.deepEqual(result.investigationLeads, [{ sourceType: 'jiraIssue', sourceId: 'PAY-122' }]);
   assert.deepEqual(result.incidentTimeline, [{
     sourceType: 'jiraIssue',

@@ -27,7 +27,7 @@ async function runTracebackInvestigationAction({
     ),
     defaultJiraRequestTimeoutMs
   );
-  const normalizedIssue = normalizeIssue(issue);
+  const normalizedIssue = normalizeIssue(issue, issueKey);
   const teamworkGraph = await fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId);
   const investigationLeads = buildInvestigationLeads({
     issue: normalizedIssue,
