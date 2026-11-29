@@ -72,7 +72,9 @@ function buildIncidentTimeline({ issue = {}, teamworkGraph = {} } = {}) {
       id: 'deployment:' + id + ':created',
       eventType: 'deployment-created',
       title: 'Deployment created',
-      summary: label + ' · ' + state + (deployment.environment ? ' · ' + deployment.environment : ''),
+      // The Graph record exposes its latest state, not necessarily the state
+      // at creation time. Do not attach that current value to this event.
+      summary: label + (deployment.environment ? ' · ' + deployment.environment : ''),
       timestampField: 'createdAt',
       provenance: 'Deployment createdAt timestamp from Atlassian Teamwork Graph.'
     }, deployment.createdAt);
@@ -106,7 +108,8 @@ function buildIncidentTimeline({ issue = {}, teamworkGraph = {} } = {}) {
       id: 'pullRequest:' + id + ':created',
       eventType: 'pull-request-created',
       title: 'Pull request created',
-      summary: label + ' · ' + status,
+      // The current PR status must not be presented as its status at creation.
+      summary: label,
       timestampField: 'createdAt',
       provenance: 'Pull request createdAt timestamp from Atlassian Teamwork Graph.'
     }, pullRequest.createdAt);
