@@ -126,6 +126,13 @@ function unavailableEvidence(warning, reason = 'unavailable') {
   };
 }
 
+function classifyCaughtGraphError(error) {
+  const message = String(error?.message || '').toLowerCase();
+  if (/forbidden|not permitted|permission|unauthori[sz]ed/.test(message)) return 'PERMISSION_DENIED';
+  if (/timed out|timeout|deadline/.test(message)) return 'TIMEOUT';
+  return 'REQUEST_FAILED';
+}
+
 function isRateLimitedResponse(response) {
   if (response?.retryable === true) return true;
   return Array.isArray(response?.errors) && response.errors.some((error) => {
@@ -279,7 +286,7 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
         markPendingCategoriesAsTruncated();
         errors.push({
           message: 'Teamwork Graph request failed or exceeded its time budget.',
-          extensions: { code: /timed out/i.test(String(error?.message)) ? 'TIMEOUT' : 'REQUEST_FAILED' }
+          extensions: { code: classifyCaughtGraphError(error) }
         });
         break;
       }
@@ -351,9 +358,15 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
       errors,
       truncatedCategories
     });
-  } catch {
+  } catch (error) {
+    const code = classifyCaughtGraphError(error);
     return unavailableEvidence(
-      'Teamwork Graph evidence is unavailable. Check the app scopes, site configuration, and current-user access.'
+      code === 'PERMISSION_DENIED'
+        ? 'Graph evidence unavailable: permission denied. Verify the granted Teamwork Graph scopes and the current user’s access.'
+        : code === 'TIMEOUT'
+          ? 'Graph evidence unavailable: the Teamwork Graph request timed out within its safety budget.'
+          : 'Graph evidence unavailable: current-user Graph access failed. Check the app scopes, site configuration, and current-user access.',
+      code === 'PERMISSION_DENIED' ? 'permission-denied' : code === 'TIMEOUT' ? 'timeout' : 'upstream-error'
     );
   }
 }

@@ -320,3 +320,23 @@ test('reports rate limiting after the bounded retry budget is exhausted', async 
   assert.equal(result.reason, 'rate-limited');
   assert.match(result.warning, /rate-limited.*bounded retries/i);
 });
+
+
+test('classifies a thrown organization permission error without leaking upstream details', async () => {
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          throw new Error('User is not permitted to query this organization: private internal detail');
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.reason, 'permission-denied');
+  assert.match(result.warning, /Graph evidence unavailable: permission denied/i);
+  assert.doesNotMatch(result.warning, /private internal detail|not permitted/i);
+});

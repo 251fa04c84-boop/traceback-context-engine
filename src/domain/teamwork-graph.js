@@ -68,12 +68,12 @@ function graphFailureWarning(reason) {
     return 'Graph evidence unavailable: the Teamwork Graph service rate-limited this request after bounded retries. Try again later.';
   }
   if (reason === 'timeout') {
-    return 'Graph evidence unavailable: the Teamwork Graph request timed out within its safety budget.';
+    return 'Some connected evidence could not be loaded: Graph evidence unavailable because the Teamwork Graph request timed out within its safety budget.';
   }
   if (reason === 'ari-not-resolved') {
     return 'Graph evidence unavailable: Jira issue ARI could not be resolved. Verify the numeric issue ID and Atlassian site context.';
   }
-  return 'Graph evidence unavailable: the upstream Teamwork Graph request failed. Jira issue evidence remains available.';
+  return 'Some connected evidence could not be loaded. Graph evidence unavailable: the upstream Teamwork Graph request failed. Jira issue evidence remains available.';
 }
 
 function normalizeTeamworkGraphResponse(response) {
@@ -148,7 +148,7 @@ function normalizeTeamworkGraphResponse(response) {
     : [];
 
   let status = 'empty';
-  let warning = 'No linked deployment, pull request, or goal records were returned. This may mean no records are linked or that upstream connector visibility is limited; it does not prove the absence of related evidence.';
+  let warning = 'No linked deployment, pull request, or goal records were returned. This may mean no records are linked, an upstream connector is not configured, or required Teamwork Graph scopes or user permissions filtered results; it does not prove the absence of related evidence.';
 
   if (hasErrors) {
     status = hasItems ? 'partial' : 'unavailable';
