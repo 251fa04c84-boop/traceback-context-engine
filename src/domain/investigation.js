@@ -3,7 +3,7 @@
 function normalizeSourceUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   const raw = value.trim();
-  if (/^\/browse\/[A-Z][A-Z0-9_]*-[1-9]\\d{0,9}$/.test(raw)) return raw;
+  if (/^\/browse\/[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(raw)) return raw;
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) return '';
@@ -64,7 +64,7 @@ function buildInvestigationLeads({
     const sourceBacked = lead.sourceType !== 'availability';
     const evidenceClass = sourceBacked && url ? 'hypothesis' : 'unknown';
     const rationale = sourceBacked && !url
-      ? 'A related source record was returned, but no inspectable source URL is available. Verify the record directly before relying on its metadata; it does not establish causation.'
+      ? 'No inspectable source URL is available. ' + lead.rationale + ' Verify the record directly before relying on its metadata.'
       : lead.rationale;
     leads.push({
       ...lead,
@@ -197,7 +197,7 @@ function buildInvestigationLeads({
         ? 'Verify incomplete connected evidence'
         : 'Verify connected evidence sources',
       priority: 'low',
-      rationale: warning + ' Check the current user’s access and the relevant source records before treating the evidence set as complete.',
+      rationale: warning + ' Check the current user’s access, configured scopes, and connected source records before treating the evidence set as complete.',
       url: ''
     });
   }

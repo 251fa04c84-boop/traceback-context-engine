@@ -4,17 +4,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildEvidenceIntegritySections } = require('../src/domain/evidence-integrity');
 
-const URL = 'https://github.com/acme/service';
+const BASE_URL = 'https://github.com/acme/service';
 const ISSUE = { key: 'DEMO-1', summary: 'Checkout failures', status: 'Open', issueType: 'Bug', priority: 'High' };
 const deployment = (id, state = 'FAILED', extra = {}) => ({
   id, title: 'Deployment ' + id, state, environmentType: 'PRODUCTION',
-  url: URL + '/deployments/' + id, createdAt: '2026-11-16T09:30:00Z', ...extra
+  url: BASE_URL + '/deployments/' + id, createdAt: '2026-11-16T09:30:00Z', ...extra
 });
 const pullRequest = (id, status = 'OPEN', extra = {}) => ({
-  id, title: 'Pull request ' + id, status, url: URL + '/pull/' + id, ...extra
+  id, title: 'Pull request ' + id, status, url: BASE_URL + '/pull/' + id, ...extra
 });
 const goal = (id, archived = true, extra = {}) => ({
-  id, name: 'Goal ' + id, archived, url: URL + '/goals/' + id, ...extra
+  id, name: 'Goal ' + id, archived, url: BASE_URL + '/goals/' + id, ...extra
 });
 const related = (key, status = 'Open') => ({
   key, status, relationship: 'blocks', url: '/browse/' + key
@@ -56,7 +56,7 @@ const cases = [
 
 const isInspectable = (value) => {
   if (typeof value !== 'string') return false;
-  if (/^\/browse\/[A-Z][A-Z0-9_]*-[1-9]\\d{0,9}$/.test(value)) return true;
+  if (/^\/browse\/[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(value)) return true;
   try {
     const parsed = new URL(value);
     return parsed.protocol === 'https:' && Boolean(parsed.hostname) && !parsed.username && !parsed.password;

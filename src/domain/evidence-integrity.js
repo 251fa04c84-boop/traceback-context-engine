@@ -45,7 +45,7 @@ function buildEvidenceIntegritySections({
     });
   }
 
-  if (typeof issue.key === 'string' && /^[A-Z][A-Z0-9_]*-[1-9]\\d{0,9}$/.test(issue.key)) {
+  if (typeof issue.key === 'string' && /^[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(issue.key)) {
     const issueUrl = '/browse/' + issue.key;
     const fields = [
       issue.summary ? 'summary: ' + issue.summary : '',
