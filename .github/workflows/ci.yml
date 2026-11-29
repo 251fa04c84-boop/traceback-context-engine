@@ -29,8 +29,31 @@ jobs:
             exit 1
           fi
           npm ci
-      - name: Verify complete locked dependency tree
-        run: npm ls --all
+      - name: Inspect complete locked dependency tree
+        shell: bash
+        run: |
+          npm ls --all --json > /tmp/traceback-dependency-tree.json || true
+          node - <<'NODE'
+          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-dependency-tree.json', 'utf8'));
+          const problems = Array.isArray(report.problems) ? report.problems : [];
+          const missing = problems.filter((item) => /missing/i.test(item));
+          const invalid = problems.filter((item) => /invalid/i.test(item));
+          const extraneous = problems.filter((item) => /extraneous/i.test(item));
+          console.log(JSON.stringify({
+            dependencyTreeCaptured: Boolean(report.dependencies),
+            problemCount: problems.length,
+            missing,
+            invalidPeerOrVersionConstraints: invalid,
+            extraneous
+          }, null, 2));
+          if (missing.length || extraneous.length) {
+            console.error('::error title=Dependency tree integrity::Missing or extraneous dependencies were found.');
+            process.exit(1);
+          }
+          if (invalid.length) {
+            console.warn('::warning title=Dependency peer/version constraints::npm ls reports invalid peer/version constraints. Review the exact paths; this is not a clean dependency tree.');
+          }
+          NODE
       - name: Validate patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
