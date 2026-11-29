@@ -66,6 +66,15 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157
+  rovo:
+    tag: tracebk
+    description: Evidence-backed Jira incident investigation and delivery-context tools
+    keywords:
+      - incident
+      - evidence
+      - jira
+      - delivery
+      - investigation
 permissions:
   scopes:
     - read:jira-work
