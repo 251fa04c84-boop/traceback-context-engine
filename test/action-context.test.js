@@ -16,8 +16,18 @@ test('recovers the active issue key from Atlassian context URL when the key fiel
   assert.equal(resolveActionIssueKey('', undefined, 'https://example.atlassian.net/browse/PAY-123'), 'PAY-123');
 });
 
-test('recovers the issue key from the context URL when the documented key field is non-string', () => {
-  assert.equal(resolveActionIssueKey('', 1, 'https://example.atlassian.net/browse/PAY-123'), 'PAY-123');
+test('rejects a malformed non-string active issue key even when a URL contains a valid key', () => {
+  assert.throws(
+    () => resolveActionIssueKey('', 1, 'https://example.atlassian.net/browse/PAY-123'),
+    /active Jira issue context is invalid/i
+  );
+});
+
+test('rejects a non-empty malformed active issue key even when a URL contains a valid key', () => {
+  assert.throws(
+    () => resolveActionIssueKey('', ' ', 'https://example.atlassian.net/browse/PAY-123'),
+    /active Jira issue context is invalid/i
+  );
 });
 
 test('rejects malformed issue keys before any Jira request can be made', () => {
