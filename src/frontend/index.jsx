@@ -145,7 +145,6 @@ function App() {
               <Badge appearance={lead.priority === 'high' ? 'danger' : lead.priority === 'medium' ? 'warning' : 'default'}>
                 {lead.priority}
               </Badge>
-              <Badge appearance="default">Review score: {lead.rankScore}/100</Badge>
             </Inline>
             <Text>{lead.sourceLabel} · Evidence type: {lead.evidenceKind}</Text>
             <Text>{lead.rationale}</Text>
