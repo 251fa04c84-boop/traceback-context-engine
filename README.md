@@ -103,3 +103,8 @@ The `jira:issueContext` module does not work in Jira's old issue view. Teamwork 
 ## Codegeist submission status
 
 This branch is still under development and PR #1 remains a draft. Do not submit until app registration, Forge lint, deployment, installation, the live judge journey, and the public demo video have all been verified.
+
+
+## Evidence-integrity evaluation
+
+The deterministic evaluation suite uses 32 adversarial and representative fixtures. It measures fact/hypothesis/unknown labelling, inspectable source-link correctness, affirmative causal assertions, and recall of incomplete Graph evidence. These are fixture-based regression metrics for TraceBack's deterministic evidence assembly—not a claim of general LLM accuracy or live tenant acceptance. See `test/evidence-integrity-eval.test.js` for the case set and scoring rules. The results table is published after the exact-head CI run completes.
