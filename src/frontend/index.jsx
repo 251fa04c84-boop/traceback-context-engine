@@ -22,7 +22,8 @@ const EMPTY_GRAPH = {
   goals: [],
   deployments: [],
   pullRequests: [],
-  warning: 'Teamwork Graph evidence was not returned.'
+  warning: 'Graph evidence unavailable: no Teamwork Graph response was returned.',
+  reason: 'unavailable'
 };
 
 function SourceLink({ url, label }) {

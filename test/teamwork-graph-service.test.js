@@ -159,7 +159,8 @@ test('returns unavailable evidence without making a request when the issue ident
 
   assert.equal(requestCount, 0);
   assert.equal(result.status, 'unavailable');
-  assert.match(result.warning, /issue/i);
+  assert.equal(result.reason, 'ari-not-resolved');
+  assert.match(result.warning, /ARI could not be resolved/i);
 });
 
 test('does not fail the Jira resolver when Teamwork Graph denies access', async () => {
@@ -250,4 +251,72 @@ test('rejects redirects before parsing their response bodies', async () => {
   assert.equal(result.status, 'unavailable');
   assert.equal(bodyRead, false);
   assert.match(result.warning, /Teamwork Graph/i);
+});
+
+
+test('distinguishes Graph permission denial from an unresolved issue ARI', async () => {
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          return { ok: false, status: 403, async json() { throw new Error('must not parse'); } };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.reason, 'permission-denied');
+  assert.match(result.warning, /Graph evidence unavailable: permission denied/i);
+  assert.doesNotMatch(result.warning, /403|Forbidden|token/i);
+});
+
+test('retries HTTP 429 with bounded backoff and succeeds when the next attempt is accepted', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          if (calls < 3) return { ok: false, status: 429, async json() { throw new Error('must not parse'); } };
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [{ node: { id: 'goal-after-retry', name: 'Accepted' } }], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+  assert.equal(calls, 3);
+  assert.equal(result.status, 'available');
+  assert.equal(result.goals[0].id, 'goal-after-retry');
+});
+
+test('reports rate limiting after the bounded retry budget is exhausted', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          return { ok: false, status: 429 };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+  assert.equal(calls, 3);
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.reason, 'rate-limited');
+  assert.match(result.warning, /rate-limited.*bounded retries/i);
 });
