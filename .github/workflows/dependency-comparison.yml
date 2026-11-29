@@ -1,0 +1,78 @@
+name: Dependency comparison
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-lockfiles:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: pr12-baseline
+            ref: 1b6a1fecaf53b20d85f01ead6f46b0fa4d546e0a
+            path: baseline
+          - label: current-candidate
+            ref: 066e9785cd9af459e918977d314278b3dfc0473e
+            path: candidate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          path: ${{ matrix.path }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install exact lockfile
+        working-directory: ${{ matrix.path }}
+        run: npm ci
+      - name: Report full dependency tree and audit summary
+        working-directory: ${{ matrix.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ls --all --json > /tmp/dependency-tree.json || TREE_EXIT=$?
+          npm audit --json > /tmp/dependency-audit.json || AUDIT_EXIT=$?
+          node -e '
+            const fs = require("node:fs");
+            const tree = JSON.parse(fs.readFileSync("/tmp/dependency-tree.json", "utf8"));
+            const audit = JSON.parse(fs.readFileSync("/tmp/dependency-audit.json", "utf8"));
+            let count = 0;
+            const invalid = [];
+            function walk(node, prefix) {
+              for (const [name, dep] of Object.entries(node.dependencies || {})) {
+                count++;
+                if (dep.missing || dep.invalid || dep.extraneous) {
+                  invalid.push({ name: prefix + name, missing: !!dep.missing, invalid: !!dep.invalid, extraneous: !!dep.extraneous });
+                }
+                walk(dep, prefix + name + " > ");
+              }
+            }
+            walk(tree, "");
+            const summary = audit.metadata?.vulnerabilities;
+            if (!summary) throw new Error("npm audit did not produce a complete report");
+            console.log(JSON.stringify({
+              lockfile: process.env.LABEL,
+              dependencyNodes: count,
+              npmLsExitCode: Number(process.env.TREE_EXIT || 0),
+              invalidOrMissingCount: invalid.length,
+              invalidOrMissing: invalid.slice(0, 50),
+              auditExitCode: Number(process.env.AUDIT_EXIT || 0),
+              vulnerabilities: summary,
+              affectedPackages: Object.entries(audit.vulnerabilities || {}).map(([name, v]) => ({
+                name, severity: v.severity, direct: v.isDirect, range: v.range
+              }))
+            }, null, 2));
+            if (invalid.length) process.exitCode = 1;
+          ' 
+        env:
+          LABEL: ${{ matrix.label }}
+          TREE_EXIT: ${{ env.TREE_EXIT }}
+          AUDIT_EXIT: ${{ env.AUDIT_EXIT }}
