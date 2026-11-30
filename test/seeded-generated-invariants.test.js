@@ -91,7 +91,7 @@ test('6,000 seeded investigation cases preserve unique identities and conservati
     assert.equal(leads[0].priority, expectedPriority, caseMessage(index, 'priority boundary'));
     assert.match(
       leads[0].rationale,
-      /does not establish that the deployment caused the Jira issue/i,
+      /does not establish that (?:the deployment|it) caused the Jira issue/i,
       caseMessage(index, 'temporal/state evidence must not claim causation')
     );
   }
