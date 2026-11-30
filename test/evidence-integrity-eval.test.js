@@ -65,7 +65,7 @@ const isInspectable = (value) => {
   }
 };
 
-test('32-case evidence-integrity evaluation: labels, citations, causality and missing-evidence recall', () => {
+const asArray = (value) => Array.isArray(value) ? value : [];\n\ntest('32-case evidence-integrity evaluation: labels, citations, causality and missing-evidence recall', () => {
   assert.ok(cases.length >= 20);
   let classified = 0;
   let correctlyClassified = 0;
@@ -82,25 +82,43 @@ test('32-case evidence-integrity evaluation: labels, citations, causality and mi
       relatedWorkItems: item.related || [],
       teamworkGraph: item.graph || { status: 'available' }
     });
-    const expectedFacts = (item.issue ? 1 : 0)
-      + (item.related || []).length
-      + (item.graph?.goals || []).length
-      + (item.graph?.deployments || []).length
-      + (item.graph?.pullRequests || []).length;
-    const uniqueFactSources = new Set([
-      ...(item.issue ? ['jiraIssue:' + item.issue.key] : []),
-      ...(item.related || []).map(x => 'jiraIssue:' + x.key),
-      ...(item.graph?.goals || []).map(x => 'goal:' + x.id),
-      ...(item.graph?.deployments || []).map(x => 'deployment:' + x.id),
-      ...(item.graph?.pullRequests || []).map(x => 'pullRequest:' + x.id)
-    ]);
-    const validFactCount = result.facts.length;
-    const expectedValidFactCount = expectedFacts
-      - (item.missingLink ? (item.graph?.goals || []).filter(x => !x.url).length
-        + (item.graph?.deployments || []).filter(x => !x.url || !isInspectable(x.url)).length
-        + (item.graph?.pullRequests || []).filter(x => !x.url || !isInspectable(x.url)).length : 0)
-      - Math.max(0, expectedFacts - uniqueFactSources.size);
-    assert.ok(validFactCount <= uniqueFactSources.size, item.id + ': facts must be deduplicated');
+    const graph = item.graph || { status: 'available' };
+    const expectedFactSources = [];
+    if (item.issue && typeof item.issue.key === 'string'
+      && /^[A-Z][A-Z0-9_]*-[1-9]\\d{0,9}$/.test(item.issue.key)) {
+      expectedFactSources.push({
+        id: 'jiraIssue:' + item.issue.key,
+        url: '/browse/' + item.issue.key
+      });
+    }
+    for (const relatedItem of asArray(item.related)) {
+      if (!relatedItem || typeof relatedItem.key !== 'string') continue;
+      expectedFactSources.push({
+        id: 'jiraIssue:' + relatedItem.key,
+        url: relatedItem.url || '/browse/' + relatedItem.key
+      });
+    }
+    for (const [sourceType, collection] of [
+      ['goal', graph.goals],
+      ['deployment', graph.deployments],
+      ['pullRequest', graph.pullRequests]
+    ]) {
+      for (const record of asArray(collection)) {
+        if (!record || typeof record !== 'object') continue;
+        const sourceId = String(record.id || record.key || record.displayId || record.title || record.name || '');
+        if (!sourceId) continue;
+        expectedFactSources.push({ id: sourceType + ':' + sourceId, url: record.url });
+      }
+    }
+    const expectedUniqueFacts = new Map();
+    for (const source of expectedFactSources) {
+      if (!expectedUniqueFacts.has(source.id)) {
+        expectedUniqueFacts.set(source.id, isInspectable(source.url));
+      }
+    }
+    const expectedValidFactCount = [...expectedUniqueFacts.values()].filter(Boolean).length;
+    assert.equal(result.facts.length, expectedValidFactCount,
+      item.id + ': source-linked facts must match unique records with inspectable URLs');
 
     const allLabeled = [
       ...result.facts.map(x => [x, 'fact']),
@@ -141,13 +159,13 @@ test('32-case evidence-integrity evaluation: labels, citations, causality and mi
 
   const metrics = {
     cases: cases.length,
-    factHypothesisLabelAccuracy: classified ? correctlyClassified / classified : 1,
+    evidenceClassContractAccuracy: classified ? correctlyClassified / classified : 1,
     citationCorrectness: citationClaims ? correctlyCited / citationClaims : 1,
     causalAssertionCount: causalAssertions,
     missingEvidenceRecall: missingExpected ? missingDetected / missingExpected : 1
   };
   console.log('EVIDENCE_INTEGRITY_EVAL ' + JSON.stringify(metrics));
-  assert.equal(metrics.factHypothesisLabelAccuracy, 1);
+  assert.equal(metrics.evidenceClassContractAccuracy, 1);
   assert.equal(metrics.citationCorrectness, 1);
   assert.equal(metrics.causalAssertionCount, 0);
   assert.equal(metrics.missingEvidenceRecall, 1);
