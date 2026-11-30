@@ -74,7 +74,7 @@ test('rejects a resolver that references an undefined function key', () => {
 
 test('rejects a handler that src/index.js does not export', () => {
   const result = validateManifest(manifestText, { indexSource: 'exports.handler = {};' });
-  assert.ok(result.errors.some(error => /does not export/i.test(error)));
+  assert.ok(result.errors.some(error => /not exported/i.test(error)));
 });
 
 test('rejects an MCP tool that does not reference a declared action', () => {
