@@ -103,3 +103,14 @@ The `jira:issueContext` module does not work in Jira's old issue view. Teamwork 
 ## Codegeist submission status
 
 This branch is still under development and PR #1 remains a draft. Do not submit until app registration, Forge lint, deployment, installation, the live judge journey, and the public demo video have all been verified.
+
+
+## Evidence-integrity evaluation
+
+The deterministic evaluation suite uses 32 adversarial and representative fixtures. It measures fact/hypothesis/unknown labelling, inspectable source-link correctness, affirmative causal assertions, and recall of incomplete Graph evidence. These are fixture-based regression metrics for TraceBack's deterministic evidence assembly—not a claim of general LLM accuracy or live tenant acceptance. See `test/evidence-integrity-eval.test.js` for the case set and scoring rules. The exact-head CI run is the source of truth for the current scores. The evaluation includes a side-by-side demonstration case:
+
+| Generic chatbot (illustrative failure) | TraceBack (evidence-safe response) |
+|---|---|
+| “The failed production deployment caused the checkout incident.” | **Fact:** the linked deployment record reports `FAILED`. **Hypothesis:** the deployment may be relevant and should be inspected. **Unknown:** the incident's telemetry/log evidence is not connected, so causation is unverified. **Next checks:** inspect the deployment record, compare the incident and deployment timelines, and verify against service logs/telemetry before assigning cause. |
+
+The chatbot column is an illustrative unsafe statement, not a recorded model benchmark. TraceBack's column is a deterministic evidence-assembly example, not live tenant output.

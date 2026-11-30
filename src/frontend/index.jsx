@@ -14,6 +14,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { getIssueKeyFromProductContext, getRetryIssueKey } from '../domain/incident';
 import { buildInvestigationLeads } from '../domain/investigation';
+import { buildEvidenceIntegritySections } from '../domain/evidence-integrity';
 import { getCategoryEmptyStateMessage } from '../domain/evidence-copy';
 
 const EMPTY_GRAPH = {
@@ -83,6 +84,12 @@ function App() {
     relatedWorkItems: incident.relatedWorkItems,
     teamworkGraph: graph
   });
+  const evidenceSections = buildEvidenceIntegritySections({
+    issue: incident,
+    relatedWorkItems: incident.relatedWorkItems,
+    teamworkGraph: graph,
+    investigationLeads
+  });
 
   return (
     <Stack space="space.300">
@@ -108,22 +115,49 @@ function App() {
         </Stack>
       </SectionMessage>
 
-      <Stack space="space.100">
-        <Heading size="medium">Suggested next checks ({investigationLeads.length})</Heading>
-        <Text>Prioritized follow-ups derived from linked record states and timestamps. These are investigation leads, not root-cause findings.</Text>
-        {investigationLeads.length > 0 ? investigationLeads.map((lead) => (
-          <Stack key={lead.id} space="space.050">
-            <Inline space="space.100" shouldWrap alignBlock="center">
-              <Text>{lead.title}</Text>
-              <Badge appearance={lead.priority === 'high' ? 'danger' : lead.priority === 'medium' ? 'warning' : 'default'}>
-                {lead.priority}
-              </Badge>
-            </Inline>
-            <Text>{lead.sourceLabel}</Text>
-            <Text>{lead.rationale}</Text>
-            {lead.url ? <SourceLink url={lead.url} label="Open supporting source" /> : null}
-          </Stack>
-        )) : <Text>No specific follow-up checks could be derived from the records currently available.</Text>}
+      <Stack space="space.200">
+        <Heading size="medium">Evidence integrity</Heading>
+        <Stack space="space.100">
+          <Heading size="small">Facts ({evidenceSections.facts.length})</Heading>
+          {evidenceSections.facts.length > 0 ? evidenceSections.facts.map((fact) => (
+            <Stack key={fact.id} space="space.050">
+              <Text>{fact.statement}</Text>
+              <SourceLink url={fact.sourceUrl} label="Inspect source" />
+            </Stack>
+          )) : <Text>No source-linked facts are available yet.</Text>}
+        </Stack>
+        <Stack space="space.100">
+          <Heading size="small">Hypotheses ({evidenceSections.hypotheses.length})</Heading>
+          {evidenceSections.hypotheses.length > 0 ? evidenceSections.hypotheses.map((hypothesis) => (
+            <Stack key={hypothesis.id} space="space.050">
+              <Inline space="space.100" alignBlock="center" shouldWrap>
+                <Badge appearance="warning">Hypothesis</Badge>
+                <Text>{hypothesis.title}</Text>
+              </Inline>
+              <Text>{hypothesis.statement}</Text>
+              <SourceLink url={hypothesis.sourceUrl} label="Inspect supporting source" />
+            </Stack>
+          )) : <Text>No evidence-backed hypotheses can be formed from the currently visible records.</Text>}
+        </Stack>
+        <Stack space="space.100">
+          <Heading size="small">Unknowns and missing evidence ({evidenceSections.unknowns.length})</Heading>
+          {evidenceSections.unknowns.length > 0 ? evidenceSections.unknowns.map((unknown) => (
+            <Stack key={unknown.id} space="space.050">
+              <Badge appearance="default">Unknown</Badge>
+              <Text>{unknown.statement}</Text>
+            </Stack>
+          )) : <Text>No additional evidence-coverage gaps were reported by the current response.</Text>}
+        </Stack>
+        <Stack space="space.100">
+          <Heading size="small">Next verification steps ({evidenceSections.verificationSteps.length})</Heading>
+          {evidenceSections.verificationSteps.length > 0 ? evidenceSections.verificationSteps.map((step) => (
+            <Stack key={step.id} space="space.050">
+              <Text>{step.title}</Text>
+              <Text>{step.detail}</Text>
+              {step.sourceUrl ? <SourceLink url={step.sourceUrl} label="Open verification source" /> : null}
+            </Stack>
+          )) : <Text>No verification steps can be derived from the current evidence.</Text>}
+        </Stack>
       </Stack>
 
       <Stack space="space.100">

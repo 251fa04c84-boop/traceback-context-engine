@@ -1,5 +1,18 @@
 'use strict';
 
+function normalizeSourceUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const raw = value.trim();
+  if (/^\/browse\/[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(raw)) return raw;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const TERMINAL_JIRA_STATUSES = new Set([
   'done',
@@ -31,6 +44,7 @@ function buildInvestigationLeads({
   teamworkGraph = {}
 } = {}) {
   const leads = [];
+  const seenLeadIds = new Set();
   const deployments = Array.isArray(teamworkGraph.deployments)
     ? teamworkGraph.deployments
     : [];
@@ -43,9 +57,22 @@ function buildInvestigationLeads({
   const related = Array.isArray(relatedWorkItems) ? relatedWorkItems : [];
 
   function addLead(lead) {
+    const id = lead.sourceType + ':' + lead.sourceId;
+    if (seenLeadIds.has(id)) return;
+    seenLeadIds.add(id);
+    const url = normalizeSourceUrl(lead.url);
+    const sourceBacked = lead.sourceType !== 'availability';
+    const evidenceClass = sourceBacked && url ? 'hypothesis' : 'unknown';
+    const rationale = sourceBacked && !url
+      ? 'No inspectable source URL is available. ' + lead.rationale + ' Verify the record directly before relying on its metadata.'
+      : lead.rationale;
     leads.push({
-      id: lead.sourceType + ':' + lead.sourceId,
-      ...lead
+      ...lead,
+      id,
+      url,
+      rationale,
+      evidenceClass,
+      citationStatus: sourceBacked ? (url ? 'linked' : 'missing') : 'not-applicable'
     });
   }
 
@@ -147,14 +174,30 @@ function buildInvestigationLeads({
   }
 
   const hasExternalRecords = goals.length > 0 || deployments.length > 0 || pullRequests.length > 0;
-  if (!hasExternalRecords && ['empty', 'unavailable'].includes(teamworkGraph.status)) {
+  const truncatedCategories = Array.isArray(teamworkGraph.truncatedCategories)
+    ? teamworkGraph.truncatedCategories.filter((category) => ['goals', 'deployments', 'pullRequests'].includes(category))
+    : [];
+  const graphStatus = String(teamworkGraph.status || 'unavailable').toLowerCase();
+  const graphIncomplete = graphStatus === 'partial'
+    || graphStatus === 'unavailable'
+    || (graphStatus === 'empty' && !hasExternalRecords)
+    || truncatedCategories.length > 0;
+
+  if (graphIncomplete) {
+    const warning = typeof teamworkGraph.warning === 'string' && teamworkGraph.warning.trim()
+      ? teamworkGraph.warning.trim()
+      : graphStatus === 'partial' || truncatedCategories.length > 0
+        ? 'Some Teamwork Graph evidence may be missing because the response was partial or pagination was incomplete.'
+        : 'No linked external goals, deployments, or pull requests were returned. This does not prove no related evidence exists.';
     addLead({
       sourceType: 'availability',
       sourceId: 'teamwork-graph',
       sourceLabel: 'Atlassian Teamwork Graph',
-      title: 'Verify connected evidence sources',
+      title: graphStatus === 'partial' || truncatedCategories.length > 0
+        ? 'Verify incomplete connected evidence'
+        : 'Verify connected evidence sources',
       priority: 'low',
-      rationale: 'No linked external goals, deployments, or pull requests were returned. This may mean no links exist, a connector is not configured, or required scopes and permissions are missing.',
+      rationale: warning + ' Check the current user’s access, configured scopes, and connected source records before treating the evidence set as complete.',
       url: ''
     });
   }
@@ -166,4 +209,4 @@ function buildInvestigationLeads({
     .map(({ order, ...lead }) => lead);
 }
 
-module.exports = { buildInvestigationLeads };
+module.exports = { buildInvestigationLeads, normalizeSourceUrl };

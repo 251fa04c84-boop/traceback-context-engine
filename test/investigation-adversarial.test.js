@@ -152,10 +152,43 @@ test('handles malformed optional collections without throwing', () => {
   assert.equal(leads[0].sourceType, 'availability');
 });
 
-test('does not invent an availability warning when graph status is partial', () => {
+test('creates an incomplete-evidence follow-up for partial Graph responses', () => {
   const leads = buildInvestigationLeads({
     issue: ISSUE,
-    teamworkGraph: graph({ status: 'partial' })
+    teamworkGraph: graph({ status: 'partial', warning: 'Graph evidence unavailable: partial response.' })
   });
-  assert.deepEqual(leads, []);
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0].sourceType, 'availability');
+  assert.match(leads[0].rationale, /partial response/i);
+});
+
+test('creates an incomplete-evidence follow-up when Graph pagination is truncated', () => {
+  const leads = buildInvestigationLeads({
+    issue: ISSUE,
+    teamworkGraph: graph({
+      status: 'available',
+      deployments: [{ id: 'd1', state: 'FAILED', environmentType: 'PRODUCTION', url: 'https://example.com/deploy/1' }],
+      truncatedCategories: ['pullRequests']
+    })
+  });
+  assert.ok(leads.some((lead) => lead.sourceType === 'availability'));
+  assert.ok(leads.some((lead) => lead.sourceType === 'deployment'));
+});
+
+test('deduplicates repeated source leads and marks unlinked records as unknown', () => {
+  const leads = buildInvestigationLeads({
+    issue: ISSUE,
+    teamworkGraph: graph({
+      deployments: [
+        { id: 'duplicate', title: 'Failed deployment', state: 'FAILED', environmentType: 'PRODUCTION', url: 'https://example.com/deploy/1' },
+        { id: 'duplicate', title: 'Failed deployment', state: 'FAILED', environmentType: 'PRODUCTION', url: 'https://example.com/deploy/1' },
+        { id: 'missing-link', title: 'Unlinked record', state: 'FAILED', environmentType: 'PRODUCTION' }
+      ]
+    })
+  });
+  assert.equal(leads.filter((lead) => lead.sourceId === 'duplicate').length, 1);
+  const unlinked = leads.find((lead) => lead.sourceId === 'missing-link');
+  assert.equal(unlinked.evidenceClass, 'unknown');
+  assert.equal(unlinked.citationStatus, 'missing');
+  assert.match(unlinked.rationale, /no inspectable source URL/i);
 });
