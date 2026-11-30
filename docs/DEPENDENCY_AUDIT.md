@@ -405,3 +405,20 @@ Registry metadata was read directly from:
 
 **Decision:** PR #39 is a validated ProseMirror-only reduction, not a complete dependency remediation. Keep PR #39 draft/unmerged and issue #6 open. Do not apply the unsupported `glob@14` override or major Forge downgrades. Next dependency experiment: refresh the latest in-range stable Forge SDK versions in a separate candidate, regenerate the lockfile with npm, and inspect the resulting full audit and package tree. The `glob` range conflict remains an explicit upstream blocker unless Atlassian publishes a compatible manifest dependency range or gives written mitigation guidance.
 
+### Exact npm audit interpretation for the current PR #39 head
+
+The exact-head audit output reports **six moderate package entries**, not six independent advisory roots:
+
+| Package entry | Role in the reported dependency chain |
+| --- | --- |
+| `@forge/api` | Direct Forge package; audit path via `@forge/manifest` |
+| `@forge/bridge` | Direct Forge package; audit path via `@forge/manifest` |
+| `@forge/manifest` | Transitive manifest package; affected via `glob` |
+| `@forge/react` | Direct Forge package; audit path via `@forge/bridge` |
+| `glob` | Advisory root: GHSA-3g3m-2fjr-6pw4 |
+| `minimatch` | Advisory root: GHSA-g3hv-75wg-m249 |
+
+Thus the audit's six package entries represent two advisory roots propagated through the Forge package dependency graph. The audit metadata reports a suggested fix via major Forge SDK version changes; those are not safe to apply without compatibility testing and must not be confused with a same-major update.
+
+The current lockfile resolves `@forge/api@8.5.0`, `@forge/bridge@7.3.0`, `@forge/react@12.5.0`, and `@forge/manifest@13.9.0`. Newer stable package metadata inspected on 30 November shows `@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`, and `@forge/manifest@13.9.1`; these fit the root semver ranges but the manifest still declares `glob@^13.0.0`. A future candidate can test a lockfile refresh to these stable versions, but this does not remove the glob/minimatch range conflict by itself.
+
