@@ -22,7 +22,7 @@ The workflow is on the repository's default `main` branch, so it appears under G
 
 1. Open [GitHub Actions → Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml).
 2. Tap **Run workflow**.
-3. Select `codegeist/rovo-investigator` as the source branch. This is the candidate with the Rovo Agent and MCP module; use `codegeist/forge-foundation` only if testing the core Jira panel alone.
+3. Select `codegeist/rovo-integrated` as the source branch for the Rovo/MCP candidate. This is the branch currently accepted by the workflow's source-branch allowlist; use `codegeist/forge-foundation` only if testing the core Jira panel alone.
 4. Enter the new developer site domain exactly, such as `my-traceback-test.atlassian.net`.
 5. Choose `install` for the first install. Choose `upgrade` only if TraceBack is already installed in the Forge **staging** environment on that test site.
 6. Check both confirmations: that the target is a separate developer/test site and that it is not `251fa04c84.atlassian.net`.
