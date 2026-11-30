@@ -53,7 +53,7 @@ function buildInvestigationLeads({
     const state = String(deployment.state || '').toUpperCase();
     const production = String(deployment.environmentType || '').toUpperCase() === 'PRODUCTION'
       || String(deployment.environment || '').toLowerCase() === 'production';
-    const recent = withinOneDay(issue.created, deployment.createdAt || deployment.updatedAt);
+    const recent = withinOneDay(issue.created, deployment.updatedAt || deployment.createdAt);
 
     if (state === 'FAILED') {
       addLead({
