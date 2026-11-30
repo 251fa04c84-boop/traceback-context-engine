@@ -85,7 +85,7 @@ const asArray = (value) => Array.isArray(value) ? value : [];\n\ntest('32-case e
     const graph = item.graph || { status: 'available' };
     const expectedFactSources = [];
     if (item.issue && typeof item.issue.key === 'string'
-      && /^[A-Z][A-Z0-9_]*-[1-9]\\d{0,9}$/.test(item.issue.key)) {
+      && /^[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(item.issue.key)) {
       expectedFactSources.push({
         id: 'jiraIssue:' + item.issue.key,
         url: '/browse/' + item.issue.key
