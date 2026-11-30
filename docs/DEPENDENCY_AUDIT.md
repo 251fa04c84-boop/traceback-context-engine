@@ -371,3 +371,37 @@ The repository's isolated PR #11 goes further to `prosemirror-view@1.42.9`, with
 **Escalation action:** request written Atlassian guidance on (1) the Marketplace treatment of this transitive high-severity finding when the dependency is pinned by Atlassian's own Forge UI packages, (2) the supported patched dependency version or release ETA, and (3) whether a temporary documented mitigation/extension is available while the upstream pin is corrected. Attach the exact `npm ls prosemirror-view --all`, `npm audit --json`, lockfile, and CI evidence from PR #11. Do not claim that the community thread grants a Marketplace exception.
 
 **Decision unchanged:** main candidate baseline remains 9 high, 4 moderate, 0 critical; PR #11 remains draft/unmerged; the cross-major glob override experiment remains rejected for release. No dependency override is promoted to the release branch by this documentation update.
+
+## Current-foundation ProseMirror remediation and Forge upstream recheck — 30 November 2026
+
+Draft PR [#39](https://github.com/251fa04c84-boop/traceback-context-engine/pull/39) applies the same-major ProseMirror mitigation to the current PR #34 foundation.
+
+- Candidate head at initial validation: `c94b3ae43045f58628676bb56747445873943723`.
+- Override: `prosemirror-view@1.42.9`; the upstream advisory is fixed from 1.42.3.
+- Lockfile: updates `prosemirror-view` to 1.42.9 and resolves its nested `prosemirror-model@1.25.13`.
+- CI: committed-lockfile install, `npm ls prosemirror-view --all`, audit report, full tests, syntax/frontend checks.
+- Exact PR CI [#46335277015](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46335277015) and push CI [#46335259050](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46335259050) both passed.
+- Results: **4,164 tests passed, 0 failed, 0 skipped**; audit **0 critical, 0 high, 6 moderate**; authenticated Forge CLI lint passed on the push event ("No issues found").
+- No Forge site install/upgrade or development deployment was performed.
+
+### Fresh Atlassian package metadata — 30 November 2026
+
+The public npm registry now shows newer stable Forge package releases than the 18 November snapshot:
+
+| Package | New stable version | Relevant dependency metadata |
+| --- | --- | --- |
+| `@forge/api` | 8.5.1 | Depends on `@forge/manifest@^13.9.1` |
+| `@forge/bridge` | 7.4.0 | Depends on `@forge/manifest@13.9.1` |
+| `@forge/react` | 12.6.0 | Depends on `@forge/bridge@^7.4.0` |
+| `@forge/manifest` | 13.9.1 | Still declares `glob@^13.0.0` |
+
+The new stable Forge releases are in the app's existing semver ranges for its direct Forge dependencies, but the new manifest release still retains the `glob@^13.0.0` range. The glob advisory is fixed only from `glob@14.0.2`; therefore these package releases do **not** establish an in-range fix for the remaining glob finding. The current PR #39 lockfile intentionally does not silently refresh these packages; a separate candidate should regenerate the lockfile with npm and test the newer stable Forge SDK set before adoption.
+
+Registry metadata was read directly from:
+- [@forge/api 8.5.1](https://registry.npmjs.org/@forge/api/8.5.1)
+- [@forge/bridge 7.4.0](https://registry.npmjs.org/@forge/bridge/7.4.0)
+- [@forge/react 12.6.0](https://registry.npmjs.org/@forge/react/12.6.0)
+- [@forge/manifest 13.9.1](https://registry.npmjs.org/@forge/manifest/13.9.1)
+
+**Decision:** PR #39 is a validated ProseMirror-only reduction, not a complete dependency remediation. Keep PR #39 draft/unmerged and issue #6 open. Do not apply the unsupported `glob@14` override or major Forge downgrades. Next dependency experiment: refresh the latest in-range stable Forge SDK versions in a separate candidate, regenerate the lockfile with npm, and inspect the resulting full audit and package tree. The `glob` range conflict remains an explicit upstream blocker unless Atlassian publishes a compatible manifest dependency range or gives written mitigation guidance.
+
