@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "ci/**"]
   pull_request:
 
 permissions:
@@ -29,6 +29,8 @@ jobs:
             exit 1
           fi
           npm ci
+      - name: Validate Forge manifest contract (offline; not forge lint)
+        run: npm run validate:manifest
       - name: Report dependency audit findings without applying automatic upgrades
         shell: bash
         run: |
