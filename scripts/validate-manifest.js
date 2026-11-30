@@ -128,8 +128,12 @@ function validateManifest(text, options = {}) {
         moduleKeys.add(entry.key);
       }
 
-      if (entry.resource !== undefined && (typeof entry.resource !== 'string' || !resources.has(entry.resource))) {
-        errors.push('Module ' + (entry.key || moduleType) + ' references an undefined resource: ' + String(entry.resource));
+      if (entry.resource !== undefined) {
+        const resourceReference = typeof entry.resource === 'string' ? entry.resource.split('/') : [];
+        const resourceKey = resourceReference[0];
+        if (!resourceKey || !resources.has(resourceKey)) {
+          errors.push('Module ' + (entry.key || moduleType) + ' references an undefined resource: ' + String(entry.resource));
+        }
       }
       if (isRecord(entry.resolver) && typeof entry.resolver.function === 'string') {
         referencedFunctions.push({ module: entry.key || moduleType, key: entry.resolver.function });
