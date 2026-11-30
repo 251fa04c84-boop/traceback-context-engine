@@ -28,7 +28,7 @@ function validateManifest(text, options = {}) {
   for (const document of documents) {
     for (const error of document.errors || []) {
       const position = error.linePos && error.linePos[0];
-      const prefix = /unique/i.test(error.message) ? 'Duplicate YAML mapping key' : 'YAML error';
+      const prefix = /unique/i.test(error.message) ? 'Duplicate key in YAML mapping' : 'YAML error';
       errors.push(prefix + (position ? ' at line ' + position.line + ', column ' + position.col : '') + ': ' + error.message);
     }
     for (const warning of document.warnings || []) warnings.push(warning.message);
