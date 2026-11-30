@@ -34,7 +34,7 @@ const CATEGORY_CONFIG = {
 };
 
 const TEAMWORK_GRAPH_QUERY = `
-query TraceBackIssueEvidence(
+query traceback_issueEvidence(
   $id: ID!,
   $goalsAfter: String,
   $deploymentsAfter: String,
