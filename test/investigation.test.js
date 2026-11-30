@@ -160,3 +160,30 @@ test('does not assign production-level priority to a failed non-production deplo
   assert.match(leads[0].rationale, /FAILED/);
   assert.match(leads[0].rationale, /does not establish/i);
 });
+
+test('uses the latest deployment update timestamp when ranking recent production timeline leads', () => {
+  const leads = buildInvestigationLeads({
+    issue: { created: '2026-11-16T10:00:00Z' },
+    teamworkGraph: {
+      status: 'available',
+      deployments: [{
+        id: 'deployment-updated',
+        title: 'Production release metadata update',
+        state: 'SUCCESSFUL',
+        environment: 'Production',
+        environmentType: 'PRODUCTION',
+        provider: 'GitHub',
+        url: 'https://github.com/acme/service/deployments/updated',
+        createdAt: '2026-11-10T08:00:00Z',
+        updatedAt: '2026-11-16T09:30:00Z'
+      }],
+      pullRequests: [],
+      goals: []
+    }
+  });
+
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0].title, 'Review recent production deployment');
+  assert.match(leads[0].rationale, /within 24 hours/i);
+  assert.match(leads[0].rationale, /does not establish causation/i);
+});
