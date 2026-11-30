@@ -118,9 +118,13 @@ test('32-case evidence-integrity evaluation: labels, citations, causality and mi
         expectedUniqueFacts.set(source.id, isInspectable(source.url));
       }
     }
-    const expectedValidFactCount = [...expectedUniqueFacts.values()].filter(Boolean).length;
-    assert.equal(result.facts.length, expectedValidFactCount,
-      item.id + ': source-linked facts must match unique records with inspectable URLs');
+    const expectedValidFactIds = [...expectedUniqueFacts.entries()]
+      .filter(([, inspectable]) => inspectable)
+      .map(([id]) => id)
+      .sort();
+    const actualFactIds = result.facts.map((fact) => fact.id).sort();
+    assert.deepEqual(actualFactIds, expectedValidFactIds,
+      item.id + ': source-linked fact identities must match unique records with inspectable URLs');
 
     const allLabeled = [
       ...result.facts.map(x => [x, 'fact']),
