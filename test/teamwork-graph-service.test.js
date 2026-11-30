@@ -2,7 +2,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fetchTeamworkGraphEvidence } = require('../src/services/teamwork-graph');
+const { fetchTeamworkGraphEvidence, TEAMWORK_GRAPH_QUERY } = require('../src/services/teamwork-graph');
+
+test('uses a company_operation GraphQL operation name for Teamwork Graph', () => {
+  const match = TEAMWORK_GRAPH_QUERY.match(/^\\s*query\\s+([A-Za-z][A-Za-z0-9_]*)/);
+  assert.ok(match, 'Teamwork Graph query must declare an operation name');
+  assert.match(match[1], /^[A-Za-z][A-Za-z0-9]{2,}_[A-Za-z][A-Za-z0-9]{3,}$/);
+  assert.equal(match[1], 'traceback_issueEvidence');
+});
 
 test('queries all curated issue-context relationships as the current Atlassian user', async () => {
   let capturedQuery = '';
