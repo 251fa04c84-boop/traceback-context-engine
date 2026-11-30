@@ -65,7 +65,9 @@ const isInspectable = (value) => {
   }
 };
 
-const asArray = (value) => Array.isArray(value) ? value : [];\n\ntest('32-case evidence-integrity evaluation: labels, citations, causality and missing-evidence recall', () => {
+const asArray = (value) => Array.isArray(value) ? value : [];
+
+test('32-case evidence-integrity evaluation: labels, citations, causality and missing-evidence recall', () => {
   assert.ok(cases.length >= 20);
   let classified = 0;
   let correctlyClassified = 0;
