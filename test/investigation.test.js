@@ -187,3 +187,28 @@ test('uses the latest deployment update timestamp when ranking recent production
   assert.match(leads[0].rationale, /within 24 hours/i);
   assert.match(leads[0].rationale, /does not establish causation/i);
 });
+
+test('falls back to a valid deployment creation timestamp when its update timestamp is invalid', () => {
+  const leads = buildInvestigationLeads({
+    issue: { created: '2026-11-16T10:00:00Z' },
+    teamworkGraph: {
+      status: 'available',
+      deployments: [{
+        id: 'deployment-invalid-update',
+        title: 'Production release with malformed update time',
+        state: 'SUCCESSFUL',
+        environment: 'Production',
+        environmentType: 'PRODUCTION',
+        createdAt: '2026-11-16T09:30:00Z',
+        updatedAt: 'not-a-valid-timestamp'
+      }],
+      pullRequests: [],
+      goals: []
+    }
+  });
+
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0].title, 'Review recent production deployment');
+  assert.match(leads[0].rationale, /within 24 hours/i);
+  assert.match(leads[0].rationale, /does not establish causation/i);
+});
