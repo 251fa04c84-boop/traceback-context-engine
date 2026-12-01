@@ -1,3 +1,50 @@
+# Latest verified status — 1 December 2026
+
+## Current release gate
+
+**Status: NOT READY TO SUBMIT.** The source candidate has strong automated test coverage, but the release still lacks current live acceptance, a judge installation URL, and a public demo video. No Devpost submission has been made.
+
+### Exact-head engineering evidence
+
+- **Security candidate PR #59:** head `ac8c0a308e165a9675cea8a9a8526fd8ce57bfdf`, draft/open/unmerged. Exact-head CI [#46678435170](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46678435170) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, and frontend compilation.
+- PR #59 adds bounded display normalization for selected invisible Unicode/bidirectional controls in Jira and Teamwork Graph evidence, adversarial tests, and source-pattern guards against arbitrary network clients. This is defense-in-depth only, not a complete prompt-injection or Unicode-security solution.
+- **Dependency audit remains open:** exact PR #59 CI reports **9 high, 2 moderate, 0 critical**. The report is warning-only. No `npm audit fix --force` or unsupported cross-major override has been applied.
+- **External repository review PR #58:** head `0d8f29de4bc4003129a184146c762c172ef2eaf1`, draft/open/unmerged. Exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) passed. The review covers the eleven supplied reference repositories; no third-party source code or dependencies were copied.
+- **Staging workflow PR #57:** head `34d163809aa9a52a9e26764130cba90407517fb9`, draft/open/unmerged. It allows the exact CI-validated PR #59 candidate as a manual staging choice, pins its commit, rejects the connected production tenant, requires two explicit test-site confirmations, and never auto-confirms Forge scopes. The workflow change has not been used to deploy.
+- No PR has been merged. PR #9 and PR #12 were not touched.
+
+### Deployment and live acceptance
+
+- A historical guarded install of app version **2.0.0** to `brand7.atlassian.net` is recorded in workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973). This is not evidence that the current PR #59 head is deployed.
+- The recorded staging site inventory had one Jira project and board but **zero issues**. No genuine linked goal, deployment, or pull-request fixture was available in that recorded inventory.
+- Administrator consent for the four Teamwork Graph read scopes is not verified. Installation without `--confirm-scopes` must not be represented as scope approval.
+- Current PR #59 head has not been deployed or browser-accepted. Rovo agent discovery, live action invocation, MCP visibility, and permission isolation with two real users remain unverified.
+- The connected production tenant `251fa04c84.atlassian.net` is forbidden as a staging target. Use only a separate developer/test site.
+
+### Submission package
+
+- Category recommendation: **Apps for Software Teams**.
+- Prepared project description and demo storyboard exist in `docs/CODEGEIST_SUBMISSION_DRAFT.md` and `docs/DEMO_SCRIPT.md`.
+- Public YouTube demo: **NOT RECORDED / NOT VERIFIED**.
+- Judge installation URL: **NOT READY** until the selected release candidate is deployed and installable.
+- Devpost project registration/submission: **NOT VERIFIED**; no submission receipt.
+- Bonus prize: do not select Best Agents, Teamwork Graph, or MCP until that integration is demonstrated end-to-end in the accepted candidate.
+- Official deadline previously verified: 22 December 2026, 12:00 noon Pacific Time (23 December 2026, 1:30 a.m. IST). Recheck the official event page before final submission.
+
+### Remaining release gates
+
+1. Resolve or formally document the high-severity dependency findings with a supported, compatibility-tested dependency tree.
+2. Deploy the exact PR #59 candidate to an explicitly confirmed separate developer site using the guarded manual workflow.
+3. Obtain administrator review and approval for required Teamwork Graph scopes.
+4. Create/use a clearly labelled test issue with genuine linked evidence; verify the panel and source links in Jira.
+5. Verify the Rovo agent and action with at least two users having different permissions; confirm no cross-user evidence leakage.
+6. Verify Rovo MCP discovery/tool invocation if claiming MCP integration.
+7. Record the actual accepted build, publish a public video under five minutes, and verify the judge installation link.
+8. Complete the Devpost form and submit only after the entrant personally reviews eligibility declarations and event terms.
+
+**Safety:** No production deployment, install, scope consent, data mutation, PR merge, competition registration, or submission was performed.
+
+---
 # Latest verified status — 20 November 2026, 08:45 IST
 
 ## Staging Rovo candidate deployment/install — PASS; live acceptance — PENDING
