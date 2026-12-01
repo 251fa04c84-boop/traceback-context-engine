@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/forge-test-site-deploy.yml
+  pull_request:
+    paths:
+      - .github/workflows/forge-test-site-deploy.yml
   workflow_dispatch:
     inputs:
       source_branch:
@@ -49,11 +52,11 @@ concurrency:
 
 jobs:
   validate-workflow-on-push:
-    if: github.event_name == 'push'
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Confirm GitHub accepted the workflow definition
-        run: echo "Forge test-site deployment workflow syntax was accepted by GitHub."
+        run: echo "Forge test-site deployment workflow syntax was accepted by GitHub; no deployment runs on push or pull_request."
 
   deploy-to-test-site:
     if: github.event_name == 'workflow_dispatch'
