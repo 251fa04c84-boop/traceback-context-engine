@@ -136,8 +136,42 @@ jobs:
             echo "::error title=Explicit test-site confirmation required::Confirm both test-site and non-production-site checkboxes before continuing."
             exit 1
           fi
-          if ! grep -Eq '^  id:' manifest.yml; then
-            echo "::error title=Forge app is not registered::The selected branch must contain the existing app.id. This workflow never registers or re-registers an app."
+          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run core test suite
+        run: npm test
+
+      - name: Run syntax checks
+        run: npm run lint:syntax
+
+      - name: Compile the frontend bundle
+        run: npm run lint:frontend
+
+      - name: Disable interactive Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+
+      - name: Validate Forge manifest and source
+        run: npx --yes @forge/cli@15.1.0 lint
+
+      - name: Deploy selected branch to isolated Forge staging environment
+        run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
+
+      - name: Install to the separate developer site without automatic scope consent
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$INSTALL_MODE" == "upgrade" ]]; then
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
+          else
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
+          fi
+          echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
+          echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
+ manifest.yml; then
+            echo "::error title=Unexpected Forge app ID::The selected branch must contain the existing TraceBack app ID. This workflow never registers or re-registers an app."
             exit 1
           fi
 
