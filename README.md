@@ -104,4 +104,4 @@ The `jira:issueContext` module does not work in Jira's old issue view. Teamwork 
 
 ## Codegeist submission status
 
-This branch is still under development and PR #1 remains a draft. Do not submit until app registration, Forge lint, deployment, installation, the live judge journey, and the public demo video have all been verified.
+The current security-reviewed candidate is tracked in [PR #59](https://github.com/251fa04c84-boop/traceback-context-engine/pull/59), which remains draft/unmerged. Exact-head CI is necessary but not sufficient: do not submit until the selected release candidate has passed Forge CLI validation, separate test-site deployment and installation, browser acceptance, administrator-approved Teamwork Graph scopes, real linked-evidence checks, Rovo/MCP acceptance where claimed, two-user permission testing, and a public under-five-minute demo. See [the current submission checklist](docs/SUBMISSION_CHECKLIST.md).
