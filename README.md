@@ -79,9 +79,11 @@ The inspected npm audit reported unresolved high and moderate dependency finding
 
 ## Jira installation and acceptance
 
-Target development site: `251fa04c84.atlassian.net`.
+**Safety boundary:** `251fa04c84.atlassian.net` is the connected production tenant. Do not use it as a staging or development target, and do not grant new Teamwork Graph scopes there for this project. Use only a separately provisioned Atlassian developer/test site whose domain has been independently verified.
 
-After registration, Forge lint, deployment, and installation:
+Use the guarded GitHub Actions test-site workflow and its explicit production-tenant rejection. Deploy only the validated Rovo candidate to Forge `staging`; do not register or re-register the app, auto-confirm scopes, or infer live acceptance from a successful deployment. The staging workflow does not create the developer site or approve organization scopes.
+
+After an authorized test-site installation, Forge lint, and explicit scope approval:
 
 1. Open a Jira issue in the **new issue view**.
 2. Open the **Investigate** issue-context panel.
