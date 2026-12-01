@@ -92,10 +92,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="664e58a9a62f271254ea7739f734ac3457d39a03"
+          expected="5f7fbead18cb8d086fe4fa5d2f9f0a9ef0d36a78"
           actual="$(git rev-parse HEAD)"
           if [[ "$actual" != "$expected" ]]; then
-            echo "::error title=Candidate revision changed::The security-reviewed Rovo candidate no longer matches the exact commit validated by PR #59 (CI run #46680561295). Re-run CI and update this pin before staging."
+            echo "::error title=Candidate revision changed::The security-reviewed Rovo candidate no longer matches the exact commit validated by PR #59 (CI run #46681303589). Re-run CI and update this pin before staging."
             exit 1
           fi
           echo "Exact CI-validated security-reviewed Rovo candidate commit confirmed: $actual"
