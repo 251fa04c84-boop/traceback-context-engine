@@ -340,3 +340,49 @@ test('classifies a thrown organization permission error without leaking upstream
   assert.match(result.warning, /Graph evidence unavailable: permission denied/i);
   assert.doesNotMatch(result.warning, /private internal detail|not permitted/i);
 });
+
+
+test('preserves readable linked evidence while classifying a field-level permission denial', async () => {
+  const privateDetail = 'restricted graph field for another team';
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalDeployments: {
+                edges: [{
+                  node: {
+                    id: 'deployment-readable',
+                    displayName: 'Visible deployment',
+                    state: 'FAILED'
+                  }
+                }],
+                pageInfo: { hasNextPage: false, endCursor: null }
+              },
+              jiraWorkItemLinkedExternalPullRequests: null
+            },
+            errors: [{
+              message: privateDetail,
+              path: ['jiraWorkItemLinkedExternalPullRequests'],
+              extensions: { code: 'PERMISSION_DENIED' }
+            }]
+          };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(result.status, 'partial');
+  assert.equal(result.reason, 'permission-denied');
+  assert.equal(result.deployments.length, 1);
+  assert.equal(result.deployments[0].id, 'deployment-readable');
+  assert.deepEqual(result.pullRequests, []);
+  assert.match(result.warning, /permission denied/i);
+  assert.doesNotMatch(result.warning, /restricted graph field|another team|PERMISSION_DENIED/i);
+});
