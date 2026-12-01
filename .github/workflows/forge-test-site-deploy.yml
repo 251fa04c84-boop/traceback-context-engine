@@ -87,15 +87,17 @@ jobs:
           fi
           echo "Exact CI-validated Rovo candidate commit confirmed: $actual"
 
-      - name: Pin the security-reviewed Rovo candidate to its tested commit
+      - name: Check out the exact CI-validated security-reviewed Rovo commit
         if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01'
         shell: bash
         run: |
           set -euo pipefail
-          expected="534fceefc4e963338e6e7296a4e4743b702cd92a"
+          expected="4b85311706f8a83fc5e05d1be5998b9ab8aea525"
+          git fetch --no-tags --depth=1 origin "$expected"
+          git checkout --detach "$expected"
           actual="$(git rev-parse HEAD)"
           if [[ "$actual" != "$expected" ]]; then
-            echo "::error title=Candidate revision changed::The security-reviewed Rovo candidate no longer matches the exact commit validated by PR #59 (CI run #46681907162). Re-run CI and update this pin before staging."
+            echo "::error title=Candidate revision mismatch::The staging source is not the exact CI-validated PR #59 commit."
             exit 1
           fi
           echo "Exact CI-validated security-reviewed Rovo candidate commit confirmed: $actual"
