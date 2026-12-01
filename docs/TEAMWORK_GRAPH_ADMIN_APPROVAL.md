@@ -1,3 +1,24 @@
+# Current Teamwork Graph approval status — 1 December 2026
+
+**Approval/runtime status: NOT VERIFIED.** The Forge manifest requests four read-only Teamwork Graph scopes, but installation history does not prove administrator consent or runtime access.
+
+- Historical Forge app version 2.0.0 was installed on `brand7.atlassian.net` in the staging environment on 18 November. The CLI listed the four scopes but did not use `--confirm-scopes`; consent was therefore not established by that workflow.
+- The recorded `brand7.atlassian.net` inventory had one Jira project/board and zero issues, with no genuine linked goal, deployment, or pull-request fixtures. The current PR #59 security candidate has not been deployed there.
+- The connected `251fa04c84.atlassian.net` site is production. Do not approve or test the new scopes there.
+- The guarded test-site workflow is PR #57, draft/unmerged. It blocks the production tenant, requires two explicit test-site confirmations, and never auto-consents scopes. It must be reviewed/merged before use.
+- The historical `brand7.atlassian.net` site may be reused only after the owner verifies it remains a separate developer/test site and can provide genuine non-production fixtures; otherwise create a separate developer site.
+- The current security-reviewed source/dependency snapshot passed 4,166 tests and has 0 high / 2 moderate dependency findings. CI is not proof of Graph runtime access.
+
+## Requested read-only scopes
+
+- `read:graph:issue:jira`
+- `read:graph:goal:atlassian`
+- `read:graph:deployment:external`
+- `read:graph:pull-request:external`
+
+An Atlassian organization administrator must review and explicitly approve only the scopes required on the separate test organization. Do not add `--confirm-scopes` or bypass the administrator approval flow.
+
+---
 > **Current staging snapshot — 20 November 2026.** The connected Atlassian resource is `brand7.atlassian.net` (cloud ID `f3a80fda-b810-47e6-806b-ba68cca6507a`). Read-only inventory confirms exactly one Jira Software project, **My Kanban Space (KAN)**, project key `KAN`, ID `10000`, one board (**KAN board**, ID `1`) and **zero issues**. A JQL search for project KAN returns no issues. The JiraSpace Teamwork Graph lookup through the ChatGPT Atlassian connector returned zero relationships; this is not a Forge app runtime test.
 
 > **Forge staging install:** workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) deployed Forge app version **2.0.0** from source branch `codegeist/rovo-integrated` and installed it on `brand7.atlassian.net` in the Forge staging environment. The CLI listed the four read-only Graph scopes but did not use `--confirm-scopes`; administrator consent and effective runtime access remain unverified.
