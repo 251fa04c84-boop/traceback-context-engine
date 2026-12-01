@@ -6,7 +6,7 @@ Use the guarded test-site workflow only:
 
 - Workflow source and instructions: [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](DEPLOY_TO_TEST_SITE_ANDROID.md)
 - Manual workflow: [Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml)
-- Current candidate: `security/untrusted-evidence-text-2026-12-01`, exact tested commit `ac8c0a308e165a9675cea8a9a8526fd8ce57bfdf` (see [PR #59](https://github.com/251fa04c84-boop/traceback-context-engine/pull/59)).
+- Current candidate: `security/untrusted-evidence-text-2026-12-01`; the staging workflow verifies the CI-tested source/test/dependency snapshot `6b58ecd8ef1dc57fe5d1c9ab7ad227b8dc586185` and rejects later app-source, test, dependency-manifest, or Forge-manifest changes (see [PR #59](https://github.com/251fa04c84-boop/traceback-context-engine/pull/59) and [PR #57](https://github.com/251fa04c84-boop/traceback-context-engine/pull/57)).
 
 ## Safety requirements
 
