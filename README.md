@@ -75,7 +75,7 @@ Use [docs/DEPLOY_FROM_GITHUB_ANDROID.md](docs/DEPLOY_FROM_GITHUB_ANDROID.md) to 
 
 ## Dependency security
 
-The inspected npm audit reported unresolved high and moderate dependency findings. See [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md) for the dated report and [docs/UPSTREAM_DEPENDENCY_ESCALATION.md](docs/UPSTREAM_DEPENDENCY_ESCALATION.md) for the prepared Atlassian escalation packet. The lockfile is committed and `npm ci` is verified; upstream high and moderate advisories remain unresolved. Do not apply `npm audit fix --force` without compatibility testing.
+The latest validated candidate CI reports **0 high and 2 moderate** npm audit findings. The prior nine high findings were removed by a same-major `prosemirror-view@1.42.9` override, with the full dependency tree asserted in CI. The remaining `glob` and `minimatch` advisories are constrained by the current Forge manifest dependency range; see [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md) for exact versions, advisories, and the isolated cross-major experiment decision. The lockfile is committed and `npm ci` is verified. Do not claim the tree is vulnerability-free or apply `npm audit fix --force` without compatibility testing.
 
 ## Jira installation and acceptance
 
