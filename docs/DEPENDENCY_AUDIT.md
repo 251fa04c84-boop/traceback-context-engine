@@ -1,30 +1,47 @@
 ## Current audit and registry recheck — 1 December 2026
 
-**Current candidate audit:** PR #59 exact head `4ce63945d4c3dffd7adc3504385156e201776199` passed [CI #46682619262](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46682619262): 4,166 tests passed, 0 failed, 0 skipped; syntax and frontend checks passed. Its committed lockfile audit reports **9 high, 2 moderate, 0 critical**. This is not an audit-clean dependency tree.
+**Validated security candidate:** PR #59 head `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4` passed [PR CI #46683851108](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46683851108): **4,166 tests passed, 0 failed, 0 skipped**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
 
-### Current locked versions vs newly published stable Forge packages
+**Current npm audit:** **0 critical, 0 high, 2 moderate**. The same-major ProseMirror override below removes the prior nine high findings. The remaining two package entries are `glob` and `minimatch`; the lockfile is not audit-clean.
 
-| Package | Locked version in candidate | Latest stable found in registry | Action taken |
-| --- | --- | --- | --- |
-| `@forge/api` | 8.5.0 | 8.5.1 | Not updated; lockfile refresh required |
-| `@forge/bridge` | 7.3.0 | 7.4.0 | Not updated; lockfile refresh required |
-| `@forge/react` | 12.5.0 | 12.6.0 | Not updated; lockfile refresh required |
-| `@forge/manifest` | 13.9.0 | 13.9.0 | No newer stable version identified |
-| `prosemirror-view` | 1.41.5 | 1.44.0 | Advisory fix begins at 1.42.3; upstream Atlaskit pin must be reviewed |
-| `glob` | 13.0.7 | 14.x line contains the known fix from 14.0.2 | Keep current; Forge manifest declares `glob@^13.0.0` |
+### ProseMirror high-severity remediation
 
-Registry checks: [@forge/api](https://www.npmjs.com/package/%40forge/api), [@forge/bridge](https://www.npmjs.com/package/%40forge/bridge), [@forge/react](https://www.npmjs.com/package/%40forge/react), [@forge/manifest](https://www.npmjs.com/package/%40forge/manifest), [prosemirror-view](https://www.npmjs.com/package/prosemirror-view). The latest direct Forge releases found fit the current package.json semver ranges, but **no lockfile refresh has been performed**. Do not claim that these newer releases remediate the findings until an updated lockfile is installed, audited, and validated.
+- Candidate override: `prosemirror-view@1.42.9`, a same-major update above the advisory's patched minimum `1.42.3`.
+- Lockfile resolves all `prosemirror-view` paths to `1.42.9`; the nested `prosemirror-model@1.25.13` entry is recorded in the committed lockfile.
+- CI explicitly runs `npm ls prosemirror-view --all` and passed on the exact candidate.
+- Advisory: [GHSA-c8x8-7fp4-3x9w](https://github.com/advisories/GHSA-c8x8-7fp4-3x9w). It describes XSS in ProseMirror paste handling. This establishes a vulnerable prior dependency version, not an app-specific exploitable paste path in TraceBack.
+- The override is taken from independently tested PR #39, then revalidated on the current Rovo/security candidate. PR #39's earlier exact CI passed its own tests; PR #59 CI above validates the combined candidate.
 
-### Findings that still need an upstream-compatible resolution
+### Remaining moderate findings
 
-- `prosemirror-view@1.41.5` is below the patched version 1.42.3 for [GHSA-c8x8-7fp4-3x9w](https://github.com/advisories/GHSA-c8x8-7fp4-3x9w). The advisory describes XSS in ProseMirror paste handling. This establishes a vulnerable dependency version, not that TraceBack exposes an exploitable rich-text paste path. Atlaskit packages in the current tree have previously pinned 1.41.5; any override must be tested against their exact dependency contract and Forge validation.
-- `glob@13.0.7` remains within `@forge/manifest@13.9.0`'s declared `^13.0.0` range, but the known glob advisory fix begins at 14.0.2. A glob 14 override crosses the upstream declared major range and remains unapproved.
-- The exact audit count remains 9 high / 2 moderate / 0 critical. Do not use `npm audit fix --force`, do not downgrade Forge direct packages to satisfy npm's broad suggested fixes, and do not merge the isolated zero-finding cross-major experiment as if it were an upstream-supported tree.
+| Package | Locked version | Advisory | Affected range | Fixed version |
+| --- | --- | --- | --- | --- |
+| `glob` | 13.0.7 | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c) | `>=13.0.5 <=14.0.5` | 14.0.6 |
+| `minimatch` | 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) | `>=7.0.0 <11.0.1` | 11.0.1 |
 
-### Next safe action
+The glob advisory was published on 1 December 2026. It concerns `ignore` patterns not receiving the `braceExpandMax` limit and is fixed in `glob@14.0.6`; see the [GitHub advisory](https://github.com/advisories/GHSA-qxr8-q827-836c) and [OSV record](https://osv.dev/vulnerability/GHSA-qxr8-q827-836c). The current `@forge/manifest@13.9.1` dependency metadata still declares `glob@^13.0.0`, so the patched glob 14 release is outside the upstream declared range. The earlier glob14.0.2 experiment is now also below the new patched version.
 
-Create an isolated dependency refresh based on the current Rovo candidate, update only the direct Forge packages to the stable releases above, regenerate the lockfile with npm, inspect the full dependency tree, and run strict npm audit plus all tests and Forge lint. Keep the ProseMirror and glob override questions separately documented until upstream-compatible resolution is established. No package or lockfile changes were made in this recheck.
+`glob@13.0.7` depends on the affected minimatch 10.x line; the minimatch advisory is fixed from 11.0.1. Resolving both moderate findings through the newer glob release therefore requires a cross-major override against the current Forge manifest dependency contract. That override remains unapproved and is **not** applied to this candidate.
 
+### Current stable Forge package versions found in the registry
+
+| Package | Current candidate lock | Latest stable found |
+| --- | --- | --- |
+| `@forge/api` | 8.5.0 | 8.5.1 |
+| `@forge/bridge` | 7.3.0 | 7.4.0 |
+| `@forge/react` | 12.5.0 | 12.6.0 |
+| `@forge/manifest` | 13.9.0 | 13.9.1 |
+| `prosemirror-view` | 1.42.9 | 1.44.0 |
+
+Registry sources: [Forge npm organization](https://www.npmjs.com/org/forge), [@forge/react](https://www.npmjs.com/package/%40forge/react), [prosemirror-view](https://www.npmjs.com/package/prosemirror-view). Newer stable direct Forge versions fit the current package.json ranges, but the current lockfile has not yet been refreshed to them. Updating those SDK packages may improve the transitive tree but is not assumed to resolve the two moderate findings until npm audit confirms it.
+
+### Release decision
+
+- ProseMirror: prior 9 high findings remediated in this candidate; exact dependency-tree assertion and CI passed.
+- Current audit: **0 critical, 0 high, 2 moderate**; do not call the tree vulnerability-free.
+- Keep the glob 14 / minimatch 11 cross-major override out of the release candidate until Atlassian provides a compatible `@forge/manifest` range or an independently reviewed compatibility case is accepted.
+- Next safe experiment: refresh the direct Forge packages to the current stable versions in a separate dependency branch, regenerate the lockfile, and rerun the complete audit/test/Forge validation suite.
+- No forced upgrade, production deploy, scope consent, or site installation was performed.
 ---
 
 ## Current upstream package recheck — 18 November 2026, 14:08 IST
