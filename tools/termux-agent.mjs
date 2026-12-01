@@ -114,7 +114,7 @@ async function sleep(ms) { await new Promise(resolveSleep => setTimeout(resolveS
 async function main() {
   if (!existsSync(join(ROOT, ".git"))) throw new Error(`Not a Git checkout: ${ROOT}`);
   const origin = must("git", ["remote", "get-url", "origin"]);
-  if (!/(?:github\\.com[/:])251fa04c84-boop\\/traceback-context-engine(?:\\.git)?$/.test(origin.trim())) {
+  if (!/(?:github\.com[/:])251fa04c84-boop\/traceback-context-engine(?:\.git)?$/.test(origin.trim())) {
     throw new Error("The checkout origin is not the configured TraceBack repository.");
   }
   const login = ghMust(["api", "user", "--jq", ".login"]).trim();
