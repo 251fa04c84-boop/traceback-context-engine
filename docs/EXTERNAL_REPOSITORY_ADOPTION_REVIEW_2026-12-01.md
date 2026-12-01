@@ -158,8 +158,116 @@ These are code observations only. They do not prove current Forge CLI lint, curr
 | `msraju/incident-response-rovo-agent-toolbox` | No root LICENSE found in inspected path | No source reuse until clarified |
 | `ibuchanan/explore-jira-agent-assignment` | Apache-2.0 LICENSE inspected | Architecture reference; no copied source |
 | `vanichitkara/precedent` | MIT stated in README | Independent test-pattern reference; no copied source |
+| `kapilshipturtle/context-pack` | MIT LICENSE inspected | Architecture reference; no copied source |
+| `shivangiS04/precedent` | MIT LICENSE inspected | Permission-test reference; no copied source |
+| `bluetomlee/codegeist-mcp-sentinel` | MIT LICENSE inspected | Threat-model/test-pattern reference; no copied source |
+| `atlassian-labs/jiragotchi` | Apache-2.0 LICENSE inspected | Forge storage teaching example; no copied source |
+| `andrei-pisklenov/forge-starter` | MIT declared in README and package metadata | Build-tooling reference; no copied source |
 
 A missing root license file is not a legal conclusion about the repository; it is a reason not to copy or redistribute its source until permissions are clarified.
+
+## Additional repositories supplied on 1 December 2026
+
+These five repositories were inspected after the initial review. The existing Forge Skills repository was also rechecked as the continuing review methodology; it was not counted as a new repository.
+
+### 7. Context Pack
+Repository: https://github.com/kapilshipturtle/context-pack  
+License: MIT (LICENSE inspected).
+
+Inspected: README, architecture description, action surface, and license.
+
+Useful findings:
+- One context pack combines Jira work, blockers, Confluence specs, comments/decisions, people, linked PRs/deployments/designs, and goals.
+- Jira reads use the current user; Teamwork Graph calls are described as fail-soft.
+- The Definition of Ready is explainable (six explicit checks) rather than a black-box score.
+- The same project-level rules are shared by the issue panel, board, Rovo agent, and MCP tools.
+- The action set includes read operations and an explicit post-progress create action.
+
+TraceBack decision:
+- This is adjacent to TraceBack's evidence aggregation but solves a different workflow: readiness/handoff before development, not incident investigation.
+- Borrow the product lesson that each surfaced evidence category should expose its source and missing/unavailable status; TraceBack already has explicit evidence states, so verify consistency rather than reimplementing Context Pack.
+- Do not add readiness scoring, backlog boards, project-level DoR settings, or progress-comment writes to the current release.
+- Preserve TraceBack's read-only investigation contract.
+
+### 8. Precedent (shivangiS04)
+Repository: https://github.com/shivangiS04/precedent  
+License: MIT (LICENSE inspected).
+
+Inspected: README, test/access.test.ts, and the permission model described by the repository.
+
+Useful findings:
+- It requires a caller account ID and checks visibility of every cited Jira/Confluence source before returning a stored decision.
+- The test file explicitly covers missing account IDs, mixed-source records, denied sources, permission API errors, missing Jira numeric IDs, and batching/caching.
+- It distinguishes app-context storage/trigger work from viewer-context authorization checks.
+
+TraceBack decision:
+- Convert these cases into independent TraceBack adversarial test scenarios where the same source types exist; do not copy the implementation.
+- Test evidence from mixed Jira/Graph sources as a whole, including behavior when one source is denied or permission lookup is unavailable.
+- These are mocked permission-client tests in the inspected file; they are not proof of live two-user Forge authorization.
+- This is a second Precedent repository, distinct from vanichitkara/precedent reviewed earlier. Keep the product differentiation: incident investigation, not a decision ledger.
+
+### 9. MCP Sentinel
+Repository: https://github.com/bluetomlee/codegeist-mcp-sentinel  
+License: MIT (LICENSE inspected).
+
+Inspected: README, package.json, tests/egress.test.ts, and src/scanner/rules.ts.
+
+Useful findings:
+- A pure TypeScript scanner separates parsing/detection from Forge-specific services and storage.
+- The scanner inspects nested model-visible tool metadata, Unicode confusables/invisible characters, instruction overrides, concealment, exfiltration indicators, encoded payloads, tool-name collisions, and definition changes.
+- Its input parser is described as size- and tool-count-bounded.
+- The egress test checks for direct fetch/HTTP clients and asserts that the manifest has no external fetch permissions; the README says users paste tool-list data and the app does not connect to MCP servers.
+- The repo has an adversarial fixture-driven demo narrative.
+
+TraceBack decision:
+- This is a security-domain reference, not a feature to merge into the incident investigator. TraceBack does not ingest third-party MCP tool definitions.
+- Adopt the testing principle: pure deterministic core, bounded untrusted input, synthetic adversarial fixtures, explicit egress guard, and visible evidence sanitization.
+- Review TraceBack's own untrusted Jira/Graph text handling for Unicode controls, prompt-injection-like text, HTML/ADF hiding, and output rendering risks. Do not claim those checks exist until source and tests confirm them.
+- The egress test is source-pattern based; it is a useful guard, not proof against every indirect or dynamically loaded network path.
+- Do not import scanner code or its odin-harness-derived fixtures without a separate provenance and scope review.
+
+### 10. Jiragotchi
+Repository: https://github.com/atlassian-labs/jiragotchi  
+License: Apache-2.0 (LICENSE inspected).
+
+Inspected: README and documented demo stages.
+
+Useful findings:
+- A teaching sample contrasts Forge KVS, Custom Entities and Forge SQL for progressively richer persistence and querying.
+- The README explicitly says there are currently no tests.
+- Its purpose is a live-coding storage demonstration, not a production reference architecture.
+
+TraceBack decision:
+- Use it only as a concise reference when deciding among Forge persistence primitives.
+- Do not add a pet/leaderboard feature or change TraceBack storage solely to mirror the demo.
+- Any future storage migration must be driven by measured query, indexing, consistency, or scale requirements and accompanied by migration/rollback tests.
+
+### 11. ForgeStarter
+Repository: https://github.com/andrei-pisklenov/forge-starter  
+Default branch observed: master. License: MIT (repository metadata and README).
+
+Inspected: README and root package.json.
+
+Useful findings:
+- A multi-workspace template for Jira, Confluence and Bitbucket Forge apps, with Yarn 4, Vite, React 18, TypeScript, Vitest, Playwright and shared UI packages.
+- Supports separate product builds and shared code.
+- Its own README presents it as a starter template, not a library to install into an existing app.
+
+TraceBack decision:
+- Do not migrate the existing candidate to its monorepo/Yarn/Vite structure during the release window. TraceBack already has a working npm-based Forge candidate and exact-head CI.
+- Selectively compare lint, test and frontend build practices only where they close a measured gap.
+- Treat its React 18/UI Kit guidance as template-specific; do not override current candidate dependencies without compatibility tests.
+
+## Updated adoption priorities
+
+| Priority | Action | Source inspiration | Decision |
+|---|---|---|---|
+| P0 | Preserve source-level viewer authorization and test mixed-source denial/fail-closed paths | Both Precedent repositories | Add/verify tests against TraceBack's actual evidence model |
+| P0 | Audit untrusted evidence rendering and prompt-injection/Unicode edge cases | MCP Sentinel | Inspect TraceBack source and add bounded adversarial tests only where relevant |
+| P1 | Ensure each evidence category exposes provenance and partial/unavailable state consistently | Context Pack | Audit current response schema; avoid duplicating existing status model |
+| P2 | Reassess Forge storage primitive only against a measured requirement | Jiragotchi | No migration now |
+| P2 | Compare build/test tooling selectively | ForgeStarter | No workspace or package-manager migration now |
+
 
 ## Safety and scope
 
