@@ -87,20 +87,23 @@ jobs:
           fi
           echo "Exact CI-validated Rovo candidate commit confirmed: $actual"
 
-      - name: Check out the exact CI-validated security-reviewed Rovo commit
+      - name: Verify the security-reviewed Rovo source and test snapshot
         if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01'
         shell: bash
         run: |
           set -euo pipefail
-          expected="4b85311706f8a83fc5e05d1be5998b9ab8aea525"
-          git fetch --no-tags --depth=1 origin "$expected"
-          git checkout --detach "$expected"
+          expected_source="0399984a8edda31be6558cbbfa25587e0e5451bd"
           actual="$(git rev-parse HEAD)"
-          if [[ "$actual" != "$expected" ]]; then
-            echo "::error title=Candidate revision mismatch::The staging source is not the exact CI-validated PR #59 commit."
+          if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
+            echo "::error title=Validated source commit missing::The candidate does not contain the exact CI-validated source/test commit from PR #59."
             exit 1
           fi
-          echo "Exact CI-validated security-reviewed Rovo candidate commit confirmed: $actual"
+          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml; then
+            echo "::error title=Application source changed::The candidate's source, tests, dependency manifests or Forge manifest changed after exact-head CI. Run CI and update this validation pin before staging."
+            exit 1
+          fi
+          echo "Source, tests, dependency manifests and Forge manifest match CI-validated commit $expected_source."
+          echo "Documentation-only commits after the validated source snapshot are allowed."
 
       - name: Set up Node.js 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
