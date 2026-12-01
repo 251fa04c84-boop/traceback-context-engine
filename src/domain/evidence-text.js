@@ -33,12 +33,20 @@ function sanitizeEvidenceText(value, maxLength = 4000) {
   if (typeof value !== 'string') return '';
   const limit = Number.isSafeInteger(maxLength) && maxLength > 0 ? maxLength : 4000;
   let visible = '';
+  let visibleCodePoints = 0;
+  let truncated = false;
 
   for (const character of value) {
+    if (visibleCodePoints >= limit) {
+      truncated = true;
+      break;
+    }
+
     const codePoint = character.codePointAt(0);
     const marker = INVISIBLE_FORMAT_MARKERS.get(codePoint);
+    let replacement;
     if (marker) {
-      visible += codePointMarker(codePoint, marker);
+      replacement = codePointMarker(codePoint, marker);
     } else if (
       (codePoint >= 0x0000 && codePoint <= 0x0008)
       || codePoint === 0x000b
@@ -46,14 +54,24 @@ function sanitizeEvidenceText(value, maxLength = 4000) {
       || (codePoint >= 0x000e && codePoint <= 0x001f)
       || codePoint === 0x007f
     ) {
-      visible += codePointMarker(codePoint, 'CONTROL');
+      replacement = codePointMarker(codePoint, 'CONTROL');
     } else {
-      visible += character;
+      replacement = character;
     }
+
+    const replacementLength = Array.from(replacement).length;
+    const remaining = limit - visibleCodePoints;
+    if (replacementLength > remaining) {
+      visible += Array.from(replacement).slice(0, remaining).join('');
+      truncated = true;
+      break;
+    }
+
+    visible += replacement;
+    visibleCodePoints += replacementLength;
   }
 
-  if (visible.length <= limit) return visible;
-  return visible.slice(0, limit) + '… [truncated]';
+  return truncated ? visible + '… [truncated]' : visible;
 }
 
 module.exports = { sanitizeEvidenceText };
