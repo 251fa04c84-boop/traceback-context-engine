@@ -6,7 +6,7 @@
 
 ### Exact-head engineering evidence
 
-- **Security candidate PR #59:** head `ac8c0a308e165a9675cea8a9a8526fd8ce57bfdf`, draft/open/unmerged. Exact-head CI [#46678435170](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46678435170) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, and frontend compilation.
+- **Security candidate PR #59:** head `e01e00b37d46436e8a2128e947f6207b3a32eeef`, draft/open/unmerged. Exact-head CI [#46680987466](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46680987466) completed successfully; application tests on the same source passed **4,166 tests, 0 failures, 0 skips** in [#46678435170](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46678435170), with syntax checks and frontend compilation.
 - PR #59 adds bounded display normalization for selected invisible Unicode/bidirectional controls in Jira and Teamwork Graph evidence, adversarial tests, and source-pattern guards against arbitrary network clients. This is defense-in-depth only, not a complete prompt-injection or Unicode-security solution.
 - **Dependency audit remains open:** exact PR #59 CI reports **9 high, 2 moderate, 0 critical**. The report is warning-only. No `npm audit fix --force` or unsupported cross-major override has been applied.
 - **External repository review PR #58:** head `0d8f29de4bc4003129a184146c762c172ef2eaf1`, draft/open/unmerged. Exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) passed. The review covers the eleven supplied reference repositories; no third-party source code or dependencies were copied.
