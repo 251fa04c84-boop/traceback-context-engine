@@ -73,6 +73,7 @@ jobs:
         with:
           ref: ${{ inputs.source_branch }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Pin the validated Rovo candidate to its tested commit
         if: inputs.source_branch == 'fix/termux-portable-lint-rovo-2026-12-01'
