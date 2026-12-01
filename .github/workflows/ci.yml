@@ -54,6 +54,8 @@ jobs:
             console.warn('::warning title=Dependency peer/version constraints::npm ls reports invalid peer/version constraints. Review the exact paths; this is not a clean dependency tree.');
           }
           NODE
+      - name: Validate patched ProseMirror dependency tree
+        run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
         shell: bash
         run: |
