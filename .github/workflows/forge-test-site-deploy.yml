@@ -93,17 +93,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_source="0399984a8edda31be6558cbbfa25587e0e5451bd"
+          expected_source="d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4"
           actual="$(git rev-parse HEAD)"
           if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
             echo "::error title=Validated source commit missing::The candidate does not contain the exact CI-validated source/test commit from PR #59."
             exit 1
           fi
-          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml; then
-            echo "::error title=Application source changed::The candidate's source, tests, dependency manifests or Forge manifest changed after exact-head CI. Run CI and update this validation pin before staging."
+          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
+            echo "::error title=Application source changed::The candidate's source, tests, dependency manifests, Forge manifest, or CI workflow changed after exact-head CI. Run CI and update this validation pin before staging."
             exit 1
           fi
-          echo "Source, tests, dependency manifests and Forge manifest match CI-validated commit $expected_source."
+          echo "Source, tests, dependency manifests, Forge manifest and CI workflow match validated commit $expected_source."
           echo "Documentation-only commits after the validated source snapshot are allowed."
 
       - name: Set up Node.js 24
@@ -136,41 +136,7 @@ jobs:
             echo "::error title=Explicit test-site confirmation required::Confirm both test-site and non-production-site checkboxes before continuing."
             exit 1
           fi
-          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157
-
-      - name: Install locked dependencies
-        run: npm ci
-
-      - name: Run core test suite
-        run: npm test
-
-      - name: Run syntax checks
-        run: npm run lint:syntax
-
-      - name: Compile the frontend bundle
-        run: npm run lint:frontend
-
-      - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-
-      - name: Validate Forge manifest and source
-        run: npx --yes @forge/cli@15.1.0 lint
-
-      - name: Deploy selected branch to isolated Forge staging environment
-        run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
-
-      - name: Install to the separate developer site without automatic scope consent
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$INSTALL_MODE" == "upgrade" ]]; then
-            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
-          else
-            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
-          fi
-          echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
-          echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
- manifest.yml; then
+          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157$' manifest.yml; then
             echo "::error title=Unexpected Forge app ID::The selected branch must contain the existing TraceBack app ID. This workflow never registers or re-registers an app."
             exit 1
           fi
@@ -180,6 +146,9 @@ jobs:
 
       - name: Run core test suite
         run: npm test
+
+      - name: Validate the patched ProseMirror dependency tree
+        run: npm ls prosemirror-view --all
 
       - name: Run syntax checks
         run: npm run lint:syntax
