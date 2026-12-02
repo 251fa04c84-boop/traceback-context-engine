@@ -87,6 +87,7 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   assert.equal(result.status, 'Open');
   assert.equal(result.priority, 'High');
   assert.equal(result.teamworkGraph.status, 'empty');
+  assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'unavailable');
   assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /DEMO-9/);
   assert.match(calls.jira[1].url, /DEMO-9\\/changelog/);
