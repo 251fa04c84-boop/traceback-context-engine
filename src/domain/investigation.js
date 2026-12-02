@@ -176,9 +176,10 @@ function buildInvestigationLeads({
   }
 
   const priorityOrder = { high: 0, medium: 1, low: 2 };
+  const sourceOrder = { deployment: 0, pullRequest: 1, jiraIssue: 2, goal: 3, availability: 4 };
   return leads.sort((a, b) => (
     priorityOrder[a.priority] - priorityOrder[b.priority]
-    || (a.sourceType < b.sourceType ? -1 : a.sourceType > b.sourceType ? 1 : 0)
+    || (sourceOrder[a.sourceType] ?? 99) - (sourceOrder[b.sourceType] ?? 99)
     || (String(a.sourceId) < String(b.sourceId) ? -1 : String(a.sourceId) > String(b.sourceId) ? 1 : 0)
   ));
 }
