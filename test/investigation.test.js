@@ -167,3 +167,29 @@ test('does not assign production-level priority to a failed non-production deplo
   assert.match(leads[0].rationale, /FAILED/);
   assert.match(leads[0].rationale, /does not establish/i);
 });
+
+
+test('orders equal-priority investigation leads independently of source retrieval order', () => {
+  const deploymentA = { id: 'dep-a', title: 'A deployment', state: 'FAILED', environment: 'Staging' };
+  const deploymentB = { id: 'dep-b', title: 'B deployment', state: 'FAILED', environment: 'Staging' };
+  const pullRequest = { id: 'pr-z', title: 'Z pull request', status: 'OPEN' };
+  const input = {
+    issue: { created: '2026-11-16T10:00:00Z' },
+    teamworkGraph: {
+      status: 'available',
+      deployments: [deploymentB, deploymentA],
+      pullRequests: [pullRequest],
+      goals: []
+    }
+  };
+  const reversed = {
+    ...input,
+    teamworkGraph: {
+      ...input.teamworkGraph,
+      deployments: [deploymentA, deploymentB]
+    }
+  };
+  const first = buildInvestigationLeads(input);
+  const second = buildInvestigationLeads(reversed);
+  assert.deepEqual(first.map((lead) => lead.id), second.map((lead) => lead.id));
+});
