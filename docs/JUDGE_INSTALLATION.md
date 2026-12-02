@@ -20,6 +20,8 @@ The staging installation is an engineering milestone, **not** browser acceptance
 
 ## Latest staging installation evidence
 
+- **Latest staging update:** the timestamp-hardening application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951) with 4,166/4,166 tests passing. Forge deployed version **2.2.0** successfully in [#46792679769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792679769), but the Jira install step failed because the app was already installed. The last confirmed installed version remains **2.1.0**; the ops workflow now uses `--upgrade all`, but that updated workflow has not yet completed a run. See [STAGING_DEPLOYMENT_2026-12-02.md](STAGING_DEPLOYMENT_2026-12-02.md).
+
 - Site: `one-atlas-pukn.atlassian.net` (separate free developer site)
 - Forge environment: `staging`
 - Installed app version: **2.1.0**
