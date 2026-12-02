@@ -33,6 +33,14 @@ The validated PR head includes evidence receipt schema v3: a normalized evidence
 
 The matching staging workflow safety validation [#46843526498](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46843526498) passed; its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
+## Current live connector evidence — not candidate acceptance
+
+A read-only check through the currently authorized Atlassian connector retrieved the synthetic Jira issue `KAN-1` on `brand7.atlassian.net`. Its description explicitly identifies it as test data, not a customer incident. The issue has no changelog histories or Jira issue links. Its Teamwork Graph response exposed user relationships only; no linked deployment, pull request, or goal evidence was returned. This is a useful negative-evidence case, but it is not a complete incident fixture and does not validate the Forge panel, Rovo action, or MCP tool.
+
+The separate staging developer site `one-atlas-pukn.atlassian.net` is not currently authorized in the Atlassian connector. Do not bypass that authorization boundary. The latest PR #60 candidate has not been browser-tested on that site.
+
+The current staging workflow selector is pinned to the earlier security-reviewed branch and source snapshot; it does not yet select the current PR #60 release branch. Any future staging workflow update must pin the exact PR #60 source commit and preserve the explicit test-site / non-production confirmations. No deployment is authorized by this status update.
+
 ## Earlier staging installation — separate evidence
 
 Forge app version **2.5.0** was deployed to Forge staging and successfully upgraded/installed on the separate developer site `one-atlas-pukn.atlassian.net` in [workflow run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
