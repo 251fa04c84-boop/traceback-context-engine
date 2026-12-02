@@ -7,13 +7,13 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Exact verified head: `28a75d096c4c6600da86ea59950972e9276b0e75`
+- Exact verified application source commit: `50db559b8f240c954fe99ea7a654c290cfd85c1a`\n- Latest documentation-only branch head: `d11152503a11ade8278f3f6d351ac370041783cc`
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
 ## Latest exact-head automated verification
 
-[CI run #46835995384](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995384) completed successfully on the exact PR #60 head above.
+[CI run #46836717571](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717571) completed successfully on the exact PR #60 head above.
 
 | Check | Verified result |
 |---|---:|
@@ -29,9 +29,9 @@
 | JavaScript syntax and frontend compilation | Passed |
 | Forge CLI 15.1.0 manifest/source lint | Passed — **No issues found** |
 
-The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
+The application source commit above passed CI after the changelog, history-lead and timeline-recency changes. Later commits only update documentation; the latest branch-head CI is running separately. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
 
-The matching staging workflow safety validation [#46827670178](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46827670178) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+The matching staging workflow safety validation [#46836717574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
 ## Earlier staging installation — separate evidence
 
@@ -43,11 +43,11 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 
 ## Latest candidate upgrades
 
-- Deterministic SHA-256 evidence snapshot fingerprint with stable record/event ordering and allowlisted coverage metadata.
+- Deterministic SHA-256 evidence snapshot fingerprint schema v2 with stable record/event ordering, allowlisted coverage metadata, and normalized Jira changelog evidence.\n- Bounded current-user Jira changelog retrieval (newest page up to 50), partial fallback, allowlisted field changes, and history-based leads for issue reopening and priority escalation.\n- Timeline retains the newest 400 events; the panel shows the newest 30 chronologically and labels offsets relative to Jira issue creation, not presumed symptom onset.
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
 - Equal-priority leads and timeline ties have deterministic ordering.
 - Latest exact-head CI validates these changes: 4,205 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
-- Matching staging workflow safety validation [#46835995205](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995205) passed; its deployment/install jobs were skipped. No site update occurred.
+- Matching staging workflow safety validation [#46836717574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed; its deployment/install jobs were skipped. No site update occurred.
 
 ## Product capability in the candidate
 
@@ -56,7 +56,7 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 - Teamwork Graph curated reads for goals, external deployments and pull requests.
 - Bounded pagination, per-category partial-result reporting, cursor-loop detection and cursor-size limits.
 - Explicit available, empty, partial and unavailable evidence states.
-- Source-linked deterministic investigation leads; no unsupported root-cause or probability claims.
+- Source-linked deterministic investigation leads with verification steps and falsifiers; includes Jira history signals without unsupported root-cause or probability claims.
 - Read-only TraceBack Investigator Rovo agent and GET action.
 - TraceBack Tools `rovo:mcp` module exposing the same read-only action.
 - Untrusted-evidence text normalization, URL checks, request deadlines and dependency/security controls.
