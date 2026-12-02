@@ -7,7 +7,7 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Candidate commit at this status update: `2751d3f8ed5c6ec9e188676196567ff8c66833de`
+- Candidate commit at this status update: `04e7d1ac52d5e3050770c4ba1a3853e522e0ba39`
 - PR #60 remains open, draft and unmerged. Do not merge without explicit approval.
 - The earlier `traceback-ai` repository is separate and untouched.
 
@@ -60,3 +60,13 @@ Recommended category: **Apps for Software Teams**. Preferred bonus candidate: **
 ## Entrant-only decisions
 
 The entrant must personally confirm legal age/eligibility, project provenance/start date, acceptance and applicability of Atlassian Developer Terms (including Section 6(f)), AI-tool disclosures and competition terms. No registration, merge, scope consent, deployment, public demo or submission has been performed here.
+
+
+## Feature implementation update — 2 December 2026
+
+- PR #60 now contains isolated local sample mode (partial Graph and simulated permission-denied cases), Jira-only related-past-work retrieval with deterministic text/label/component/recency factors, shared panel/Rovo result construction, MCP/manifest contract tests, a packaged Rovo skill, and a reproducible receipt tamper demo.
+- The README, submission checklist, blank human acceptance evidence template, merge plan and manual staging guide have been refreshed.
+- The current staging source pin is `04e7d1ac52d5e3050770c4ba1a3853e522e0ba39`. The staging workflow remains undispatched; the pin is a prepared source snapshot, not evidence that CI or live acceptance passed.
+- Exact-head CI is still pending. The latest completed CI on an earlier feature commit ran 4,225 tests: 4,217 passed, 8 failed. Subsequent commits address the failing test contracts; no completed CI run for the current source snapshot is available. Do not describe the current candidate as green.
+- The 18-case synthetic incident benchmark is included in CI after npm test. It has not yet run on the current candidate.
+- No live Jira panel, real linked Graph records, Rovo/MCP invocation or two-user isolation has been accepted. No deployment, install, upgrade, scope change, merge or submission was performed.

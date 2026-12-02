@@ -59,6 +59,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
 - **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
+- **The current v3 evidence receipt does not include the separate related-past-work search results or their ranking factors.** The receipt covers the normalized issue, linked Jira work, changelog, Teamwork Graph and timeline; this enrichment is not yet covered by the digest.
 - **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
 - **Dependency compatibility risk remains:** the glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range. Passing tests do not eliminate that compatibility risk.
 - **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
