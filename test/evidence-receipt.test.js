@@ -25,6 +25,30 @@ function fixture(overrides = {}) {
       deployments: [{ id: 'dep-1', title: 'Production rollout', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' }],
       pullRequests: [{ id: 'pr-1', title: 'Retry payment', status: 'MERGED', createdAt: '2026-12-01T09:30:00Z' }]
     },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'partial',
+      total: 30,
+      truncated: true,
+      warning: 'Jira search results were capped at 25 issues.',
+      items: [{
+        key: 'PAY-126',
+        summary: 'Retry queue investigation',
+        status: 'Open',
+        issueType: 'Bug',
+        priority: 'High',
+        createdAt: '2026-11-29T09:00:00Z',
+        updatedAt: '2026-12-01T09:00:00Z',
+        url: '/browse/PAY-126',
+        relationship: 'related past work',
+        factors: {
+          textOverlap: { matchedTerms: ['checkout', 'retry'], count: 2, issueTermCount: 3 },
+          sharedLabels: ['payments'],
+          sharedComponents: ['checkout'],
+          recency: { updatedAt: '2026-12-01T09:00:00.000Z', distanceMs: 3600000, description: 'Updated 0 day(s) before Jira issue creation' }
+        }
+      }]
+    },
     evidenceTimeline: {
       status: 'partial',
       incidentTimestamp: '2026-12-01T10:00:00.000Z',
@@ -188,7 +212,7 @@ test('fingerprints only normalized Jira changelog fields and records its coverag
   };
   const snapshot = buildEvidenceSnapshot({ ...fixture(), issue });
   const serialized = canonicalJSON(snapshot);
-  assert.equal(snapshot.schemaVersion, 2);
+  assert.equal(snapshot.schemaVersion, 3);
   assert.equal(snapshot.jiraChangelog.status, 'partial');
   assert.equal(snapshot.jiraChangelog.histories[0].items[0].field, 'status');
   assert.equal(serialized.includes('Private name'), false);
@@ -249,6 +273,58 @@ test('canonicalizes Jira changelog history and field-item order while preserving
     }
   });
   assert.notEqual(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
+
+
+test('related-past-work content, ranking factors and partial status are fingerprinted', () => {
+  const original = fixture();
+  const digest = buildEvidenceReceipt(original).evidenceDigest;
+  const changedFactor = fixture({
+    relatedPastWork: {
+      ...original.relatedPastWork,
+      items: original.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: { ...item.factors, sharedLabels: ['payments', 'retry'] }
+      }))
+    }
+  });
+  const changedCoverage = fixture({
+    relatedPastWork: { ...original.relatedPastWork, status: 'unavailable', items: [], total: 0, truncated: false }
+  });
+  assert.notEqual(digest, buildEvidenceReceipt(changedFactor).evidenceDigest);
+  assert.notEqual(digest, buildEvidenceReceipt(changedCoverage).evidenceDigest);
+});
+
+test('related-past-work ordering does not alter the evidence fingerprint', () => {
+  const one = fixture();
+  const two = fixture({
+    relatedPastWork: {
+      ...one.relatedPastWork,
+      items: [...one.relatedPastWork.items].reverse()
+    }
+  });
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+});
+
+test('related-past-work snapshot allowlist excludes unknown fields', () => {
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      apiToken: 'must-not-enter-snapshot',
+      items: [{
+        ...fixture().relatedPastWork.items[0],
+        privateAccountId: 'must-not-enter-snapshot',
+        factors: {
+          ...fixture().relatedPastWork.items[0].factors,
+          hidden: 'must-not-enter-snapshot'
+        }
+      }]
+    }
+  });
+  const serialized = canonicalJSON(buildEvidenceSnapshot(input));
+  assert.equal(serialized.includes('must-not-enter-snapshot'), false);
+  assert.equal(serialized.includes('apiToken'), false);
+  assert.equal(serialized.includes('privateAccountId'), false);
 });
 
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
