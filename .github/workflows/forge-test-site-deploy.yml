@@ -2,7 +2,7 @@ name: Forge test-site deploy
 
 on:
   push:
-    branches: [main, ops/deploy-one-atlas-pukn-2026-12-02]
+    branches: [main]
     paths:
       - .github/workflows/forge-test-site-deploy.yml
   pull_request:
@@ -181,85 +181,3 @@ jobs:
           fi
           echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
 
-  deploy-to-provisioned-demo-site:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ops/deploy-one-atlas-pukn-2026-12-02'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-      TARGET_SITE: one-atlas-pukn.atlassian.net
-      SOURCE_BRANCH: security/untrusted-evidence-text-2026-12-01
-    steps:
-      - name: Check out exact security-reviewed candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: security/untrusted-evidence-text-2026-12-01
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify exact source snapshot and non-production demo site
-        shell: bash
-        run: |
-          set -euo pipefail
-          expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"
-          actual="$(git rev-parse HEAD)"
-          if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
-            echo "::error title=Validated source commit missing::Candidate is missing the tested source/dependency/CI snapshot."
-            exit 1
-          fi
-          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
-            echo "::error title=Candidate source changed::Application source, tests, dependencies, manifest or CI changed after exact-head validation."
-            exit 1
-          fi
-          if [[ "$TARGET_SITE" != "one-atlas-pukn.atlassian.net" || "$TARGET_SITE" == "251fa04c84.atlassian.net" ]]; then
-            echo "::error title=Unexpected target site::Only the newly provisioned free demo site is allowed."
-            exit 1
-          fi
-          echo "Verified free Atlassian demo site: $TARGET_SITE (provisioned 2 December 2026; expires 2 March 2027)."
-          echo "Both site-safety confirmations are based on the Forge CLI provisioner identifying this domain as the active demo site."
-          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157$' manifest.yml; then
-            echo "::error title=Unexpected Forge app ID::The existing TraceBack app ID must be preserved."
-            exit 1
-          fi
-
-      - name: Require Forge credentials
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$FORGE_EMAIL" || -z "$FORGE_API_TOKEN" ]]; then
-            echo "::error title=Forge credentials missing::Repository Forge secrets are required."
-            exit 1
-          fi
-
-      - name: Install locked dependencies
-        run: npm ci
-
-      - name: Run full application test suite
-        run: npm test
-
-      - name: Verify patched dependency
-        run: npm ls prosemirror-view --all
-
-      - name: Run syntax checks
-        run: npm run lint:syntax
-
-      - name: Compile frontend
-        run: npm run lint:frontend
-
-      - name: Configure Forge CLI
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-
-      - name: Lint Forge app
-        run: npx --yes @forge/cli@15.1.0 lint
-
-      - name: Deploy only to Forge staging
-        run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
-
-      - name: Upgrade installed demo-site app without automatic scope consent
-        shell: bash
-        run: |
-          set -euo pipefail
-          npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
-          echo "Upgraded the selected TraceBack candidate on $TARGET_SITE in Forge staging."
-          echo "No --confirm-scopes flag was used. Teamwork Graph scope approval remains an explicit administrator action."
