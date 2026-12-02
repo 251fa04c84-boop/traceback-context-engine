@@ -4,7 +4,7 @@ TraceBack's Jira panel and read-only investigation action return an allowlisted 
 
 ## Input format
 
-You can pass either a compact snapshot/receipt pair, or the full JSON result returned by the Jira issue-context resolver or read-only Rovo action (which contains the issue fields, `teamworkGraph`, `evidenceTimeline`, and `evidenceReceipt`). The verifier rebuilds the allowlisted snapshot from that full result. Alternatively, save an explicit snapshot/receipt pair in this shape:
+You can pass either a compact snapshot/receipt pair, or the full JSON result returned by the Jira issue-context resolver or read-only Rovo/MCP action (which contains the issue fields, `teamworkGraph`, `evidenceTimeline`, `relatedPastWork`, and `evidenceReceipt`). The verifier rebuilds the allowlisted snapshot from that full result. Alternatively, save an explicit snapshot/receipt pair in this shape:
 
 ```json
 {
@@ -36,6 +36,8 @@ The verifier prints no issue content or evidence fields.
 The verifier checks internal consistency and detects accidental or unsophisticated modification when the receipt is not recomputed. It uses unkeyed SHA-256; anyone able to alter both the snapshot and receipt can calculate new digests. It does **not** authenticate the source system, creator, timestamp, or receipt origin; it is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation. Preserve the original export through a trusted channel if provenance matters.
 
 
-## Related past work coverage limitation
+## Receipt schema compatibility and coverage
 
-The current shared investigation result includes a separate Jira-only related-past-work search. Its matches and ranking factors are returned consistently by the panel and Rovo/MCP action, but **they are not included in evidence receipt schema v3**. The receipt fingerprints the normalized issue, linked Jira work, changelog, Teamwork Graph and timeline. Do not imply that the receipt authenticates or fingerprints the related-past-work enrichment.
+Receipt schema v4 uses normalized snapshot schema v3. In addition to the existing Jira issue, linked Jira work, changelog, Teamwork Graph and timeline, it fingerprints the separate Jira-only related-past-work search: result state, reported total, truncation state, returned matches, and the allowlisted text-overlap, shared-label, shared-component and recency ranking factors. Unknown fields are excluded. Match ordering is canonicalized so retrieval order alone does not change the digest.
+
+The verifier retains compatibility with schema-v2 snapshots and schema-v3 receipts. New exports use schema-v3 snapshots and schema-v4 receipts. For a full investigation-result export, include `relatedPastWork` exactly as returned; otherwise the reconstructed snapshot cannot match a v4 receipt. The receipt still provides only unkeyed consistency checking, not source authentication, provenance, or proof of causation. The v4 change is pending exact-head CI and live acceptance; do not describe it as validated until those checks are recorded.
