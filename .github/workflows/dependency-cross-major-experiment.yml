@@ -27,6 +27,8 @@ jobs:
           package-manager-cache: false
       - name: Regenerate lockfile for the isolated override experiment
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Refresh compatible Forge SDK minor versions in the lockfile
+        run: npm update --package-lock-only @forge/api @forge/bridge @forge/react @forge/resolver --ignore-scripts --no-audit --no-fund
       - name: Install exact generated lockfile
         run: npm ci
       - name: Report forced package versions and tree constraints
@@ -46,6 +48,14 @@ jobs:
           }
           walk(report.dependencies);
           console.log(JSON.stringify({ versions, problems: report.problems || [] }, null, 2));
+          NODE
+      - name: Report full dependency tree peer constraints
+        shell: bash
+        run: |
+          npm ls --all --json > /tmp/traceback-full-tree.json || true
+          node - <<'NODE'
+          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-full-tree.json', 'utf8'));
+          console.log(JSON.stringify({ problems: report.problems || [] }, null, 2));
           NODE
       - name: Require a complete zero-vulnerability audit
         shell: bash
