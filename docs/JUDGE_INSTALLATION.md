@@ -1,8 +1,8 @@
 # Current judge-installation status — 2 December 2026
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The security-reviewed candidate passed exact-head CI [#46789542588](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789542588): 4,166 tests, 0 failures, 0 skips, syntax/frontend checks, and npm audit with 0 vulnerabilities. Forge staging deployment and Jira installation on the separate developer site `one-atlas-pukn.atlassian.net` succeeded in [run #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671), deploying app version 2.1.0.
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The timestamp-hardened application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed exact source CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): 4,166 tests, 0 failures, 0 skips, syntax/frontend checks, and npm audit with 0 vulnerabilities. Version 2.1.0 was installed on the separate developer site `one-atlas-pukn.atlassian.net` in [run #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671). The timestamp-hardened version 2.2.0 deployed successfully to Forge staging in [run #46792679769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792679769), but its upgrade step failed because the existing installation was already present; the confirmed installed version remains 2.1.0.
 
-The staging installation is an engineering milestone, **not** browser acceptance or a public judge installation. The Jira panel, live Teamwork Graph evidence/scope access, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation still need live acceptance. The official judge installation URL and public demo video are not ready.
+The staging deployment/installation is an engineering milestone, **not** browser acceptance or a public judge installation. The 2.2.0 upgrade is still pending. The Jira panel, live Teamwork Graph evidence/scope access, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation still need live acceptance. The official judge installation URL and public demo video are not ready.
 
 - Connected production tenant `251fa04c84.atlassian.net` remains excluded.
 - No `--confirm-scopes` flag was used. The CLI listed the requested read scopes, but effective Teamwork Graph administrator approval/access is not verified.
@@ -24,8 +24,9 @@ The staging installation is an engineering milestone, **not** browser acceptance
 
 - Site: `one-atlas-pukn.atlassian.net` (separate free developer site)
 - Forge environment: `staging`
-- Installed app version: **2.1.0**
-- Source/dependency snapshot: `62b54ee852b735270a2621c0d4c1a6eb98aca00a`
+- Last confirmed installed app version: **2.1.0**
+- Installed source/dependency snapshot: `62b54ee852b735270a2621c0d4c1a6eb98aca00a`
+- Latest deployed staging version: **2.2.0** (timestamp-hardened snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`); Jira upgrade pending
 - Workflow: [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)
 - Forge CLI lint: **No issues found**
 - Deployment: **✔ Deployed**
