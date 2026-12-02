@@ -1,4 +1,4 @@
-# Current Teamwork Graph approval status — 1 December 2026
+# Current Teamwork Graph approval status — 2 December 2026
 
 **Approval/runtime status: NOT VERIFIED.** The current candidate was installed to `one-atlas-pukn.atlassian.net` on 2 December 2026, but the installation omitted `--confirm-scopes`; this does not prove administrator consent or runtime access. See [workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671).
 
