@@ -145,7 +145,7 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
         : ''
     };
   } catch (error) {
-    const message = error?.message === 'Jira changelog request timed out.'
+    const message = /timed out/i.test(error?.message || '')
       ? 'Jira change history timed out and is unavailable for this response.'
       : 'Jira change history could not be loaded for this response.';
     return unavailableChangelog(message);
