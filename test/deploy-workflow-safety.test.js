@@ -71,14 +71,10 @@ const ciWorkflow = fs.readFileSync(
   'utf8'
 );
 
-test('CI may deploy the Forge development environment but never installs or upgrades a site', () => {
-  assert.match(ciWorkflow, /deploy --non-interactive -e development/);
-  assert.doesNotMatch(ciWorkflow, /npx\s+--yes\s+@forge\/cli@[^\s]+\s+install\b/i);
+test('continuous integration is validation-only and cannot deploy or install Forge apps', () => {
+  assert.doesNotMatch(ciWorkflow, /@forge\/cli@[^\s]+\s+deploy\b/i);
+  assert.doesNotMatch(ciWorkflow, /@forge\/cli@[^\s]+\s+install\b/i);
   assert.doesNotMatch(ciWorkflow, /forge(?:\s+cli)?\s+install\s+--site/i);
   assert.doesNotMatch(ciWorkflow, /--upgrade\s+all/i);
-});
-
-test('CI deployment step is explicitly documented as site-install-free', () => {
-  assert.match(ciWorkflow, /Deploy development environment without installing or upgrading any site/);
-  assert.match(ciWorkflow, /Detect app changes for development deployment only/);
+  assert.doesNotMatch(ciWorkflow, /Detect app changes for development deployment/);
 });

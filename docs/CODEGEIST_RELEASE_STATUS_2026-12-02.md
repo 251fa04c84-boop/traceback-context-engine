@@ -89,3 +89,8 @@ The repository CI workflow supports manual `workflow_dispatch`. Run #46925717026
 - Syntax lint, frontend lint/browser bundle build, dependency checks, npm audit (0 vulnerabilities), and Forge CLI 15.1.0 lint passed.
 - Deployment steps were skipped. No deployment, install, upgrade, scope change or tenant mutation was performed.
 - Live Jira/Graph/Rovo/MCP/two-user acceptance remains unverified; status remains **not submission-ready**.
+
+
+## CI deployment-safety follow-up — 2 December 2026
+
+The release candidate's `.github/workflows/ci.yml` previously included an automatic Forge development deployment on pushes to `codegeist/forge-foundation`. That behavior was removed: CI is now validation-only and cannot deploy, install or upgrade the app. The deployment-safety regression test now enforces this boundary. The current PR #60 head is `7014d5194cb68d669be1ea24f95a16b892135294`; this workflow/test change has not yet received a fresh exact-head CI run. Do not treat the earlier run #46925717026 as validation of this later head. The separate staging workflow remains manually dispatched, requires explicit confirmations and exact allowlisted non-production site matching, and has not been dispatched for this candidate.
