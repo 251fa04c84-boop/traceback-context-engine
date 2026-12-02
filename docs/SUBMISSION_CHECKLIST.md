@@ -6,8 +6,8 @@
 
 ## Verified engineering state
 
-- **PR #59:** draft/open/unmerged; exact current head `57508aea99154431b55317b3d9053d01c4158599`. Exact-head CI [#46685794778](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46785704454) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
-- **Dependency audit on that exact run:** **0 critical, 0 high, 2 moderate**. The same-major `prosemirror-view@1.42.9` override removes the prior nine high findings. Remaining findings: `glob@13.0.7` (GHSA-qxr8-q827-836c) and `minimatch@10.2.6` (GHSA-g3hv-75wg-m249). Do not call the tree vulnerability-free or apply an unsupported cross-major override.
+- **PR #59:** draft/open/unmerged; exact current head `3d98f1889b5bdb8df9030d731d988e5749989e0d`. Exact-head CI [#46685794778](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46785704454) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
+- **Dependency audit on that exact run:** **0 critical, 0 high, 0 moderate**. The same-major `prosemirror-view@1.42.9` override removes the prior nine high findings. The candidate now overrides `glob@14.0.6` and `minimatch@11.0.10`; exact-head npm audit reports zero findings. The override crosses the upstream `@forge/manifest` declared glob major range, but the isolated compatibility experiment passed `npm ci`, the full tests, syntax/frontend checks and Forge CLI lint. See `docs/DEPENDENCY_AUDIT.md` for the explicit compatibility caveat and evidence.
 - **PR #58:** external-reference adoption review, draft/open/unmerged; exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) succeeded. Eleven supplied repositories reviewed; no source code or runtime dependencies copied.
 - **PR #57:** guarded staging workflow, draft/open/unmerged at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4`. It validates the exact tested source/test/dependency snapshot `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. It has not been dispatched and no current candidate deployment is claimed.
 - No PR has been merged. PR #9 and PR #12 remain untouched.
@@ -18,7 +18,7 @@
 - Current PR #59 candidate is **not deployed or browser-accepted**. Effective administrator approval of the four Teamwork Graph read scopes, real linked Graph evidence, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
 - `251fa04c84.atlassian.net` is the connected production tenant and must not be used for staging.
 - Public YouTube demo: **not recorded**. Judge installation URL: **not ready**. Devpost registration/submission receipt: **not verified**.
-- Recommended category: **Apps for Software Teams**. A current Devpost form-preparation sheet is available at [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md); it intentionally leaves personal declarations and project-start facts for entrant confirmation. Do not claim Best Agents, Teamwork Graph, or MCP bonus eligibility without live end-to-end proof.
+- Recommended category: **Apps for Software Teams**. Form answer preparation: [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md). A current Devpost form-preparation sheet is available at [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md); it intentionally leaves personal declarations and project-start facts for entrant confirmation. Do not claim Best Agents, Teamwork Graph, or MCP bonus eligibility without live end-to-end proof.
 - Deadline previously verified: 22 December 2026, 12:00 noon Pacific Time (23 December 2026, 1:30 a.m. IST); recheck the official event page before submission.
 
 ## Remaining gates
