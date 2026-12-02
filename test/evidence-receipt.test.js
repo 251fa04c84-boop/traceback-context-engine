@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON } = require('../src/domain/evidence-receipt');
+const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON, verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 function fixture(overrides = {}) {
   return {
@@ -249,4 +249,18 @@ test('canonicalizes Jira changelog history and field-item order while preserving
     }
   });
   assert.notEqual(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
+
+test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+
+  const changed = structuredClone(snapshot);
+  changed.issue.summary = 'Altered incident summary';
+  assert.equal(verifyEvidenceReceipt(changed, receipt), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, algorithm: 'MD5' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
+  assert.equal(verifyEvidenceReceipt(null, receipt), false);
 });
