@@ -6,10 +6,10 @@
 
 ## Verified engineering state
 
-- **PR #59:** draft/open/unmerged; exact current head `3d98f1889b5bdb8df9030d731d988e5749989e0d`. Exact-head CI [#46786480574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46785704454) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
+- **PR #59:** draft/open/unmerged; exact current head `c0ffb0716d038f86461d9d0ed728d7d4d6e01cc4`. Exact-head CI [#46786864683](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46785704454) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
 - **Dependency audit on that exact run:** **0 critical, 0 high, 0 moderate, 0 low**. The same-major `prosemirror-view@1.42.9` override removes the prior nine high findings. The candidate now overrides `glob@14.0.6` and `minimatch@11.0.10`; exact-head npm audit reports zero findings. The override crosses the upstream `@forge/manifest` declared glob major range, but the isolated compatibility experiment passed `npm ci`, the full tests, syntax/frontend checks and Forge CLI lint. See `docs/DEPENDENCY_AUDIT.md` for the explicit compatibility caveat and evidence.
 - **PR #58:** external-reference adoption review, draft/open/unmerged; exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) succeeded. Eleven supplied repositories reviewed; no source code or runtime dependencies copied.
-- **PR #57:** guarded staging workflow, draft/open/unmerged at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4`. It validates the exact tested source/test/dependency snapshot `3d98f1889b5bdb8df9030d731d988e5749989e0d`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. It has not been dispatched and no current candidate deployment is claimed.
+- **PR #57:** guarded staging workflow, draft/open/unmerged at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4`. It validates the exact tested source/test/dependency snapshot `c0ffb0716d038f86461d9d0ed728d7d4d6e01cc4`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. It has not been dispatched and no current candidate deployment is claimed.
 - No PR has been merged. PR #9 and PR #12 remain untouched.
 
 ## Live acceptance and submission
