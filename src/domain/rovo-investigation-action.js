@@ -35,8 +35,8 @@ async function runTracebackInvestigationAction({
     fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId),
     typeof fetchJiraChangelog === 'function'
       ? fetchJiraChangelog(
-        () => api.asUser().requestJira(
-          route`/rest/api/3/issue/${issueKey}/changelog?startAt=0&maxResults=50`,
+        (startAt = 0, maxResults = 50) => api.asUser().requestJira(
+          route`/rest/api/3/issue/${issueKey}/changelog?startAt=${startAt}&maxResults=${maxResults}`,
           { headers: { Accept: 'application/json' } }
         ),
         defaultJiraChangelogTimeoutMs
