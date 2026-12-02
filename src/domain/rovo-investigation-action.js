@@ -1,6 +1,7 @@
 'use strict';
 
 const { buildEvidenceTimeline } = require('./evidence-timeline');
+const { buildEvidenceReceipt } = require('./evidence-receipt');
 
 async function runTracebackInvestigationAction({
   payload = {},
@@ -34,6 +35,12 @@ async function runTracebackInvestigationAction({
     relatedWorkItems: normalizedIssue.relatedWorkItems,
     teamworkGraph
   });
+  const evidenceReceipt = buildEvidenceReceipt({
+    issue: normalizedIssue,
+    teamworkGraph,
+    evidenceTimeline,
+    capturedAt: new Date().toISOString()
+  });
   const investigationLeads = buildInvestigationLeads({
     issue: normalizedIssue,
     relatedWorkItems: normalizedIssue.relatedWorkItems,
@@ -44,6 +51,7 @@ async function runTracebackInvestigationAction({
     ...normalizedIssue,
     teamworkGraph,
     evidenceTimeline,
+    evidenceReceipt,
     investigationLeads,
     accessBoundary: 'All Jira and Teamwork Graph reads were requested as the invoking user. Missing permissions or unavailable connectors may limit evidence.',
     evidenceBoundary: 'Linked records and timing are investigation leads, not proof of causation. No production or Jira mutations are available through this action.'
