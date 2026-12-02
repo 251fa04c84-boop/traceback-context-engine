@@ -23,6 +23,6 @@ npx @forge/cli deploy
 npx @forge/cli install
 ```
 
-Choose the development site `251fa04c84.atlassian.net` when prompted.
+Choose the development site `Atlassian tenant domain withheld` when prompted.
 
 Do not paste Atlassian credentials, API tokens or secrets into chat or commit them to GitHub. Codespaces usage is subject to your GitHub account's included quota; stop/delete the codespace when finished.
