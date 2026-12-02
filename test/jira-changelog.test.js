@@ -87,3 +87,29 @@ test('applies a hard timeout to the optional Jira changelog request', async () =
   assert.equal(result.status, 'unavailable');
   assert.match(result.warning, /timed out/i);
 });
+
+
+test('preserves the first Jira history page as partial evidence if the newest page fails', async () => {
+  const calls = [];
+  const result = await fetchJiraChangelog(async (startAt, maxResults) => {
+    calls.push({ startAt, maxResults });
+    if (startAt > 0) throw new Error('upstream unavailable');
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          startAt: 0,
+          maxResults: 50,
+          total: 60,
+          isLast: false,
+          values: [{ id: 'oldest-page', created: '2026-11-01T09:00:00Z', items: [] }]
+        };
+      }
+    };
+  });
+  assert.deepEqual(calls, [{ startAt: 0, maxResults: 50 }, { startAt: 10, maxResults: 50 }]);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.histories[0].id, 'oldest-page');
+  assert.match(result.warning, /newest.*could not be loaded/i);
+});
