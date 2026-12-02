@@ -176,10 +176,11 @@ function buildInvestigationLeads({
   }
 
   const priorityOrder = { high: 0, medium: 1, low: 2 };
-  return leads
-    .map((lead, index) => ({ ...lead, order: index }))
-    .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority] || a.order - b.order)
-    .map(({ order, ...lead }) => lead);
+  return leads.sort((a, b) => (
+    priorityOrder[a.priority] - priorityOrder[b.priority]
+    || (a.sourceType < b.sourceType ? -1 : a.sourceType > b.sourceType ? 1 : 0)
+    || (String(a.sourceId) < String(b.sourceId) ? -1 : String(a.sourceId) > String(b.sourceId) ? 1 : 0)
+  ));
 }
 
 module.exports = { buildInvestigationLeads };
