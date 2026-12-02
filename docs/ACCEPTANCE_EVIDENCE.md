@@ -1,6 +1,6 @@
 # Live acceptance evidence — human-run record
 
-**Candidate:** PR #60; exact commit to be recorded by the tester.  
+**Candidate:** PR #60; exact CI-validated commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`. Record the actually deployed commit separately if staging is later authorized.  
 **Environment:** separate authorized Atlassian developer/test site only. Never use the production tenant.  
 **Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed.
 
