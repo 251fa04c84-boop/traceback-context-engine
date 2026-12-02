@@ -54,12 +54,25 @@ test('offline receipt verifier accepts a full Jira/Rovo investigation result sha
   const input = {
     issue: { key: 'PAY-2', summary: 'Synthetic investigation response' },
     teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] },
-    evidenceTimeline: { status: 'empty', events: [], eventCount: 0, truncated: false, coverage: {} }
+    evidenceTimeline: { status: 'empty', events: [], eventCount: 0, truncated: false, coverage: {} },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'partial',
+      total: 30,
+      truncated: true,
+      warning: 'Results capped.',
+      items: [{ key: 'PAY-3', summary: 'Related synthetic issue', factors: {
+        textOverlap: { matchedTerms: ['retry'], count: 1, issueTermCount: 1 },
+        sharedLabels: [], sharedComponents: [],
+        recency: { updatedAt: null, distanceMs: null, description: 'Timing unknown' }
+      } }]
+    }
   };
   const result = runVerifier({
     ...input.issue,
     teamworkGraph: input.teamworkGraph,
     evidenceTimeline: input.evidenceTimeline,
+    relatedPastWork: input.relatedPastWork,
     evidenceReceipt: buildEvidenceReceipt(input)
   });
   assert.equal(result.status, 0);
