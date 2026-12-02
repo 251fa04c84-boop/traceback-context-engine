@@ -16,6 +16,7 @@ import { getIssueKeyFromProductContext, getRetryIssueKey } from '../domain/incid
 import { buildInvestigationLeads } from '../domain/investigation';
 import { buildEvidenceTimeline } from '../domain/evidence-timeline';
 import { getCategoryEmptyStateMessage } from '../domain/evidence-copy';
+import { buildSampleIncident } from '../domain/sample-incident';
 
 const EMPTY_GRAPH = {
   source: 'Atlassian Teamwork Graph',
@@ -39,6 +40,10 @@ function App() {
   const [incident, setIncident] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [sampleCase, setSampleCase] = useState(null);
+  const sampleIncident = sampleCase ? buildSampleIncident(sampleCase) : null;
+  const displayedIncident = sampleIncident || incident;
+  const displayedIssueKey = sampleIncident?.key || issueKey;
   const requestSequence = useRef(0);
 
   async function loadIssue(key) {
@@ -59,6 +64,37 @@ function App() {
     }
   }
 
+  function selectSampleCase(mode) {
+    requestSequence.current += 1;
+    setSampleCase(mode);
+    setError('');
+    setLoading(false);
+  }
+
+  function returnToLiveIssue() {
+    setSampleCase(null);
+    if (contextIssueKey) {
+      loadIssue(contextIssueKey);
+    } else {
+      setError('Open this panel from a Jira issue to investigate it.');
+      setLoading(false);
+    }
+  }
+
+  const sampleControls = (
+    <Inline space="space.100" shouldWrap>
+      {sampleCase ? (
+        <>
+          <Button appearance="subtle" onClick={returnToLiveIssue}>Return to live issue</Button>
+          <Button appearance={sampleCase === 'partial' ? 'primary' : 'subtle'} onClick={() => selectSampleCase('partial')}>Partial Graph sample</Button>
+          <Button appearance={sampleCase === 'permission-denied' ? 'primary' : 'subtle'} onClick={() => selectSampleCase('permission-denied')}>Permission-denied sample</Button>
+        </>
+      ) : (
+        <Button appearance="subtle" onClick={() => selectSampleCase('partial')}>Try sample data</Button>
+      )}
+    </Inline>
+  );
+
   useEffect(() => {
     if (!contextReady) return;
     if (!contextIssueKey) {
@@ -72,44 +108,54 @@ function App() {
     };
   }, [contextIssueKey, contextReady]);
 
-  if (loading) return <Stack space="space.200"><Spinner /><Text>Reading issue and linked evidence from Jira…</Text></Stack>;
-  if (error) return <Stack space="space.200"><SectionMessage appearance="error"><Text>{error}</Text></SectionMessage><Button onClick={() => loadIssue(getRetryIssueKey(productContext, issueKey))}>Retry</Button></Stack>;
-  if (!incident) return <Text>No issue context is available.</Text>;
+  if (loading && !sampleCase) return <Stack space="space.200">{sampleControls}<Spinner /><Text>Reading issue and linked evidence from Jira…</Text></Stack>;
+  if (error && !sampleCase) return <Stack space="space.200">{sampleControls}<SectionMessage appearance="error"><Text>{error}</Text></SectionMessage><Button onClick={() => loadIssue(getRetryIssueKey(productContext, issueKey))}>Retry</Button></Stack>;
+  if (!displayedIncident) return <Stack space="space.200">{sampleControls}<Text>No issue context is available.</Text></Stack>;
 
-  const graph = incident.teamworkGraph || EMPTY_GRAPH;
+  const graph = displayedIncident.teamworkGraph || EMPTY_GRAPH;
   const evidenceCount = graph.goals.length + graph.deployments.length + graph.pullRequests.length;
-  const evidenceTimeline = incident.evidenceTimeline || buildEvidenceTimeline({
-    issue: incident,
-    relatedWorkItems: incident.relatedWorkItems,
+  const evidenceTimeline = displayedIncident.evidenceTimeline || buildEvidenceTimeline({
+    issue: displayedIncident,
+    relatedWorkItems: displayedIncident.relatedWorkItems,
     teamworkGraph: graph
   });
   const visibleTimelineEvents = evidenceTimeline.events.slice(-30);
   const investigationLeads = buildInvestigationLeads({
-    issue: incident,
-    relatedWorkItems: incident.relatedWorkItems,
+    issue: displayedIncident,
+    relatedWorkItems: displayedIncident.relatedWorkItems,
     teamworkGraph: graph
   });
 
   return (
     <Stack space="space.300">
+      {sampleControls}
+      {sampleCase ? (
+        <SectionMessage appearance="warning">
+          <Stack space="space.100">
+            <Heading size="small">Sample data</Heading>
+            <Text>{displayedIncident.sampleBanner}</Text>
+            <Text>{displayedIncident.sampleNote}</Text>
+          </Stack>
+        </SectionMessage>
+      ) : null}
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Badge appearance="discovery">Jira evidence</Badge>
-        <Text>{issueKey}</Text>
+        <Text>{displayedIssueKey}</Text>
       </Inline>
-      <Heading size="medium">{incident.summary}</Heading>
+      <Heading size="medium">{displayedIncident.summary}</Heading>
       <Inline space="space.100" shouldWrap>
-        <Badge appearance="default">{incident.status}</Badge>
-        <Badge appearance="default">{incident.issueType}</Badge>
-        <Badge appearance="default">Priority: {incident.priority}</Badge>
+        <Badge appearance="default">{displayedIncident.status}</Badge>
+        <Badge appearance="default">{displayedIncident.issueType}</Badge>
+        <Badge appearance="default">Priority: {displayedIncident.priority}</Badge>
       </Inline>
       <Stack space="space.100">
         <Heading size="small">Issue description</Heading>
-        <Text>{incident.description || 'No description was provided.'}</Text>
+        <Text>{displayedIncident.description || 'No description was provided.'}</Text>
       </Stack>
       <SectionMessage appearance="information">
         <Stack space="space.100">
           <Heading size="small">Evidence boundary</Heading>
-          <Text>{incident.assessment}</Text>
+          <Text>{displayedIncident.assessment}</Text>
           <Text>Jira links and external delivery records are context only; a relationship does not prove cause.</Text>
         </Stack>
       </SectionMessage>
@@ -140,25 +186,25 @@ function App() {
           <Text>Showing the {visibleTimelineEvents.length} most recent of {evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.</Text>
         ) : null}
         <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
-        {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !incident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
-        {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !incident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
-        {incident.changelog?.warning ? <Text>{incident.changelog.warning}</Text> : null}
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !displayedIncident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !displayedIncident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
+        {displayedIncident.changelog?.warning ? <Text>{displayedIncident.changelog.warning}</Text> : null}
 
         <Text>{evidenceTimeline.boundary}</Text>
       </Stack>
 
       <Stack space="space.100">
         <Heading size="medium">Evidence snapshot fingerprint</Heading>
-        {incident.evidenceReceipt ? (
+        {displayedIncident.evidenceReceipt ? (
           <>
             <Inline space="space.100" shouldWrap alignBlock="center">
-              <Badge appearance="discovery">{incident.evidenceReceipt.algorithm} · v{incident.evidenceReceipt.schemaVersion}</Badge>
-              <Text>{incident.evidenceReceipt.capturedAt || 'Capture time unavailable'}</Text>
+              <Badge appearance="discovery">{displayedIncident.evidenceReceipt.algorithm} · v{displayedIncident.evidenceReceipt.schemaVersion}</Badge>
+              <Text>{displayedIncident.evidenceReceipt.capturedAt || 'Capture time unavailable'}</Text>
             </Inline>
-            <Text>Evidence SHA-256: {incident.evidenceReceipt.evidenceDigest}</Text>
-            <Text>Receipt metadata SHA-256: {incident.evidenceReceipt.metadataDigest || 'Unavailable'}</Text>
-            <Text>Records: {Object.entries(incident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
-            <Text>{incident.evidenceReceipt.integrityNote}</Text>
+            <Text>Evidence SHA-256: {displayedIncident.evidenceReceipt.evidenceDigest}</Text>
+            <Text>Receipt metadata SHA-256: {displayedIncident.evidenceReceipt.metadataDigest || 'Unavailable'}</Text>
+            <Text>Records: {Object.entries(displayedIncident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
+            <Text>{displayedIncident.evidenceReceipt.integrityNote}</Text>
           </>
         ) : <Text>Evidence fingerprint unavailable for this response.</Text>}
       </Stack>
@@ -188,9 +234,9 @@ function App() {
       </Stack>
 
       <Stack space="space.100">
-        <Heading size="small">Related Jira work ({incident.relatedWorkItems?.length || 0})</Heading>
+        <Heading size="small">Related Jira work ({displayedIncident.relatedWorkItems?.length || 0})</Heading>
         <Text>Existing Jira issue links connected to this work item.</Text>
-        {incident.relatedWorkItems?.length > 0 ? incident.relatedWorkItems.map((item) => (
+        {displayedIncident.relatedWorkItems?.length > 0 ? displayedIncident.relatedWorkItems.map((item) => (
           <Stack key={item.key} space="space.050">
             <Text>{item.summary}</Text>
             <Inline space="space.100" shouldWrap alignBlock="center">
@@ -263,7 +309,7 @@ function App() {
         )) : <Text>{getCategoryEmptyStateMessage(graph.status, 'Pull request')}</Text>}
       </Stack>
 
-      <Button appearance="subtle" onClick={() => loadIssue(issueKey)}>Refresh issue and evidence</Button>
+      {!sampleCase ? <Button appearance="subtle" onClick={() => loadIssue(issueKey)}>Refresh issue and evidence</Button> : <Text>Sample mode is isolated from live issue data.</Text>}
     </Stack>
   );
 }

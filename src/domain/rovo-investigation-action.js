@@ -12,8 +12,7 @@ async function runTracebackInvestigationAction({
   defaultJiraChangelogTimeoutMs,
   resolveActionIssueKey,
   normalizeIssue,
-  fetchTeamworkGraphEvidence,
-  buildInvestigationLeads
+  fetchTeamworkGraphEvidence
 }) {
   const actionContext = payload.context || {};
   const issueKey = resolveActionIssueKey(
