@@ -14,6 +14,7 @@ const { runTracebackInvestigationAction } = require('./domain/rovo-investigation
 const { resolveActionIssueKey } = require('./domain/action-context');
 const { buildInvestigationLeads } = require('./domain/investigation');
 const { buildEvidenceTimeline } = require('./domain/evidence-timeline');
+const { buildEvidenceReceipt } = require('./domain/evidence-receipt');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
 
@@ -38,11 +39,18 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
     relatedWorkItems: normalizedIssue.relatedWorkItems,
     teamworkGraph
   });
+  const evidenceReceipt = buildEvidenceReceipt({
+    issue: normalizedIssue,
+    teamworkGraph,
+    evidenceTimeline,
+    capturedAt: new Date().toISOString()
+  });
 
   return {
     ...normalizedIssue,
     teamworkGraph,
-    evidenceTimeline
+    evidenceTimeline,
+    evidenceReceipt
   };
 });
 
