@@ -1,6 +1,6 @@
 # TraceBack Context Engine — Codegeist 2026 demo script
 
-**Target runtime:** 4:00–4:20 (hard limit: under 5:00)  
+**Target runtime:** 4:20–4:35 (hard limit: under 5:00)  
 **Format:** screen recording of the actual Jira new-issue view, concise English narration, accurate captions.  
 **Audio:** narration only is safest. Add music only if it is original or properly licensed. Do not add third-party logos or copyrighted clips.
 
@@ -12,7 +12,8 @@
 - [ ] An organization administrator has approved the Teamwork Graph scopes.
 - [ ] The GitHub/DevOps connector is enabled in the Atlassian test organization if external records are to be shown.
 - [ ] A real Jira Software issue is selected: `[ISSUE-KEY]`.
-- [ ] At least one real linked Jira work item is visible.\n- [ ] At least one real Jira change-history entry is visible; verify its timestamp and old/new values in Jira.
+- [ ] At least one real linked Jira work item is visible.
+- [ ] At least one real Jira change-history entry is visible; verify its timestamp and old/new values in Jira.
 - [ ] At least one real Teamwork Graph record is visible; record exactly which types returned (goal, deployment, pull request).
 - [ ] The displayed records and source URLs have been checked against their source systems.
 - [ ] No production-sensitive data, secrets, API tokens, private emails, or unrelated user data are visible.
@@ -51,7 +52,16 @@
 
 **Important:** If a category is empty, say it is empty or unavailable. Do not imply that no evidence exists elsewhere. Do not claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:05–2:35 — Jira change history and timeline\n\n**On screen:** Show a real Jira status or priority change in the timeline. Show the Jira history coverage state and, if applicable, the partial-history disclosure. Point out that the timeline is anchored to issue creation, not assumed symptom onset.\n\n**Narration:**  \n“TraceBack also reads the Jira issue's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change.”\n\n**Important:** Do not claim the first page is complete. Show the newest-page selection and partial state honestly. Do not expose author identities or private data.\n\n### 2:35–3:05 — Rovo investigation (record only after live acceptance)
+### 2:05–2:35 — Jira change history and timeline
+
+**On screen:** Show a real Jira status or priority change in the timeline. Show the Jira history coverage state and, if applicable, the partial-history disclosure. Point out that the timeline is anchored to issue creation, not assumed symptom onset.
+
+**Narration:**  
+“TraceBack also reads the Jira issue's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change.”
+
+**Important:** Do not claim the bounded window is complete. Show the newest-page selection and partial state honestly. If the fallback page is shown because the newest-page request failed, say so. Do not expose author identities or private data.
+
+### 2:35–3:05 — Rovo investigation (record only after live acceptance)
 
 **On screen:** Open the TraceBack Investigator Rovo agent. Ask it to summarize the same Jira issue and identify the next evidence checks. Show the actual read-only tool/action invocation and its source-linked response. If MCP is independently accepted, show TraceBack Tools discovery and one real invocation; otherwise do not show or claim MCP.
 
@@ -69,10 +79,10 @@
 
 ### 3:35–4:05 — Evidence fingerprint and trust boundary
 
-**On screen:** Show the availability state or warning text. Briefly show the read-only panel.
+**On screen:** Show the SHA-256 schema-v2 fingerprint, capture time, record counts, and integrity note; then show an availability or partial-history warning.
 
 **Narration:**  
-“TraceBack does not invent telemetry, assign an uncalibrated confidence score, or claim a root cause from a link or timestamp. If a connector, permission, or record is missing, the panel says so. It is an evidence-backed investigation aid, not an automated production operator.”
+“TraceBack fingerprints the normalized evidence snapshot so an investigator can identify exactly which evidence was returned. This is a reproducibility aid, not a digital signature or immutable audit log. TraceBack does not invent telemetry, assign an uncalibrated confidence score, or claim a root cause from a link or timestamp. If a connector, permission, or record is missing, the panel says so.”
 
 ### 4:05–4:25 — Close
 
@@ -91,7 +101,7 @@
 
 ## Final export checklist
 
-- [ ] Runtime is 3:15–3:45 and definitely under 5:00.
+- [ ] Runtime is approximately 4:20–4:35 and definitely under 5:00.
 - [ ] Narration and captions match what is visible.
 - [ ] No secrets, private customer data, or unauthorized copyrighted material.
 - [ ] All linked evidence shown is real and source-verified.
