@@ -88,6 +88,50 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     untimedRecords: issueTimestamped === 0 ? 1 : 0
   };
 
+  const changelog = issue.changelog && typeof issue.changelog === 'object'
+    ? issue.changelog
+    : { status: 'unavailable', histories: [], total: 0, truncated: false };
+  const histories = Array.isArray(changelog.histories) ? changelog.histories : [];
+  let changelogTimestamped = 0;
+  let changelogUntimed = 0;
+  for (const [index, history] of histories.entries()) {
+    if (!history || typeof history !== 'object') {
+      changelogUntimed += 1;
+      continue;
+    }
+    const changes = Array.isArray(history.items) ? history.items : [];
+    const detail = changes
+      .map((item) => item && item.field
+        ? `${item.field}: ${item.from || '—'} → ${item.to || '—'}`
+        : '')
+      .filter(Boolean)
+      .join(' · ');
+    const changedStatus = changes.some((item) => String(item?.field || '').toLowerCase() === 'status');
+    const added = addEvent({
+      sourceType: 'jiraChangelog',
+      sourceId: String(history.id || `history-${index}`),
+      sourceLabel: issue.key || 'Jira issue history',
+      eventType: 'changed',
+      title: changedStatus ? 'Jira issue status changed' : 'Jira issue fields changed',
+      detail: detail || 'Jira issue history entry; no supported field changes were returned',
+      rawTimestamp: history.created,
+      timestampField: 'created',
+      url: issue.key ? `/browse/${issue.key}` : ''
+    });
+    if (added) changelogTimestamped += 1;
+    else changelogUntimed += 1;
+  }
+  const changelogStatus = ['available', 'empty', 'partial', 'unavailable'].includes(changelog.status)
+    ? changelog.status
+    : 'unavailable';
+  coverage.jiraChangelog = {
+    status: changelogStatus,
+    records: Number.isSafeInteger(changelog.total) && changelog.total >= 0 ? changelog.total : histories.length,
+    timestampedEvents: changelogTimestamped,
+    untimedRecords: changelogUntimed,
+    truncated: changelog.truncated === true
+  };
+
   const related = Array.isArray(relatedWorkItems) ? relatedWorkItems : [];
   coverage.relatedJiraIssues = {
     status: 'available',
