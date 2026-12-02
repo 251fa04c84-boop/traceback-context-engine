@@ -25,10 +25,10 @@ test('builds a deterministic chronological timeline with before/after offsets an
     '2026-12-01T11:00:00.000Z',
     '2026-12-01T12:00:00.000Z'
   ]);
-  assert.equal(result.events[0].relativeToIncident, '1h before incident');
+  assert.equal(result.events[0].relativeToIncident, '1h before issue creation');
   assert.equal(result.events[0].relationToIncident, 'before');
   assert.equal(result.events[3].title, 'Incident issue created');
-  assert.equal(result.events[4].relativeToIncident, '30m after incident');
+  assert.equal(result.events[4].relativeToIncident, '30m after issue creation');
   assert.equal(result.events[0].url, 'https://github.com/acme/app/deployments/1');
   assert.equal(result.coverage.relatedJiraIssues.timestampsNotRequested, 1);
   assert.match(result.boundary, /do not establish causation/i);
@@ -98,8 +98,8 @@ test('bounds timeline output and reports truncation', () => {
 });
 
 test('formats relative time without implying causation', () => {
-  assert.equal(formatRelativeTime(-3600000), '1h before incident');
-  assert.equal(formatRelativeTime(0), 'at incident time');
+  assert.equal(formatRelativeTime(-3600000), '1h before issue creation');
+  assert.equal(formatRelativeTime(0), 'at issue creation');
   assert.equal(formatRelativeTime(86400000), '1d after incident');
   assert.equal(formatRelativeTime(null), 'relative time unknown');
 });
@@ -126,7 +126,7 @@ test('includes Jira status changes in the cross-source timeline and reports part
   const change = result.events.find((event) => event.sourceType === 'jiraChangelog');
   assert.equal(change.title, 'Jira issue status changed');
   assert.match(change.detail, /Open → In Progress/);
-  assert.equal(change.relativeToIncident, '15m before incident');
+  assert.equal(change.relativeToIncident, '15m before issue creation');
   assert.equal(change.url, '/browse/PAY-10');
   assert.equal(result.coverage.jiraChangelog.status, 'partial');
   assert.equal(result.coverage.jiraChangelog.records, 60);
