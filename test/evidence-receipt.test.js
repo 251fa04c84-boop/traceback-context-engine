@@ -200,3 +200,53 @@ test('fingerprints only normalized Jira changelog fields and records its coverag
   assert.equal(receipt.recordCounts.jiraChangelogTotal, 60);
   assert.equal(receipt.truncated, true);
 });
+
+
+test('canonicalizes Jira changelog history and field-item order while preserving evidence changes', () => {
+  const histories = [
+    { id: '1002', created: '2026-12-01T10:00:00Z', items: [
+      { field: 'priority', from: 'Low', to: 'High' },
+      { field: 'status', from: 'Open', to: 'In Progress' }
+    ] },
+    { id: '1001', created: '2026-12-01T09:00:00Z', items: [
+      { field: 'resolution', from: '', to: 'Fixed' }
+    ] }
+  ];
+  const one = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: { status: 'available', total: 2, startAt: 0, maxResults: 50, truncated: false, histories }
+    }
+  });
+  const two = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        status: 'available',
+        total: 2,
+        startAt: 0,
+        maxResults: 50,
+        truncated: false,
+        histories: histories.slice().reverse().map((history) => ({
+          ...history,
+          items: history.items.slice().reverse()
+        }))
+      }
+    }
+  });
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+
+  const changed = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        ...one.issue.changelog,
+        histories: [
+          { ...histories[0], items: [{ field: 'status', from: 'Open', to: 'Done' }] },
+          histories[1]
+        ]
+      }
+    }
+  });
+  assert.notEqual(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
