@@ -39,7 +39,7 @@ A read-only check through the currently authorized Atlassian connector retrieved
 
 The separate staging developer site `one-atlas-pukn.atlassian.net` is not currently authorized in the Atlassian connector. Do not bypass that authorization boundary. The latest PR #60 candidate has not been browser-tested on that site.
 
-The current staging workflow selector is pinned to the earlier security-reviewed branch and source snapshot; it does not yet select the current PR #60 release branch. Any future staging workflow update must pin the exact PR #60 source commit and preserve the explicit test-site / non-production confirmations. No deployment is authorized by this status update.
+The staging workflow now offers only the earlier security-reviewed branch or the current PR #60 release branch. The release branch is pinned to exact application-source commit `7b8aae1f1785cb026757842c74719e7bfb408dfb`; before staging, the workflow checks that application source, tests, verifier tools, dependency manifests, Forge manifest and CI workflow have not drifted from that validated snapshot. Exact workflow-safety validation [#46845708113](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46845708113) passed; the deployment job was skipped. The workflow remains manual and requires explicit test-site and non-production confirmations. It must be available from the repository default branch before normal `workflow_dispatch` use; no dispatch or deployment has occurred.
 
 ## Earlier staging installation — separate evidence
 
