@@ -13,8 +13,7 @@ const { resolveIssueKey, normalizeIssue } = require('./domain/incident');
 const { runTracebackInvestigationAction } = require('./domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('./domain/action-context');
 const { buildInvestigationLeads } = require('./domain/investigation');
-const { buildEvidenceTimeline } = require('./domain/evidence-timeline');
-const { buildEvidenceReceipt } = require('./domain/evidence-receipt');
+const { buildInvestigationResult } = require('./domain/investigation-result');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
 const { fetchJiraChangelog, DEFAULT_CHANGELOG_TIMEOUT_MS } = require('./services/jira-changelog');
@@ -44,31 +43,11 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
       DEFAULT_CHANGELOG_TIMEOUT_MS
     )
   ]);
-  normalizedIssue.changelog = jiraChangelog;
-  normalizedIssue.evidenceSources = [
-    'Jira issue fields',
-    ...(jiraChangelog.status === 'unavailable' ? [] : ['Jira issue change history']),
-    'Atlassian Teamwork Graph'
-  ];
-  normalizedIssue.assessment = 'Jira issue fields, available change history, and linked delivery context are shown where accessible. Service telemetry, logs, traces, and health metrics are not connected, so root cause cannot yet be verified.';
-  const evidenceTimeline = buildEvidenceTimeline({
-    issue: normalizedIssue,
-    relatedWorkItems: normalizedIssue.relatedWorkItems,
-    teamworkGraph
-  });
-  const evidenceReceipt = buildEvidenceReceipt({
+  return buildInvestigationResult({
     issue: normalizedIssue,
     teamworkGraph,
-    evidenceTimeline,
-    capturedAt: new Date().toISOString()
+    changelog: jiraChangelog
   });
-
-  return {
-    ...normalizedIssue,
-    teamworkGraph,
-    evidenceTimeline,
-    evidenceReceipt
-  };
 });
 
 // Rovo action: all reads run as the invoking user; action input never grants
