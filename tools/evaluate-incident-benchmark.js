@@ -1,6 +1,6 @@
 'use strict';
 
-const { evaluate } = require('../test/incident-evaluation.test');
+const { evaluate } = require('./incident-benchmark-lib');
 
 const result = evaluate();
 const summary = {
