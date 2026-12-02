@@ -193,3 +193,73 @@ test('orders equal-priority investigation leads independently of source retrieva
   const second = buildInvestigationLeads(reversed);
   assert.deepEqual(first.map((lead) => lead.id), second.map((lead) => lead.id));
 });
+
+
+test('creates a falsifiable lead when Jira history records an incident reopening', () => {
+  const leads = buildInvestigationLeads({
+    issue: {
+      key: 'PAY-77',
+      changelog: {
+        status: 'available',
+        histories: [{
+          id: 'history-7',
+          created: '2026-12-01T11:00:00Z',
+          items: [{ field: 'status', from: 'Resolved', to: 'In Progress' }]
+        }]
+      }
+    },
+    teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] }
+  });
+  const lead = leads.find((item) => item.sourceType === 'jiraChangelog');
+  assert.equal(lead.title, 'Investigate reopened incident');
+  assert.equal(lead.priority, 'high');
+  assert.match(lead.rationale, /workflow reopening/);
+  assert.match(lead.verificationStep, /previous resolution evidence/);
+  assert.match(lead.falsifier, /administrative correction/);
+  assert.equal(lead.url, '/browse/PAY-77');
+});
+
+test('creates an advisory lead for a documented priority escalation, not a severity claim', () => {
+  const leads = buildInvestigationLeads({
+    issue: {
+      key: 'PAY-78',
+      changelog: {
+        status: 'partial',
+        histories: [{
+          id: 'history-8',
+          created: '2026-12-01T12:00:00Z',
+          items: [{ field: 'priority', from: 'Medium', to: 'High' }]
+        }]
+      }
+    },
+    teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] }
+  });
+  const lead = leads.find((item) => item.sourceType === 'jiraChangelog');
+  assert.equal(lead.title, 'Verify incident priority escalation');
+  assert.equal(lead.priority, 'medium');
+  assert.match(lead.rationale, /not independent proof/);
+  assert.match(lead.verificationStep, /blast radius/);
+  assert.match(lead.falsifier, /without new impact evidence/);
+});
+
+test('does not treat priority downgrades or unknown priority labels as escalation', () => {
+  const leads = buildInvestigationLeads({
+    issue: {
+      key: 'PAY-79',
+      changelog: {
+        status: 'available',
+        histories: [{
+          id: 'history-9',
+          created: '2026-12-01T12:00:00Z',
+          items: [{ field: 'priority', from: 'High', to: 'Low' }]
+        }, {
+          id: 'history-10',
+          created: '2026-12-01T13:00:00Z',
+          items: [{ field: 'priority', from: 'Custom A', to: 'Custom B' }]
+        }]
+      }
+    },
+    teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] }
+  });
+  assert.equal(leads.filter((item) => item.sourceType === 'jiraChangelog').length, 0);
+});
