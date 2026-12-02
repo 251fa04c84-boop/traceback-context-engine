@@ -155,7 +155,8 @@ function App() {
               <Badge appearance="discovery">{incident.evidenceReceipt.algorithm} · v{incident.evidenceReceipt.schemaVersion}</Badge>
               <Text>{incident.evidenceReceipt.capturedAt || 'Capture time unavailable'}</Text>
             </Inline>
-            <Text>{incident.evidenceReceipt.evidenceDigest}</Text>
+            <Text>Evidence SHA-256: {incident.evidenceReceipt.evidenceDigest}</Text>
+            <Text>Receipt metadata SHA-256: {incident.evidenceReceipt.metadataDigest || 'Unavailable'}</Text>
             <Text>Records: {Object.entries(incident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
             <Text>{incident.evidenceReceipt.integrityNote}</Text>
           </>
