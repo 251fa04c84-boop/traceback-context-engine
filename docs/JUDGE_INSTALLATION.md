@@ -1,6 +1,48 @@
+# Current judge-installation status — 2 December 2026
+
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The timestamp-hardened application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed exact source CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): 4,166 tests, 0 failures, 0 skips, syntax/frontend checks, and npm audit with 0 vulnerabilities. App version **2.5.0** was deployed to Forge staging and successfully upgraded on the separate developer site `one-atlas-pukn.atlassian.net` in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
+
+The staging deployment/installation is an engineering milestone, **not** browser acceptance or a public judge installation. The Jira panel has not yet been browser-accepted. The Jira panel, live Teamwork Graph evidence/scope access, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation still need live acceptance. The official judge installation URL and public demo video are not ready.
+
+- Connected production tenant `251fa04c84.atlassian.net` remains excluded.
+- No `--confirm-scopes` flag was used. The CLI listed the requested read scopes, but effective Teamwork Graph administrator approval/access is not verified.
+- PR #59 remains draft/open/unmerged; PR #57's separate guarded manual workflow has not been dispatched.
+- The staging site must not be presented as a judge install URL.
+
+---
+
+
+---
+
 # TraceBack Context Engine — judge installation and acceptance guide
 
-> **Status: Rovo/MCP candidate staging deployment and installation verified; browser, Teamwork Graph, Rovo and MCP acceptance still pending; judge distribution is not ready.** Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) ran on 18 November 2026 with source branch `codegeist/rovo-integrated`, target `brand7.atlassian.net`, install mode `install`, and Forge environment `staging`. Its job logs confirm app version **2.0.0** was deployed and the Jira installation completed. The CLI listed the four read-only Teamwork Graph scopes, but the workflow did not use `--confirm-scopes`; administrator consent and effective Forge runtime access are therefore unverified. The install-time candidate branch tip (`71f9af078948b1899350857c449b8d2c81fe140c`) and subsequent candidate heads through `55f034324dd5a00eaf2eb0338d1637deeaa8490a` differ only in documentation files, not app source. This proves staging deployment/installation, not browser UI, live Graph, Rovo discovery, or MCP invocation acceptance. This is not a production distribution or judge installation link. Do not use the staging site as a public judge installation target.
+> **Historical status only:** Forge app version 2.0.0 was deployed to Forge staging and installed on `brand7.atlassian.net` on 18 November 2026. This is not the current PR #59 app/dependency snapshot (`b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`), and it is not live acceptance or a judge installation. Browser, Teamwork Graph, Rovo and MCP acceptance remain pending. Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) ran on 18 November 2026 with source branch `codegeist/rovo-integrated`, target `brand7.atlassian.net`, install mode `install`, and Forge environment `staging`. Its job logs confirm app version **2.0.0** was deployed and the Jira installation completed. The CLI listed the four read-only Teamwork Graph scopes, but the workflow did not use `--confirm-scopes`; administrator consent and effective Forge runtime access are therefore unverified. The install-time candidate branch tip (`71f9af078948b1899350857c449b8d2c81fe140c`) and subsequent candidate heads through `55f034324dd5a00eaf2eb0338d1637deeaa8490a` differ only in documentation files, not app source. This proves staging deployment/installation, not browser UI, live Graph, Rovo discovery, or MCP invocation acceptance. This is not a production distribution or judge installation link. Do not use the staging site as a public judge installation target.
+
+## Latest staging installation evidence
+
+- **Latest staging installation:** app version **2.5.0** is installed on `one-atlas-pukn.atlassian.net`; deployment and upgrade succeeded in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235). The app uses validated source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. Forge CLI lint passed and no `--confirm-scopes` flag was used.
+
+- Site: `one-atlas-pukn.atlassian.net` (separate free developer site)
+- Forge environment: `staging`
+- Installed app version: **2.5.0**
+- Installed source/dependency snapshot: `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`
+- Latest staging deployment and Jira upgrade: **PASS** in [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); Forge CLI confirmed the app is at the latest version in Jira.
+- Workflow: [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)
+- Forge CLI lint: **No issues found**
+- Deployment: **✔ Deployed**
+- Jira installation: **✔ Install in Jira complete**
+- Teamwork Graph administrator approval: **not verified** (install omitted `--confirm-scopes`)
+- Browser/Jira panel acceptance: **not performed**
+
+## Distribution-link gate — production authorization required
+
+Atlassian's current [Forge distribution guide](https://developer.atlassian.com/platform/forge/distribute-your-apps/) states that a Forge app must first be deployed to the **production** environment before enabling sharing and generating the install link in Developer Console. A staging deployment/install does not create a public judge link.
+
+The app is currently deployed only to Forge `staging` and installed on the separate developer site. **No production deployment, distribution-status change, or public sharing link has been performed.** These are external distribution actions and require the app owner's explicit approval after the staging/browser acceptance gates pass.
+
+For Codegeist judges outside the app owner's Atlassian organization, Atlassian's distribution guide describes the **Sharing** distribution status; **Sharing within organization** is limited to users belonging to an organization of the app owner. The owner must review app details, permissions, compatible products, and sharing scope in Developer Console before enabling it. The install link must then be copied from the Distribution page and tested with a clean non-contributor admin account.
+
+Do not use the staging site URL, Forge app ID, or a guessed developer-console URL as a substitute for the official generated installation link. Generating a replacement link invalidates the previous link, so do not regenerate it casually.
 
 ## What judges should evaluate
 
@@ -14,7 +56,7 @@ The Rovo candidate also includes a read-only **TraceBack Investigator** agent an
 ## Before a judge installation link can be issued
 
 The app owner must complete all of the following:
-1. Resolve the open high-severity dependency findings or obtain a documented Atlassian-approved mitigation/extension for upstream-owned dependencies.
+1. Preserve the zero-vulnerability npm audit result on the final frozen source/lockfile and complete independent compatibility review of the cross-major `glob`/`minimatch` overrides and the documented React peer warning.
 2. Complete exact-head CI, authenticated Forge CLI lint and a successful Forge production deployment.
 3. Complete independent browser acceptance on the already-installed Rovo/MCP candidate in the separate staging site.
 4. Obtain administrator approval for the four read-only Teamwork Graph scopes if the Teamwork Graph bonus is claimed.

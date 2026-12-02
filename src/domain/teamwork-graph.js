@@ -1,5 +1,7 @@
 'use strict';
 
+const { sanitizeEvidenceText } = require('./evidence-text');
+
 const CLOUD_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ISSUE_ID_PATTERN = /^[1-9][0-9]{0,19}$/;
 const TRUNCATABLE_CATEGORIES = new Set(['goals', 'deployments', 'pullRequests']);
@@ -32,6 +34,10 @@ function connectionNodes(connection, expectedType) {
 
 function stringValue(value, fallback = '') {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+function displayValue(value, fallback = '', maxLength = 500) {
+  return sanitizeEvidenceText(stringValue(value, fallback), maxLength);
 }
 
 function safeHttpsUrl(value) {
@@ -68,11 +74,11 @@ function normalizeTeamworkGraphResponse(response) {
   const goals = connectionNodes(data.jiraWorkItemGoals, 'AtlassianGoal')
     .map((goal) => ({
       id: stringValue(goal.id),
-      key: stringValue(goal.key),
-      name: stringValue(goal.name, 'Untitled goal'),
-      description: stringValue(goal.description),
+      key: displayValue(goal.key, '', 120),
+      name: displayValue(goal.name, 'Untitled goal', 500),
+      description: displayValue(goal.description, '', 2000),
       url: safeHttpsUrl(goal.url),
-      updatedAt: goal.updatedAt || null,
+      updatedAt: displayValue(goal.updatedAt, '', 100) || null,
       archived: typeof goal.archived === 'boolean' ? goal.archived : null
     }))
     .filter((goal) => Boolean(goal.id));
@@ -83,16 +89,16 @@ function normalizeTeamworkGraphResponse(response) {
   )
     .map((deployment) => ({
       id: stringValue(deployment.id),
-      title: stringValue(deployment.displayName || deployment.label, 'Deployment'),
-      description: stringValue(deployment.description),
-      state: stringValue(deployment.state, 'UNKNOWN'),
-      environment: stringValue(deployment.environment?.displayName, 'Unknown environment'),
-      environmentType: stringValue(deployment.environment?.type, 'UNMAPPED'),
-      provider: stringValue(deployment.provider?.name, 'Unknown provider'),
+      title: displayValue(deployment.displayName || deployment.label, 'Deployment', 500),
+      description: displayValue(deployment.description, '', 2000),
+      state: displayValue(deployment.state, 'UNKNOWN', 120),
+      environment: displayValue(deployment.environment?.displayName, 'Unknown environment', 160),
+      environmentType: displayValue(deployment.environment?.type, 'UNMAPPED', 120),
+      provider: displayValue(deployment.provider?.name, 'Unknown provider', 160),
       url: safeHttpsUrl(deployment.url),
-      region: stringValue(deployment.region),
-      createdAt: deployment.createdAt || null,
-      updatedAt: deployment.lastUpdatedAt || null
+      region: displayValue(deployment.region, '', 160),
+      createdAt: displayValue(deployment.createdAt, '', 100) || null,
+      updatedAt: displayValue(deployment.lastUpdatedAt, '', 100) || null
     }))
     .filter((deployment) => Boolean(deployment.id));
 
@@ -102,13 +108,13 @@ function normalizeTeamworkGraphResponse(response) {
   )
     .map((pullRequest) => ({
       id: stringValue(pullRequest.id),
-      title: stringValue(pullRequest.title || pullRequest.displayName, 'Untitled pull request'),
-      displayId: stringValue(pullRequest.displayId || pullRequest.pullRequestId),
-      status: stringValue(pullRequest.status, 'UNKNOWN'),
-      provider: stringValue(pullRequest.provider?.name, 'Unknown provider'),
+      title: displayValue(pullRequest.title || pullRequest.displayName, 'Untitled pull request', 500),
+      displayId: displayValue(pullRequest.displayId || pullRequest.pullRequestId, '', 120),
+      status: displayValue(pullRequest.status, 'UNKNOWN', 120),
+      provider: displayValue(pullRequest.provider?.name, 'Unknown provider', 160),
       url: safeHttpsUrl(pullRequest.url),
-      createdAt: pullRequest.createdAt || null,
-      updatedAt: pullRequest.lastUpdatedAt || null
+      createdAt: displayValue(pullRequest.createdAt, '', 100) || null,
+      updatedAt: displayValue(pullRequest.lastUpdatedAt, '', 100) || null
     }))
     .filter((pullRequest) => Boolean(pullRequest.id));
 

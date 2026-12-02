@@ -46,14 +46,27 @@ jobs:
             invalidPeerOrVersionConstraints: invalid,
             extraneous
           }, null, 2));
+          if (!report.dependencies) {
+            console.error('::error title=Dependency tree unavailable::npm ls did not return a complete dependency tree.');
+            process.exit(1);
+          }
           if (missing.length || extraneous.length) {
             console.error('::error title=Dependency tree integrity::Missing or extraneous dependencies were found.');
             process.exit(1);
           }
-          if (invalid.length) {
-            console.warn('::warning title=Dependency peer/version constraints::npm ls reports invalid peer/version constraints. Review the exact paths; this is not a clean dependency tree.');
+          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\.3\.1 .*node_modules\/react$/.test(item));
+          const unexpectedInvalid = invalid.filter((item) => !knownReactPeer.includes(item));
+          if (unexpectedInvalid.length) {
+            console.error('::error title=Unexpected dependency constraints::Unreviewed invalid peer/version constraints were found.');
+            console.error(JSON.stringify(unexpectedInvalid, null, 2));
+            process.exit(1);
+          }
+          if (knownReactPeer.length) {
+            console.warn('::warning title=Known upstream React peer mismatch::The single reviewed react-scrolllock@5.0.1 peer range mismatch with React 18.3.1 remains; see docs/DEPENDENCY_AUDIT.md.');
           }
           NODE
+      - name: Validate patched ProseMirror dependency tree
+        run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
         shell: bash
         run: |
@@ -79,12 +92,12 @@ jobs:
             }));
             const summary = report.metadata?.vulnerabilities || {};
             console.log(JSON.stringify({ summary, packages: rows }, null, 2));
-            if ((summary.critical || 0) > 0) {
-              console.error("::error title=Critical dependency vulnerabilities::npm audit found " + summary.critical + " critical vulnerabilities.");
+            if ((summary.critical || 0) > 0 || (summary.high || 0) > 0 || (summary.moderate || 0) > 0) {
+              console.error("::error title=High or moderate dependency vulnerabilities::npm audit found " + (summary.critical || 0) + " critical, " + (summary.high || 0) + " high, and " + (summary.moderate || 0) + " moderate vulnerabilities. Review docs/DEPENDENCY_AUDIT.md; do not apply force upgrades without compatibility tests.");
               process.exit(1);
             }
-            if ((summary.high || 0) > 0) {
-              console.warn("::warning title=High dependency vulnerabilities::npm audit found " + summary.high + " high and " + (summary.moderate || 0) + " moderate vulnerabilities. Review docs/DEPENDENCY_AUDIT.md; do not apply force upgrades without compatibility tests.");
+            if ((summary.low || 0) > 0) {
+              console.warn("::warning title=Low dependency vulnerabilities::npm audit found " + summary.low + " low-severity vulnerabilities; review docs/DEPENDENCY_AUDIT.md.");
             }
           '
       - run: npm test

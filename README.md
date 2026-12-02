@@ -5,7 +5,7 @@ Evidence-backed incident and delivery context inside Jira, built as an Atlassian
 ## Current implementation
 
 - A Forge `jira:issueContext` module named **TraceBack Context Engine**.
-- A read-only **TraceBack Investigator** Rovo Agent and **TraceBack Tools** `rovo:mcp` module in the `codegeist/rovo-integrated` candidate branch; live Rovo/MCP acceptance remains pending.
+- A read-only **TraceBack Investigator** Rovo Agent and **TraceBack Tools** `rovo:mcp` module in the security-reviewed candidate deployed to Forge staging and installed on the separate developer site; live Rovo/MCP acceptance remains pending.
 - A read-only resolver that reads the active Jira issue as the signed-in user.
 - Normalized Jira issue summary, description, status, type, priority, project, and timestamps.
 - Existing inward/outward Jira issue links, including relationship, status, type, priority and safe same-site issue links.
@@ -67,7 +67,7 @@ See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.m
 
 ## Safe test-site deployment
 
-Use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md) to create a separate free Atlassian developer site and deploy the Rovo candidate to the isolated Forge staging environment from GitHub Actions. This does not touch the connected production Jira tenant and does not auto-consent to Teamwork Graph scopes.
+The security-reviewed candidate (app version 2.5.0) is deployed to Forge staging and upgraded in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). The installed build uses validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); it uses guarded staging controls and never targets the connected production tenant.
 
 ## Deploy without Codespaces
 
@@ -75,13 +75,15 @@ Use [docs/DEPLOY_FROM_GITHUB_ANDROID.md](docs/DEPLOY_FROM_GITHUB_ANDROID.md) to 
 
 ## Dependency security
 
-The inspected npm audit reported unresolved high and moderate dependency findings. See [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md) for the dated report and [docs/UPSTREAM_DEPENDENCY_ESCALATION.md](docs/UPSTREAM_DEPENDENCY_ESCALATION.md) for the prepared Atlassian escalation packet. The lockfile is committed and `npm ci` is verified; upstream high and moderate advisories remain unresolved. Do not apply `npm audit fix --force` without compatibility testing.
+The latest validated candidate CI reports **0 npm audit findings**. The prior nine high findings were removed by `prosemirror-view@1.42.9`; the two moderate glob/minimatch findings were removed by tested overrides `glob@14.0.6` and `minimatch@11.0.10`. Compatible Forge SDK minors are locked (`@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`). CI fails on critical/high/moderate advisories and unreviewed peer/version mismatches. One documented upstream React peer warning remains (`react@18.3.1` vs `react-scrolllock@5.0.1`'s `^16.3.0` peer range). The glob override crosses the upstream Forge manifest's declared major range; review the compatibility evidence and caveats in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md).
 
 ## Jira installation and acceptance
 
-Target development site: `251fa04c84.atlassian.net`.
+**Safety boundary:** `251fa04c84.atlassian.net` is the connected production tenant. Do not use it as a staging or development target, and do not grant new Teamwork Graph scopes there for this project. Use only a separately provisioned Atlassian developer/test site whose domain has been independently verified.
 
-After registration, Forge lint, deployment, and installation:
+Use the guarded GitHub Actions test-site workflow and its explicit production-tenant rejection. Deploy only the validated Rovo candidate to Forge `staging`; do not register or re-register the app, auto-confirm scopes, or infer live acceptance from a successful deployment. The staging workflow does not create the developer site or approve organization scopes.
+
+After an authorized test-site installation, Forge lint, and explicit scope approval:
 
 1. Open a Jira issue in the **new issue view**.
 2. Open the **Investigate** issue-context panel.
@@ -102,4 +104,4 @@ The `jira:issueContext` module does not work in Jira's old issue view. Teamwork 
 
 ## Codegeist submission status
 
-This branch is still under development and PR #1 remains a draft. Do not submit until app registration, Forge lint, deployment, installation, the live judge journey, and the public demo video have all been verified.
+The current security-reviewed candidate is tracked in [PR #59](https://github.com/251fa04c84-boop/traceback-context-engine/pull/59), which remains draft/unmerged. Exact-head CI is necessary but not sufficient: do not submit until the selected release candidate has passed Forge CLI validation, separate test-site deployment and installation, browser acceptance, administrator-approved Teamwork Graph scopes, real linked-evidence checks, Rovo/MCP acceptance where claimed, two-user permission testing, and a public under-five-minute demo. See [the current submission checklist](docs/SUBMISSION_CHECKLIST.md).

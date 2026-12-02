@@ -1,10 +1,10 @@
 # TraceBack Context Engine — Codegeist 2026 demo script
 
-**Target runtime:** 3:15–3:45 (hard limit: under 5:00)  
+**Target runtime:** 4:00–4:20 (hard limit: under 5:00)  
 **Format:** screen recording of the actual Jira new-issue view, concise English narration, accurate captions.  
 **Audio:** narration only is safest. Add music only if it is original or properly licensed. Do not add third-party logos or copyrighted clips.
 
-> **Do not record the final video yet.** Replace every bracketed placeholder only after Forge development installation and live acceptance tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
+> **Current build:** app version 2.5.0 is deployed to Forge staging and upgraded in Jira on `one-atlas-pukn.atlassian.net` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). It uses validated source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. **Do not record the final video yet.** Replace every bracketed placeholder only after browser acceptance, Teamwork Graph source verification, Rovo/MCP checks, and permission-isolation tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
 
 ## Pre-recording checklist
 
@@ -51,21 +51,30 @@
 
 **Important:** If a category is empty, say it is empty or unavailable. Do not imply that no evidence exists elsewhere. Do not claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:05–2:50 — Suggested next checks
+### 2:05–2:35 — Rovo investigation (record only after live acceptance)
+
+**On screen:** Open the TraceBack Investigator Rovo agent. Ask it to summarize the same Jira issue and identify the next evidence checks. Show the actual read-only tool/action invocation and its source-linked response. If MCP is independently accepted, show TraceBack Tools discovery and one real invocation; otherwise do not show or claim MCP.
+
+**Narration:**  
+“The same investigation is also available through TraceBack Investigator in Rovo. It uses the same bounded, read-only evidence workflow and keeps its answer tied to the Jira and delivery sources. The agent helps an engineer ask follow-up questions without turning a nearby change into an unsupported root-cause claim.”
+
+**Important:** If Rovo agent discovery, action invocation, or MCP tool invocation has not passed the live acceptance checklist, omit this segment entirely and do not claim the related bonus prize.
+
+### 2:35–3:15 — Suggested next checks
 
 **On screen:** Show the investigation leads and their priority/rationale/source link. Open one source record.
 
 **Narration:**  
 “TraceBack turns those observations into suggested next checks. A failed production deployment is prioritised differently from a failed non-production deployment. An open pull request or unresolved linked issue can also be a useful place to investigate. Each suggestion explains what was observed and points back to its source.”
 
-### 2:50–3:20 — Trust boundary
+### 3:15–3:45 — Trust boundary
 
 **On screen:** Show the availability state or warning text. Briefly show the read-only panel.
 
 **Narration:**  
 “TraceBack does not invent telemetry, assign an uncalibrated confidence score, or claim a root cause from a link or timestamp. If a connector, permission, or record is missing, the panel says so. It is an evidence-backed investigation aid, not an automated production operator.”
 
-### 3:20–3:40 — Close
+### 3:45–4:05 — Close
 
 **On screen:** Return to the full panel and show the product name.
 

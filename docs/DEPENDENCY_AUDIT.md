@@ -1,3 +1,85 @@
+## Exact-head zero-audit dependency validation — 2 December 2026
+
+**Current candidate snapshot:** `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` on PR #59 passed exact-head CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
+
+### Tested override set
+
+- `prosemirror-view@1.42.9` — same-major fix for the previous high-severity ProseMirror advisory.
+- `glob@14.0.6` — patched release for GHSA-qxr8-q827-836c.
+- `minimatch@11.0.10` — patched release beyond the newly disclosed minimatch 11.0.0–11.0.6 regression and the minimatch 11.0.7 escape/cache advisories; see the [maintainer advisory index](https://github.com/isaacs/minimatch/security/advisories) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+
+The isolated compatibility experiment [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861) regenerated and installed the lockfile, reported no npm tree problems for the overridden `glob`/`minimatch` path, passed the zero-vulnerability audit, passed **4,166 tests**, syntax checks and frontend compilation, and ran pinned Forge CLI 15.1.0 lint with **“No issues found.”** This was an isolated experiment; it did not deploy or install the app.
+
+An earlier `minimatch@11.0.1` trial was rejected: npm audit found two high-severity findings, including [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), which affects minimatch 11.0.0–11.0.6. The current 11.0.10 selection avoids that affected range and the experiment returned zero findings.
+
+### CI enforcement added — 2 December 2026
+
+The candidate CI now fails closed when npm audit reports any critical, high, or moderate advisory, and fails on any unreviewed invalid peer/version constraint. The only current exception is the documented `react@18.3.1` / `react-scrolllock@5.0.1` peer mismatch; missing or extraneous packages always fail. Exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477) passed this stricter policy with **0 npm audit findings**, **4,166/4,166 tests**, syntax checks and frontend compilation. The reviewed React peer mismatch was surfaced as a warning, not hidden.
+
+### Compatible Forge SDK minor refresh — 2 December 2026
+
+An isolated follow-up refreshed the lockfile to the latest versions within the existing declared Forge SDK semver ranges: `@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`, `@forge/resolver@2.0.2`, and transitive `@forge/manifest@13.9.1`. The glob/minimatch overrides remained `14.0.6` / `11.0.10`.
+
+The exact lockfile was exercised in isolated CI [#46787558693](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787558693): `npm ci`, zero-vulnerability audit, **4,166 tests**, syntax/frontend checks, and pinned Forge CLI 15.1.0 lint all passed. Full-tree inspection still reports the one React/react-scrolllock peer mismatch described below; the refresh did not eliminate it. The same SDK lockfile is now in PR #59's candidate snapshot, which passed exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477). PR-event CI skips Forge CLI lint by design.
+
+### Remaining non-audit peer constraint
+
+The latest full-tree inspection also reports one upstream peer/version warning: `react@18.3.1` is marked invalid against `react-scrolllock@5.0.1`'s declared `react@^16.3.0` peer range, reached through `@atlaskit/modal-dialog@17.2.5`. The lockfile has no missing or extraneous packages; the CI workflow reports this peer mismatch as a warning rather than failing the build. This is distinct from the npm security audit, which reports zero advisories on the candidate. Do not describe the entire dependency tree as warning-free. A separate Forge SDK minor refresh can be evaluated to see whether the upstream peer range is corrected, but it must pass the same full test, audit, tree, syntax, frontend and Forge lint checks before adoption.
+
+### Compatibility caveat
+
+The `glob@14.0.6` override is outside `@forge/manifest@13.9.0`'s declared `glob@^13.0.0` range, and `minimatch@11.0.10` is a major-line override. The exact tested tree installed cleanly, `npm ls glob minimatch --all` reported no problems for the overridden path, all app tests passed, and Forge CLI lint passed on the isolated experiment. This is materially stronger than the earlier untested override, but it remains an override across upstream dependency ranges and must stay under review until a supported upstream Forge range or maintainer confirmation is available. No forced auto-upgrade was used.
+
+**Release evidence:** exact PR CI #46786480574 skips Forge CLI lint on pull-request events by workflow design. The separate isolated experiment #46786212861 did run Forge CLI lint successfully. Neither run deployed the app or establishes live Jira/Rovo/Teamwork Graph acceptance.
+
+---
+
+## Current audit and registry recheck — 1 December 2026
+
+**Validated security candidate:** PR #59 head `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4` passed [PR CI #46683851108](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46683851108): **4,166 tests passed, 0 failed, 0 skipped**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
+
+**Current npm audit:** **0 critical, 0 high, 2 moderate**. The same-major ProseMirror override below removes the prior nine high findings. The remaining two package entries are `glob` and `minimatch`; the lockfile is not audit-clean.
+
+### ProseMirror high-severity remediation
+
+- Candidate override: `prosemirror-view@1.42.9`, a same-major update above the advisory's patched minimum `1.42.3`.
+- Lockfile resolves all `prosemirror-view` paths to `1.42.9`; the nested `prosemirror-model@1.25.13` entry is recorded in the committed lockfile.
+- CI explicitly runs `npm ls prosemirror-view --all` and passed on the exact candidate.
+- Advisory: [GHSA-c8x8-7fp4-3x9w](https://github.com/advisories/GHSA-c8x8-7fp4-3x9w). It describes XSS in ProseMirror paste handling. This establishes a vulnerable prior dependency version, not an app-specific exploitable paste path in TraceBack.
+- The override is taken from independently tested PR #39, then revalidated on the current Rovo/security candidate. PR #39's earlier exact CI passed its own tests; PR #59 CI above validates the combined candidate.
+
+### Remaining moderate findings
+
+| Package | Locked version | Advisory | Affected range | Fixed version |
+| --- | --- | --- | --- | --- |
+| `glob` | 13.0.7 | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c) | `>=13.0.5 <=14.0.5` | 14.0.6 |
+| `minimatch` | 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) | `>=7.0.0 <11.0.1` | 11.0.1 |
+
+The glob advisory was published on 1 December 2026. It concerns `ignore` patterns not receiving the `braceExpandMax` limit and is fixed in `glob@14.0.6`; see the [GitHub advisory](https://github.com/advisories/GHSA-qxr8-q827-836c) and [OSV record](https://osv.dev/vulnerability/GHSA-qxr8-q827-836c). The current `@forge/manifest@13.9.1` dependency metadata still declares `glob@^13.0.0`, so the patched glob 14 release is outside the upstream declared range. The earlier glob14.0.2 experiment is now also below the new patched version.
+
+`glob@13.0.7` depends on the affected minimatch 10.x line; the minimatch advisory is fixed from 11.0.1. Resolving both moderate findings through the newer glob release therefore requires a cross-major override against the current Forge manifest dependency contract. That override remains unapproved and is **not** applied to this candidate.
+
+### Current stable Forge package versions found in the registry
+
+| Package | Current candidate lock | Latest stable found |
+| --- | --- | --- |
+| `@forge/api` | 8.5.0 | 8.5.1 |
+| `@forge/bridge` | 7.3.0 | 7.4.0 |
+| `@forge/react` | 12.5.0 | 12.6.0 |
+| `@forge/manifest` | 13.9.0 | 13.9.1 |
+| `prosemirror-view` | 1.42.9 | 1.44.0 |
+
+Registry sources: [Forge npm organization](https://www.npmjs.com/org/forge), [@forge/react](https://www.npmjs.com/package/%40forge/react), [prosemirror-view](https://www.npmjs.com/package/prosemirror-view). Newer stable direct Forge versions fit the current package.json ranges, but the current lockfile has not yet been refreshed to them. Updating those SDK packages may improve the transitive tree but is not assumed to resolve the two moderate findings until npm audit confirms it.
+
+### Release decision
+
+- ProseMirror: prior 9 high findings remediated in this candidate; exact dependency-tree assertion and CI passed.
+- Current audit: **0 critical, 0 high, 2 moderate**; do not call the tree vulnerability-free.
+- Keep the glob 14 / minimatch 11 cross-major override out of the release candidate until Atlassian provides a compatible `@forge/manifest` range or an independently reviewed compatibility case is accepted.
+- Next safe experiment: refresh the direct Forge packages to the current stable versions in a separate dependency branch, regenerate the lockfile, and rerun the complete audit/test/Forge validation suite.
+- No forced upgrade, production deploy, scope consent, or site installation was performed.
+---
+
 ## Current upstream package recheck — 18 November 2026, 14:08 IST
 
 The exact-head Rovo candidate CI [#44261385532](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44261385532) reran the committed lockfile audit. It still reports **13 vulnerable package entries: 9 high, 4 moderate, 0 critical**. The same run passed **4,159 tests, 0 failures, 0 skipped**, syntax/frontend checks, and authenticated Forge CLI lint (No issues found).

@@ -1,5 +1,7 @@
 'use strict';
 
+const { sanitizeEvidenceText } = require('./evidence-text');
+
 function isValidIssueKey(value) {
   return typeof value === 'string' && /^[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(value.trim());
 }
@@ -68,15 +70,15 @@ function normalizeRelatedIssues(issueLinks) {
     seen.add(key);
     related.push({
       key,
-      summary: typeof fields.summary === 'string' && fields.summary.trim()
+      summary: sanitizeEvidenceText(typeof fields.summary === 'string' && fields.summary.trim()
         ? fields.summary.trim()
-        : 'Untitled linked issue',
-      status: fields.status?.name || 'Unknown',
-      issueType: fields.issuetype?.name || 'Unknown',
-      priority: fields.priority?.name || 'Unspecified',
-      relationship: typeof relationship === 'string' && relationship.trim()
+        : 'Untitled linked issue', 500),
+      status: sanitizeEvidenceText(fields.status?.name || 'Unknown', 120),
+      issueType: sanitizeEvidenceText(fields.issuetype?.name || 'Unknown', 120),
+      priority: sanitizeEvidenceText(fields.priority?.name || 'Unspecified', 120),
+      relationship: sanitizeEvidenceText(typeof relationship === 'string' && relationship.trim()
         ? relationship.trim()
-        : 'relates to',
+        : 'relates to', 160),
       url: `/browse/${key}`
     });
   }
@@ -99,14 +101,14 @@ function normalizeIssue(issue) {
   const fields = issue.fields;
   return {
     key: issue.key.trim(),
-    summary: String(fields.summary || 'Untitled issue'),
-    description: plainText(fields.description).slice(0, 4000),
-    issueType: fields.issuetype?.name || 'Unknown',
-    status: fields.status?.name || 'Unknown',
-    priority: fields.priority?.name || 'Unspecified',
-    created: fields.created || null,
-    updated: fields.updated || null,
-    projectKey: fields.project?.key || null,
+    summary: sanitizeEvidenceText(String(fields.summary || 'Untitled issue'), 500),
+    description: sanitizeEvidenceText(plainText(fields.description), 4000),
+    issueType: sanitizeEvidenceText(fields.issuetype?.name || 'Unknown', 120),
+    status: sanitizeEvidenceText(fields.status?.name || 'Unknown', 120),
+    priority: sanitizeEvidenceText(fields.priority?.name || 'Unspecified', 120),
+    created: typeof fields.created === 'string' ? sanitizeEvidenceText(fields.created, 100) : null,
+    updated: typeof fields.updated === 'string' ? sanitizeEvidenceText(fields.updated, 100) : null,
+    projectKey: fields.project?.key ? sanitizeEvidenceText(fields.project.key, 64) : null,
     evidenceSources: ['Jira issue fields'],
     relatedWorkItems: normalizeRelatedIssues(fields.issuelinks),
     connectedOperationalSources: [],
