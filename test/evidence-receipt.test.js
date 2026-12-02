@@ -114,3 +114,51 @@ test('invalid capture timestamps are represented as unknown, not fabricated', ()
   const result = buildEvidenceReceipt(fixture({ capturedAt: 'not-a-time' }));
   assert.equal(result.capturedAt, null);
 });
+
+
+test('fingerprint is independent of event order and duplicate-identity record order', () => {
+  const original = fixture();
+  const duplicateRecords = [
+    { id: 'dep-duplicate', title: 'Zulu deployment', state: 'FAILED' },
+    { id: 'dep-duplicate', title: 'Alpha deployment', state: 'SUCCESSFUL' }
+  ];
+  original.teamworkGraph.deployments.push(...duplicateRecords);
+  original.evidenceTimeline.events.push(
+    { id: 'event-z', timestamp: '2026-12-01T09:00:00.000Z', sourceType: 'deployment', sourceId: 'dep-z', title: 'Z' },
+    { id: 'event-a', timestamp: '2026-12-01T09:00:00.000Z', sourceType: 'deployment', sourceId: 'dep-a', title: 'A' }
+  );
+  const reordered = fixture();
+  reordered.teamworkGraph.deployments.push(...duplicateRecords.slice().reverse());
+  reordered.evidenceTimeline.events.push(...original.evidenceTimeline.events.slice().reverse());
+  assert.equal(
+    buildEvidenceReceipt(original).evidenceDigest,
+    buildEvidenceReceipt(reordered).evidenceDigest
+  );
+});
+
+test('coverage fingerprint allowlist excludes arbitrary nested metadata and invalid counters', () => {
+  const input = fixture({
+    evidenceTimeline: {
+      ...fixture().evidenceTimeline,
+      coverage: {
+        deployments: {
+          status: 'partial',
+          records: 3,
+          timestampedRecords: 2,
+          secret: 'must-not-enter-digest',
+          nested: { accessToken: 'must-not-enter-digest' }
+        },
+        arbitrarySource: { records: 999, secret: 'must-not-enter-digest' },
+        goals: { status: 'unknown', records: -1, timestampedRecords: 1.5 }
+      }
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(serialized.includes('must-not-enter-digest'), false);
+  assert.equal(serialized.includes('arbitrarySource'), false);
+  assert.deepEqual(snapshot.timeline.coverage, {
+    deployments: { status: 'partial', records: 3, timestampedRecords: 2 },
+    goals: {}
+  });
+});
