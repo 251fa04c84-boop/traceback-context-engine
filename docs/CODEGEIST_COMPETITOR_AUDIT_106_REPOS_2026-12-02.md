@@ -390,3 +390,40 @@ The latest candidate extends the earlier evidence-provenance baseline in three n
 - Presentation: creates a clearer demo narrative around evidence → verification → falsification.
 
 **Important validation status:** these are source-level changes in the open draft PR #60. Do not describe the latest commit as passing until its exact-head CI completes successfully. No deployment or live acceptance is implied.
+
+
+## Additional source-level competitor comparison and TraceBack's next edge
+
+### mtc0205/incident-time-machine — correlation formula review
+The inspected `src/core/changeCorrelator.ts` uses a deterministic ±48-hour triangular time kernel, a service-overlap multiplier (exact/partial/none), and an additional pull-request breadth multiplier. It returns a ranked top-three list and factorized explanations. The source describes the score as which change “most likely caused” the incident, but the inspected file contains no calibration or causal-identification method. It is therefore a ranking heuristic, not a validated probability or causal proof.
+
+**TraceBack decision:** do not copy the time kernel or its probability-like interpretation. TraceBack keeps source-specific evidence, explicit verification steps, and falsifiers. Where service identity is not present in the Graph response, do not invent service overlap. A future service-correlation feature requires a real, permission-appropriate service/component mapping and evaluation data.
+
+### real0xSI/incident-triage-copilot — deterministic triage scoring review
+The inspected `src/triage.js` combines fixed severity, blast-radius, linked-issue, similar-incident, issue-type and label weights into a 0–100 score, then builds a confidence number from the presence of evidence categories. It also contains a human-confirmation validator for an apply-triage action. These are deterministic rules, but a confidence value based on signal presence is not calibration against observed outcomes.
+
+**TraceBack decision:** keep investigation ranking separate from incident severity and probability. Adopt the useful design principle of showing why a lead exists and what human verification is required; do not add a 0–100 root-cause score without labeled outcome data. TraceBack remains read-only, so it does not need an apply-triage write action.
+
+### simonsierramarin5-lang/netpulse-forge-codegeist — network forensics review
+The inspected `src/forensics.js` implements IPv4/CIDR parsing, private/public address classification, overlap detection, extraction of ports/domains/systemd units/HTTP codes, and deterministic network/Linux playbooks with shell commands. This is a meaningful specialist feature set for network incidents, but it is not general incident-evidence provenance.
+
+**TraceBack decision:** do not add generic shell-command generation to the core incident panel. It would broaden the product and introduce operational safety concerns without evidence that the Jira issue contains network artifacts. Keep it as a possible specialized-industry extension only if a real network-incident dataset and safe, non-executing command review workflow are added.
+
+### HyunsikParker/upstream-status — vendor status correlation review
+The inspected `src/core/match.js` ranks public vendor incidents against a request time using incident overlap, vendor-name mention, shared terms, impact and maintenance/no-impact adjustments. It provides reason strings, but this is still lexical/time correlation against public status data, not proof that a vendor incident affected a particular Jira issue.
+
+**TraceBack decision:** no external Statuspage fetch or public vendor incident inference is added to the core product. Such a connector would need an explicit source, tenant policy, retention decision and a clear distinction between public vendor incident overlap and customer-specific impact.
+
+### TraceBack implementation delta: Jira-native change history
+The incident competitor review repeatedly highlights timeline and change-correlation workflows. TraceBack's earlier baseline showed only Jira issue creation/update timestamps; it now retrieves actual Jira issue changelog pages as the invoking user, bounded to a newest-page window:
+- Calls Jira Cloud REST v3 `GET /rest/api/3/issue/{issueIdOrKey}/changelog`, which is paginated and documented as oldest-first. The classic recommended scope is the existing `read:jira-work`; no new scope was added.
+- Requests a first page to learn the total and the API's effective page-size limit, then requests the newest bounded page when older history exists. The window is capped at 50 records and has a 2.5-second total budget.
+- If the newest page fails, preserves the first page as explicitly partial evidence instead of discarding it or falsely reporting complete history.
+- Normalizes only selected change fields (status, priority, resolution, fix version, labels, components, summary, issue type, environment and versions). Author identity and arbitrary metadata are excluded.
+- Adds history events to the common timeline and the schema-version-2 SHA-256 evidence snapshot; the receipt reports changelog state, loaded count, total count and truncation.
+- Produces falsifiable follow-up leads for a resolved/closed issue reopening and for a documented priority escalation. These are workflow/severity signals, not proof that symptoms recurred or customer impact increased.
+- The same evidence path is used by the Jira issue panel and the read-only Rovo action.
+
+Official API reference: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/
+
+**Validation boundary:** the code and tests are present on PR #60. Exact-head CI for the final changelog implementation is still pending at the time this section was added. No live test-site installation, Rovo discovery, MCP invocation, or two-user permission test is implied.
