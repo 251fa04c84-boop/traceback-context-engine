@@ -12,6 +12,10 @@ The isolated compatibility experiment [#46786212861](https://github.com/251fa04c
 
 An earlier `minimatch@11.0.1` trial was rejected: npm audit found two high-severity findings, including [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), which affects minimatch 11.0.0–11.0.6. The current 11.0.10 selection avoids that affected range and the experiment returned zero findings.
 
+### Remaining non-audit peer constraint
+
+The latest full-tree inspection also reports one upstream peer/version warning: `react@18.3.1` is marked invalid against `react-scrolllock@5.0.1`'s declared `react@^16.3.0` peer range, reached through `@atlaskit/modal-dialog@17.2.5`. The lockfile has no missing or extraneous packages; the CI workflow reports this peer mismatch as a warning rather than failing the build. This is distinct from the npm security audit, which reports zero advisories on the candidate. Do not describe the entire dependency tree as warning-free. A separate Forge SDK minor refresh can be evaluated to see whether the upstream peer range is corrected, but it must pass the same full test, audit, tree, syntax, frontend and Forge lint checks before adoption.
+
 ### Compatibility caveat
 
 The `glob@14.0.6` override is outside `@forge/manifest@13.9.0`'s declared `glob@^13.0.0` range, and `minimatch@11.0.10` is a major-line override. The exact tested tree installed cleanly, `npm ls glob minimatch --all` reported no problems for the overridden path, all app tests passed, and Forge CLI lint passed on the isolated experiment. This is materially stronger than the earlier untested override, but it remains an override across upstream dependency ranges and must stay under review until a supported upstream Forge range or maintainer confirmation is available. No forced auto-upgrade was used.
