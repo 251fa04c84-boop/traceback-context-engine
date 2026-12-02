@@ -141,6 +141,7 @@ function App() {
         <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
         {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' ? <Text>Jira change history is partial; only the first bounded page is included. Additional history may exist.</Text> : null}
         {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
+        {incident.changelog?.warning ? <Text>{incident.changelog.warning}</Text> : null}
         {evidenceTimeline.truncated ? <Text>Timeline display is bounded; {evidenceTimeline.eventCount - evidenceTimeline.events.length} later events were omitted.</Text> : null}
         <Text>{evidenceTimeline.boundary}</Text>
       </Stack>
