@@ -311,6 +311,22 @@ test('related-past-work ordering does not alter the evidence fingerprint', () =>
   assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
 });
 
+test('related-past-work factor arrays are canonicalized before the five-value cap', () => {
+  const one = fixture();
+  const item = one.relatedPastWork.items[0];
+  item.factors.textOverlap.matchedTerms = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+  item.factors.sharedLabels = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+  item.factors.sharedComponents = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+
+  const two = fixture();
+  const reordered = two.relatedPastWork.items[0];
+  reordered.factors.textOverlap.matchedTerms = [...item.factors.textOverlap.matchedTerms].reverse();
+  reordered.factors.sharedLabels = [...item.factors.sharedLabels].reverse();
+  reordered.factors.sharedComponents = [...item.factors.sharedComponents].reverse();
+
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+});
+
 test('related-past-work snapshot allowlist excludes unknown fields', () => {
   const input = fixture({
     relatedPastWork: {
