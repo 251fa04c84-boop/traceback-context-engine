@@ -8,14 +8,14 @@ TraceBack Context Engine **app version 2.5.0** is deployed to Forge `staging` an
 - Successful deployment/upgrade: [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)
 - Ops workflow commit: `d64a664e1cc28a70568d0f3364ae9a91b99e89ac`
 - Validated application/dependency/test snapshot: `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`
-- Current PR #59 head: `2e843d932d68fb0bfbda58cd0a4bbd093c1780d4`; comparison confirms 21 commits after the validated application snapshot change documentation files only.
+- PR #59 security branch head before this documentation correction: `ce44baf95f6fbaafeb4f6a646fe8c750c4332a08`; all commits after the validated application snapshot are documentation-only.
 
 The successful job verified the exact source snapshot and non-production site; required Forge credentials; ran npm ci, all tests, dependency checks, syntax/frontend checks and Forge CLI lint; deployed to Forge staging; and used `forge install --upgrade all` to upgrade the existing Jira app. Forge CLI confirmed that the app was at the latest version in Jira.
 
 ## Current validation
 
 - Exact application/dependency snapshot CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 passed, 0 failed, 0 skipped**; syntax/frontend checks; npm audit **0 critical, 0 high, 0 moderate, 0 low**.
-- Current PR #59 head CI [#46795077434](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46795077434): passed. The run installed the committed lockfile, reported **0 npm vulnerabilities**, validated the dependency tree, passed **4,166 tests**, syntax checks and frontend compilation. Forge CLI validation and deployment were skipped by the pull-request workflow guard; do not describe this run as a fresh Forge CLI lint or deployment.
+- PR #59 exact current-head CI [#46816533591](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46816533591): **completed successfully** after the latest documentation correction. It installed the committed lockfile, validated the dependency tree, reported zero npm audit vulnerabilities, passed **4,166 tests**, syntax checks and frontend compilation. Forge CLI validation/deployment were skipped by the pull-request workflow guard; this run is not a fresh Forge CLI lint or deployment.
 - The full dependency tree still has one reviewed peer mismatch: `react@18.3.1` versus `react-scrolllock@5.0.1`'s declared `react@^16.3.0` range. The `glob@14.0.6` and `minimatch@11.0.10` overrides cross the upstream `@forge/manifest@13.9.1` declared glob major range. Zero audit findings do not eliminate these compatibility caveats.
 - Isolated dependency experiment [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861): zero-vulnerability audit, 4,166 tests, syntax/frontend checks and Forge CLI lint passed.
 
@@ -34,7 +34,7 @@ The CLI printed a generic warning that development apps are being installed on a
 
 ## What this proves — and does not prove
 
-**Proven:** the timestamp-hardened candidate passed automated checks, Forge CLI lint during the successful staging workflow, Forge staging deployment, and Jira upgrade/install on the separate developer site. The current PR #59 documentation-only head also passes its PR CI.
+**Proven:** the timestamp-hardened candidate passed automated checks, Forge CLI lint during the successful staging workflow, Forge staging deployment, and Jira upgrade/install on the separate developer site. The latest documentation-only PR #59 head also passes its PR CI.
 
 **Not yet proven:** browser rendering/interaction; real linked Teamwork Graph evidence; administrator approval/runtime access; Rovo discovery/action; MCP visibility/invocation; two-user permission isolation; public judge installation/distribution; public demo video; Devpost registration/submission.
 
