@@ -52,8 +52,51 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm GitHub accepted the workflow definition
-        run: echo "Forge test-site deployment workflow syntax was accepted by GitHub; no deployment runs on push or pull_request."
+      - name: Check out workflow under validation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assert staging workflow safety invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
+          required = [
+              "if: github.event_name == 'workflow_dispatch'",
+              'expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"',
+              "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
+              'TARGET_SITE" == "251fa04c84.atlassian.net"',
+              'CONFIRM_TEST_SITE_INSTALL" != "true"',
+              'CONFIRM_NOT_PRODUCTION_SITE" != "true"',
+              "deploy --non-interactive -e staging",
+              "--product jira --non-interactive --upgrade all -e staging",
+          ]
+          for item in required:
+              assert item in workflow, f"Missing staging safety invariant: {item}"
+
+          options = re.search(r"(?ms)^      source_branch:.*?^        options:\n(?P<items>(?:          - .*\n)+)", workflow)
+          assert options, "Manual source branch selector is missing"
+          selected = re.findall(r"^          - (.+)$", options.group("items"), re.M)
+          assert selected == ["security/untrusted-evidence-text-2026-12-01"], selected
+
+          for forbidden in ("codegeist/rovo-integrated", "codegeist/forge-foundation", "251fa04c84.atlassian.net"):
+              if forbidden != "251fa04c84.atlassian.net":
+                  assert forbidden not in workflow, f"Protected candidate branch remains selectable: {forbidden}"
+          assert "--confirm-scopes" not in workflow, "Automatic scope consent is forbidden"
+          assert "-e production" not in workflow, "Production deployment is forbidden"
+
+          tests = workflow.index("run: npm test")
+          syntax = workflow.index("run: npm run lint:syntax")
+          frontend = workflow.index("run: npm run lint:frontend")
+          forge_lint = workflow.index("run: npx --yes @forge/cli@15.1.0 lint")
+          deploy = workflow.index("deploy --non-interactive -e staging")
+          assert tests < syntax < frontend < forge_lint < deploy, "Validation must precede deployment"
+          print("Staging workflow safety invariants passed; this job performs no deployment.")
+          PY
   deploy-to-test-site:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
