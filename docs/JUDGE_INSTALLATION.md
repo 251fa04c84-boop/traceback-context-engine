@@ -1,6 +1,6 @@
 # Current judge-installation status — 2 December 2026
 
-**NOT READY.** PR #59 current documentation head `0e2e31700ad13636a94fa4845cacc5e57a7706d6` passed [CI #46788769270](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788769270); the tested app/dependency/CI snapshot is `62b54ee852b735270a2621c0d4c1a6eb98aca00a`. It passed 4,166 tests, syntax/frontend checks, strict audit/peer gates, and npm audit with 0 vulnerabilities. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
+**NOT READY.** PR #59 current documentation head `ba5ba87d73440a15be9f8e00293795c717c30133` passed [CI #46789086846](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789086846); the tested app/dependency/CI snapshot is `62b54ee852b735270a2621c0d4c1a6eb98aca00a`. It passed 4,166 tests, syntax/frontend checks, strict audit/peer gates, and npm audit with 0 vulnerabilities. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
 
 - The historical app version 2.0.0 install on `brand7.atlassian.net` had zero Jira issues and no representative linked external evidence. Reuse it only after independently verifying that it remains a separate non-production developer/test site and can be populated with genuine test records.
 - Teamwork Graph scope approval, Jira panel/source-link acceptance, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
