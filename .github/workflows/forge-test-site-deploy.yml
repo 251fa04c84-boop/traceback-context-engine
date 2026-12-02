@@ -28,7 +28,7 @@ on:
         type: boolean
         default: false
       confirm_not_production_site:
-        description: I confirm this is not 251fa04c84.atlassian.net
+        description: I confirm this is not the connected production tenant
         required: true
         type: boolean
         default: false
@@ -71,7 +71,7 @@ jobs:
               'expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"',
               'expected_source="7b8aae1f1785cb026757842c74719e7bfb408dfb"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
-              'TARGET_SITE" == "251fa04c84.atlassian.net"',
+              'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
               'CONFIRM_NOT_PRODUCTION_SITE" != "true"',
               "deploy --non-interactive -e staging",
@@ -109,6 +109,8 @@ jobs:
       FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
       SOURCE_BRANCH: ${{ inputs.source_branch }}
       TARGET_SITE: ${{ inputs.target_site }}
+      PRODUCTION_SITE_DOMAIN: ${{ secrets.FORGE_PRODUCTION_SITE_DOMAIN }}
+      ALLOWED_TEST_SITE_DOMAIN: ${{ secrets.FORGE_TEST_SITE_DOMAIN }}
       CONFIRM_TEST_SITE_INSTALL: ${{ inputs.confirm_test_site_install }}
       CONFIRM_NOT_PRODUCTION_SITE: ${{ inputs.confirm_not_production_site }}
       INSTALL_MODE: ${{ inputs.install_mode }}
@@ -167,11 +169,19 @@ jobs:
             echo "::error title=Unapproved source branch::Only a branch with an explicit exact-head CI validation pin may be installed to the isolated staging site."
             exit 1
           fi
+          if [[ -z "$PRODUCTION_SITE_DOMAIN" || -z "$ALLOWED_TEST_SITE_DOMAIN" ]]; then
+            echo "::error title=Site safety configuration missing::Configure FORGE_PRODUCTION_SITE_DOMAIN and FORGE_TEST_SITE_DOMAIN as GitHub Actions secrets. This workflow fails closed without both."
+            exit 1
+          fi
           if [[ ! "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]]; then
             echo "::error title=Invalid target site::Enter only a site domain such as example.atlassian.net; do not include https:// or a path."
             exit 1
           fi
-          if [[ "$TARGET_SITE" == "251fa04c84.atlassian.net" ]]; then
+          if [[ "$ALLOWED_TEST_SITE_DOMAIN" == "$PRODUCTION_SITE_DOMAIN" || "$TARGET_SITE" != "$ALLOWED_TEST_SITE_DOMAIN" ]]; then
+            echo "::error title=Target site not allowlisted::The selected site must exactly match the configured non-production developer/test site."
+            exit 1
+          fi
+          if [[ "$TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN" ]]; then
             echo "::error title=Production tenant blocked::This workflow cannot install to the connected production Jira tenant."
             exit 1
           fi
