@@ -40,7 +40,7 @@ The design is deliberately read-only. Jira and Teamwork Graph requests execute a
 
 The Rovo candidate branch `codegeist/rovo-integrated`, with security hardening tracked in [PR #59](https://github.com/251fa04c84-boop/traceback-context-engine/pull/59), contains a read-only Rovo Agent and a Rovo MCP module that expose the same investigation action. The action validates issue keys, uses active Jira context when available, and performs reads as the invoking user. Live discovery, invocation, and permission isolation remain pending.
 
-**This extension is still a draft candidate, not part of the accepted core release.** PR #59 is open/draft at head `73b490533c59bf8f1511f8907ccfa0c7d1c7b0f0`; latest pull-request CI [#46684590988](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46684590988) passed **4,166 tests, 0 failed, 0 skipped**, syntax checks, frontend compilation and the ProseMirror dependency-tree assertion. The dependency audit is **0 high, 0 moderate** after the same-major ProseMirror fix; the remaining `glob` and `minimatch` findings are documented in `docs/DEPENDENCY_AUDIT.md`. Forge CLI validation and deployment were skipped by design. Controlled test-site deployment, Rovo Agent discovery, MCP tool visibility, live action invocation, and permission-boundary tests remain outstanding. Rovo MCP is a Preview feature, not GA; external MCP use also requires administrator enablement, OAuth consent, and the invoking user's app consent entry for reliable `asUser()` calls.
+**This extension is still a draft candidate, not part of the accepted core release.** PR #59 is open/draft at current head `be6347fab97a5cb23de50a592a3f03aa9fbb0393`; its tested application/dependency snapshot is `7bd1634fb25bd8788674e4aa83ca48307740b336`. Exact-head CI [#46787782749](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787782749) passed **4,166 tests, 0 failed, 0 skipped**, npm audit **0 vulnerabilities**, syntax checks, frontend compilation and dependency-tree assertions. The isolated compatibility run [#46787558693](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787558693) also passed Forge CLI 15.1.0 lint (“No issues found”). Full-tree inspection still reports one upstream peer mismatch (`react@18.3.1` versus `react-scrolllock@5.0.1`'s declared `^16.3.0` range); there are no missing or extraneous packages. Forge CLI validation/deployment are skipped on PR events by design. Controlled test-site deployment, Rovo Agent discovery, MCP tool visibility, live action invocation, and permission-boundary tests remain outstanding. Rovo MCP is a Preview feature, not GA; external MCP use also requires administrator enablement, OAuth consent, and the invoking user's app consent entry for reliable `asUser()` calls.
 
 ## Why this is different
 
@@ -113,15 +113,16 @@ For a defensible impact claim, run a small controlled usability test with engine
 
 ## Demo plan
 
-Use the real Jira new-issue view and a test issue with genuine linked records. The planned video is 3:15–3:45 and must remain under five minutes.
+Use the real Jira new-issue view and a test issue with genuine linked records. The planned video is 4:00–4:20 and must remain under five minutes. Include the Rovo segment only after agent discovery/action invocation pass; omit MCP unless its live invocation is also verified.
 
 1. State the incident-investigation context problem.
 2. Open a real Jira issue and the TraceBack Investigate panel.
 3. Show related Jira work and relationship labels.
 4. Show genuine Teamwork Graph evidence and open its source links.
 5. Demonstrate one empty or unavailable state and explain why it is not treated as proof of absence.
-6. Show a ranked next check and its evidence rationale.
-7. Close with the read-only and correlation-versus-causation boundary.
+6. If live-accepted, demonstrate TraceBack Investigator in Rovo and its actual read-only action call; show MCP only if independently accepted.
+7. Show a ranked next check and its evidence rationale.
+8. Close with the read-only and correlation-versus-causation boundary.
 
 Do not show synthetic records as real integrations. Do not record the final video until the current build passes live acceptance. Captions must match the narration; publish the final video publicly on YouTube and verify that the link opens without sign-in.
 
@@ -130,7 +131,7 @@ Do not show synthetic records as real integrations. Do not record the final vide
 ## Release and submission checklist
 
 - [ ] Latest application and Rovo PR revisions pass CI.
-- [ ] The 9 high / 2 moderate dependency findings are triaged and resolved with supported, compatibility-tested dependency updates.
+- [ ] The npm audit reports zero findings on the tested candidate; review the documented cross-major glob/minimatch compatibility caveat and the remaining upstream React peer warning before release.
 - [ ] A separate Atlassian test site is available.
 - [ ] Organization administrator approves the four read-only Teamwork Graph scopes.
 - [ ] Genuine linked Jira, goal, deployment, and pull-request records are tested where available.
@@ -141,14 +142,14 @@ Do not show synthetic records as real integrations. Do not record the final vide
 - [ ] Final Devpost description, category, bonus write-up, screenshots, source repository, and video link are reviewed for accuracy.
 - [ ] Eligibility, prize terms, and submission status are checked in the official Codegeist portal before final submission.
 
-## Automated validation snapshot — 1 December 2026
+## Automated validation snapshot — 2 December 2026
 
 These are separate branch results. Do not add test counts from different runs or imply automated CI is live Forge acceptance.
 
 | Candidate | Verified CI | Result | Remaining limitation |
 | --- | --- | --- | --- |
-| Security-reviewed Rovo candidate / PR #59 | PR CI [#46684590988](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46684590988), PR head `2f4872b8e19d1e56969dd5dd595f963843ea8eed` | 4,166 passed; 0 failed; 0 skipped; syntax/frontend and ProseMirror tree checks passed | Audit: 0 high, 0 moderate, 0 critical. Forge CLI validation/deployment skipped. No live test-site acceptance. |
+| Security-reviewed Rovo candidate / PR #59 | Exact app/dependency snapshot [#46787782749](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787782749), snapshot `7bd1634fb25bd8788674e4aa83ca48307740b336` | 4,166 passed; 0 failed; 0 skipped; npm audit 0 findings; syntax/frontend and locked-tree checks passed | One upstream React peer warning remains. Forge CLI lint passed in isolated experiment #46787558693; no live test-site acceptance. |
 | External reference review / PR #58 | [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240), head `0d8f29de4bc4003129a184146c762c172ef2eaf1` | CI passed | Documentation-only review of eleven supplied repositories; no source copied or dependency added. |
-| Guarded test-site workflow / PR #57 | Source reviewed at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4` | Manual-dispatch workflow; no deployment run | Exact candidate snapshot pin `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`, production-site rejection, exact app-ID guard and manual confirmations are source-reviewed; the workflow has not been dispatched. |
+| Guarded test-site workflow / PR #57 | [#46786873935](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786873935), latest workflow head `578fbbcb4101ef454041d1e8f434f9bb12a379d2` | Workflow-definition CI passed | Exact candidate snapshot pin is `7bd1634fb25bd8788674e4aa83ca48307740b336`; production-site rejection, app-ID guard and manual confirmations are source-reviewed; workflow has not been dispatched. |
 
 The core app, security candidate, and staging workflow are still draft/unmerged. The current candidate has not been installed or accepted on a separate test site. Do not claim a judge installation, live Teamwork Graph, Rovo, or MCP result based on CI.
