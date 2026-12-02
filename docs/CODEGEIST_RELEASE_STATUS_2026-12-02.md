@@ -7,7 +7,7 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Candidate commit at this status update: `becc7954e66f1a5a3d4a86ba50a00741b7db8bf1`
+- Candidate commit at this status update: `2751d3f8ed5c6ec9e188676196567ff8c66833de`
 - PR #60 remains open, draft and unmerged. Do not merge without explicit approval.
 - The earlier `traceback-ai` repository is separate and untouched.
 

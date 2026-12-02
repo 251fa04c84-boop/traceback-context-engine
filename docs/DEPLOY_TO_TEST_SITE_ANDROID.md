@@ -47,7 +47,7 @@ Do not add --confirm-scopes. If an administrator approval is required for Teamwo
 
 The workflow pins the PR #60 source/test/dependency snapshot to:
 
-**6951799d78a8b353af4546ba4da94d9f7a50974d**
+**2751d3f8ed5c6ec9e188676196567ff8c66833de**
 
 The workflow checks that this exact commit is an ancestor of the selected release branch and rejects changes to src, test, tools, package.json, package-lock.json, manifest.yml or the CI workflow after that snapshot. Documentation-only commits are permitted. The workflow runs npm ci, npm test, npm run evaluate:incidents, npm run lint:syntax, npm run lint:frontend and Forge CLI 15.1.0 lint before the staging deployment step.
 

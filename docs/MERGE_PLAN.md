@@ -32,3 +32,8 @@
 - No --confirm-scopes.
 - No PR merge, close, ready-for-review transition or branch deletion without explicit authorization.
 - No public distribution or Devpost submission without entrant confirmation.
+
+
+## Validation-only PR #61
+
+[PR #61](https://github.com/251fa04c84-boop/traceback-context-engine/pull/61) is a draft-only, documentation-only validation trigger stacked on PR #60. It is not a release PR and must not be merged. Its purpose was to request CI on the current base branch; no completed workflow run is currently evidenced. Keep it draft/unmerged and do not deploy it.
