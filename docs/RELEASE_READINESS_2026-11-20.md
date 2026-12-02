@@ -30,7 +30,7 @@ This file is a dated evidence snapshot. It supersedes older status statements on
 
 ## 2. Staging tenant — new read-only access finding
 
-The connected Atlassian resources now include **`https://brand7.atlassian.net`**, so the earlier statement that this tenant was not exposed to the connector is no longer current.
+The connected Atlassian resources now include **`https://Atlassian tenant domain withheld`**, so the earlier statement that this tenant was not exposed to the connector is no longer current.
 
 Read-only checks performed on 20 November:
 
@@ -106,7 +106,7 @@ The existing submission checklist records the official deadline as **22 December
 
 ### Minimum external prerequisite
 
-A staging site/org administrator must **approve the four read-only Teamwork Graph scopes on `brand7.atlassian.net`**, and the staging owner must provide a representative Jira issue key with authentic linked evidence. Until those prerequisites exist, live Graph acceptance is blocked.
+A staging site/org administrator must **approve the four read-only Teamwork Graph scopes on `Atlassian tenant domain withheld`**, and the staging owner must provide a representative Jira issue key with authentic linked evidence. Until those prerequisites exist, live Graph acceptance is blocked.
 
 ## 7. Safety record
 
