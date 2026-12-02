@@ -38,7 +38,8 @@ async function main() {
     snapshot = buildEvidenceSnapshot({
       issue: payload.issue || payload,
       teamworkGraph: payload.teamworkGraph,
-      evidenceTimeline: payload.evidenceTimeline
+      evidenceTimeline: payload.evidenceTimeline,
+      relatedPastWork: payload.relatedPastWork
     });
     receipt = payload.evidenceReceipt;
   } else {
