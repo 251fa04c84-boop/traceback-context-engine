@@ -44,6 +44,12 @@ async function runTracebackInvestigationAction({
       : Promise.resolve({ status: 'unavailable', histories: [], total: 0, truncated: false })
   ]);
   normalizedIssue.changelog = jiraChangelog;
+  normalizedIssue.evidenceSources = [
+    'Jira issue fields',
+    ...(jiraChangelog.status === 'unavailable' ? [] : ['Jira issue change history']),
+    'Atlassian Teamwork Graph'
+  ];
+  normalizedIssue.assessment = 'Jira issue fields, available change history, and linked delivery context are shown where accessible. Service telemetry, logs, traces, and health metrics are not connected, so root cause cannot yet be verified.';
   const evidenceTimeline = buildEvidenceTimeline({
     issue: normalizedIssue,
     relatedWorkItems: normalizedIssue.relatedWorkItems,
