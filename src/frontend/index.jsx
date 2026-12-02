@@ -138,6 +138,21 @@ function App() {
       </Stack>
 
       <Stack space="space.100">
+        <Heading size="medium">Evidence snapshot fingerprint</Heading>
+        {incident.evidenceReceipt ? (
+          <>
+            <Inline space="space.100" shouldWrap alignBlock="center">
+              <Badge appearance="discovery">{incident.evidenceReceipt.algorithm}</Badge>
+              <Text>{incident.evidenceReceipt.capturedAt || 'Capture time unavailable'}</Text>
+            </Inline>
+            <Text>{incident.evidenceReceipt.evidenceDigest}</Text>
+            <Text>Records: {Object.entries(incident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
+            <Text>{incident.evidenceReceipt.integrityNote}</Text>
+          </>
+        ) : <Text>Evidence fingerprint unavailable for this response.</Text>}
+      </Stack>
+
+      <Stack space="space.100">
         <Heading size="medium">Suggested next checks ({investigationLeads.length})</Heading>
         <Text>Prioritized follow-ups derived from linked record states and timestamps. These are investigation leads, not root-cause findings.</Text>
         {investigationLeads.length > 0 ? investigationLeads.map((lead) => (
