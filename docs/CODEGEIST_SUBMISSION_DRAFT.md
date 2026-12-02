@@ -1,4 +1,4 @@
-> **Submission readiness — 2 December 2026.** This remains a draft, not a final submission. The current clean-mainline candidate is [PR #60](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60), open/draft/unmerged. Its exact-head CI [#46833870154](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46833870154) passed **4,192 tests, 0 failures, 0 skips**, including 100,000 deterministic generated property cases, 2,000 concurrent Graph investigations, 1,000 repeated-cursor attacks, 1,000 concurrent Rovo action invocations and 250 mismatched-issue attacks. npm audit reported **0 vulnerabilities**; syntax, frontend, locked dependency checks and Forge CLI 15.1.0 lint passed. The latest matching staging workflow safety validation [#46833870120](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46833870120) passed with deployment skipped.
+> **Submission readiness — 2 December 2026.** This remains a draft, not a final submission. The current clean-mainline candidate is [PR #60](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60), open/draft/unmerged. Its exact-head CI [#46833870154](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995384) passed **4,205 tests, 0 failures, 0 skips**, including 100,000 deterministic generated property cases, 2,000 concurrent Graph investigations, 1,000 repeated-cursor attacks, 1,000 concurrent Rovo action invocations and 250 mismatched-issue attacks. npm audit reported **0 vulnerabilities**; syntax, frontend, locked dependency checks and Forge CLI 15.1.0 lint passed. The latest matching staging workflow safety validation [#46833870120](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995205) passed with deployment skipped.
 >
 > App version **2.5.0** was previously deployed and installed on the separate developer site using earlier source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`; the current PR #60 head has not been redeployed or browser-accepted. Live Jira, genuine Teamwork Graph data, Rovo/MCP invocation, two-user permission acceptance, judge installation URL, public YouTube demo and final Devpost submission remain unverified. See [the current release and proof status](CODEGEIST_RELEASE_STATUS_2026-12-02.md) before using any claims.
 >
@@ -19,7 +19,7 @@ TraceBack brings source-linked Jira and delivery context into one investigation 
 
 When a software incident appears in Jira, the issue rarely contains the full story. Related work may be spread across other Jira issues, Atlassian goals, deployments, and pull requests. Engineers lose time switching between systems and can easily overinterpret a nearby deployment or linked work item as the cause.
 
-TraceBack Context Engine is a native Atlassian Forge Jira issue-context app. It reads the active Jira issue as the signed-in user, gathers linked Jira work and available Teamwork Graph evidence, and presents that context in one investigation panel. Each result retains its source link and relationship information. The panel distinguishes available, genuinely empty, partial, and unavailable evidence so a missing permission or failed connector is not presented as proof that no record exists.
+TraceBack Context Engine is a native Atlassian Forge Jira issue-context app. It reads the active Jira issue as the signed-in user, gathers linked Jira work and available Teamwork Graph evidence, and presents that context in one investigation panel. Each result retains its source link and relationship information. The panel distinguishes available, genuinely empty, partial, and unavailable evidence so a missing permission or failed connector is not presented as proof that no record exists. It also places bounded Jira issue-change history into the cross-source timeline, including status and priority changes, with partial-history disclosure.
 
 TraceBack also ranks deterministic investigation leads from observed evidence and timestamps. Each lead explains why it is worth checking and points back to the source record. These are investigation suggestions—not root-cause predictions, probabilities, or claims of causation. The app does not invent telemetry, logs, traces, metrics, deployments, or pull requests when those systems are not connected.
 
@@ -33,7 +33,7 @@ The design is deliberately read-only. Jira and Teamwork Graph requests execute a
 - Curated Teamwork Graph retrieval for linked Atlassian goals, external deployments, and external pull requests.
 - Bounded pagination, stable-ID deduplication, request deadlines, and partial-result preservation.
 - Explicit available, empty, partial, and unavailable states.
-- Evidence-linked, deterministic investigation leads with rationale.
+- Evidence-linked, deterministic investigation leads with rationale, verification steps, and falsifiers.\n- Bounded current-user Jira changelog retrieval (newest 50-entry page), visible partial/unavailable states, and explicit history-based leads for issue reopening and priority escalation.\n- Schema-versioned SHA-256 evidence snapshot fingerprint covering normalized Jira changelog and Graph evidence.
 - Read-only behavior and non-causal language throughout the UI.
 - Automated tests for domain logic, request deadlines, pagination, partial GraphQL results, URL safety, normalization, and frontend compilation.
 
@@ -166,3 +166,9 @@ New product changes:
 - The app remains read-only; no uncalibrated probability/confidence score was added.
 
 These are automated/source-level validations. Live Jira/Graph/Rovo/MCP and two-user acceptance remain unverified; the latest candidate was not deployed by these CI runs.
+
+
+### Jira change-history enhancement — 2 December
+The candidate now reads Jira's paginated issue changelog as the invoking user. It requests the newest bounded page (up to 50 entries), because Jira's changelog endpoint is oldest-first; it marks the result partial when older history is omitted and preserves the first page as partial evidence if the newest-page request fails. Only selected fields and old/new display values are retained; author identity and arbitrary metadata are excluded. The panel and Rovo action share this evidence path.
+
+The common timeline includes Jira status and priority changes. The lead engine identifies a resolved/closed issue reopening and a priority escalation as verification prompts, not as proof of recurrence or customer impact. The evidence fingerprint is schema v2 and covers the normalized changelog, source state, loaded/total counts and truncation. Official API reference: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/
