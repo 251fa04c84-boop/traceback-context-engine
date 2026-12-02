@@ -1,6 +1,6 @@
 'use strict';
 
-const { verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
+const { buildEvidenceSnapshot, verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 function readStdin() {
   return new Promise((resolve, reject) => {
@@ -22,10 +22,27 @@ async function main() {
     return;
   }
 
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)
-    || !Object.prototype.hasOwnProperty.call(payload, 'snapshot')
-    || !Object.prototype.hasOwnProperty.call(payload, 'receipt')) {
-    process.stderr.write('INVALID: expected { "snapshot": ..., "receipt": ... }.\n');
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    process.stderr.write('INVALID: expected a JSON investigation result.\\n');
+    process.exitCode = 2;
+    return;
+  }
+
+  let snapshot;
+  let receipt;
+  if (Object.prototype.hasOwnProperty.call(payload, 'snapshot')
+    && Object.prototype.hasOwnProperty.call(payload, 'receipt')) {
+    snapshot = payload.snapshot;
+    receipt = payload.receipt;
+  } else if (Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')) {
+    snapshot = buildEvidenceSnapshot({
+      issue: payload.issue || payload,
+      teamworkGraph: payload.teamworkGraph,
+      evidenceTimeline: payload.evidenceTimeline
+    });
+    receipt = payload.evidenceReceipt;
+  } else {
+    process.stderr.write('INVALID: expected { snapshot, receipt } or a full investigation result with evidenceReceipt.\\n');
     process.exitCode = 2;
     return;
   }
