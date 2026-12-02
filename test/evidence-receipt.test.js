@@ -1,0 +1,116 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON } = require('../src/domain/evidence-receipt');
+
+function fixture(overrides = {}) {
+  return {
+    issue: {
+      key: 'PAY-123',
+      summary: 'Checkout failures',
+      status: 'In Progress',
+      created: '2026-12-01T10:00:00Z',
+      relatedWorkItems: [
+        { key: 'PAY-125', summary: 'Retry queue', status: 'Open', url: '/browse/PAY-125' },
+        { key: 'PAY-124', summary: 'Payment timeout', status: 'Done', url: '/browse/PAY-124' }
+      ]
+    },
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'partial',
+      warning: 'Pull request pages were truncated.',
+      truncatedCategories: ['pullRequests'],
+      goals: [{ id: 'goal-1', name: 'Checkout reliability', updatedAt: '2026-12-01T11:00:00Z' }],
+      deployments: [{ id: 'dep-1', title: 'Production rollout', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' }],
+      pullRequests: [{ id: 'pr-1', title: 'Retry payment', status: 'MERGED', createdAt: '2026-12-01T09:30:00Z' }]
+    },
+    evidenceTimeline: {
+      status: 'partial',
+      incidentTimestamp: '2026-12-01T10:00:00.000Z',
+      events: [{ id: 'deployment:dep-1:created', sourceType: 'deployment', sourceId: 'dep-1', timestamp: '2026-12-01T09:00:00.000Z', title: 'Deployment recorded' }],
+      eventCount: 1,
+      truncated: false,
+      coverage: { deployments: { status: 'partial', records: 1, timestampedRecords: 1 } }
+    },
+    capturedAt: '2026-12-02T07:00:00Z',
+    ...overrides
+  };
+}
+
+test('creates a 64-character SHA-256 fingerprint with source states and record counts', () => {
+  const result = buildEvidenceReceipt(fixture());
+  assert.match(result.evidenceDigest, /^[a-f0-9]{64}$/);
+  assert.equal(result.algorithm, 'SHA-256');
+  assert.equal(result.sourceStates.jiraIssue, 'available');
+  assert.equal(result.sourceStates.teamworkGraph, 'partial');
+  assert.deepEqual(result.recordCounts, {
+    relatedJiraIssues: 2,
+    goals: 1,
+    deployments: 1,
+    pullRequests: 1,
+    timelineEvents: 1
+  });
+  assert.equal(result.truncated, true);
+  assert.equal(result.capturedAt, '2026-12-02T07:00:00.000Z');
+  assert.match(result.integrityNote, /not a digital signature/i);
+});
+
+test('fingerprint is stable across object key order and record retrieval order', () => {
+  const one = fixture();
+  const two = fixture({
+    issue: {
+      relatedWorkItems: [...one.issue.relatedWorkItems].reverse(),
+      created: one.issue.created,
+      status: one.issue.status,
+      summary: one.issue.summary,
+      key: one.issue.key
+    },
+    teamworkGraph: {
+      ...one.teamworkGraph,
+      deployments: [...one.teamworkGraph.deployments].reverse(),
+      goals: [...one.teamworkGraph.goals].reverse(),
+      pullRequests: [...one.teamworkGraph.pullRequests].reverse()
+    }
+  });
+  assert.equal(
+    buildEvidenceReceipt(one).evidenceDigest,
+    buildEvidenceReceipt(two).evidenceDigest
+  );
+});
+
+test('fingerprint changes when evidence content or source completeness changes', () => {
+  const original = buildEvidenceReceipt(fixture()).evidenceDigest;
+  const changedEvidence = buildEvidenceReceipt(fixture({
+    issue: { ...fixture().issue, summary: 'Different incident summary' }
+  })).evidenceDigest;
+  const changedState = buildEvidenceReceipt(fixture({
+    teamworkGraph: { ...fixture().teamworkGraph, status: 'unavailable' }
+  })).evidenceDigest;
+  assert.notEqual(original, changedEvidence);
+  assert.notEqual(original, changedState);
+});
+
+test('capture time does not alter the evidence fingerprint', () => {
+  const first = buildEvidenceReceipt(fixture({ capturedAt: '2026-12-02T07:00:00Z' }));
+  const second = buildEvidenceReceipt(fixture({ capturedAt: '2026-12-02T08:00:00Z' }));
+  assert.equal(first.evidenceDigest, second.evidenceDigest);
+  assert.notEqual(first.capturedAt, second.capturedAt);
+});
+
+test('snapshot allowlist excludes unknown fields and canonical JSON sorts nested keys', () => {
+  const input = fixture({
+    issue: { ...fixture().issue, accessToken: 'must-not-enter-snapshot' },
+    teamworkGraph: { ...fixture().teamworkGraph, secret: 'must-not-enter-snapshot' }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(serialized.includes('must-not-enter-snapshot'), false);
+  assert.equal(serialized.includes('accessToken'), false);
+  assert.equal(serialized.includes('secret'), false);
+});
+
+test('invalid capture timestamps are represented as unknown, not fabricated', () => {
+  const result = buildEvidenceReceipt(fixture({ capturedAt: 'not-a-time' }));
+  assert.equal(result.capturedAt, null);
+});
