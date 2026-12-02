@@ -272,6 +272,8 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
     sourceStates: { ...receipt.sourceStates, teamworkGraph: 'available' }
   }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, truncated: false }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, capturedAt: 'yesterday' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, integrityNote: 'Cryptographically signed' }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
   assert.equal(verifyEvidenceReceipt(null, receipt), false);
 });
