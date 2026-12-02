@@ -1,18 +1,31 @@
 # Current judge-installation status — 2 December 2026
 
-**NOT READY.** The tested PR #59 app/dependency/CI snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a` passed exact CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477): 4,166 tests, syntax/frontend checks, strict audit/peer gates, and npm audit with 0 vulnerabilities. Later PR commits are documentation-only. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
+**NOT READY.** The tested PR #59 app/dependency/CI snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a` passed exact CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477): 4,166 tests, syntax/frontend checks, strict audit/peer gates, and npm audit with 0 vulnerabilities. It was deployed as Forge app version **2.1.0** to the Forge `staging` environment and installed on `one-atlas-pukn.atlassian.net`; see [workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671). Browser acceptance, effective Graph scope approval, Rovo/MCP invocation, and two-user permission isolation are not yet verified. This is not a public judge installation link.
 
-- The historical app version 2.0.0 install on `brand7.atlassian.net` had zero Jira issues and no representative linked external evidence. Reuse it only after independently verifying that it remains a separate non-production developer/test site and can be populated with genuine test records.
+- The new test-site install on `one-atlas-pukn.atlassian.net` is confirmed, but its Jira issue inventory and linked evidence have not yet been inspected. The older `brand7.atlassian.net` installation is historical and should not be treated as acceptance of version 2.1.0.
 - Teamwork Graph scope approval, Jira panel/source-link acceptance, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
 - No judge installation URL, public demo video, or Devpost submission receipt is ready or verified.
 - The connected `251fa04c84.atlassian.net` tenant is production and must never be used as the staging target.
-- Guarded staging workflow PR #57 remains draft/unmerged and has not been dispatched.
+- Guarded manual-dispatch workflow PR #57 remains draft/unmerged; the successful one-time deployment used the separate ops workflow branch documented above.
 
 ---
 
 # TraceBack Context Engine — judge installation and acceptance guide
 
 > **Historical status only:** Forge app version 2.0.0 was deployed to Forge staging and installed on `brand7.atlassian.net` on 18 November 2026. This is not the current PR #59 app/dependency snapshot (`62b54ee852b735270a2621c0d4c1a6eb98aca00a`), and it is not live acceptance or a judge installation. Browser, Teamwork Graph, Rovo and MCP acceptance remain pending. Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) ran on 18 November 2026 with source branch `codegeist/rovo-integrated`, target `brand7.atlassian.net`, install mode `install`, and Forge environment `staging`. Its job logs confirm app version **2.0.0** was deployed and the Jira installation completed. The CLI listed the four read-only Teamwork Graph scopes, but the workflow did not use `--confirm-scopes`; administrator consent and effective Forge runtime access are therefore unverified. The install-time candidate branch tip (`71f9af078948b1899350857c449b8d2c81fe140c`) and subsequent candidate heads through `55f034324dd5a00eaf2eb0338d1637deeaa8490a` differ only in documentation files, not app source. This proves staging deployment/installation, not browser UI, live Graph, Rovo discovery, or MCP invocation acceptance. This is not a production distribution or judge installation link. Do not use the staging site as a public judge installation target.
+
+## Latest staging installation evidence
+
+- Site: `one-atlas-pukn.atlassian.net` (separate free developer site)
+- Forge environment: `staging`
+- Installed app version: **2.1.0**
+- Source/dependency snapshot: `62b54ee852b735270a2621c0d4c1a6eb98aca00a`
+- Workflow: [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)
+- Forge CLI lint: **No issues found**
+- Deployment: **✔ Deployed**
+- Jira installation: **✔ Install in Jira complete**
+- Teamwork Graph administrator approval: **not verified** (install omitted `--confirm-scopes`)
+- Browser/Jira panel acceptance: **not performed**
 
 ## What judges should evaluate
 
