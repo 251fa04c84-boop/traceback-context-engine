@@ -71,7 +71,7 @@ See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.m
 
 ## Safe test-site deployment
 
-App version 2.5.0 was deployed to Forge staging and upgraded in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). That installed build uses earlier validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The newer clean-mainline candidate in PR #60 has additional source and test hardening and has **not** been redeployed or browser-accepted. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); the current PR #60 workflow includes a release-branch source pin at `7b8aae1f1785cb026757842c74719e7bfb408dfb`, requires manual test-site/non-production confirmations, and never auto-confirms scopes. The workflow has passed safety validation but has not been dispatched for the current candidate.
+App version 2.5.0 was deployed to Forge staging and upgraded in Jira on the separate developer site `separate developer/test site (domain withheld)` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). That installed build uses earlier validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The newer clean-mainline candidate in PR #60 has additional source and test hardening and has **not** been redeployed or browser-accepted. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); the current PR #60 workflow includes a release-branch source pin at `7b8aae1f1785cb026757842c74719e7bfb408dfb`, requires manual test-site/non-production confirmations, and never auto-confirms scopes. The workflow has passed safety validation but has not been dispatched for the current candidate.
 
 See [docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md](docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md) for exact-head CI evidence, competition strategy and outstanding release gates.
 ## Deploy without Codespaces
@@ -95,7 +95,7 @@ The latest validated candidate CI reports **0 npm audit findings**. The prior ni
 
 ## Jira installation and acceptance
 
-**Safety boundary:** `251fa04c84.atlassian.net` is the connected production tenant. Do not use it as a staging or development target, and do not grant new Teamwork Graph scopes there for this project. Use only a separately provisioned Atlassian developer/test site whose domain has been independently verified.
+**Safety boundary:** `connected production Jira tenant (domain withheld)` is the connected production tenant. Do not use it as a staging or development target, and do not grant new Teamwork Graph scopes there for this project. Use only a separately provisioned Atlassian developer/test site whose domain has been independently verified.
 
 Use the guarded GitHub Actions test-site workflow and its explicit production-tenant rejection. Deploy only the validated Rovo candidate to Forge `staging`; do not register or re-register the app, auto-confirm scopes, or infer live acceptance from a successful deployment. The staging workflow does not create the developer site or approve organization scopes.
 
