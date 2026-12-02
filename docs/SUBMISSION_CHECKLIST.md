@@ -1,21 +1,31 @@
 # Latest verified status — 2 December 2026
 
+## Current staging deployment — 2 December 2026
+
+<badge>DEPLOYED + INSTALLED</badge>
+
+The exact security-reviewed application/dependency snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a` was deployed as Forge app version **2.1.0** to the Forge `staging` environment and installed successfully in Jira on the separate free developer site `one-atlas-pukn.atlassian.net`. The deployment/install job completed successfully in [workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671). Its log confirms Forge CLI lint **“No issues found”**, `✔ Deployed`, and `✔ Install in Jira complete!`.
+
+The install requested `read:jira-work` and four read-only Teamwork Graph scopes. The workflow intentionally omitted `--confirm-scopes`; successful installation does **not** prove that an administrator approved those scopes or that Graph reads work. The connected ChatGPT Atlassian connector currently exposes only `brand7.atlassian.net`, not the new `one-atlas-pukn.atlassian.net`, so browser/Jira data acceptance on the new site has not been independently performed.
+
+This proves deployment and installation only. It does not prove issue-panel rendering, genuine linked Graph evidence, Rovo/MCP discovery or invocation, two-user permission isolation, or judge installation readiness. No production tenant was targeted.
+
 ## Release decision
 
-**NOT READY FOR SUBMISSION OR JUDGE INSTALLATION.** Exact-head automated validation is passing, and the candidate now reports zero npm audit findings. All live Forge acceptance/submission gates remain open.
+**NOT READY FOR SUBMISSION OR JUDGE INSTALLATION.** The current candidate is deployed and installed on a separate developer site, but live browser/permission acceptance and submission deliverables remain incomplete.
 
 ## Verified engineering state
 
-- **PR #59:** draft/open/unmerged. Its tested app/dependency/CI snapshot is `62b54ee852b735270a2621c0d4c1a6eb98aca00a`; exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477) passed **4,166 tests, 0 failures, 0 skips**, strict audit/peer gates, syntax checks, frontend compilation, and locked-tree validation. Subsequent commits on the PR are documentation-only.
+- **PR #59:** draft/open/unmerged at head `fa6acc6af99e48ede22a8bfb9a5c9e9860ada4db`. Its tested app/dependency/CI snapshot is `62b54ee852b735270a2621c0d4c1a6eb98aca00a`; exact-head CI [#46789542588](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789542588) passed, and snapshot CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477) passed **4,166 tests, 0 failures, 0 skips**, strict audit/peer gates, syntax checks, frontend compilation, and locked-tree validation. Commits after the tested application snapshot are documentation-only.
 - **Dependency audit on the tested app/dependency snapshot:** **0 critical, 0 high, 0 moderate, 0 low**. The same-major `prosemirror-view@1.42.9` override removes the prior nine high findings. The candidate also pins `glob@14.0.6` and `minimatch@11.0.10`; exact-head npm audit reports zero findings. The lockfile refreshes compatible Forge SDK minors to `@forge/api@8.5.1`, `@forge/bridge@7.4.0`, and `@forge/react@12.6.0` (`@forge/manifest@13.9.1`). One upstream React peer warning remains (`react@18.3.1` versus `react-scrolllock@5.0.1`'s `^16.3.0` peer range); there are no missing or extraneous packages. The glob override crosses the upstream `@forge/manifest` declared major range, but the isolated compatibility experiment passed `npm ci`, the full tests, syntax/frontend checks and Forge CLI lint. See `docs/DEPENDENCY_AUDIT.md` for the explicit compatibility caveat and evidence.
 - **PR #58:** external-reference adoption review, draft/open/unmerged; exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) succeeded. Eleven supplied repositories reviewed; no source code or runtime dependencies copied.
-- **PR #57:** guarded staging workflow, draft/open/unmerged at head `c7f1498868277c1780d0c1353d753c25bb536664`. It validates the exact tested source/test/dependency/CI snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. Its exact workflow-definition CI [#46788583488](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788583488) passed; this validates workflow syntax only. It has not been dispatched and no current candidate deployment is claimed.
+- **PR #57:** guarded staging workflow, draft/open/unmerged at head `c7f1498868277c1780d0c1353d753c25bb536664`. It validates the exact tested source/test/dependency/CI snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. Its exact workflow-definition CI [#46788583488](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788583488) passed; this validates workflow syntax only. The PR #57 manual-dispatch workflow itself remains unmerged and undispatched. A separate one-time staging workflow on branch `ops/deploy-one-atlas-pukn-2026-12-02` performed the deployment recorded below.
 - No PR has been merged. PR #9 and PR #12 remain untouched.
 
 ## Live acceptance and submission
 
 - Historical Forge app version **2.0.0** installation on `brand7.atlassian.net` is recorded in workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973). That site inventory had zero Jira issues and no genuine linked external evidence; this is not acceptance of the current candidate.
-- Current PR #59 candidate is **not deployed or browser-accepted**. Effective administrator approval of the four Teamwork Graph read scopes, real linked Graph evidence, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
+- Current PR #59 application/dependency snapshot is deployed and installed as version **2.1.0** on `one-atlas-pukn.atlassian.net` (run [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)). It is **not yet browser-accepted**. Effective administrator approval of the four Teamwork Graph read scopes, real linked Graph evidence, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
 - `251fa04c84.atlassian.net` is the connected production tenant and must not be used for staging.
 - Public YouTube demo: **not recorded**. Judge installation URL: **not ready**. Devpost registration/submission receipt: **not verified**.
 - Recommended category: **Apps for Software Teams**. Form answer preparation: [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md). A current Devpost form-preparation sheet is available at [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md); it intentionally leaves personal declarations and project-start facts for entrant confirmation. Do not claim Best Agents, Teamwork Graph, or MCP bonus eligibility without live end-to-end proof.
@@ -23,15 +33,14 @@
 
 ## Remaining gates
 
-1. Resolve or formally accept the two moderate dependency findings after supported compatibility testing.
-2. Have a separate developer/test site and administrator-approved Forge credentials explicitly available; then run the guarded manual staging workflow.
-3. Obtain administrator review and approval for required Teamwork Graph scopes on that test organization.
-4. Verify real linked evidence, provenance, and source links in the Jira panel.
-5. Verify Rovo/MCP and two-user permission isolation.
-6. Record the accepted build, publish the public demo under five minutes, and verify the judge installation URL.
-7. Have the entrant personally review eligibility declarations and event terms, then submit on Devpost.
+1. Connect an authorized Jira/Atlassian account to the `one-atlas-pukn.atlassian.net` test site (or have an authorized site administrator perform the browser checks) and verify the installed Jira issue panel renders.
+2. Have a site/org administrator review and explicitly approve the four read-only Teamwork Graph scopes; then verify real linked Graph evidence, provenance and source links without fabricating records.
+3. Verify Rovo agent discovery/action invocation, MCP visibility/invocation, and two-user permission isolation on the test site.
+4. Record the accepted build and publish a truthful public demo video under five minutes.
+5. Generate and verify the official judge installation URL through Forge distribution controls.
+6. Have the entrant personally review eligibility declarations, project start-date facts and event terms, then submit on Devpost.
 
-**Safety:** no production deployment/install, scope consent, data mutation, PR merge, Devpost registration, or competition submission was performed.
+**Safety:** the only deployment/install was the documented Forge `staging` install on `one-atlas-pukn.atlassian.net`; no production deployment/install, scope consent, data mutation, PR merge, Devpost registration, or competition submission was performed.
 
 ---
 
