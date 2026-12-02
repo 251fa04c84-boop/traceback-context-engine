@@ -17,7 +17,7 @@ The versioned dataset is `test/fixtures/incident-evaluation.v1.json`. The test s
 
 ## Current product-quality improvement
 
-The benchmark exposed a ranking weakness: previously every failed linked deployment received medium/high priority regardless of age, and every open pull request received medium priority regardless of how stale it was. The candidate now decays stale failed-deployment leads to low priority when the source timestamp is more than 24 hours from issue creation, and stale open pull requests to low priority when their last update is more than seven days away. Unknown timestamps are not treated as recent; they receive medium priority and retain an explicit unknown-timing caveat.
+The benchmark exposed a ranking weakness: previously every failed linked deployment received medium/high priority regardless of age, and every open pull request received medium priority regardless of how stale it was. The candidate now decays stale failed-deployment leads to low priority when the source timestamp is more than 24 hours from issue creation, and stale open pull requests to low priority when their last update is more than seven days away. Unknown timestamps are never described as recent. A failed production deployment retains high priority based on its observed failed production state, but the rationale explicitly states that its timing is unknown; a failed non-production deployment with unknown timing remains medium.
 
 These thresholds are transparent heuristics, not calibrated probabilities. They should be tuned against labelled incidents with engineers before being represented as operationally validated.
 

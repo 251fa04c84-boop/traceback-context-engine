@@ -430,7 +430,7 @@
       "expected": [
         {
           "id": "deployment:dep-unknown-time",
-          "priority": "medium"
+          "priority": "high"
         }
       ]
     },

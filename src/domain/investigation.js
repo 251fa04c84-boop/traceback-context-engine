@@ -77,8 +77,8 @@ function buildInvestigationLeads({
 
     if (state === 'FAILED') {
       const priority = production
-        ? deploymentDistance === null ? 'medium' : recent ? 'high' : 'low'
-        : deploymentDistance === null || recent ? 'medium' : 'low';
+        ? deploymentDistance !== null && !recent ? 'low' : 'high'
+        : deploymentDistance !== null && !recent ? 'low' : 'medium';
       const timingNote = deploymentDistance === null
         ? ' Its timing relative to issue creation is unknown.'
         : recent
