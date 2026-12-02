@@ -149,7 +149,7 @@ function normalizeRelatedPastWork(value) {
   };
 }
 
-function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimeline = {}, relatedPastWork = {} } = {}) {
+function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimeline = {}, relatedPastWork = {}, schemaVersion = 3 } = {}) {
   const graph = teamworkGraph && typeof teamworkGraph === 'object' ? teamworkGraph : {};
   const timeline = evidenceTimeline && typeof evidenceTimeline === 'object' ? evidenceTimeline : {};
   const normalizedIssue = pickFields(issue, ISSUE_FIELDS);
@@ -171,9 +171,9 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
       || compareText(canonicalJSON(a), canonicalJSON(b)));
 
   return {
-    schemaVersion: 3,
+    schemaVersion: schemaVersion === 2 ? 2 : 3,
     issue: normalizedIssue,
-    relatedPastWork: normalizeRelatedPastWork(relatedPastWork),
+    ...(schemaVersion === 2 ? {} : { relatedPastWork: normalizeRelatedPastWork(relatedPastWork) }),
     jiraChangelog: {
       status: ['available', 'empty', 'partial', 'unavailable'].includes(changelog.status)
         ? changelog.status
