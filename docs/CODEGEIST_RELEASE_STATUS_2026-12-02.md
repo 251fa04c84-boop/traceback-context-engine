@@ -7,7 +7,7 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Candidate commit at this status update: `68b71576f4c16e22d95f9de65d9d29c5d2ca0421`
+- Candidate commit at this status update: `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`
 - PR #60 remains open, draft and unmerged. Do not merge without explicit approval.
 - The earlier `traceback-ai` repository is separate and untouched.
 
@@ -31,7 +31,7 @@ Since that run, the candidate source has changed in `src/domain/investigation.js
 - The separate staging developer site is not currently authorized through the Atlassian connector. Do not bypass that authorization boundary.
 - Forge app version **2.5.0** was previously installed/upgraded on a separate developer site using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. That is not the current PR #60 candidate.
 - The current PR #60 head has not been redeployed or browser-accepted. No live Jira panel acceptance, genuine Teamwork Graph record validation, Rovo discovery/action invocation, MCP invocation, or two-user permission-isolation test is evidenced.
-- The staging workflow is now pinned to the exact PR #60 source snapshot `68b71576f4c16e22d95f9de65d9d29c5d2ca0421`. The pin is prepared but the source snapshot has not completed exact-head CI; the workflow remains undispatched. No staging or production deployment is authorized by this status update.
+- The staging workflow is now pinned to the exact PR #60 source snapshot `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`. The pin is prepared but the source snapshot has not completed exact-head CI; the workflow remains undispatched. No staging or production deployment is authorized by this status update.
 
 ## Product capability in the candidate
 
@@ -68,7 +68,7 @@ The entrant must personally confirm legal age/eligibility, project provenance/st
 
 - PR #60 now contains isolated local sample mode (partial Graph and simulated permission-denied cases), Jira-only related-past-work retrieval with deterministic text/label/component/recency factors, shared panel/Rovo result construction, MCP/manifest contract tests, a packaged Rovo skill, and a reproducible receipt tamper demo.
 - The README, submission checklist, blank human acceptance evidence template, merge plan and manual staging guide have been refreshed.
-- The current staging source pin is `68b71576f4c16e22d95f9de65d9d29c5d2ca0421`. The staging workflow remains undispatched; the pin is a prepared source snapshot, not evidence that CI or live acceptance passed.
+- The current staging source pin is `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`. The staging workflow remains undispatched; the pin is a prepared source snapshot, not evidence that CI or live acceptance passed.
 - Exact-head CI is still pending. The latest completed CI on an earlier feature commit ran 4,225 tests: 4,217 passed, 8 failed. Subsequent commits address the failing test contracts; no completed CI run for the current source snapshot is available. Do not describe the current candidate as green.
 - The 18-case synthetic incident benchmark is included in CI after npm test. It has not yet run on the current candidate.
 - No live Jira panel, real linked Graph records, Rovo/MCP invocation or two-user isolation has been accepted. No deployment, install, upgrade, scope change, merge or submission was performed.
@@ -76,7 +76,7 @@ The entrant must personally confirm legal age/eligibility, project provenance/st
 
 ## Related-past-work coverage refinement
 
-The Jira-only related-past-work search now parses Jira rich-text descriptions for text overlap and reports a partial source state when Jira's result total exceeds the 25-issue retrieval cap. The source pin is `68b71576f4c16e22d95f9de65d9d29c5d2ca0421`; the change and its new tests are not yet backed by a completed exact-head CI run.
+The Jira-only related-past-work search now parses Jira rich-text descriptions for text overlap and reports a partial source state when Jira's result total exceeds the 25-issue retrieval cap. The source pin is `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`; the change and its new tests are not yet backed by a completed exact-head CI run.
 
 
 ## CI dispatch availability
