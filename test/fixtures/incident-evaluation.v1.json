@@ -484,6 +484,34 @@
           "priority": "medium"
         }
       ]
+    },
+    {
+      "id": "open-pr-within-seven-days",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-open-recent",
+              "title": "Recently updated open change",
+              "status": "OPEN",
+              "updatedAt": "2026-11-28T10:00:00Z",
+              "url": "https://example.test/pull/recent"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-open-recent",
+          "priority": "medium"
+        }
+      ]
     }
   ]
 }

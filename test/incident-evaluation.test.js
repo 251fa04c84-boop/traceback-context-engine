@@ -35,9 +35,15 @@ test('deployment and open-PR priority decays when source records are stale', () 
   assert.equal(stalePullRequest.priority, 'low');
 });
 
+test('open PRs updated within seven days keep medium priority and an accurate age explanation', () => {
+  const lead = buildInvestigationLeads(scenarios.find((item) => item.id === 'open-pr-within-seven-days').input)[0];
+  assert.equal(lead.priority, 'medium');
+  assert.match(lead.rationale, /updated within seven days/i);
+});
+
 test('fixture evaluation metrics are computed from explicit labels, not claimed production accuracy', () => {
   const result = evaluate();
-  assert.equal(result.scenarioCount, 17);
+  assert.equal(result.scenarioCount, 18);
   assert.equal(result.falsePositives, 0);
   assert.equal(result.falseNegatives, 0);
   assert.equal(result.precision, 1);

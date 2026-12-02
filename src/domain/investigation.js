@@ -135,7 +135,7 @@ function buildInvestigationLeads({
       const priority = pullRequestDistance !== null && !recentlyUpdated ? 'low' : 'medium';
       const ageNote = pullRequestDistance === null
         ? ' Its age relative to issue creation is unknown.'
-        : recent
+        : recentlyUpdated
           ? ' It was updated within seven days of issue creation.'
           : ' It was last updated more than seven days from issue creation, so its age lowers its priority.';
       addLead({
