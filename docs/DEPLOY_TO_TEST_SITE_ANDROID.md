@@ -14,7 +14,7 @@ Atlassian provides free cloud developer sites for testing. The traditional devel
 4. Choose Jira Software as one of the products and complete the setup wizard.
 5. Copy only the new site domain, for example `my-traceback-test.atlassian.net`. Do not send an API token or password.
 
-The new developer site is for development/testing only. Keep real customer or personal production data out of it.
+The new site is for development/testing only. Keep real customer or personal production data out of it.
 
 ## 2. Run the isolated staging deployment from GitHub
 
@@ -22,7 +22,7 @@ The workflow is on the repository's default `main` branch, so it appears under G
 
 1. Open [GitHub Actions → Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml).
 2. Tap **Run workflow**.
-3. Select `codegeist/rovo-investigator` as the source branch. This is the candidate with the Rovo Agent and MCP module; use `codegeist/forge-foundation` only if testing the core Jira panel alone.
+3. For the best-validated Rovo/MCP candidate, select `fix/termux-portable-lint-rovo-2026-12-01`. This is the exact PR #55 head that passed the recorded GitHub test suite and frontend lint. This option becomes available only after PR #57 (the staging-workflow allowlist change) is merged. Do not select `codegeist/rovo-integrated` if your goal is to test that exact validated head; it is the base branch and does not contain PR #55's portability fix. Select `codegeist/forge-foundation` only if testing the core Jira panel without Rovo/MCP.
 4. Enter the new developer site domain exactly, such as `my-traceback-test.atlassian.net`.
 5. Choose `install` for the first install. Choose `upgrade` only if TraceBack is already installed in the Forge **staging** environment on that test site.
 6. Check both confirmations: that the target is a separate developer/test site and that it is not `251fa04c84.atlassian.net`.
