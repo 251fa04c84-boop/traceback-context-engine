@@ -39,7 +39,8 @@ async function main() {
       issue: payload.issue || payload,
       teamworkGraph: payload.teamworkGraph,
       evidenceTimeline: payload.evidenceTimeline,
-      relatedPastWork: payload.relatedPastWork
+      relatedPastWork: payload.relatedPastWork,
+      schemaVersion: payload.evidenceReceipt?.schemaVersion === 3 ? 2 : 3
     });
     receipt = payload.evidenceReceipt;
   } else {
