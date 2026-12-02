@@ -161,11 +161,13 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     'createdAt', 'updatedAt', 'Goal created', 'Goal updated'
   );
 
+  const compareText = (left, right) => left < right ? -1 : left > right ? 1 : 0;
   events.sort((a, b) => (
     Date.parse(a.timestamp) - Date.parse(b.timestamp)
-    || a.sourceType.localeCompare(b.sourceType)
-    || a.sourceId.localeCompare(b.sourceId)
-    || a.eventType.localeCompare(b.eventType)
+    || compareText(a.sourceType, b.sourceType)
+    || compareText(a.sourceId, b.sourceId)
+    || compareText(a.eventType, b.eventType)
+    || compareText(a.id, b.id)
   ));
 
   const truncated = events.length > MAX_TIMELINE_EVENTS;
