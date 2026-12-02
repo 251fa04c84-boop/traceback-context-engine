@@ -7,17 +7,17 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Latest exact-head validated PR source commit: `d13cd6d37c1ae82e58b4caaa355639fc406a8cc7`.
+- Latest exact-head validated PR source commit: `7b8aae1f1785cb026757842c74719e7bfb408dfb`.
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
 ## Latest verified application-source verification
 
-[Latest exact-head CI run #46843526441](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46843526441) completed successfully on PR #60 head `d13cd6d37c1ae82e58b4caaa355639fc406a8cc7`.
+[Latest exact-head CI run #46844948420](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46844948420) completed successfully on PR #60 source commit `7b8aae1f1785cb026757842c74719e7bfb408dfb`.
 
 | Check | Verified result |
 |---|---:|
-| Node test-runner tests | **4,206 passed; 0 failed; 0 skipped** |
+| Node test-runner tests | **4,210 passed; 0 failed; 0 skipped** |
 | Deterministic generated property cases | **100,000** |
 | Concurrent Teamwork Graph investigations | **2,000** |
 | Repeated-cursor attack scenarios | **1,000** |
@@ -29,9 +29,9 @@
 | JavaScript syntax and frontend compilation | Passed |
 | Forge CLI 15.1.0 manifest/source lint | Passed — **No issues found** |
 
-The validated PR head includes evidence receipt schema v3: a normalized evidence SHA-256 plus a second unkeyed metadata digest, with checks for altered timestamps, issue keys, source states, record counts, truncation claims, and integrity-note text. The Jira panel displays both digests. Neither digest is a digital signature or proof of source authenticity; an unkeyed digest can be recomputed by a party able to alter the receipt. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
+The validated PR head includes evidence receipt schema v3: a normalized evidence SHA-256 plus a second unkeyed metadata digest, with checks for altered timestamps, issue keys, source states, record counts, truncation claims, and integrity-note text. The Jira panel displays both digests. A standalone offline CLI (`npm run verify:receipt`) verifies either a snapshot/receipt pair or a full Jira/Rovo investigation result; its tests cover valid, tampered and malformed inputs. Neither digest is a digital signature or proof of source authenticity; an unkeyed digest can be recomputed by a party able to alter the receipt. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
 
-The matching staging workflow safety validation [#46843526498](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46843526498) passed; its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+The matching staging workflow safety validation [#46844948438](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46844948438) passed; its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
 ## Current live connector evidence — not candidate acceptance
 
@@ -57,8 +57,8 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 - Timeline retains the newest 400 events; the panel shows the newest 30 chronologically and labels offsets relative to Jira issue creation, not presumed symptom onset.
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
 - Equal-priority leads and timeline ties have deterministic ordering.
-- Latest exact-head CI [#46843526441](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46843526441) validates these changes: 4,206 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
-- Matching staging workflow safety validation [#46843526498](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46843526498) passed; its deployment job was skipped. No site update occurred.
+- Latest exact-head CI [#46844948420](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46844948420) validates these changes: 4,210 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
+- Matching staging workflow safety validation [#46844948438](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46844948438) passed; its deployment job was skipped. No site update occurred.
 
 ## Product capability in the candidate
 
