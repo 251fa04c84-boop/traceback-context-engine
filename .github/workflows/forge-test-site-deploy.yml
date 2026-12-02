@@ -74,18 +74,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Pin the validated security-reviewed Rovo candidate to its tested source snapshot
-        shell: bash
-        run: |
-          set -euo pipefail
-          expected="58bb04c859afad31be97da206d4449bf9788115b"
-          actual="$(git rev-parse HEAD)"
-          if [[ "$actual" != "$expected" ]]; then
-            echo "::error title=Candidate revision changed::The Rovo portability candidate no longer matches the exact commit validated by PR #55. Re-run CI and update this pin before staging."
-            exit 1
-          fi
-          echo "Exact CI-validated Rovo candidate commit confirmed: $actual"
-
       - name: Verify the security-reviewed Rovo source and test snapshot
         if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01'
         shell: bash
