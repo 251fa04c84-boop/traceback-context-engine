@@ -7,13 +7,13 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Exact verified application source commit: `50db559b8f240c954fe99ea7a654c290cfd85c1a`
+- Exact verified application source commit: `d11152503a11ade8278f3f6d351ac370041783cc`
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
 ## Latest verified application-source verification
 
-[CI run #46836717571](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717571) completed successfully on the exact application-source commit above.
+[CI run #46836880915](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717571) completed successfully on the exact application-source commit above.
 
 | Check | Verified result |
 |---|---:|
@@ -29,9 +29,9 @@
 | JavaScript syntax and frontend compilation | Passed |
 | Forge CLI 15.1.0 manifest/source lint | Passed — **No issues found** |
 
-The application source commit above passed CI after the changelog, history-lead and timeline-recency changes. Later commits only update documentation; the latest branch-head CI is running separately. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
+The application source commit above includes the Jira changelog, history-derived leads, newest-event timeline behavior, and the Rovo prompt semantics. Subsequent commits on PR #60 update documentation only; the current documentation-head CI is running separately. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
 
-The matching staging workflow safety validation [#46836717574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+The matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
 ## Earlier staging installation — separate evidence
 
