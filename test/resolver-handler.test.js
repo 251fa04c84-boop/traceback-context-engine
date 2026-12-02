@@ -87,8 +87,9 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   assert.equal(result.status, 'Open');
   assert.equal(result.priority, 'High');
   assert.equal(result.teamworkGraph.status, 'empty');
-  assert.equal(calls.jira.length, 1);
+  assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /DEMO-9/);
+  assert.match(calls.jira[1].url, /DEMO-9\\/changelog/);
   assert.equal(calls.jira[0].options.headers.Accept, 'application/json');
 });
 
@@ -154,8 +155,8 @@ test('resolver queries Teamwork Graph using the numeric Jira issue id and site c
 test('resolver uses current-user API context for both Jira and Teamwork Graph reads', async () => {
   const { handler, calls } = loadResolverHandler();
   await handler({ payload: { issueKey: 'DEMO-9' }, context: ISSUE_CONTEXT });
-  assert.equal(calls.asUser, 2);
-  assert.equal(calls.jira.length, 1);
+  assert.equal(calls.asUser, 3);
+  assert.equal(calls.jira.length, 2);
   assert.equal(calls.graph.length, 1);
 });
 
