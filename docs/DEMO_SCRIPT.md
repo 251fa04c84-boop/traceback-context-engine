@@ -4,7 +4,7 @@
 **Format:** screen recording of the actual Jira new-issue view, concise English narration, accurate captions.  
 **Audio:** narration only is safest. Add music only if it is original or properly licensed. Do not add third-party logos or copyrighted clips.
 
-> **Do not record the final video yet.** Replace every bracketed placeholder only after Forge development installation and live acceptance tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
+> **Current build:** app version 2.1.0 is deployed to Forge staging and installed in Jira on `one-atlas-pukn.atlassian.net` ([run #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)). **Do not record the final video yet.** Replace every bracketed placeholder only after browser acceptance, Teamwork Graph source verification, Rovo/MCP checks, and permission-isolation tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
 
 ## Pre-recording checklist
 
