@@ -5,7 +5,7 @@ Evidence-backed incident and delivery context inside Jira, built as an Atlassian
 ## Current implementation
 
 - A Forge `jira:issueContext` module named **TraceBack Context Engine**.
-- A read-only **TraceBack Investigator** Rovo Agent and **TraceBack Tools** `rovo:mcp` module in the `codegeist/rovo-integrated` candidate branch; live Rovo/MCP acceptance remains pending.
+- A read-only **TraceBack Investigator** Rovo Agent and **TraceBack Tools** `rovo:mcp` module in the security-reviewed candidate deployed to Forge staging and installed on the separate developer site; live Rovo/MCP acceptance remains pending.
 - A read-only resolver that reads the active Jira issue as the signed-in user.
 - Normalized Jira issue summary, description, status, type, priority, project, and timestamps.
 - Existing inward/outward Jira issue links, including relationship, status, type, priority and safe same-site issue links.
