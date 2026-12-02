@@ -49,7 +49,9 @@ test('creates a 64-character SHA-256 fingerprint with source states and record c
     goals: 1,
     deployments: 1,
     pullRequests: 1,
-    timelineEvents: 1
+    timelineEvents: 1,
+    jiraChangelogHistories: 0,
+    jiraChangelogTotal: 0
   });
   assert.equal(result.truncated, true);
   assert.equal(result.capturedAt, '2026-12-02T07:00:00.000Z');
@@ -161,4 +163,39 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
     deployments: { status: 'partial', records: 3, timestampedRecords: 2 },
     goals: {}
   });
+});
+
+
+test('fingerprints only normalized Jira changelog fields and records its coverage state', () => {
+  const issue = {
+    ...fixture().issue,
+    changelog: {
+      status: 'partial',
+      total: 60,
+      startAt: 0,
+      maxResults: 50,
+      truncated: true,
+      histories: [{
+        id: '1001',
+        created: '2026-12-01T09:30:00Z',
+        author: { displayName: 'Private name', accountId: 'private-account' },
+        items: [
+          { field: 'status', from: '1', to: '3', fromString: 'Open', toString: 'In Progress', secret: 'drop' }
+        ]
+      }]
+    }
+  };
+  const snapshot = buildEvidenceSnapshot({ ...fixture(), issue });
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(snapshot.schemaVersion, 2);
+  assert.equal(snapshot.jiraChangelog.status, 'partial');
+  assert.equal(snapshot.jiraChangelog.histories[0].items[0].field, 'status');
+  assert.equal(serialized.includes('Private name'), false);
+  assert.equal(serialized.includes('private-account'), false);
+  assert.equal(serialized.includes('secret'), false);
+  const receipt = buildEvidenceReceipt({ ...fixture(), issue });
+  assert.equal(receipt.sourceStates.jiraChangelog, 'partial');
+  assert.equal(receipt.recordCounts.jiraChangelogHistories, 1);
+  assert.equal(receipt.recordCounts.jiraChangelogTotal, 60);
+  assert.equal(receipt.truncated, true);
 });
