@@ -1,33 +1,34 @@
 # TraceBack Context Engine — Codegeist 2026 demo script
 
-**Target runtime:** 4:20–4:35 (hard limit: under 5:00)  
-**Format:** screen recording of the actual Jira new-issue view, concise English narration, accurate captions.  
-**Audio:** narration only is safest. Add music only if it is original or properly licensed. Do not add third-party logos or copyrighted clips.
+**Target runtime:** 4:25–4:40 (hard limit: under 5:00)  
+**Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
+**Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Earlier staging build:** app version 2.5.0 was deployed to Forge staging and upgraded in Jira on `one-atlas-pukn.atlassian.net` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)), using source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. This is **not** the current PR #60 source. The clean-mainline candidate has not been redeployed or browser-accepted. **Do not record the final video yet.** Replace every bracketed placeholder only after browser acceptance, Teamwork Graph source verification, Rovo/MCP checks, and permission-isolation tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
+> **Recording gate:** Forge app version 2.5.0 was previously installed on a separate developer site using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. That is not the current PR #60 candidate. The current candidate has passed automated CI but has not been redeployed or browser-accepted. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
 
 ## Pre-recording checklist
 
-- [ ] The app is registered, deployed and installed in the test organization.
-- [ ] An organization administrator has approved the Teamwork Graph scopes.
-- [ ] The GitHub/DevOps connector is enabled in the Atlassian test organization if external records are to be shown.
-- [ ] A real Jira Software issue is selected: `[ISSUE-KEY]`.
-- [ ] At least one real linked Jira work item is visible.
-- [ ] At least one real Jira change-history entry is visible; verify its timestamp and old/new values in Jira.
-- [ ] At least one real Teamwork Graph record is visible; record exactly which types returned (goal, deployment, pull request).
-- [ ] The displayed records and source URLs have been checked against their source systems.
-- [ ] No production-sensitive data, secrets, API tokens, private emails, or unrelated user data are visible.
-- [ ] The app is shown in Jira's new issue view, not a mocked browser frame.
-- [ ] Captions are accurate; the video is public on YouTube and under five minutes.
+- [ ] Current PR #60 candidate has been explicitly approved for staging and deployed to a separate developer/test site.
+- [ ] Jira panel is browser-accepted on a real test issue.
+- [ ] Administrator has approved required read-only Teamwork Graph scopes.
+- [ ] At least one real linked Jira work item is visible, if available.
+- [ ] At least one genuine Teamwork Graph record is visible, if available; record the exact types returned.
+- [ ] At least one real Jira change-history entry is visible; verify timestamp and old/new values in Jira.
+- [ ] All displayed records and source URLs are checked against their source systems.
+- [ ] Rovo agent discovery and live action invocation pass before including that segment.
+- [ ] MCP discovery/invocation passes separately before making any MCP claim; otherwise omit it.
+- [ ] Two-user permission-isolation tests pass.
+- [ ] No secrets, tokens, private emails, customer data or unrelated user details are visible.
+- [ ] Video is public on YouTube, accurately captioned and under five minutes.
 
 ## Timed storyboard and narration
 
 ### 0:00–0:20 — The problem
 
-**On screen:** Title card with “TraceBack Context Engine” and the problem statement.
+**On screen:** Title card: “TraceBack Context Engine — From fragmented Jira context to evidence-backed investigation.”
 
 **Narration:**  
-“When a software issue becomes an incident, the issue itself is only one piece of the story. Engineers still need to connect related Jira work, delivery changes, and the goals behind the work. TraceBack brings the context already linked to the issue into one investigation view.”
+“When a software issue becomes an incident, the Jira issue is only one piece of the story. Engineers still need to connect related work, delivery changes and the goals behind that work. TraceBack brings the context already linked to the issue into one investigation view.”
 
 ### 0:20–0:50 — Open a real Jira issue
 
@@ -38,72 +39,81 @@
 
 ### 0:50–1:20 — Related Jira work
 
-**On screen:** Show the real inward/outward issue links, their relationship labels, statuses and priorities. Open one source link only if it is safe to show.
+**On screen:** Show genuine inward/outward issue links, relationship labels, statuses and priorities. Open one source link only if safe.
 
 **Narration:**  
-“First, TraceBack shows the Jira work already connected to this issue. Each relationship is labelled, and links stay within the same Jira site. This is work context, not a claim that one issue caused another.”
+“First, TraceBack shows Jira work already connected to this issue. Each relationship is labelled, and links stay within the same Jira site. A relationship is useful context; it is not proof that one issue caused another.”
 
-### 1:20–2:05 — Teamwork Graph evidence
+### 1:20–2:00 — Teamwork Graph evidence
 
-**On screen:** Show only the real Teamwork Graph sections that returned data: linked goal, external deployment and/or external pull request. Open one or two source links to verify them.
-
-**Narration:**  
-“Next, TraceBack queries Atlassian Teamwork Graph for linked delivery context. Here are the records that were actually returned for this issue: [NAME ONLY THE TYPES AND RECORDS VERIFIED IN THE LIVE TEST]. Each item includes its state and a source link, so an engineer can inspect the original record.”
-
-**Important:** If a category is empty, say it is empty or unavailable. Do not imply that no evidence exists elsewhere. Do not claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
-
-### 2:05–2:35 — Jira change history and timeline
-
-**On screen:** Show a real Jira status or priority change in the timeline. Show the Jira history coverage state and, if applicable, the partial-history disclosure. Point out that the timeline is anchored to issue creation, not assumed symptom onset.
+**On screen:** Show only the genuine Teamwork Graph categories returned by the accepted build: goal, external deployment and/or external pull request. Open one source link.
 
 **Narration:**  
-“TraceBack also reads the Jira issue's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change.”
+“Next, TraceBack queries Atlassian Teamwork Graph for linked delivery context. These are the records actually returned for this issue: [NAME ONLY THE TYPES AND RECORDS VERIFIED IN THE LIVE TEST]. Each item includes its state and source link, so an engineer can inspect the original record.”
 
-**Important:** Do not claim the bounded window is complete. Show the newest-page selection and partial state honestly. If the fallback page is shown because the newest-page request failed, say so. Do not expose author identities or private data.
+**Important:** If a category is empty, partial or unavailable, say exactly that. Do not imply that no evidence exists elsewhere. Never claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:35–3:05 — Rovo investigation (record only after live acceptance)
+### 2:00–2:30 — Jira history and timeline
 
-**On screen:** Open the TraceBack Investigator Rovo agent. Ask it to summarize the same Jira issue and identify the next evidence checks. Show the actual read-only tool/action invocation and its source-linked response. If MCP is independently accepted, show TraceBack Tools discovery and one real invocation; otherwise do not show or claim MCP.
-
-**Narration:**  
-“The same investigation is also available through TraceBack Investigator in Rovo. It uses the same bounded, read-only evidence workflow and keeps its answer tied to the Jira and delivery sources. The agent helps an engineer ask follow-up questions without turning a nearby change into an unsupported root-cause claim.”
-
-**Important:** If Rovo agent discovery, action invocation, or MCP tool invocation has not passed the live acceptance checklist, omit this segment entirely and do not claim the related bonus prize.
-
-### 3:05–3:35 — Suggested next checks
-
-**On screen:** Show the investigation leads and their priority/rationale/source link. Open one source record.
+**On screen:** Show a real Jira status or priority change in the timeline. Show the changelog coverage state and any partial-history disclosure.
 
 **Narration:**  
-“TraceBack turns those observations into suggested next checks. A failed production deployment is prioritised differently from a failed non-production deployment. An open pull request or unresolved linked issue can also be a useful place to investigate. Each suggestion explains what was observed and points back to its source.”
+“TraceBack also reads Jira's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change. Timeline offsets are anchored to issue creation, not assumed symptom onset.”
 
-### 3:35–4:05 — Evidence fingerprint and trust boundary
+**Important:** Do not call the newest bounded page a complete history. Do not expose author identities or private data.
 
-**On screen:** Show the SHA-256 schema-v2 fingerprint, capture time, record counts, and integrity note; then show an availability or partial-history warning.
+### 2:30–3:00 — Rovo investigation (conditional)
 
-**Narration:**  
-“TraceBack fingerprints the normalized evidence snapshot so an investigator can identify exactly which evidence was returned. This is a reproducibility aid, not a digital signature or immutable audit log. TraceBack does not invent telemetry, assign an uncalibrated confidence score, or claim a root cause from a link or timestamp. If a connector, permission, or record is missing, the panel says so.”
-
-### 4:05–4:25 — Close
-
-**On screen:** Return to the full panel and show the product name.
+**On screen:** Only after live acceptance, open TraceBack Investigator. Ask it to investigate the same issue. Show the actual read-only action invocation and source-linked response.
 
 **Narration:**  
-“TraceBack helps software teams start an investigation with more of the context they already have in Atlassian. It is built as a read-only Forge issue-context app and uses Teamwork Graph's curated queries for linked evidence.”
+“The same investigation is available through TraceBack Investigator in Rovo. It uses the same bounded, read-only evidence workflow and keeps its answer tied to Jira and delivery sources. It helps an engineer ask follow-up questions without turning a nearby change into an unsupported root-cause claim.”
+
+**Important:** If agent discovery or live action invocation has not passed, omit this segment entirely. Do not claim the Rovo bonus prize based on the manifest or automated tests.
+
+### 3:00–3:30 — Suggested next checks
+
+**On screen:** Show investigation leads and their rationale, source link, verification step and falsifier. Open one source record.
+
+**Narration:**  
+“TraceBack turns observations into suggested next checks. A failed production deployment is prioritized differently from a failed non-production deployment. Each suggestion explains what was observed, what to verify next, and what would weaken the lead. These are investigation prompts, not root-cause findings.”
+
+### 3:30–4:10 — Evidence receipt and offline verification
+
+**On screen:** Show the evidence SHA-256, receipt metadata SHA-256, capture time, record counts and integrity disclaimer. If a full investigation JSON export is available, run:
+
+```sh
+npm run verify:receipt < evidence-export.json
+```
+
+Show the PASS output only for the exact export being checked.
+
+**Narration:**  
+“TraceBack fingerprints the normalized evidence snapshot and its receipt metadata. A reviewer can run the offline verifier against the investigation export to check that the receipt matches the supplied snapshot. These are unkeyed SHA-256 checks—not a digital signature, source-authenticity proof or immutable audit log. TraceBack does not invent telemetry, assign an uncalibrated confidence score or claim root cause from a link or timestamp.”
+
+### 4:10–4:35 — Close
+
+**On screen:** Return to the full Jira panel and product name.
+
+**Narration:**  
+“TraceBack helps software teams start an investigation with more of the context already linked in Atlassian. It makes evidence gaps visible, keeps source provenance close, and helps engineers decide what to verify next—without confusing correlation with causation.”
 
 ## Claims that must stay out of the video unless independently measured
 
-- Any percentage reduction in MTTR, incident duration, deployment failure rate, or engineering effort.
-- “Root cause found”, “caused by”, or “guaranteed diagnosis”.
+- Any percentage reduction in MTTR, incident duration, deployment failure rate or engineering effort.
+- “Root cause found”, “caused by” or “guaranteed diagnosis”.
 - “All company context” or “all deployments/PRs”; pagination is bounded and permissions/connectors filter results.
-- “Production ready” before the live acceptance checklist is complete.
-- “Teamwork Graph bonus qualified” as a proven outcome before the live API call and linked-record test are recorded.
+- “Production ready” before live acceptance is complete.
+- “Teamwork Graph bonus qualified” before a live API call and linked-record test are recorded.
+- “Rovo agent works” or “MCP works” without actual live discovery and invocation.
+- “Cryptographically signed”, “immutable receipt” or “authenticated evidence”; the receipt uses unkeyed hashes.
 
 ## Final export checklist
 
-- [ ] Runtime is approximately 4:20–4:35 and definitely under 5:00.
+- [ ] Runtime is 4:25–4:40 and definitely under 5:00.
 - [ ] Narration and captions match what is visible.
-- [ ] No secrets, private customer data, or unauthorized copyrighted material.
 - [ ] All linked evidence shown is real and source-verified.
-- [ ] YouTube visibility is **Public**.
+- [ ] The accepted build is the same build used in the recording.
+- [ ] No secrets, private customer data or unauthorized copyrighted material.
+- [ ] YouTube visibility is **Public** and the URL opens without sign-in.
 - [ ] Copy the final YouTube URL into the Devpost submission and `docs/SUBMISSION_CHECKLIST.md`.
