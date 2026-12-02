@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON, verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 function fixture(overrides = {}) {
@@ -329,6 +330,48 @@ test('related-past-work snapshot allowlist excludes unknown fields', () => {
   assert.equal(serialized.includes('must-not-enter-snapshot'), false);
   assert.equal(serialized.includes('apiToken'), false);
   assert.equal(serialized.includes('privateAccountId'), false);
+});
+
+
+test('verifier retains compatibility with schema-v2 snapshots and schema-v3 receipts', () => {
+  const snapshot = buildEvidenceSnapshot({ ...fixture(), schemaVersion: 2 });
+  const integrityNote = 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.';
+  const receipt = {
+    schemaVersion: 3,
+    algorithm: 'SHA-256',
+    evidenceDigest: createHash('sha256').update(canonicalJSON(snapshot), 'utf8').digest('hex'),
+    capturedAt: '2026-12-02T07:00:00.000Z',
+    issueKey: 'PAY-123',
+    sourceStates: {
+      jiraIssue: 'available',
+      jiraChangelog: 'unavailable',
+      teamworkGraph: 'partial'
+    },
+    recordCounts: {
+      relatedJiraIssues: 2,
+      jiraChangelogHistories: 0,
+      jiraChangelogTotal: 0,
+      goals: 1,
+      deployments: 1,
+      pullRequests: 1,
+      timelineEvents: 1
+    },
+    truncated: true,
+    integrityNote
+  };
+  const metadata = {
+    schemaVersion: receipt.schemaVersion,
+    algorithm: receipt.algorithm,
+    evidenceDigest: receipt.evidenceDigest,
+    capturedAt: receipt.capturedAt,
+    issueKey: receipt.issueKey,
+    sourceStates: receipt.sourceStates,
+    recordCounts: receipt.recordCounts,
+    truncated: receipt.truncated,
+    integrityNote: receipt.integrityNote
+  };
+  receipt.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
