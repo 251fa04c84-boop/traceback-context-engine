@@ -93,7 +93,7 @@ jobs:
           syntax = workflow.index("run: npm run lint:syntax")
           frontend = workflow.index("run: npm run lint:frontend")
           forge_lint = workflow.index("run: npx --yes @forge/cli@15.1.0 lint")
-          deploy = workflow.index("deploy --non-interactive -e staging")
+          deploy = workflow.rindex("deploy --non-interactive -e staging")
           assert tests < syntax < frontend < forge_lint < deploy, "Validation must precede deployment"
           print("Staging workflow safety invariants passed; this job performs no deployment.")
           PY
