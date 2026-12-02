@@ -1,6 +1,6 @@
 # Safe Forge deployment from GitHub Actions
 
-> **The legacy development-deploy workflow described in older revisions is not the release path. Do not use it to install the current candidate on `251fa04c84.atlassian.net`. That is the connected production tenant.**
+> **The legacy development-deploy workflow described in older revisions is not the release path. Do not use it to install the current candidate on `connected production Jira tenant (domain withheld)`. That is the connected production tenant.**
 
 Use the guarded test-site workflow only:
 
@@ -13,7 +13,7 @@ Use the guarded test-site workflow only:
 1. Use a separate Atlassian developer/test site, never the connected production tenant.
 2. Select only a candidate branch explicitly listed in the guarded workflow. The workflow verifies that the security branch contains the exact CI-tested source/test/dependency snapshot and rejects later changes to application code or dependency files.
 3. Add `FORGE_EMAIL` and `FORGE_API_TOKEN` as GitHub Actions repository secrets. Never paste credentials into chat, commits, issues, or workflow inputs.
-4. Confirm both test-site checkboxes. The workflow rejects `251fa04c84.atlassian.net`.
+4. Confirm both test-site checkboxes. The workflow rejects `connected production Jira tenant (domain withheld)`.
 5. Review the four requested read-only Teamwork Graph scopes with an Atlassian organization administrator. The workflow deliberately does not use `--confirm-scopes`.
 6. Stop if the site is not clearly a separate test organization, if credentials are missing, or if administrator approval is unclear.
 
