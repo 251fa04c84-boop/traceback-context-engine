@@ -16,6 +16,7 @@ on:
         type: choice
         options:
           - security/untrusted-evidence-text-2026-12-01
+          - release/codegeist-clean-mainline-2026-12-02
         default: security/untrusted-evidence-text-2026-12-01
       target_site:
         description: Free Atlassian developer-site domain only (example.atlassian.net; no https://)
@@ -68,6 +69,7 @@ jobs:
           required = [
               "if: github.event_name == 'workflow_dispatch'",
               'expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"',
+              'expected_source="7b8aae1f1785cb026757842c74719e7bfb408dfb"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
               'TARGET_SITE" == "251fa04c84.atlassian.net"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
@@ -81,7 +83,7 @@ jobs:
           source_selector = workflow.split("      source_branch:", 1)[1].split("      target_site:", 1)[0]
           options_block = source_selector.split("        options:", 1)[1].split("        default:", 1)[0]
           selected = re.findall(r"(?m)^          - ([^\n]+)$", options_block)
-          assert selected == ["security/untrusted-evidence-text-2026-12-01"], selected
+          assert selected == ["security/untrusted-evidence-text-2026-12-01", "release/codegeist-clean-mainline-2026-12-02"], selected
 
           protected_branches = ("codegeist/" + "rovo-integrated", "codegeist/" + "forge-foundation")
           for forbidden in protected_branches:
@@ -118,22 +120,33 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify the security-reviewed Rovo source and test snapshot
-        if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01'
+      - name: Verify the exact CI-reviewed source and test snapshot
+        if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01' || inputs.source_branch == 'release/codegeist-clean-mainline-2026-12-02'
         shell: bash
         run: |
           set -euo pipefail
-          expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"
+          case "$SOURCE_BRANCH" in
+            security/untrusted-evidence-text-2026-12-01)
+              expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"
+              ;;
+            release/codegeist-clean-mainline-2026-12-02)
+              expected_source="7b8aae1f1785cb026757842c74719e7bfb408dfb"
+              ;;
+            *)
+              echo "::error title=Unapproved source branch::The selected branch has no exact CI validation pin."
+              exit 1
+              ;;
+          esac
           actual="$(git rev-parse HEAD)"
           if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
-            echo "::error title=Validated source commit missing::The candidate does not contain the exact CI-validated source, test and dependency-lockfile commit from PR #59."
+            echo "::error title=Validated source commit missing::The selected candidate does not contain its exact CI-validated source, tests and dependency snapshot."
             exit 1
           fi
-          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
-            echo "::error title=Application source changed::The candidate's source, tests, dependency manifests, Forge manifest, or CI workflow changed after exact-head CI. Run CI and update this validation pin before staging."
+          if ! git diff --quiet "$expected_source" "$actual" -- src test tools package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
+            echo "::error title=Application source changed::The candidate's source, tests, tools, dependency manifests, Forge manifest, or CI workflow changed after exact-head CI. Run CI and update this validation pin before staging."
             exit 1
           fi
-          echo "Source, tests, dependency manifests, Forge manifest and CI workflow match latest exact-head CI-validated snapshot $expected_source."
+          echo "Source, tests, tools, dependency manifests, Forge manifest and CI workflow match exact-head CI-validated snapshot $expected_source."
           echo "Documentation-only commits after the validated source snapshot are allowed."
 
       - name: Set up Node.js 24
@@ -150,8 +163,8 @@ jobs:
             echo "::error title=Forge credentials missing::Add FORGE_EMAIL and FORGE_API_TOKEN as repository Actions secrets."
             exit 1
           fi
-          if [[ "$SOURCE_BRANCH" != "security/untrusted-evidence-text-2026-12-01" ]]; then
-            echo "::error title=Unapproved source branch::Only the exact-head CI-validated security-reviewed Rovo candidate may be installed to the isolated staging site."
+          if [[ "$SOURCE_BRANCH" != "security/untrusted-evidence-text-2026-12-01" && "$SOURCE_BRANCH" != "release/codegeist-clean-mainline-2026-12-02" ]]; then
+            echo "::error title=Unapproved source branch::Only a branch with an explicit exact-head CI validation pin may be installed to the isolated staging site."
             exit 1
           fi
           if [[ ! "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]]; then
