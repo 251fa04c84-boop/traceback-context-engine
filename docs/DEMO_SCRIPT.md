@@ -12,7 +12,7 @@
 - [ ] An organization administrator has approved the Teamwork Graph scopes.
 - [ ] The GitHub/DevOps connector is enabled in the Atlassian test organization if external records are to be shown.
 - [ ] A real Jira Software issue is selected: `[ISSUE-KEY]`.
-- [ ] At least one real linked Jira work item is visible.
+- [ ] At least one real linked Jira work item is visible.\n- [ ] At least one real Jira change-history entry is visible; verify its timestamp and old/new values in Jira.
 - [ ] At least one real Teamwork Graph record is visible; record exactly which types returned (goal, deployment, pull request).
 - [ ] The displayed records and source URLs have been checked against their source systems.
 - [ ] No production-sensitive data, secrets, API tokens, private emails, or unrelated user data are visible.
@@ -51,7 +51,7 @@
 
 **Important:** If a category is empty, say it is empty or unavailable. Do not imply that no evidence exists elsewhere. Do not claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:05–2:35 — Rovo investigation (record only after live acceptance)
+### 2:05–2:35 — Jira change history and timeline\n\n**On screen:** Show a real Jira status or priority change in the timeline. Show the Jira history coverage state and, if applicable, the partial-history disclosure. Point out that the timeline is anchored to issue creation, not assumed symptom onset.\n\n**Narration:**  \n“TraceBack also reads the Jira issue's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change.”\n\n**Important:** Do not claim the first page is complete. Show the newest-page selection and partial state honestly. Do not expose author identities or private data.\n\n### 2:35–3:05 — Rovo investigation (record only after live acceptance)
 
 **On screen:** Open the TraceBack Investigator Rovo agent. Ask it to summarize the same Jira issue and identify the next evidence checks. Show the actual read-only tool/action invocation and its source-linked response. If MCP is independently accepted, show TraceBack Tools discovery and one real invocation; otherwise do not show or claim MCP.
 
@@ -60,21 +60,21 @@
 
 **Important:** If Rovo agent discovery, action invocation, or MCP tool invocation has not passed the live acceptance checklist, omit this segment entirely and do not claim the related bonus prize.
 
-### 2:35–3:15 — Suggested next checks
+### 3:05–3:35 — Suggested next checks
 
 **On screen:** Show the investigation leads and their priority/rationale/source link. Open one source record.
 
 **Narration:**  
 “TraceBack turns those observations into suggested next checks. A failed production deployment is prioritised differently from a failed non-production deployment. An open pull request or unresolved linked issue can also be a useful place to investigate. Each suggestion explains what was observed and points back to its source.”
 
-### 3:15–3:45 — Trust boundary
+### 3:35–4:05 — Evidence fingerprint and trust boundary
 
 **On screen:** Show the availability state or warning text. Briefly show the read-only panel.
 
 **Narration:**  
 “TraceBack does not invent telemetry, assign an uncalibrated confidence score, or claim a root cause from a link or timestamp. If a connector, permission, or record is missing, the panel says so. It is an evidence-backed investigation aid, not an automated production operator.”
 
-### 3:45–4:05 — Close
+### 4:05–4:25 — Close
 
 **On screen:** Return to the full panel and show the product name.
 
