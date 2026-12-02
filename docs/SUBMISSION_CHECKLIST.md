@@ -1,42 +1,40 @@
-# Latest verified status — 1 December 2026
+# Latest verified status — 2 December 2026
 
 ## Release decision
 
-**NOT READY TO SUBMIT.** Current candidate CI is passing and the nine high dependency findings have been remediated, but two moderate findings and all live acceptance/submission gates remain.
+**NOT READY FOR SUBMISSION OR JUDGE INSTALLATION.** Exact-head automated validation is passing, and the prior nine high-severity dependency findings are remediated. Two moderate dependency advisories and all live Forge acceptance/submission gates remain open.
 
-## Engineering evidence
+## Verified engineering state
 
-- **Security candidate PR #59:** draft/open/unmerged; current branch head `73b490533c59bf8f1511f8907ccfa0c7d1c7b0f0` (follow-up commits are documentation-only). Latest PR CI [#46684590988](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46684590988) passed **4,166 tests, 0 failed, 0 skipped**, syntax/frontend checks, and `npm ls prosemirror-view --all`. Validated application/dependency snapshot: `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`; exact source/dependency CI [#46683851108](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46683851108).
-- **Dependency audit:** **0 critical, 0 high, 2 moderate**. The same-major `prosemirror-view@1.42.9` override removed the previous nine high findings. Remaining entries: `glob@13.0.7` (GHSA-qxr8-q827-836c) and `minimatch@10.2.6` (GHSA-g3hv-75wg-m249). The new glob advisory (GHSA-qxr8-q827-836c) published 1 December affects glob 13.0.5–14.0.5 and is fixed in 14.0.6; latest stable @forge/manifest 13.9.1 still declares glob@^13.0.0. Do not force an unsupported cross-major override without compatibility validation.
-- **External repository review PR #58:** draft/open/unmerged; exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) passed. Eleven supplied repositories reviewed; no source/dependencies copied.
-- **Guarded staging workflow PR #57:** draft/open/unmerged at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4`. Verifies the exact tested source/test/dependency snapshot `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`, blocks the connected production tenant, verifies the exact app ID, requires two explicit test-site confirmations, and never auto-consents scopes. No staging deployment was triggered.
-- No PR merged. PR #9 and PR #12 untouched.
+- **PR #59:** draft/open/unmerged; exact current head `468c6b9d2829ea637256bad89498a87c13e27830`. Exact-head CI [#46685794778](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46685794778) passed **4,166 tests, 0 failures, 0 skips**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
+- **Dependency audit on that exact run:** **0 critical, 0 high, 2 moderate**. The same-major `prosemirror-view@1.42.9` override removes the prior nine high findings. Remaining findings: `glob@13.0.7` (GHSA-qxr8-q827-836c) and `minimatch@10.2.6` (GHSA-g3hv-75wg-m249). Do not call the tree vulnerability-free or apply an unsupported cross-major override.
+- **PR #58:** external-reference adoption review, draft/open/unmerged; exact-head CI [#46676191240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46676191240) succeeded. Eleven supplied repositories reviewed; no source code or runtime dependencies copied.
+- **PR #57:** guarded staging workflow, draft/open/unmerged at head `29730a3acb9937980a76d8cc38d9aadb4cceaab4`. It validates the exact tested source/test/dependency snapshot `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`, blocks `251fa04c84.atlassian.net`, requires manual dispatch and two explicit test-site confirmations, and never auto-consents Forge scopes. It has not been dispatched and no current candidate deployment is claimed.
+- No PR has been merged. PR #9 and PR #12 remain untouched.
 
-## Live acceptance
+## Live acceptance and submission
 
-- Historical staging install of app version **2.0.0** on `brand7.atlassian.net` exists ([workflow #44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973)), but the recorded site had zero Jira issues and no genuine linked external evidence. It does not prove the current PR #59 candidate is deployed.
-- Current candidate browser acceptance, effective administrator scope approval, genuine linked Graph evidence, Rovo/MCP invocation, and two-user permission isolation remain unverified.
+- Historical Forge app version **2.0.0** installation on `brand7.atlassian.net` is recorded in workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973). That site inventory had zero Jira issues and no genuine linked external evidence; this is not acceptance of the current candidate.
+- Current PR #59 candidate is **not deployed or browser-accepted**. Effective administrator approval of the four Teamwork Graph read scopes, real linked Graph evidence, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
 - `251fa04c84.atlassian.net` is the connected production tenant and must not be used for staging.
-
-## Submission assets
-
-- Category recommendation: **Apps for Software Teams**.
-- Project description and under-five-minute storyboard are prepared.
-- Public YouTube demo: **not recorded**.
-- Judge installation URL: **not ready**.
-- Devpost registration/submission receipt: **not verified**.
-- Bonus integrations must not be claimed before live acceptance.
-- Deadline previously verified: 22 December 2026, 12:00 noon Pacific Time (23 December 2026, 1:30 a.m. IST); recheck before submitting.
+- Public YouTube demo: **not recorded**. Judge installation URL: **not ready**. Devpost registration/submission receipt: **not verified**.
+- Recommended category: **Apps for Software Teams**. Do not claim Best Agents, Teamwork Graph, or MCP bonus eligibility without live end-to-end proof.
+- Deadline previously verified: 22 December 2026, 12:00 noon Pacific Time (23 December 2026, 1:30 a.m. IST); recheck the official event page before submission.
 
 ## Remaining gates
 
 1. Resolve or formally accept the two moderate dependency findings after supported compatibility testing.
-2. Deploy the exact validated candidate to a separate test site and obtain administrator approval for Graph scopes.
-3. Complete real Jira panel, source-link, Rovo/MCP, and two-user permission tests.
-4. Record the accepted build, publish the public demo, verify the judge installation link.
-5. Entrant reviews eligibility/terms and submits the Devpost form personally.
+2. Have a separate developer/test site and administrator-approved Forge credentials explicitly available; then run the guarded manual staging workflow.
+3. Obtain administrator review and approval for required Teamwork Graph scopes on that test organization.
+4. Verify real linked evidence, provenance, and source links in the Jira panel.
+5. Verify Rovo/MCP and two-user permission isolation.
+6. Record the accepted build, publish the public demo under five minutes, and verify the judge installation URL.
+7. Have the entrant personally review eligibility declarations and event terms, then submit on Devpost.
 
-**Safety:** no production mutation, install, scope consent, merge, registration, or submission was performed.
+**Safety:** no production deployment/install, scope consent, data mutation, PR merge, Devpost registration, or competition submission was performed.
+
+---
+
 # Latest verified status — 20 November 2026, 08:45 IST
 
 ## Staging Rovo candidate deployment/install — PASS; live acceptance — PENDING
