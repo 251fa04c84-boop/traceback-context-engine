@@ -39,7 +39,7 @@ test('test-site deployment is restricted to the exact CI-validated security cand
 test('test-site deployment rejects the connected production tenant and requires two explicit confirmations', () => {
   assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \$\{\{ secrets\.FORGE_PRODUCTION_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \$\{\{ secrets\.FORGE_TEST_SITE_DOMAIN \}\}/);
-  assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\\.atlassian\\.net/);
+  assert.match(testSiteWorkflow, /TARGET_SITE" == "\$PRODUCTION_SITE_DOMAIN"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" != "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\.atlassian\.net/);
   assert.match(testSiteWorkflow, /CONFIRM_TEST_SITE_INSTALL" != "true"/);
