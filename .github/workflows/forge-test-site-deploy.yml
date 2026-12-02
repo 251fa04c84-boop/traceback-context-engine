@@ -260,6 +260,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
+          npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
           echo "Upgraded the selected TraceBack candidate on $TARGET_SITE in Forge staging."
           echo "No --confirm-scopes flag was used. Teamwork Graph scope approval remains an explicit administrator action."
