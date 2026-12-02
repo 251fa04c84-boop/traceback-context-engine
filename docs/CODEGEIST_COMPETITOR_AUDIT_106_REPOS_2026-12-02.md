@@ -329,3 +329,46 @@ PR #60 on `release/codegeist-clean-mainline-2026-12-02` contains the Jira issue-
 4. Prioritize live tenant/principal authorization, real Graph data, Rovo/MCP acceptance and a reproducible demo over adding more mocked tests.
 5. Historical similarity, evidence timeline/receipts and optional human-approved follow-up remain candidates requiring product/code gap confirmation before implementation.
 6. Competitor test counts and claims are not directly comparable: test scope, fixtures, CI execution and live integration differ.
+
+
+## Deeper source review: Gatekeeper (Rizwankhalid675/gatekeeper-codegeist-2026)
+A second targeted pass inspected `src/gate/evidence.js`, `src/gate/gate.js`, `src/gate/receipts.js`, `src/executor.js`, `src/agent/pipeline.js`, and their evidence/gate/receipt tests.
+
+**Verified source-level strengths**
+- Canonical JSON and SHA-256 digest of the evidence bundle, excluding only the digest field itself.
+- Quote verification checks model-proposed quotations against source evidence items only; model-generated content is excluded from the corroboration haystack. Short quotes are treated as unverified.
+- A deterministic 12-rule gate reports every rule, uses REJECT > HOLD > AUTO precedence, validates action IDs/parameters, checks evidence-digest freshness, requires adversarial review, and checks citations.
+- Executor independently re-derives the verdict at execution time rather than trusting a stored verdict; effects are allow-listed and unknown effects fail closed.
+- Append-only receipt chain links each receipt to the previous digest and identifies sequence, actor, event, evidence digest, rule-pack version, reason and timestamp. Tests cover edits, re-digested edits, dropped/reordered receipts and invalid events.
+- Manifest tests assert that MCP exposes only GET actions, not the write-capable triage/review actions.
+
+**Important limits**
+- The receipt module itself documents that concurrent appends to the same issue are not safe because Forge storage has no compare-and-swap; it relies on chain verification to detect damage.
+- The reviewed tests are local/unit tests. No successful CI run or live two-user authorization test was independently established in this pass.
+- The source contains a much broader autonomous-write design than TraceBack. That is not automatically desirable for an incident investigation product.
+
+**TraceBack decision**
+- Adopt the useful *evidence integrity* concept in a narrower read-only form: deterministic canonical SHA-256 fingerprint of the normalized Jira/Graph/timeline snapshot, with source-state and record-count metadata. This is now implemented in `src/domain/evidence-receipt.js`, returned by the Jira resolver and Rovo action, and displayed in the Jira panel.
+- Do not claim this fingerprint is a signature, tamper-proof log, source-authenticity proof or causal proof. It fingerprints the normalized response only.
+- Do not adopt unattended remediation, mutable receipt chains, or write-capable MCP. TraceBack remains read-only by default.
+- Quote-verification is a potential later enhancement only if TraceBack begins generating evidence quotations or postmortem summaries; current source-linked records and non-causal leads do not justify introducing an agent review pipeline yet.
+
+Sources inspected:
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/src/gate/evidence.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/src/gate/gate.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/src/gate/receipts.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/src/executor.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/src/agent/pipeline.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/tests/evidence.test.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/tests/gate.test.js
+- https://raw.githubusercontent.com/Rizwankhalid675/gatekeeper-codegeist-2026/main/tests/receipts.test.js
+
+## TraceBack evidence-fingerprint scope
+The new TraceBack fingerprint is deliberately not a persisted append-only receipt chain. It:
+1. Uses a versioned allowlist of normalized issue, related-issue, Graph and timeline fields.
+2. Sorts source records by stable identifiers before canonical JSON serialization.
+3. Uses SHA-256 over the normalized snapshot; capture time is metadata outside the digest.
+4. Includes source states, record counts and truncation metadata in the returned receipt.
+5. Explicitly disclaims signature, immutability, authenticity and causation guarantees.
+
+This gives judges and investigators a repeatable way to compare what evidence the app returned without changing TraceBack's read-only security boundary.
