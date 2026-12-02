@@ -1,63 +1,41 @@
 # Staging deployment record — 2 December 2026
 
-## Result
+## Current installed build
 
-**PASS — Forge staging deploy and Jira installation completed.**
+TraceBack Context Engine **app version 2.5.0** is deployed to Forge `staging` and successfully upgraded/installed in Jira on the separate provisioned developer site:
 
-- GitHub Actions run: [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)
-- Trigger: push to the one-time operations branch `ops/deploy-one-atlas-pukn-2026-12-02`
-- Selected app source branch: `security/untrusted-evidence-text-2026-12-01`
-- Validated source/dependency/CI snapshot: `62b54ee852b735270a2621c0d4c1a6eb98aca00a`
-- App ID: `ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157`
-- Forge environment: `staging`
-- Target: `one-atlas-pukn.atlassian.net` (separate free Atlassian developer/demo site, provisioned 2 December 2026; expiry recorded by the workflow as 2 March 2027)
-- Deployed app version: **2.1.0**
-- Product installation: Jira
-- Forge CLI: pinned `@forge/cli@15.1.0`
+- Site: `one-atlas-pukn.atlassian.net`
+- Successful deployment/upgrade: [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)
+- Ops workflow commit: `d64a664e1cc28a70568d0f3364ae9a91b99e89ac`
+- Validated application/dependency/test snapshot: `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`
+- PR #59 security branch head before this documentation correction: `ce44baf95f6fbaafeb4f6a646fe8c750c4332a08`; all commits after the validated application snapshot are documentation-only.
 
-## Job evidence
+The successful job verified the exact source snapshot and non-production site; required Forge credentials; ran npm ci, all tests, dependency checks, syntax/frontend checks and Forge CLI lint; deployed to Forge staging; and used `forge install --upgrade all` to upgrade the existing Jira app. Forge CLI confirmed that the app was at the latest version in Jira.
 
-The successful job `deploy-to-provisioned-demo-site` reports:
+## Current validation
 
-- `npm ci` — success.
-- `npm test` — **4,166 passed, 0 failed, 0 skipped**.
-- `npm ls prosemirror-view --all` — success.
-- Syntax checks — success.
-- Frontend compilation — success.
-- Forge CLI lint — **No issues found**.
-- Forge deploy — **`✔ Deployed`**.
-- Forge reports version **2.1.0** deployed to `staging`.
-- Jira installation — **`✔ Install in Jira complete!`**.
-- CLI confirms the staging app is installed in Jira on `one-atlas-pukn.atlassian.net`.
+- Exact application/dependency snapshot CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 passed, 0 failed, 0 skipped**; syntax/frontend checks; npm audit **0 critical, 0 high, 0 moderate, 0 low**.
+- PR #59 latest-head CI [#46816829842](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46816829842): **completed successfully** on documentation-only commit `1e6804a20fcb1f1cfa517fd43dba2decc7456e4e`. It installed the committed lockfile, validated the dependency tree, reported zero npm audit vulnerabilities, and completed the unit-test command, syntax checks and frontend compilation. Forge CLI validation/deployment were skipped by the pull-request workflow guard; this run is not a fresh Forge CLI lint or deployment.
+- The full dependency tree still has one reviewed peer mismatch: `react@18.3.1` versus `react-scrolllock@5.0.1`'s declared `react@^16.3.0` range. The `glob@14.0.6` and `minimatch@11.0.10` overrides cross the upstream `@forge/manifest@13.9.1` declared glob major range. Zero audit findings do not eliminate these compatibility caveats.
+- Isolated dependency experiment [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861): zero-vulnerability audit, 4,166 tests, syntax/frontend checks and Forge CLI lint passed.
 
-## Scopes and authorization
+## Deployment history
 
-The install requested:
+- [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671) deployed and installed version 2.1.0.
+- [#46792679769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792679769) deployed version 2.2.0, but plain install failed because the app was already installed.
+- [#46793111700](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793111700) deployed version 2.3.0, but plain install failed for the same reason.
+- The workflow was corrected to use `--upgrade all`; [#46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235) deployed version **2.5.0** and successfully upgraded the existing Jira installation.
 
-- `read:jira-work`
-- `read:graph:issue:jira`
-- `read:graph:goal:atlassian`
-- `read:graph:deployment:external`
-- `read:graph:pull-request:external`
+## Scope and consent boundary
 
-The workflow did **not** use `--confirm-scopes`. Do not infer administrator approval or effective Teamwork Graph runtime access from successful installation. A site/org administrator must review and approve the Graph scopes separately.
+The CLI listed `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. No workflow used `--confirm-scopes`. Upgrade completion does not prove organization-admin approval or effective Teamwork Graph runtime access.
 
-## What this does not prove
+The CLI printed a generic warning that development apps are being installed on a production site. The target was the separate developer/demo site above, not connected production tenant `251fa04c84.atlassian.net`; the workflow explicitly blocked that tenant.
 
-- The Jira issue-context panel renders in a real browser.
-- The test site contains real Jira issues with linked Teamwork Graph goals, deployments, or pull requests.
-- Teamwork Graph reads return records under an ordinary test user's permissions.
-- Rovo agent discovery/action invocation works end-to-end.
-- Rovo MCP discovery/invocation works end-to-end.
-- Two-user permission isolation has passed live acceptance.
-- A judge installation URL or Marketplace/Forge distribution link is available.
+## What this proves — and does not prove
 
-The connected ChatGPT Atlassian data connector currently exposes `brand7.atlassian.net`, not `one-atlas-pukn.atlassian.net`; it cannot be used to inspect the newly provisioned site in this session. The installed candidate must therefore remain **deployed/installed, browser acceptance pending**.
+**Proven:** the timestamp-hardened candidate passed automated checks, Forge CLI lint during the successful staging workflow, Forge staging deployment, and Jira upgrade/install on the separate developer site. The latest documentation-only PR #59 head also passes its PR CI.
 
-## Safety
+**Not yet proven:** browser rendering/interaction; real linked Teamwork Graph evidence; administrator approval/runtime access; Rovo discovery/action; MCP visibility/invocation; two-user permission isolation; public judge installation/distribution; public demo video; Devpost registration/submission.
 
-- The target was the separately provisioned developer/demo site, not `251fa04c84.atlassian.net`.
-- No production deployment/install was performed.
-- No automatic scope consent was granted.
-- No Jira issues, goals, deployments, pull requests, or relationships were created or modified.
-- No PR was merged and no Devpost submission was made.
+This is not a production release or a public judge installation link.
