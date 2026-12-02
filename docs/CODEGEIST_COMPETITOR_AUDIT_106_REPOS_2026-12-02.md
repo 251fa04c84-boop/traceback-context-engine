@@ -372,3 +372,21 @@ The new TraceBack fingerprint is deliberately not a persisted append-only receip
 5. Explicitly disclaims signature, immutability, authenticity and causation guarantees.
 
 This gives judges and investigators a repeatable way to compare what evidence the app returned without changing TraceBack's read-only security boundary.
+
+
+## Second engineering upgrade pass — TraceBack implementation decisions
+
+The latest candidate extends the earlier evidence-provenance baseline in three narrowly scoped ways:
+
+1. **Reproducible evidence fingerprints.** The normalized SHA-256 snapshot now sorts source records by stable identity and canonical record content, sorts timeline events by stable fields, and allowlists coverage metadata rather than hashing arbitrary nested objects. Duplicate identity records with different content are ordered deterministically. Capture time remains outside the digest. This avoids a false sense of reproducibility caused by API retrieval order or uncontrolled metadata.
+2. **Actionable and falsifiable investigation leads.** Each deterministic lead now includes a concrete verification step and an explicit condition that would lower its relevance. Examples: inspect the failed deployment stage and affected service; verify whether a merged PR reached the affected environment; lower a deployment lead if symptoms predate the rollout or the deployment targets another service. These are verification prompts, not probability/confidence scores.
+3. **Deterministic ranking and timeline ties.** Equal-priority leads are ordered by source type and stable source ID; timeline ties use locale-independent string ordering. This makes outputs repeatable across different retrieval orders and runtime locale settings.
+
+**Competition alignment**
+- Technology: deterministic canonicalization, metadata allowlists, test coverage for order invariance and invalid counters.
+- Design: every lead answers “why inspect this?”, “how to verify it?”, and “what would make it less relevant?”
+- Impact: supports a more disciplined investigation workflow; impact remains unmeasured until the documented engineer pilot is run.
+- Innovation: moves beyond generic correlation lists by making each lead falsifiable and evidence-linked without claiming causal certainty.
+- Presentation: creates a clearer demo narrative around evidence → verification → falsification.
+
+**Important validation status:** these are source-level changes in the open draft PR #60. Do not describe the latest commit as passing until its exact-head CI completes successfully. No deployment or live acceptance is implied.
