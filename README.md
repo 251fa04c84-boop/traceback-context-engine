@@ -40,7 +40,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Sample mode:** isolated synthetic incident fixtures for partial Graph and simulated permission-denied states. The persistent banner says “SAMPLE, not your site's data.”
 - **Rovo:** TraceBack Investigator, conversation starters and a packaged incident-investigation playbook using the existing GET action.
 - **MCP:** TraceBack Tools exposes the same read-only investigation action.
-- **Evidence receipt:** normalized snapshot fingerprint and offline verifier. Run npm run demo:receipt -- ./artifacts/evidence-export.json for a synthetic pass-and-tamper demonstration.
+- **Evidence receipt:** normalized snapshot fingerprint and offline verifier. Candidate receipt v4 also fingerprints the separate related-past-work matches and ranking factors; its exact-head CI validation is pending. Run npm run demo:receipt -- ./artifacts/evidence-export.json for a synthetic pass-and-tamper demonstration.
 
 ## Safety boundaries
 
@@ -59,7 +59,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
 - **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
-- **The current v3 evidence receipt does not include the separate related-past-work search results or their ranking factors.** The receipt covers the normalized issue, linked Jira work, changelog, Teamwork Graph and timeline; this enrichment is not yet covered by the digest.
+- **Receipt v4 implementation is pending validation.** The candidate extends the normalized snapshot to fingerprint related-past-work result state, total/truncation, returned matches and allowlisted ranking factors. Schema-v2/v3 receipt verification is retained for backward compatibility. Do not treat the v4 change as validated until exact-head CI passes.
 - **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
 - **Dependency compatibility risk remains:** the glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range. Passing tests do not eliminate that compatibility risk.
 - **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
@@ -67,6 +67,8 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
 
 ## Latest automated validation — 2 December 2026
+
+The CI result below validates the prior PR #60 application/test commit, not the receipt-v4 feature branch. Receipt-v4 exact-head validation is pending.
 
 GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
 
