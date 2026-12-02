@@ -1,6 +1,6 @@
 ## Exact-head zero-audit dependency validation — 2 December 2026
 
-**Current candidate snapshot:** `7bd1634fb25bd8788674e4aa83ca48307740b336` on PR #59 passed exact-head CI [#46787782749](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787782749): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**.
+**Current candidate snapshot:** `62b54ee852b735270a2621c0d4c1a6eb98aca00a` on PR #59 passed exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**.
 
 ### Tested override set
 
@@ -12,11 +12,15 @@ The isolated compatibility experiment [#46786212861](https://github.com/251fa04c
 
 An earlier `minimatch@11.0.1` trial was rejected: npm audit found two high-severity findings, including [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), which affects minimatch 11.0.0–11.0.6. The current 11.0.10 selection avoids that affected range and the experiment returned zero findings.
 
+### CI enforcement added — 2 December 2026
+
+The candidate CI now fails closed when npm audit reports any critical, high, or moderate advisory, and fails on any unreviewed invalid peer/version constraint. The only current exception is the documented `react@18.3.1` / `react-scrolllock@5.0.1` peer mismatch; missing or extraneous packages always fail. Exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477) passed this stricter policy with **0 npm audit findings**, **4,166/4,166 tests**, syntax checks and frontend compilation. The reviewed React peer mismatch was surfaced as a warning, not hidden.
+
 ### Compatible Forge SDK minor refresh — 2 December 2026
 
 An isolated follow-up refreshed the lockfile to the latest versions within the existing declared Forge SDK semver ranges: `@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`, `@forge/resolver@2.0.2`, and transitive `@forge/manifest@13.9.1`. The glob/minimatch overrides remained `14.0.6` / `11.0.10`.
 
-The exact lockfile was exercised in isolated CI [#46787558693](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787558693): `npm ci`, zero-vulnerability audit, **4,166 tests**, syntax/frontend checks, and pinned Forge CLI 15.1.0 lint all passed. Full-tree inspection still reports the one React/react-scrolllock peer mismatch described below; the refresh did not eliminate it. The same SDK lockfile is now in PR #59's candidate snapshot, which passed exact-head CI [#46787782749](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787782749). PR-event CI skips Forge CLI lint by design.
+The exact lockfile was exercised in isolated CI [#46787558693](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46787558693): `npm ci`, zero-vulnerability audit, **4,166 tests**, syntax/frontend checks, and pinned Forge CLI 15.1.0 lint all passed. Full-tree inspection still reports the one React/react-scrolllock peer mismatch described below; the refresh did not eliminate it. The same SDK lockfile is now in PR #59's candidate snapshot, which passed exact-head CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477). PR-event CI skips Forge CLI lint by design.
 
 ### Remaining non-audit peer constraint
 
