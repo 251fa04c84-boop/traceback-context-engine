@@ -80,7 +80,7 @@ test('every rovo:mcp tool is backed by a GET action and every manifest handler e
   const functionSection = functionModuleStart >= 0 && resourcesStart > functionModuleStart
     ? manifest.slice(functionModuleStart, resourcesStart)
     : '';
-  const handlers = [...functionSection.matchAll(/^        handler: ([a-zA-Z0-9_.]+)$/gm)].map((match) => match[1]);
+  const handlers = [...functionSection.matchAll(/^      handler: ([a-zA-Z0-9_.]+)$/gm)].map((match) => match[1]);
   assert.ok(handlers.length > 0, 'manifest must declare functions');
   for (const handler of handlers) {
     const [moduleName, exportName] = handler.split('.');
