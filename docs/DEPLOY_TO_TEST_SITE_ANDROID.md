@@ -4,18 +4,18 @@
 
 The guarded staging workflow is tracked in [PR #57](https://github.com/251fa04c84-boop/traceback-context-engine/pull/57). It is still draft/unmerged, so do not expect the workflow to be available on the repository's default `main` branch until it is reviewed and merged. No deployment has been run through this workflow.
 
-The connected site `251fa04c84.atlassian.net` is a production tenant. It is explicitly blocked by the workflow and must never be used as the staging target.
+The connected site `connected production Jira tenant (domain withheld)` is a production tenant. It is explicitly blocked by the workflow and must never be used as the staging target.
 
 ## 1. Confirm the separate developer/test site
 
-A historical staging install used `brand7.atlassian.net`, but its recorded Jira project had zero issues and no linked evidence. You may reuse `brand7.atlassian.net` **only if you personally verify it is still a separate developer/test site, remains under your control, and is not a production/customer tenant**. Otherwise:
+A historical staging install used `authorized connector site (domain withheld)`, but its recorded Jira project had zero issues and no linked evidence. You may reuse `authorized connector site (domain withheld)` **only if you personally verify it is still a separate developer/test site, remains under your control, and is not a production/customer tenant**. Otherwise:
 
 1. Open [Atlassian developer-site signup](https://go.atlassian.com/cloud-dev) on your phone.
 2. Sign in with the Atlassian account that owns the registered TraceBack Forge app.
 3. Create a separate developer/test site with Jira Software.
 4. Copy only that site's domain, for example `my-traceback-test.atlassian.net`.
 
-Never use `251fa04c84.atlassian.net`; it is the connected production tenant. Do not put production/customer data in the test site. The workflow cannot create the site for you.
+Never use `connected production Jira tenant (domain withheld)`; it is the connected production tenant. Do not put production/customer data in the test site. The workflow cannot create the site for you.
 
 ## 2. Configure GitHub Actions secrets
 
