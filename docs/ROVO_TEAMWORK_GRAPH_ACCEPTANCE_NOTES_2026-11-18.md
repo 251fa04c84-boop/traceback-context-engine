@@ -6,7 +6,7 @@ This is an evidence-led test guide for the staging acceptance gate. It records t
 
 A public Atlassian Developer Community report for Codegeist 2026 describes free developer sites where the admin UI says Rovo is enabled but Rovo Chat is absent and the Agents page shows zero agents. A community reply suggests using a Forge demo site provisioned with the enterprise editions of Jira, Confluence, JSM and Rovo. This is community guidance, not an Atlassian guarantee.
 
-**Acceptance implication:** if `brand7.atlassian.net` has no Rovo Chat/Agents UI, do not diagnose the Forge module as broken solely from that symptom. First verify the site's plan/features and whether a Rovo-enabled Forge demo site is available. Do not replace the existing staging tenant or touch the connected production tenant without an explicit plan.
+**Acceptance implication:** if `Atlassian tenant domain withheld` has no Rovo Chat/Agents UI, do not diagnose the Forge module as broken solely from that symptom. First verify the site's plan/features and whether a Rovo-enabled Forge demo site is available. Do not replace the existing staging tenant or touch the connected production tenant without an explicit plan.
 
 Reference: https://community.developer.atlassian.com/t/rovo-chat-agents-not-available-on-free-developer-site-for-codegeist-2026/103526
 
