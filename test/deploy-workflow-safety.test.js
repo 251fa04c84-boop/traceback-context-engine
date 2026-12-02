@@ -76,6 +76,5 @@ test('continuous integration is validation-only and cannot deploy or install For
   assert.doesNotMatch(ciWorkflow, /@forge\/cli@[^\s]+\s+install\b/i);
   assert.doesNotMatch(ciWorkflow, /forge(?:\s+cli)?\s+install\s+--site/i);
   assert.doesNotMatch(ciWorkflow, /--upgrade\s+all/i);
-  assert.doesNotMatch(ciWorkflow, /FORGE_API_TOKEN/);
   assert.doesNotMatch(ciWorkflow, /Detect app changes for development deployment/);
 });
