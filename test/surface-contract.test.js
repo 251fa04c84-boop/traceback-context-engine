@@ -73,7 +73,13 @@ test('every rovo:mcp tool is backed by a GET action and every manifest handler e
     assert.match(action, /actionVerb:\s*GET/, 'MCP action must be read-only: ' + key);
   }
 
-  const functionSection = manifest.split('  function:')[1]?.split('resources:')[0] || '';
+  // Match the top-level YAML key exactly; an action's nested "function:" field
+  // must not be mistaken for the manifest's top-level function module.
+  const functionStart = manifest.search(/^  function:$/m);
+  const resourcesStart = manifest.search(/^resources:$/m);
+  const functionSection = functionStart >= 0 && resourcesStart > functionStart
+    ? manifest.slice(functionStart, resourcesStart)
+    : '';
   const handlers = [...functionSection.matchAll(/^        handler: ([a-zA-Z0-9_.]+)$/gm)].map((match) => match[1]);
   assert.ok(handlers.length > 0, 'manifest must declare functions');
   for (const handler of handlers) {
