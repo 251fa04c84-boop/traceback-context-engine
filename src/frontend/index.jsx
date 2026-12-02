@@ -83,6 +83,7 @@ function App() {
     relatedWorkItems: incident.relatedWorkItems,
     teamworkGraph: graph
   });
+  const visibleTimelineEvents = evidenceTimeline.events.slice(-30);
   const investigationLeads = buildInvestigationLeads({
     issue: incident,
     relatedWorkItems: incident.relatedWorkItems,
@@ -124,7 +125,7 @@ function App() {
           </Badge>
         </Inline>
         <Text>Chronological source-record timestamps relative to the incident. Timing is a clue, not proof of cause.</Text>
-        {evidenceTimeline.events.length > 0 ? evidenceTimeline.events.slice(0, 30).map((event) => (
+        {visibleTimelineEvents.length > 0 ? visibleTimelineEvents.map((event) => (
           <Stack key={event.id} space="space.050">
             <Inline space="space.100" shouldWrap alignBlock="center">
               <Text>{event.title}</Text>
@@ -135,14 +136,14 @@ function App() {
             {event.url ? <SourceLink url={event.url} label="Open timeline source" /> : null}
           </Stack>
         )) : <Text>No usable source timestamps were returned. See coverage counts below.</Text>}
-        {evidenceTimeline.events.length > 30 ? (
-          <Text>Showing the first 30 of {evidenceTimeline.eventCount} timeline events; {evidenceTimeline.events.length - 30} additional loaded events are not displayed in this panel.</Text>
+        {evidenceTimeline.eventCount > visibleTimelineEvents.length ? (
+          <Text>Showing the {visibleTimelineEvents.length} most recent of {evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.</Text>
         ) : null}
         <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
-        {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' ? <Text>Jira change history is partial; only the first bounded page is included. Additional history may exist.</Text> : null}
-        {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !incident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !incident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
         {incident.changelog?.warning ? <Text>{incident.changelog.warning}</Text> : null}
-        {evidenceTimeline.truncated ? <Text>Timeline display is bounded; {evidenceTimeline.eventCount - evidenceTimeline.events.length} later events were omitted.</Text> : null}
+
         <Text>{evidenceTimeline.boundary}</Text>
       </Stack>
 
