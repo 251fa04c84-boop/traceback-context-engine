@@ -37,10 +37,19 @@ function buildInvestigationResult({
     relatedWorkItems: normalizedIssue.relatedWorkItems,
     teamworkGraph
   });
+  const normalizedRelatedPastWork = relatedPastWork || {
+    source: 'Jira related past work',
+    status: 'unavailable',
+    items: [],
+    total: 0,
+    truncated: false,
+    warning: 'Related past work was not requested.'
+  };
   const evidenceReceipt = buildEvidenceReceipt({
     issue: normalizedIssue,
     teamworkGraph,
     evidenceTimeline,
+    relatedPastWork: normalizedRelatedPastWork,
     capturedAt
   });
   const investigationLeads = buildLeads({
@@ -55,7 +64,7 @@ function buildInvestigationResult({
     evidenceTimeline,
     evidenceReceipt,
     investigationLeads,
-    relatedPastWork: relatedPastWork || { source: 'Jira related past work', status: 'unavailable', items: [], total: 0, truncated: false, warning: 'Related past work was not requested.' },
+    relatedPastWork: normalizedRelatedPastWork,
     accessBoundary: 'Jira and Teamwork Graph reads are requested as the invoking user. Missing permissions or unavailable connectors may limit evidence.',
     evidenceBoundary: 'Linked records and timing are investigation leads, not proof of causation. No Jira or production mutations are available through this investigation.'
   };
