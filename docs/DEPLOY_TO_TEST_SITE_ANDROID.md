@@ -23,6 +23,10 @@ In the repository's GitHub Settings → Secrets and variables → Actions, ensur
 
 - `FORGE_EMAIL`
 - `FORGE_API_TOKEN`
+- `FORGE_PRODUCTION_SITE_DOMAIN` — exact connected production tenant domain, stored only as a GitHub Actions secret
+- `FORGE_TEST_SITE_DOMAIN` — exact approved non-production developer/test tenant domain, stored only as a GitHub Actions secret
+
+The workflow fails closed unless both site-domain secrets are configured, the selected target exactly matches the test-site secret, and it differs from the production-site secret. These values must never be committed or placed in workflow inputs.
 
 Never paste the API token or password into ChatGPT, an issue, a commit, or a workflow input. The workflow reads the secrets directly. If they are missing, it stops before running Forge commands.
 
