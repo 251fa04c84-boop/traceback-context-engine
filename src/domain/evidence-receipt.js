@@ -49,6 +49,10 @@ function pickFields(value, fields) {
   return selected;
 }
 
+function compareText(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function stableRecords(value, fields, identityFields) {
   const list = Array.isArray(value) ? value : [];
   return list
@@ -60,10 +64,53 @@ function stableRecords(value, fields, identityFields) {
         }
         return '';
       };
-      const left = identity(a);
-      const right = identity(b);
-      return left < right ? -1 : left > right ? 1 : 0;
+      return compareText(identity(a), identity(b))
+        || compareText(canonicalJSON(a), canonicalJSON(b));
     });
+}
+
+function stableTimelineEvents(value) {
+  const list = Array.isArray(value) ? value : [];
+  return list
+    .map((event) => pickFields(event, TIMELINE_EVENT_FIELDS))
+    .sort((a, b) => (
+      compareText(String(a.timestamp || ''), String(b.timestamp || ''))
+      || compareText(String(a.sourceType || ''), String(b.sourceType || ''))
+      || compareText(String(a.sourceId || ''), String(b.sourceId || ''))
+      || compareText(String(a.eventType || ''), String(b.eventType || ''))
+      || compareText(String(a.id || ''), String(b.id || ''))
+      || compareText(canonicalJSON(a), canonicalJSON(b))
+    ));
+}
+
+const COVERAGE_FIELDS = [
+  'status', 'records', 'timestampedEvents', 'timestampedRecords',
+  'untimedRecords', 'timestampsNotRequested'
+];
+const COVERAGE_SOURCES = [
+  'jiraIssue', 'relatedJiraIssues', 'deployments', 'pullRequests', 'goals'
+];
+
+function normalizeCoverage(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const coverage = {};
+  for (const source of COVERAGE_SOURCES) {
+    if (!Object.prototype.hasOwnProperty.call(value, source)) continue;
+    const raw = value[source];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const item = pickFields(raw, COVERAGE_FIELDS);
+    const normalized = {};
+    if (['available', 'empty', 'partial', 'unavailable'].includes(item.status)) {
+      normalized.status = item.status;
+    }
+    for (const field of COVERAGE_FIELDS.slice(1)) {
+      if (Number.isSafeInteger(item[field]) && item[field] >= 0) {
+        normalized[field] = item[field];
+      }
+    }
+    coverage[source] = normalized;
+  }
+  return coverage;
 }
 
 function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimeline = {} } = {}) {
@@ -97,14 +144,10 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
         ? timeline.status
         : 'unavailable',
       incidentTimestamp: timeline.incidentTimestamp || null,
-      events: Array.isArray(timeline.events)
-        ? timeline.events.map((event) => pickFields(event, TIMELINE_EVENT_FIELDS))
-        : [],
+      events: stableTimelineEvents(timeline.events),
       eventCount: Number.isInteger(timeline.eventCount) ? timeline.eventCount : 0,
       truncated: timeline.truncated === true,
-      coverage: timeline.coverage && typeof timeline.coverage === 'object'
-        ? timeline.coverage
-        : {}
+      coverage: normalizeCoverage(timeline.coverage)
     }
   };
 }
