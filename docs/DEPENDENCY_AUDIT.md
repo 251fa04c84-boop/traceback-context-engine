@@ -1,3 +1,25 @@
+## Exact-head zero-audit dependency validation — 2 December 2026
+
+**Current candidate snapshot:** `3d98f1889b5bdb8df9030d731d988e5749989e0d` on PR #59 passed exact-head CI [#46786480574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786480574): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**.
+
+### Tested override set
+
+- `prosemirror-view@1.42.9` — same-major fix for the previous high-severity ProseMirror advisory.
+- `glob@14.0.6` — patched release for GHSA-qxr8-q827-836c.
+- `minimatch@11.0.10` — patched release beyond the newly disclosed minimatch 11.0.0–11.0.6 regression and the minimatch 11.0.7 escape/cache advisories; see the [maintainer advisory index](https://github.com/isaacs/minimatch/security/advisories) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+
+The isolated compatibility experiment [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861) regenerated and installed the lockfile, reported no npm tree problems for the overridden `glob`/`minimatch` path, passed the zero-vulnerability audit, passed **4,166 tests**, syntax checks and frontend compilation, and ran pinned Forge CLI 15.1.0 lint with **“No issues found.”** This was an isolated experiment; it did not deploy or install the app.
+
+An earlier `minimatch@11.0.1` trial was rejected: npm audit found two high-severity findings, including [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), which affects minimatch 11.0.0–11.0.6. The current 11.0.10 selection avoids that affected range and the experiment returned zero findings.
+
+### Compatibility caveat
+
+The `glob@14.0.6` override is outside `@forge/manifest@13.9.0`'s declared `glob@^13.0.0` range, and `minimatch@11.0.10` is a major-line override. The exact tested tree installed cleanly, `npm ls glob minimatch --all` reported no problems for the overridden path, all app tests passed, and Forge CLI lint passed on the isolated experiment. This is materially stronger than the earlier untested override, but it remains an override across upstream dependency ranges and must stay under review until a supported upstream Forge range or maintainer confirmation is available. No forced auto-upgrade was used.
+
+**Release evidence:** exact PR CI #46786480574 skips Forge CLI lint on pull-request events by workflow design. The separate isolated experiment #46786212861 did run Forge CLI lint successfully. Neither run deployed the app or establishes live Jira/Rovo/Teamwork Graph acceptance.
+
+---
+
 ## Current audit and registry recheck — 1 December 2026
 
 **Validated security candidate:** PR #59 head `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4` passed [PR CI #46683851108](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46683851108): **4,166 tests passed, 0 failed, 0 skipped**, syntax checks, frontend compilation, and `npm ls prosemirror-view --all`.
