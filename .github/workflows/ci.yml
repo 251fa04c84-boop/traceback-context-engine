@@ -101,6 +101,8 @@ jobs:
             }
           '
       - run: npm test
+      - name: Evaluate labelled incident regression fixtures
+        run: npm run evaluate:incidents
       - run: npm run lint:syntax
       - run: npm run lint:frontend
       - name: Disable interactive Forge CLI analytics prompt
