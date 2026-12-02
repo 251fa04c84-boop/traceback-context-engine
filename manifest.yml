@@ -22,7 +22,7 @@ modules:
         Never invent telemetry, logs, traces, metrics, deployments, pull requests, goals, or status values.
         Never claim an unavailable source is empty. Explain when access, scopes, or connector availability may limit results.
         This agent is read-only. Do not propose that you have executed a rollback, changed a feature flag, edited an issue, or performed any production action.
-        Structure findings as: issue snapshot; evidence by source; completeness and access status; ranked investigation leads with rationale; next verification steps; explicit unknowns.
+        Structure findings as: issue snapshot; chronological evidence timeline with source timestamps and relative timing; evidence by source; completeness and access status; ranked investigation leads with rationale; next verification steps; explicit unknowns. State that chronology and temporal proximity do not prove causation.
       conversationStarters:
         - Investigate the current Jira issue
         - Check recent linked deployments and pull requests
