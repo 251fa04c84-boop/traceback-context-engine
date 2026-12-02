@@ -117,7 +117,7 @@ function App() {
         <Inline alignBlock="center" space="space.100" shouldWrap>
           <Heading size="medium">Evidence timeline ({evidenceTimeline.events.length})</Heading>
           <Badge appearance={evidenceTimeline.status === 'available' ? 'success' : evidenceTimeline.status === 'partial' ? 'warning' : 'default'}>
-            {evidenceTimeline.status}
+            Graph: {evidenceTimeline.status}
           </Badge>
         </Inline>
         <Text>Chronological source-record timestamps relative to the incident. Timing is a clue, not proof of cause.</Text>
@@ -132,7 +132,7 @@ function App() {
             {event.url ? <SourceLink url={event.url} label="Open timeline source" /> : null}
           </Stack>
         )) : <Text>No usable source timestamps were returned. See coverage counts below.</Text>}
-        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.records} records, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`).join(' · ')}</Text>
+        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}`).join(' · ')}</Text>
         {evidenceTimeline.truncated ? <Text>Timeline display is bounded; {evidenceTimeline.eventCount - evidenceTimeline.events.length} later events were omitted.</Text> : null}
         <Text>{evidenceTimeline.boundary}</Text>
       </Stack>
