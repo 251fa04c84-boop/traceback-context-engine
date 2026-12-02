@@ -100,3 +100,9 @@ No user-impact percentage or MTTR improvement is measured yet. The user-validati
 - Keep the prior `traceback-ai` repository untouched and separate.
 - Do not deploy to `251fa04c84.atlassian.net`, grant production scopes, auto-confirm scopes, merge PRs, register or submit to Devpost, or accept competition terms without the required explicit authorization.
 - A successful CI run, Forge lint, or earlier staging installation is not live customer acceptance or a guarantee of competition placement.
+
+
+## Devpost account and registration status — 2 December
+The connected Devpost account currently has no Codegeist 2026 registration and no TraceBack Codegeist project. The account's existing projects are unrelated, so none was modified. The Codegeist registration form reports `can_register: true` and `already_registered: false`; registration requires entrant-supplied answers and explicit agreement to the official rules and eligibility declaration. No registration, project creation, prize opt-in, or submission has been performed.
+
+The Devpost submission form permits one primary category and one optional bonus selection. The same Submission can win up to one Grand Prize and one Bonus Prize. Recommended primary category remains **Apps for Software Teams**. The bonus should be selected only after live acceptance: Teamwork Graph is the most direct core-product fit; Rovo is also a candidate; MCP requires separate live discovery/consent validation; Marketplace requires a listing submission or published listing.
