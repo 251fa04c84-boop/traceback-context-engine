@@ -75,7 +75,7 @@ Use [docs/DEPLOY_FROM_GITHUB_ANDROID.md](docs/DEPLOY_FROM_GITHUB_ANDROID.md) to 
 
 ## Dependency security
 
-The latest validated candidate CI reports **0 npm audit findings**. The prior nine high findings were removed by `prosemirror-view@1.42.9`; the two moderate glob/minimatch findings were removed by tested overrides `glob@14.0.6` and `minimatch@11.0.10`. Exact-head CI passed the full test suite and lockfile install; an isolated experiment also passed pinned Forge CLI lint. These overrides cross the upstream Forge manifest's declared glob major range, so review the compatibility caveat and evidence in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md).
+The latest validated candidate CI reports **0 npm audit findings**. The prior nine high findings were removed by `prosemirror-view@1.42.9`; the two moderate glob/minimatch findings were removed by tested overrides `glob@14.0.6` and `minimatch@11.0.10`. Compatible Forge SDK minors are locked (`@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`). CI fails on critical/high/moderate advisories and unreviewed peer/version mismatches. One documented upstream React peer warning remains (`react@18.3.1` vs `react-scrolllock@5.0.1`'s `^16.3.0` peer range). The glob override crosses the upstream Forge manifest's declared major range; review the compatibility evidence and caveats in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md).
 
 ## Jira installation and acceptance
 
