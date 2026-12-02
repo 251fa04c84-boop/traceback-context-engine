@@ -50,6 +50,22 @@ test('offline receipt verifier accepts a matching normalized snapshot', () => {
   assert.match(result.stdout, /does not authenticate the source/);
 });
 
+test('offline receipt verifier accepts a full Jira/Rovo investigation result shape', () => {
+  const input = {
+    issue: { key: 'PAY-2', summary: 'Synthetic investigation response' },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] },
+    evidenceTimeline: { status: 'empty', events: [], eventCount: 0, truncated: false, coverage: {} }
+  };
+  const result = runVerifier({
+    ...input.issue,
+    teamworkGraph: input.teamworkGraph,
+    evidenceTimeline: input.evidenceTimeline,
+    evidenceReceipt: buildEvidenceReceipt(input)
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /PASS: receipt is internally consistent/);
+});
+
 test('offline receipt verifier rejects a modified snapshot', () => {
   const value = payload();
   value.snapshot.issue.summary = 'Tampered issue summary';
