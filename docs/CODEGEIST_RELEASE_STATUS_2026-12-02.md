@@ -7,7 +7,7 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Exact verified application source commit: `d11152503a11ade8278f3f6d351ac370041783cc`
+- Latest validated PR head before this documentation update: `72162dd0b0d9e079c4b9100bfde70ed14ee0101c` (latest receipt metadata-integrity change is being validated separately).
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
@@ -44,6 +44,7 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 ## Latest candidate upgrades
 
 - Deterministic SHA-256 evidence snapshot fingerprint schema v2 with stable record/event ordering, allowlisted coverage metadata, and normalized Jira changelog evidence.
+- Evidence receipt schema v3 adds a second SHA-256 digest binding the capture timestamp and receipt metadata to the evidence fingerprint; verification rejects altered valid timestamps, source states, counts, truncation claims, and integrity notes. This remains an unkeyed integrity check, not a digital signature or authenticity proof.
 - Bounded current-user Jira changelog retrieval (newest page up to 50), partial fallback, allowlisted field changes, and history-based leads for issue reopening and priority escalation.
 - Timeline retains the newest 400 events; the panel shows the newest 30 chronologically and labels offsets relative to Jira issue creation, not presumed symptom onset.
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
