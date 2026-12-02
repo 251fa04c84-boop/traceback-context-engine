@@ -1,45 +1,100 @@
-# Latest verified status — 2 December 2026
+# Codegeist 2026 submission and release checklist
 
-## Release decision
+**Current release candidate:** PR #60, branch release/codegeist-clean-mainline-2026-12-02.  
+**Release decision:** NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.  
+**Safety:** no production deployment, install, upgrade, registration, scope consent, PR merge, or Devpost submission is authorized by this checklist.
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION OR SUBMISSION.** The security-reviewed candidate has passed automated validation. App version **2.5.0** is deployed to Forge staging and successfully upgraded/installed in Jira on the separate provisioned developer site `separate developer/test site (domain withheld)`. Browser acceptance and end-to-end Rovo/Teamwork Graph/MCP checks remain outstanding.
+## 1. Automated engineering gates
 
-## Verified engineering and deployment state
+| Gate | Required evidence | Current state |
+|---|---|---|
+| Exact-head unit tests | GitHub Actions run on exact PR #60 head; report passed/failed/skipped counts | Pending after latest feature commits |
+| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Added to CI; pending exact-head run |
+| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Pending after latest feature commits |
+| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Pending after latest manifest changes |
+| Dependency audit | Exact-head npm audit and dependency tree report | Pending after latest feature commits |
+| Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Added; pending exact-head run |
+| Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Added; pending exact-head run |
+| Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Added; pending exact-head run |
+| Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Added; pending exact-head run |
 
-- **Latest staging update:** the timestamp-hardening application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951) with 4,166/4,166 tests passing and npm audit reporting zero vulnerabilities. Forge CLI lint passed, app version **2.5.0** was deployed, and the existing Jira installation was successfully upgraded in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235). No `--confirm-scopes` flag was used. See [STAGING_DEPLOYMENT_2026-12-02.md](STAGING_DEPLOYMENT_2026-12-02.md).
+Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out.
 
-- **PR #59:** draft/open/unmerged. The validated application/dependency snapshot is `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`; later PR #59 commits are documentation-only.
-- **Exact source CI:** [run #46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951) passed **4,166 tests, 0 failures, 0 skips**, syntax checks and frontend compilation. npm audit reported **0 critical, 0 high, 0 moderate, 0 low**. Latest PR-head CI [#46794739226](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46794140827) passed on the documentation-only head. The React/react-scrolllock peer mismatch remains a separately documented warning; the dependency tree is not described as warning-free.
-- **Forge CLI validation:** pinned Forge CLI 15.1.0 lint passed in isolated compatibility run [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861), with “No issues found.”
-- **Staging deployment/install history:** workflow [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671) deployed app version **2.1.0** to Forge `staging` and installed it into Jira on `separate developer/test site (domain withheld)`. The timestamp-hardened source snapshot then passed CI; version **2.2.0** deployed but its first install attempt failed because the app was already installed. The corrected upgrade workflow [#46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235) deployed version **2.5.0** and successfully upgraded the existing Jira installation using `--upgrade all`. Neither workflow used `--confirm-scopes` or targeted the connected production tenant `connected production Jira tenant (domain withheld)`.
-- The install log listed these requested read scopes: `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. Successful installation is **not** treated as proof that Teamwork Graph administrator approval or effective Graph API access has been verified.
-- **PR #57:** draft/open/unmerged at head `27facfc8613e5f29cc2a7a861cc19488aa71979a`. Its guarded manual-dispatch workflow pins the tested source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` and has not been dispatched. The successful one-time deployment/upgrade used the separate provisioned-demo-site workflow [#46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); do not conflate that with a successful test of PR #57's manual workflow.
-- **PR #58:** external-reference adoption review, draft/open/unmerged. Eleven supplied repositories reviewed; no external source code or runtime dependencies copied.
-- No PR has been merged. PR #9 and PR #12 remain untouched.
+## 2. Forge staging workflow readiness (not a deployment authorization)
 
-## Live acceptance and submission
+- [ ] The workflow source pin names the exact CI-validated PR #60 application/test/dependency snapshot.
+- [ ] FORGE_EMAIL and FORGE_API_TOKEN exist as GitHub Actions secrets.
+- [ ] FORGE_PRODUCTION_SITE_DOMAIN and FORGE_TEST_SITE_DOMAIN both exist as GitHub Actions secrets.
+- [ ] The configured test-site domain is independently verified as a separate non-production developer site.
+- [ ] The target domain must exactly equal the test-site secret and differ from the production-site secret.
+- [ ] Both manual confirmations are required: separate test site and not production.
+- [ ] Workflow source selector is restricted to the approved release candidate.
+- [ ] No --confirm-scopes, no app registration/re-registration, no production environment, and no automatic installation to the production tenant.
+- [ ] Manual dispatch has been reviewed by the entrant and explicitly authorized.
 
-- **Jira browser acceptance:** pending. App version 2.5.0 is installed, but the issue-context panel has not yet been independently exercised against a representative issue on the new site.
-- **Teamwork Graph:** pending. Need to confirm effective organization-admin approval, genuine linked goal/deployment/pull-request records, correct partial/empty/unavailable states, and source links.
-- **Rovo/MCP:** pending. Need to verify TraceBack Investigator discovery and action invocation, plus TraceBack Tools MCP visibility and tool invocation. Manifest presence and install success do not prove these flows.
-- **Permission isolation:** pending live two-user test. Automated current-user authorization and fail-closed tests are not a substitute for two real accounts with different access.
-- **Judge installation URL:** not ready. The staging site is not the public judge distribution link; the official Forge distribution/install URL must be generated and verified separately.
-- **Public demo video:** not recorded. A storyboard exists, but it is not a demo recording.
-- **Devpost registration/submission:** not verified. Form-preparation sheet is [CODEGEIST_FORM_ANSWERS.md](CODEGEIST_FORM_ANSWERS.md). It leaves personal declarations and project-start facts for the entrant to confirm.
-- Recommended category: **Apps for Software Teams**. Do not claim a bonus category until the matching live workflow is demonstrated.
-- The event deadline was previously verified as 22 December 2026, 12:00 noon Pacific Time (23 December 2026, 1:30 a.m. IST); recheck the official event page immediately before submission.
+**This project work does not dispatch the staging workflow.** The current PR #60 workflow change is being prepared only; no deployment or installation is performed.
 
-## Remaining gates
+## 3. Human-run live acceptance evidence
 
-1. Open the new Jira test site, create or select a representative test issue, and verify the panel's visible content and source links.
-2. Confirm effective Teamwork Graph scope approval and create/identify genuine linked test records.
-3. Verify Rovo agent discovery/action and MCP tool exposure/invocation.
-4. Complete two-user permission-isolation acceptance.
-5. Generate and verify the official judge installation URL.
-6. Record and publish the public demo video under five minutes.
-7. Have the entrant personally review eligibility, project-start, AI-tools and event-rule declarations, then submit through Devpost.
+Record each check in docs/ACCEPTANCE_EVIDENCE.md. Leave results blank until a human runs the check on an authorized separate test site.
 
-**Safety:** no production tenant deployment or installation, automatic scope consent, Jira data mutation, PR merge, Devpost registration, or competition submission was performed.
+- [ ] Jira issue-context panel opens in Jira's new issue view and shows the correct active issue.
+- [ ] Jira linked-work links resolve to the same site and expected issue.
+- [ ] Jira changelog available, empty, partial and unavailable states are represented honestly.
+- [ ] Teamwork Graph available, empty, partial and unavailable states are represented honestly.
+- [ ] At least one genuine linked goal, deployment and/or pull request is inspected at its source; record only categories that actually exist.
+- [ ] Permission-denied behavior is observed with a test user who lacks access; do not treat the synthetic sample as a live authorization test.
+- [ ] Related past work returns only Jira issues visible to the invoking user, with safe same-site links and factor explanations.
+- [ ] Two users with different permissions are tested against the same issue and their visible results are compared.
+- [ ] No user can retrieve another user's restricted Jira/Graph evidence.
+- [ ] Rovo Investigator is discoverable to an authorized user and its action is invoked successfully.
+- [ ] Rovo Skill is packaged and attached to the agent; live skill selection/discovery is separately checked where available.
+- [ ] TraceBack Tools MCP is visible to an authorized admin/user and its tool is invoked successfully in the intended client.
+- [ ] Panel, Rovo and MCP return the same evidence classes, source states, timestamps, links, caveats and receipt for the same input.
 
----
+## 4. Receipt demonstration
 
+- [ ] Run npm run demo:receipt -- ./artifacts/evidence-export.json.
+- [ ] Confirm the unchanged export verifies with exit code 0.
+- [ ] Confirm the tampered export is rejected with exit code 1.
+- [ ] State that this verifies internal consistency only; the hash is unkeyed and does not authenticate the source or creator.
+- [ ] Do not present the synthetic sample export as a real customer incident.
+
+## 5. Judge-facing presentation
+
+- [ ] Capture a screenshot of the accepted live Jira panel; do not use sample-mode content as live evidence.
+- [ ] Record the same accepted build shown in the screenshot.
+- [ ] Publish a public YouTube demo under five minutes with captions.
+- [ ] Keep narration factual; do not claim root cause, measured MTTR reduction, or unverified Graph/Rovo/MCP behavior.
+- [ ] Generate and verify the official Forge judge installation URL. A staging-site URL is not the public judge installation link.
+- [ ] Confirm the app listing/install permissions and instructions are usable by judges.
+- [ ] Fill in the Devpost project description and judging-criteria answers with links to actual evidence.
+
+## 6. Bonus-category decision
+
+Primary category: **Apps for Software Teams**.
+
+Choose at most one bonus category only after matching live acceptance is complete:
+- **Best Rovo Agents:** only after agent discovery, skill availability and successful live action invocation are recorded.
+- **Best Atlassian MCP:** only after MCP visibility and an actual MCP client invocation are recorded.
+- **Best Teamwork Graph integration:** only after genuine linked Graph records and permission-filtered behavior are verified.
+
+Do not select a bonus based only on manifest declarations, mocks, fixtures or automated unit tests.
+
+## 7. Entrant-only declarations
+
+The entrant must personally confirm:
+- legal age of majority and all competition eligibility requirements;
+- project provenance and truthful project start date;
+- acceptance of competition rules, privacy terms and AI-tool disclosure requirements;
+- whether Atlassian Developer Terms Section 6(f) applies to this complementary app;
+- the exact final Forge app installation URL, public demo URL and Devpost project details.
+
+No registration, eligibility declaration, acceptance of terms, public distribution or submission is performed by this checklist.
+
+## 8. Dependency and legal caveats
+
+- glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range; compatibility risk remains.
+- react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range; this warning remains documented.
+- The declared package license metadata scan is not a complete legal clearance.
+- Atlassian Developer Terms Section 6(f) requires entrant review; no legal determination is made here.

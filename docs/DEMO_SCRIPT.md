@@ -98,6 +98,26 @@ Show the PASS output only for the exact export being checked.
 **Narration:**  
 “TraceBack helps software teams start an investigation with more of the context already linked in Atlassian. It makes evidence gaps visible, keeps source provenance close, and helps engineers decide what to verify next—without confusing correlation with causation.”
 
+## Reproducible offline receipt beat
+
+Run this from the repository root on Node.js 24:
+
+~~~sh
+npm ci
+npm run demo:receipt -- ./artifacts/evidence-export.json
+~~~
+
+The script exports a synthetic normalized investigation result to the first file, verifies the unchanged export (expected exit code 0), changes one deployment evidence field in a second file, and verifies the altered export (expected exit code 1). It fails if either expected result differs. The artifacts directory is git-ignored.
+
+To run the verifier manually:
+
+~~~sh
+npm run verify:receipt < ./artifacts/evidence-export.json
+npm run verify:receipt < ./artifacts/evidence-export.json.tampered.json
+~~~
+
+The second command is expected to fail closed with exit code 1. These records use a synthetic SAMPLE-42 issue and example.test URLs; never present them as live Jira or Teamwork Graph evidence. This demonstrates tamper detection for the supplied fixture, not source authenticity.
+
 ## Claims that must stay out of the video unless independently measured
 
 - Any percentage reduction in MTTR, incident duration, deployment failure rate or engineering effort.
