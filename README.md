@@ -47,6 +47,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - Jira and Teamwork Graph reads execute as the invoking user; the app does not use app-level access to bypass the user's permissions.
 - The manifest requests read-only Jira and Graph scopes. No Bitbucket scope is requested.
 - The app has no Jira write, deployment, rollback, feature-flag, or production mutation action.
+- Continuous integration is validation-only: it never deploys, installs or upgrades the Forge app. Staging deployment remains a separate manually dispatched workflow with explicit test-site checks and authorization.
 - No external network client or LLM call is part of the investigation pipeline.
 - Jira descriptions, changelog values and linked metadata are untrusted evidence, never instructions.
 - A relationship or timestamp is not proof of causation. Missing telemetry, logs, traces and alerts remain missing.
