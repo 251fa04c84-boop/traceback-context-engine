@@ -10,6 +10,7 @@ if (typeof Resolver !== 'function') {
 const api = require('@forge/api');
 const { route } = require('@forge/api');
 const { resolveIssueKey, normalizeIssue } = require('./domain/incident');
+const { buildInvestigationLeads } = require('./domain/investigation');
 const { runTracebackInvestigationAction } = require('./domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('./domain/action-context');
 const { buildInvestigationResult } = require('./domain/investigation-result');
@@ -65,6 +66,8 @@ exports.getTracebackInvestigation = (payload = {}) => runTracebackInvestigationA
   resolveActionIssueKey,
   normalizeIssue,
   fetchTeamworkGraphEvidence,
+  fetchRelatedPastWork,
+  buildInvestigationLeads
 });
 
 exports.handler = resolver.getDefinitions();

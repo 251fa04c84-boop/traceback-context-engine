@@ -121,20 +121,22 @@ function graphResponse(mode) {
   };
 }
 
-function buildSampleIncident(mode = 'partial') {
+function buildSampleInputs(mode = 'partial') {
   if (!['partial', 'permission-denied'].includes(mode)) {
     throw new TypeError('Unknown TraceBack sample case.');
   }
-
   const issue = normalizeIssue(SAMPLE_ISSUE);
   issue.changelog = SAMPLE_CHANGELOG;
-  const teamworkGraph = normalizeTeamworkGraphResponse(graphResponse(mode));
-  const result = buildInvestigationResult({
+  return {
     issue,
-    teamworkGraph,
+    teamworkGraph: normalizeTeamworkGraphResponse(graphResponse(mode)),
     changelog: SAMPLE_CHANGELOG,
     capturedAt: SAMPLE_CAPTURED_AT
-  });
+  };
+}
+
+function buildSampleIncident(mode = 'partial') {
+  const result = buildInvestigationResult(buildSampleInputs(mode));
 
   return {
     ...result,
@@ -149,4 +151,4 @@ function buildSampleIncident(mode = 'partial') {
   };
 }
 
-module.exports = { SAMPLE_BANNER, buildSampleIncident };
+module.exports = { SAMPLE_BANNER, buildSampleInputs, buildSampleIncident };

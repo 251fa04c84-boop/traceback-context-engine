@@ -4,9 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SAMPLE_BANNER, buildSampleIncident } = require('../src/domain/sample-incident');
-const { normalizeIssue } = require('../src/domain/incident');
-const { normalizeTeamworkGraphResponse } = require('../src/domain/teamwork-graph');
+const { SAMPLE_BANNER, buildSampleInputs, buildSampleIncident } = require('../src/domain/sample-incident');
 const { buildInvestigationResult } = require('../src/domain/investigation-result');
 
 const root = path.join(__dirname, '..');
@@ -32,47 +30,9 @@ test('permission-denied sample preserves unavailable Graph state without inventi
   assert.equal(sample.evidenceReceipt.sourceStates.teamworkGraph, 'unavailable');
 });
 
-test('sample and live fixture pipeline expose the same investigation result shape', () => {
+test('sample and live pipeline expose the same normalized investigation result shape', () => {
   const sample = buildSampleIncident('partial');
-  const rawIssue = {
-    id: '900042',
-    key: 'SAMPLE-42',
-    fields: {
-      summary: 'Payment retries increase after checkout rollout',
-      description: 'Synthetic demonstration issue. Use the linked records only to explore the sample investigation flow.',
-      issuetype: { name: 'Bug' },
-      status: { name: 'In Progress' },
-      priority: { name: 'High' },
-      created: '2026-12-01T10:00:00.000Z',
-      updated: '2026-12-01T11:15:00.000Z',
-      project: { key: 'SAMPLE' },
-      issuelinks: [
-        { type: { outward: 'blocks' }, outwardIssue: { key: 'SAMPLE-41', fields: { summary: 'Review payment retry queue', status: { name: 'In Progress' } } } },
-        { type: { outward: 'relates to' }, inwardIssue: { key: 'SAMPLE-39', fields: { summary: 'Checkout latency investigation', status: { name: 'Open' } } } }
-      ]
-    }
-  };
-  const rawGraph = {
-    data: {
-      jiraWorkItemGoals: { edges: [{ node: { __typename: 'AtlassianGoal', id: 'sample-goal-1', key: 'GOAL-SAMPLE', name: 'Checkout reliability', description: 'Synthetic goal fixture', url: 'https://example.test/goals/sample-goal-1', updatedAt: '2026-12-01T08:00:00.000Z', archived: false } }] },
-      jiraWorkItemLinkedExternalDeployments: { edges: [{ node: { __typename: 'ExternalDeployment', id: 'sample-deployment-1', displayName: 'Production checkout rollout', description: 'Synthetic deployment fixture', state: 'FAILED', environment: { displayName: 'Production', type: 'PRODUCTION' }, provider: { name: 'Sample provider' }, url: 'https://example.test/deployments/sample-1', region: 'sample-region', createdAt: '2026-12-01T09:30:00.000Z', lastUpdatedAt: '2026-12-01T09:45:00.000Z' } }] },
-      jiraWorkItemLinkedExternalPullRequests: { edges: [{ node: { __typename: 'ExternalPullRequest', id: 'sample-pull-request-1', title: 'Harden payment retry handling', displayId: '42', status: 'MERGED', provider: { name: 'Sample provider' }, url: 'https://example.test/pull/42', createdAt: '2026-12-01T08:45:00.000Z', lastUpdatedAt: '2026-12-01T09:00:00.000Z' } }] }
-    },
-    errors: [{ message: 'Synthetic partial Graph category response.' }]
-  };
-  const issue = normalizeIssue(rawIssue);
-  const changelog = {
-    status: 'partial',
-    histories: [{ id: 'sample-history-1', created: '2026-12-01T10:45:00.000Z', items: [{ field: 'status', from: 'Open', to: 'In Progress' }] }],
-    total: 3, startAt: 0, maxResults: 50, truncated: true,
-    warning: 'Sample history is deliberately partial; older synthetic entries are omitted.'
-  };
-  const liveShape = buildInvestigationResult({
-    issue,
-    teamworkGraph: normalizeTeamworkGraphResponse(rawGraph),
-    changelog,
-    capturedAt: '2026-12-02T10:00:00.000Z'
-  });
+  const liveShape = buildInvestigationResult(buildSampleInputs('partial'));
   const sampleShape = { ...sample };
   delete sampleShape.isSample;
   delete sampleShape.sampleCase;

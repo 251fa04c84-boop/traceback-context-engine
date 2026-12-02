@@ -9,6 +9,7 @@ function buildInvestigationResult({
   teamworkGraph,
   changelog,
   relatedPastWork,
+  buildLeads = buildInvestigationLeads,
   capturedAt = new Date().toISOString()
 }) {
   if (!issue || typeof issue !== 'object' || !teamworkGraph || typeof teamworkGraph !== 'object') {
@@ -42,7 +43,7 @@ function buildInvestigationResult({
     evidenceTimeline,
     capturedAt
   });
-  const investigationLeads = buildInvestigationLeads({
+  const investigationLeads = buildLeads({
     issue: normalizedIssue,
     relatedWorkItems: normalizedIssue.relatedWorkItems,
     teamworkGraph

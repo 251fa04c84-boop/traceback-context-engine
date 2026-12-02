@@ -60,11 +60,17 @@ test('every rovo:mcp tool is backed by a GET action and every manifest handler e
   const toolKeys = [...toolsSection.matchAll(/^        - ([a-z0-9-]+)$/gm)].map((match) => match[1]);
   assert.ok(toolKeys.length > 0, 'manifest must declare at least one MCP tool');
 
-  const actionSection = manifest.split('  action:')[1]?.split('  function:')[0] || '';
+  const actionStart = manifest.indexOf('\\n  action:');
+  const functionStart = manifest.indexOf('\\n  function:', actionStart + 1);
+  const actionSection = actionStart >= 0 && functionStart > actionStart
+    ? manifest.slice(actionStart, functionStart)
+    : '';
   for (const key of toolKeys) {
-    const action = actionSection.split(new RegExp('(?=^    - key: ' + key + '$)', 'm')).slice(1)[0];
-    assert.ok(action, 'MCP tool has a matching action: ' + key);
-    assert.match(action, /actionVerb:\s*GET/, 'MCP action must be read-only: ' + key);
+    const start = actionSection.indexOf('    - key: ' + key + '\\n');
+    assert.ok(start >= 0, 'MCP tool has a matching action: ' + key);
+    const next = actionSection.indexOf('\\n    - key:', start + 1);
+    const action = actionSection.slice(start, next < 0 ? actionSection.length : next);
+    assert.match(action, /actionVerb:\\s*GET/, 'MCP action must be read-only: ' + key);
   }
 
   const functionSection = manifest.split('  function:')[1]?.split('resources:')[0] || '';

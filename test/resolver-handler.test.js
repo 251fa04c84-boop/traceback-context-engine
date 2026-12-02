@@ -88,9 +88,10 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   assert.equal(result.priority, 'High');
   assert.equal(result.teamworkGraph.status, 'empty');
   assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'unavailable');
-  assert.equal(calls.jira.length, 2);
+  assert.equal(calls.jira.length, 3);
   assert.match(calls.jira[0].url, /DEMO-9/);
   assert.match(calls.jira[1].url, /changelog/);
+  assert.match(calls.jira[2].url, /\/search\?/);
   assert.equal(calls.jira[0].options.headers.Accept, 'application/json');
 });
 
@@ -156,8 +157,8 @@ test('resolver queries Teamwork Graph using the numeric Jira issue id and site c
 test('resolver uses current-user API context for both Jira and Teamwork Graph reads', async () => {
   const { handler, calls } = loadResolverHandler();
   await handler({ payload: { issueKey: 'DEMO-9' }, context: ISSUE_CONTEXT });
-  assert.equal(calls.asUser, 3);
-  assert.equal(calls.jira.length, 2);
+  assert.equal(calls.asUser, 4);
+  assert.equal(calls.jira.length, 3);
   assert.equal(calls.graph.length, 1);
 });
 
@@ -167,7 +168,7 @@ test('resolver requests only the fields needed for the issue context view', asyn
   const requested = new URLSearchParams(calls.jira[0].url.split('?')[1]).get('fields');
   assert.equal(
     requested,
-    'summary,description,status,priority,issuetype,created,updated,project,issuelinks'
+    'summary,description,status,priority,issuetype,created,updated,project,labels,components,issuelinks'
   );
 });
 
