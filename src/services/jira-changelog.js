@@ -58,11 +58,11 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
 
   try {
     const selectedPage = await withTimeout(async () => {
-      async function readPage(startAt, pageTimeoutMs) {
+      async function readPage(startAt, pageTimeoutMs, pageSize = CHANGELOG_PAGE_SIZE) {
         return withTimeout(async () => {
           let response;
           try {
-            response = await requestJira(startAt, CHANGELOG_PAGE_SIZE);
+            response = await requestJira(startAt, pageSize);
           } catch {
             throw new Error('Jira changelog request failed.');
           }
@@ -89,11 +89,12 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
         throw new Error('Jira changelog response was invalid.');
       }
       const total = safeCount(firstPage.total, firstPage.values.length);
+      const effectivePageSize = safeCount(firstPage.maxResults, CHANGELOG_PAGE_SIZE) || CHANGELOG_PAGE_SIZE;
       const firstStartAt = safeCount(firstPage.startAt);
       const firstIsLast = typeof firstPage.isLast === 'boolean'
         ? firstPage.isLast
         : firstStartAt + firstPage.values.length >= total;
-      if (total <= CHANGELOG_PAGE_SIZE || firstIsLast) {
+      if (total <= effectivePageSize || firstIsLast) {
         return { body: firstPage, newestPageUnavailable: false };
       }
 
@@ -101,8 +102,9 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       // a long-lived issue does not spend its only page on stale history.
       try {
         const newestPage = await readPage(
-          Math.max(0, total - CHANGELOG_PAGE_SIZE),
-          secondPageTimeout
+          Math.max(0, total - effectivePageSize),
+          secondPageTimeout,
+          effectivePageSize
         );
         return { body: newestPage, newestPageUnavailable: false };
       } catch {
