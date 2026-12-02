@@ -10,7 +10,7 @@ function parseTimestamp(value) {
 
 function formatRelativeTime(deltaMs) {
   if (!Number.isFinite(deltaMs)) return 'relative time unknown';
-  if (deltaMs === 0) return 'at incident time';
+  if (deltaMs === 0) return 'at issue creation';
   const absolute = Math.abs(deltaMs);
   const units = [
     ['d', 24 * 60 * 60 * 1000],
@@ -21,8 +21,8 @@ function formatRelativeTime(deltaMs) {
   const [unit, size] = units.find(([, size]) => absolute >= size) || units[3];
   const amount = Math.max(1, Math.round(absolute / size));
   return deltaMs < 0
-    ? `${amount}${unit} before incident`
-    : `${amount}${unit} after incident`;
+    ? `${amount}${unit} before issue creation`
+    : `${amount}${unit} after issue creation`;
 }
 
 function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGraph = {} } = {}) {
