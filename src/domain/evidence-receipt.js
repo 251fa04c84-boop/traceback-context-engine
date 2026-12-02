@@ -1,6 +1,6 @@
 'use strict';
 
-const { createHash } = require('node:crypto');
+const { createHash, timingSafeEqual } = require('node:crypto');
 
 const ISSUE_FIELDS = [
   'key', 'summary', 'description', 'issueType', 'status', 'priority',
@@ -218,4 +218,23 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
   };
 }
 
-module.exports = { canonicalJSON, buildEvidenceSnapshot, buildEvidenceReceipt };
+function verifyEvidenceReceipt(snapshot, receipt) {
+  if (
+    !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
+    || snapshot.schemaVersion !== 2
+    || !receipt || typeof receipt !== 'object'
+    || receipt.algorithm !== 'SHA-256'
+    || !/^[a-f0-9]{64}$/.test(receipt.evidenceDigest || '')
+  ) return false;
+
+  const expected = createHash('sha256').update(canonicalJSON(snapshot), 'utf8').digest();
+  const supplied = Buffer.from(receipt.evidenceDigest, 'hex');
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+module.exports = {
+  canonicalJSON,
+  buildEvidenceSnapshot,
+  buildEvidenceReceipt,
+  verifyEvidenceReceipt
+};
