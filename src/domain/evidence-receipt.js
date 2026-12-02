@@ -183,6 +183,20 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
   };
 }
 
+function receiptMetadataPayload(receipt) {
+  return {
+    schemaVersion: receipt.schemaVersion,
+    algorithm: receipt.algorithm,
+    evidenceDigest: receipt.evidenceDigest,
+    capturedAt: receipt.capturedAt,
+    issueKey: receipt.issueKey,
+    sourceStates: receipt.sourceStates,
+    recordCounts: receipt.recordCounts,
+    truncated: receipt.truncated,
+    integrityNote: receipt.integrityNote
+  };
+}
+
 function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline = {}, capturedAt = null } = {}) {
   const snapshot = buildEvidenceSnapshot({ issue, teamworkGraph, evidenceTimeline });
   const canonical = canonicalJSON(snapshot);
@@ -193,8 +207,8 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
     ? new Date(Date.parse(capturedAt)).toISOString()
     : null;
 
-  return {
-    schemaVersion: 2,
+  const receipt = {
+    schemaVersion: 3,
     algorithm: 'SHA-256',
     evidenceDigest,
     capturedAt: captureTime,
@@ -216,6 +230,10 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
     truncated: snapshot.timeline.truncated || changelog.truncated || graph.truncatedCategories.length > 0,
     integrityNote: 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.'
   };
+  receipt.metadataDigest = createHash('sha256')
+    .update(canonicalJSON(receiptMetadataPayload(receipt)), 'utf8')
+    .digest('hex');
+  return receipt;
 }
 
 function verifyEvidenceReceipt(snapshot, receipt) {
@@ -223,9 +241,10 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
     || snapshot.schemaVersion !== 2
     || !receipt || typeof receipt !== 'object'
-    || receipt.schemaVersion !== 2
+    || receipt.schemaVersion !== 3
     || receipt.algorithm !== 'SHA-256'
     || !/^[a-f0-9]{64}$/.test(receipt.evidenceDigest || '')
+    || !/^[a-f0-9]{64}$/.test(receipt.metadataDigest || '')
     || (receipt.capturedAt !== null && (typeof receipt.capturedAt !== 'string' || !Number.isFinite(Date.parse(receipt.capturedAt)) || new Date(Date.parse(receipt.capturedAt)).toISOString() !== receipt.capturedAt))
     || receipt.integrityNote !== 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.'
   ) return false;
@@ -258,7 +277,13 @@ function verifyEvidenceReceipt(snapshot, receipt) {
 
   const expected = createHash('sha256').update(canonicalJSON(snapshot), 'utf8').digest();
   const supplied = Buffer.from(receipt.evidenceDigest, 'hex');
-  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
+  const expectedMetadata = createHash('sha256')
+    .update(canonicalJSON(receiptMetadataPayload(receipt)), 'utf8')
+    .digest();
+  const suppliedMetadata = Buffer.from(receipt.metadataDigest, 'hex');
+  return suppliedMetadata.length === expectedMetadata.length
+    && timingSafeEqual(suppliedMetadata, expectedMetadata);
 }
 
 module.exports = {
