@@ -56,11 +56,12 @@ test('test-site deployment never auto-consents to Forge scopes or targets produc
 
 test('test-site deployment runs tests and frontend checks before Forge lint and deployment', () => {
   const tests = testSiteWorkflow.indexOf('run: npm test');
+  const benchmark = testSiteWorkflow.indexOf('run: npm run evaluate:incidents');
   const syntax = testSiteWorkflow.indexOf('run: npm run lint:syntax');
   const frontend = testSiteWorkflow.indexOf('run: npm run lint:frontend');
   const lint = testSiteWorkflow.indexOf('run: npx --yes @forge/cli@15.1.0 lint');
   const deploy = testSiteWorkflow.lastIndexOf('deploy --non-interactive -e staging');
-  assert.ok(tests >= 0 && syntax > tests && frontend > syntax && lint > frontend && deploy > lint);
+  assert.ok(tests >= 0 && benchmark > tests && syntax > benchmark && frontend > syntax && lint > frontend && deploy > lint);
 });
 
 const ciWorkflow = fs.readFileSync(

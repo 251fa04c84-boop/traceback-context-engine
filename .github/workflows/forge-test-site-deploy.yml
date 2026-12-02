@@ -15,9 +15,8 @@ on:
         required: true
         type: choice
         options:
-          - security/untrusted-evidence-text-2026-12-01
           - release/codegeist-clean-mainline-2026-12-02
-        default: security/untrusted-evidence-text-2026-12-01
+        default: release/codegeist-clean-mainline-2026-12-02
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
@@ -68,8 +67,7 @@ jobs:
           workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
           required = [
               "if: github.event_name == 'workflow_dispatch'",
-              'expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"',
-              'expected_source="7b8aae1f1785cb026757842c74719e7bfb408dfb"',
+              'expected_source="6951799d78a8b353af4546ba4da94d9f7a50974d"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
               'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
@@ -83,7 +81,7 @@ jobs:
           source_selector = workflow.split("      source_branch:", 1)[1].split("      target_site:", 1)[0]
           options_block = source_selector.split("        options:", 1)[1].split("        default:", 1)[0]
           selected = re.findall(r"(?m)^          - ([^\n]+)$", options_block)
-          assert selected == ["security/untrusted-evidence-text-2026-12-01", "release/codegeist-clean-mainline-2026-12-02"], selected
+          assert selected == ["release/codegeist-clean-mainline-2026-12-02"], selected
 
           protected_branches = ("codegeist/" + "rovo-integrated", "codegeist/" + "forge-foundation")
           for forbidden in protected_branches:
@@ -93,11 +91,12 @@ jobs:
           assert production_flag not in workflow, "Production deployment is forbidden"
 
           tests = workflow.index("run: npm test")
+          benchmark = workflow.index("run: npm run evaluate:incidents")
           syntax = workflow.index("run: npm run lint:syntax")
           frontend = workflow.index("run: npm run lint:frontend")
           forge_lint = workflow.index("run: npx --yes @forge/cli@15.1.0 lint")
           deploy = workflow.rindex("deploy --non-interactive -e staging")
-          assert tests < syntax < frontend < forge_lint < deploy, "Validation must precede deployment"
+          assert tests < benchmark < syntax < frontend < forge_lint < deploy, "Validation must precede deployment"
           print("Staging workflow safety invariants passed; this job performs no deployment.")
           PY
   deploy-to-test-site:
@@ -123,19 +122,16 @@ jobs:
           persist-credentials: false
 
       - name: Verify the exact CI-reviewed source and test snapshot
-        if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01' || inputs.source_branch == 'release/codegeist-clean-mainline-2026-12-02'
+        if: inputs.source_branch == 'release/codegeist-clean-mainline-2026-12-02'
         shell: bash
         run: |
           set -euo pipefail
           case "$SOURCE_BRANCH" in
-            security/untrusted-evidence-text-2026-12-01)
-              expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"
-              ;;
             release/codegeist-clean-mainline-2026-12-02)
-              expected_source="7b8aae1f1785cb026757842c74719e7bfb408dfb"
+              expected_source="6951799d78a8b353af4546ba4da94d9f7a50974d"
               ;;
             *)
-              echo "::error title=Unapproved source branch::The selected branch has no exact CI validation pin."
+              echo "::error title=Unapproved source branch::Only the exact CI-reviewed PR #60 release branch is selectable."
               exit 1
               ;;
           esac
@@ -165,7 +161,7 @@ jobs:
             echo "::error title=Forge credentials missing::Add FORGE_EMAIL and FORGE_API_TOKEN as repository Actions secrets."
             exit 1
           fi
-          if [[ "$SOURCE_BRANCH" != "security/untrusted-evidence-text-2026-12-01" && "$SOURCE_BRANCH" != "release/codegeist-clean-mainline-2026-12-02" ]]; then
+          if [[ "$SOURCE_BRANCH" != "release/codegeist-clean-mainline-2026-12-02" ]]; then
             echo "::error title=Unapproved source branch::Only a branch with an explicit exact-head CI validation pin may be installed to the isolated staging site."
             exit 1
           fi
@@ -202,6 +198,9 @@ jobs:
 
       - name: Validate the patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
+
+      - name: Evaluate labelled incident regression fixtures
+        run: npm run evaluate:incidents
 
       - name: Run syntax checks
         run: npm run lint:syntax
