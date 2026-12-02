@@ -1,17 +1,15 @@
-# Current judge-installation status — 1 December 2026
+# Current judge-installation status — 2 December 2026
 
-**NOT READY.** The historical staging install below was app version 2.0.0 on `brand7.atlassian.net` on 18 November. It does not include the current security-reviewed PR #59 candidate and is not a public judge installation link.
+**NOT READY.** PR #59 exact head `468c6b9d2829ea637256bad89498a87c13e27830` passed [CI #46685794778](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46685794778): 4,166 tests, syntax/frontend checks, and the ProseMirror dependency-tree assertion. Audit: 0 high, 2 moderate. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
 
-- Current security-reviewed source/dependency snapshot: `d17a7e8400f6d5d34c317c88c8ebdc70f44df4b4`; CI passed 4,166 tests, syntax/frontend checks, and the ProseMirror dependency-tree assertion. Audit: 0 high, 2 moderate.
-- Current PR #59 candidate has **not** been deployed to Forge staging or browser-accepted.
-- Historical `brand7.atlassian.net` inventory had one Jira project/board but zero issues and no representative linked goal, deployment, or pull-request records. Reuse it only if the owner confirms it is still a separate developer/test site and can seed genuine non-production evidence; otherwise use a separately provisioned developer site.
+- The historical app version 2.0.0 install on `brand7.atlassian.net` had zero Jira issues and no representative linked external evidence. Reuse it only after independently verifying that it remains a separate non-production developer/test site and can be populated with genuine test records.
 - Teamwork Graph scope approval, Jira panel/source-link acceptance, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
 - No judge installation URL, public demo video, or Devpost submission receipt is ready or verified.
 - The connected `251fa04c84.atlassian.net` tenant is production and must never be used as the staging target.
-
-See [PR #57](https://github.com/251fa04c84-boop/traceback-context-engine/pull/57) for the guarded manual staging workflow. It remains draft/unmerged and has not been dispatched.
+- Guarded staging workflow PR #57 remains draft/unmerged and has not been dispatched.
 
 ---
+
 # TraceBack Context Engine — judge installation and acceptance guide
 
 > **Status: Rovo/MCP candidate staging deployment and installation verified; browser, Teamwork Graph, Rovo and MCP acceptance still pending; judge distribution is not ready.** Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) ran on 18 November 2026 with source branch `codegeist/rovo-integrated`, target `brand7.atlassian.net`, install mode `install`, and Forge environment `staging`. Its job logs confirm app version **2.0.0** was deployed and the Jira installation completed. The CLI listed the four read-only Teamwork Graph scopes, but the workflow did not use `--confirm-scopes`; administrator consent and effective Forge runtime access are therefore unverified. The install-time candidate branch tip (`71f9af078948b1899350857c449b8d2c81fe140c`) and subsequent candidate heads through `55f034324dd5a00eaf2eb0338d1637deeaa8490a` differ only in documentation files, not app source. This proves staging deployment/installation, not browser UI, live Graph, Rovo discovery, or MCP invocation acceptance. This is not a production distribution or judge installation link. Do not use the staging site as a public judge installation target.
