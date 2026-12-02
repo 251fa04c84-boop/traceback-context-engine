@@ -75,7 +75,7 @@ Use [docs/DEPLOY_FROM_GITHUB_ANDROID.md](docs/DEPLOY_FROM_GITHUB_ANDROID.md) to 
 
 ## Dependency security
 
-The latest validated candidate CI reports **0 high and 0 moderate** npm audit findings. The prior nine high findings were removed by a same-major `prosemirror-view@1.42.9` override, with the full dependency tree asserted in CI. The remaining `glob` and `minimatch` advisories are constrained by the current Forge manifest dependency range; see [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md) for exact versions, advisories, and the isolated cross-major experiment decision. The lockfile is committed and `npm ci` is verified. Do not claim the tree is vulnerability-free or apply `npm audit fix --force` without compatibility testing.
+The latest validated candidate CI reports **0 npm audit findings**. The prior nine high findings were removed by `prosemirror-view@1.42.9`; the two moderate glob/minimatch findings were removed by tested overrides `glob@14.0.6` and `minimatch@11.0.10`. Exact-head CI passed the full test suite and lockfile install; an isolated experiment also passed pinned Forge CLI lint. These overrides cross the upstream Forge manifest's declared glob major range, so review the compatibility caveat and evidence in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md).
 
 ## Jira installation and acceptance
 
