@@ -55,7 +55,7 @@ function buildInvestigationResult({
     evidenceTimeline,
     evidenceReceipt,
     investigationLeads,
-    relatedPastWork: relatedPastWork || { source: 'Jira related past work', status: 'unavailable', items: [], warning: 'Related past work was not requested.' },
+    relatedPastWork: relatedPastWork || { source: 'Jira related past work', status: 'unavailable', items: [], total: 0, truncated: false, warning: 'Related past work was not requested.' },
     accessBoundary: 'Jira and Teamwork Graph reads are requested as the invoking user. Missing permissions or unavailable connectors may limit evidence.',
     evidenceBoundary: 'Linked records and timing are investigation leads, not proof of causation. No Jira or production mutations are available through this investigation.'
   };

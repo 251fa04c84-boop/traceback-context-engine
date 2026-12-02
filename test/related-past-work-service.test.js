@@ -67,3 +67,31 @@ test('does not issue a Jira search without safe project context and query terms'
   assert.equal(result.status, 'empty');
   assert.equal(calls.asUser, 0);
 });
+
+
+test('marks bounded Jira search results partial when more than 25 matches exist', async () => {
+  const { api } = fixture();
+  api.asUser = () => ({
+    requestJira: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          total: 30,
+          issues: Array.from({ length: 25 }, (_, index) => ({
+            key: 'PAY-' + (200 + index),
+            fields: { summary: 'Payment retry queue', status: { name: 'Open' }, updated: '2026-11-30T10:00:00Z' }
+          }))
+        };
+      }
+    })
+  });
+  const result = await fetchRelatedPastWork(api, route, {
+    key: 'PAY-100', projectKey: 'PAY', summary: 'Payment retry queue',
+    description: '', created: '2026-12-01T10:00:00Z', labels: [], components: []
+  });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.total, 30);
+  assert.equal(result.truncated, true);
+  assert.match(result.warning, /capped at 25/);
+});

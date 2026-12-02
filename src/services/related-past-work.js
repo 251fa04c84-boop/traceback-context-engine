@@ -35,7 +35,16 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     const body = await response.json();
     const candidates = Array.isArray(body?.issues) ? body.issues : [];
     const items = rankRelatedPastWork(issue, candidates);
-    return { source: 'Jira related past work', status: items.length ? 'available' : 'empty', items, warning: '' };
+    const total = Number.isSafeInteger(body?.total) && body.total >= 0 ? body.total : candidates.length;
+    const truncated = total > MAX_RESULTS;
+    return {
+      source: 'Jira related past work',
+      status: truncated ? 'partial' : items.length ? 'available' : 'empty',
+      items,
+      total,
+      truncated,
+      warning: truncated ? 'Jira search results were capped at ' + MAX_RESULTS + ' issues; more related past work may exist.' : ''
+    };
   } catch {
     return { source: 'Jira related past work', status: 'unavailable', items: [], warning: 'Related past work could not be loaded with the current user’s Jira access.' };
   }

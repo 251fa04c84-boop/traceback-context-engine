@@ -78,3 +78,21 @@ test('rejects unsafe project and issue identifiers before constructing JQL', () 
 test('tokenization is Unicode-aware, bounded and deterministic', () => {
   assert.deepEqual(tokenize('Payment retry payment 東京 checkout retry queue'), ['payment', 'retry', 'checkout', 'queue']);
 });
+
+
+test('extracts text from Jira rich-text descriptions for overlap factors', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-105', {
+      summary: 'Historical incident',
+      description: {
+        type: 'doc',
+        content: [{
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Payment retry queue saturation' }]
+        }]
+      }
+    })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
+});

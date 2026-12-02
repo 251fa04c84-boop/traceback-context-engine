@@ -1,6 +1,6 @@
 'use strict';
 
-const { isValidIssueKey } = require('./incident');
+const { isValidIssueKey, plainText } = require('./incident');
 const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
@@ -95,7 +95,7 @@ function relativeRecency(updatedAt, issueCreated) {
 function candidateTokens(candidate) {
   return new Set(tokenize([
     candidate?.fields?.summary,
-    candidate?.fields?.description
+    plainText(candidate?.fields?.description)
   ].filter(Boolean).join(' ')));
 }
 
