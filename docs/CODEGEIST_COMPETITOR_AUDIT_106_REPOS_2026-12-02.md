@@ -436,3 +436,31 @@ The changelog implementation is bounded to a 50-record newest-page window under 
 
 
 The same validated application source snapshot also prioritizes recent timeline context: the server retains the newest 400 events, the panel displays the newest 30 in chronological order, and relative offsets are described against Jira issue creation time—not presumed symptom onset. The Rovo prompt and user-facing demo storyboard carry the same semantics.
+
+
+## Competitive update sweep — 2 December 2026
+
+This dated delta supplements the 106-repository baseline above. It is based on currently visible public GitHub/Devpost pages and author-published descriptions; it is not a fresh clone/build/test of each competitor. Do not merge similarly named Precedent repositories or assume they are one codebase.
+
+### Newly surfaced / refreshed evidence
+
+- **Precedent (qybaihe/precedent):** public repository describes decision capture from Confluence and Jira, issue/project surfaces, create-dialog warning, workflow validator, Rovo, nine MCP actions and Teamwork Graph connector. This is a broad workflow/surface story, but the README is not independent proof that each feature is deployed or works. Public repo page: https://github.com/qybaihe/precedent.
+- **Precedent (vanichitkara/precedent):** separate public repository describes permission-filtered decisions across panels, agents, MCP and dashboards, with a two-account test claim and MIT license. Treat the permission test as author-reported until reproduced; do not conflate it with other Precedent authors/repositories. Public repo page: https://github.com/vanichitkara/precedent.
+- **Precedent (Emart29/precedent):** public README exposes a labelled 30-item evaluation with reported conflict precision 93% (14/15), recall 100% (14/14), revisit precision 75% (3/4), revisit recall 100% (3/3), and 2 false alarms among 14 negative examples. These are author-reported results, not independently reproduced; nevertheless, publishing a labelled evaluation is a strong presentation pattern TraceBack should match with its own incident-specific dataset. Public repo page: https://github.com/Emart29/precedent.
+- **Precedent Devpost variants:** current search surfaces multiple distinct Devpost projects named Precedent, including pages with recent updates and explicit Forge/MCP/Rovo/Teamwork Graph technology claims. A Devpost update is evidence of a submission-page update, not proof of runtime quality. Verify repository identity before attributing any page to a GitHub repo.
+- **Triage Copilot (Luecria/triage-copilot):** public README describes seven definition-of-done checks, deterministic severity score, Teamwork Graph assignee suggestions, duplicate discovery and confirmation-preview-gated Jira writes; it also describes a panel, Rovo agent and six MCP tools. These are repository-author claims; the code/tests/runtime were not independently executed in this sweep. Public repo page: https://github.com/Luecria/triage-copilot.
+- **Codegeist 2026 GitHub topic:** current topic page surfaces six repositories, including kept, arms-length, Rovo-World-Model, release-readiness-commander, four-hours, and OmniGuard, with topic timestamps in November. This is a discovery signal only; topic membership does not prove a complete entrant list or submission. Source: https://github.com/topics/codegeist-2026.
+
+### What this changes for TraceBack
+
+1. **Publish a labelled incident-investigation evaluation.** Build a small, versioned, reproducible set of incident fixtures with expected evidence coverage, timeline ordering, source-state classification, candidate correlation explanations, and explicit non-causal/falsifier outcomes. Report precision/recall only for clearly defined labels and include false-positive examples. Do not invent a score or benchmark from synthetic fixtures without labelling it synthetic.
+2. **Prove two-user permission behavior live.** Create two test identities with deliberately different Jira/Graph access on an authorized disposable tenant. Capture sanitized evidence that inaccessible records are absent, permission-filtered, or unavailable as appropriate across panel, Rovo and MCP. Mock tests alone are not enough. Do not bypass tenant authorization or use production data.
+3. **Preserve incident specialization.** Do not chase Precedent's decision register, workflow enforcement, or Triage Copilot's general work-item DoD checklist and write actions. TraceBack should own incident chronology, cross-source evidence integrity, candidate deployment/PR relevance, source freshness/coverage and next falsifiable checks.
+4. **Make shared-engine parity testable.** Define one canonical investigation result contract and contract tests proving UI/Rovo/MCP preserve identical source states, timestamps, source references, evidence digest and caveats. This is a testable differentiator, not a claim of competitor weakness.
+5. **Improve demo proof, not demo theatre.** Show a reproducible fixture, the exact source records, missing/partial access behavior, one deliberate false lead and its falsifier, and successful offline receipt verification. Do not present seeded synthetic data as live customer evidence.
+
+### Status of this update
+
+- Public page/README sweep only; no competitor source code copied.
+- No competitor tests executed, no competitor app installed, and no competitor live tenant claims independently verified.
+- These findings do not change the current product source or authorize deployment, merge, or submission.
