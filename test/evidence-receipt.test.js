@@ -69,8 +69,12 @@ test('creates a 64-character SHA-256 fingerprint with source states and record c
   assert.equal(result.sourceStates.jiraIssue, 'available');
   assert.equal(result.sourceStates.jiraChangelog, 'unavailable');
   assert.equal(result.sourceStates.teamworkGraph, 'partial');
+  assert.equal(result.sourceStates.relatedPastWork, 'partial');
+  assert.equal(result.schemaVersion, 4);
   assert.deepEqual(result.recordCounts, {
     relatedJiraIssues: 2,
+    relatedPastWorkMatches: 1,
+    relatedPastWorkTotal: 30,
     goals: 1,
     deployments: 1,
     pullRequests: 1,
