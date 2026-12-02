@@ -165,6 +165,12 @@ function App() {
             </Inline>
             <Text>{lead.sourceLabel}</Text>
             <Text>{lead.rationale}</Text>
+            {lead.verificationStep ? (
+              <Stack space="space.050">
+                <Text>How to verify: {lead.verificationStep}</Text>
+                <Text>What would lower relevance: {lead.falsifier}</Text>
+              </Stack>
+            ) : null}
             {lead.url ? <SourceLink url={lead.url} label="Open supporting source" /> : null}
           </Stack>
         )) : <Text>No specific follow-up checks could be derived from the records currently available.</Text>}
