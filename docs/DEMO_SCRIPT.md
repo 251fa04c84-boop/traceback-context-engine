@@ -4,7 +4,7 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate:** Forge app version 2.5.0 was previously installed on a separate developer site using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. That is not the current PR #60 candidate. The current candidate has passed automated CI but has not been redeployed or browser-accepted. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
+> **Recording gate:** Forge app version 2.5.0 was previously installed on a separate developer site using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. That is not the current PR #60 candidate. The current candidate has not completed exact-head CI. An earlier source snapshot passed, but the later feature integration run failed and subsequent fixes have not yet been validated by a completed run. It has also not been redeployed or browser-accepted. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
 
 ## Pre-recording checklist
 

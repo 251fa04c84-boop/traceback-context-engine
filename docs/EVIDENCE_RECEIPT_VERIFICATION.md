@@ -34,3 +34,8 @@ The verifier prints no issue content or evidence fields.
 ## Security boundary
 
 The verifier checks internal consistency and detects accidental or unsophisticated modification when the receipt is not recomputed. It uses unkeyed SHA-256; anyone able to alter both the snapshot and receipt can calculate new digests. It does **not** authenticate the source system, creator, timestamp, or receipt origin; it is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation. Preserve the original export through a trusted channel if provenance matters.
+
+
+## Related past work coverage limitation
+
+The current shared investigation result includes a separate Jira-only related-past-work search. Its matches and ranking factors are returned consistently by the panel and Rovo/MCP action, but **they are not included in evidence receipt schema v3**. The receipt fingerprints the normalized issue, linked Jira work, changelog, Teamwork Graph and timeline. Do not imply that the receipt authenticates or fingerprints the related-past-work enrichment.

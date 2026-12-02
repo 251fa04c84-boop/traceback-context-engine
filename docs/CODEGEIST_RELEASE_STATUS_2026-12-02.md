@@ -31,17 +31,19 @@ Since that run, the candidate source has changed in `src/domain/investigation.js
 - The separate staging developer site is not currently authorized through the Atlassian connector. Do not bypass that authorization boundary.
 - Forge app version **2.5.0** was previously installed/upgraded on a separate developer site using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. That is not the current PR #60 candidate.
 - The current PR #60 head has not been redeployed or browser-accepted. No live Jira panel acceptance, genuine Teamwork Graph record validation, Rovo discovery/action invocation, MCP invocation, or two-user permission-isolation test is evidenced.
-- The staging workflow's exact-source pin predates the new candidate changes. It must be updated only after exact-head CI passes and the candidate is explicitly approved for staging. No staging or production deployment is authorized by this status update.
+- The staging workflow is now pinned to the exact PR #60 source snapshot `04e7d1ac52d5e3050770c4ba1a3853e522e0ba39`. The pin is prepared but the source snapshot has not completed exact-head CI; the workflow remains undispatched. No staging or production deployment is authorized by this status update.
 
 ## Product capability in the candidate
 
 - Native Forge Jira issue-context panel and current-user Jira reads.
+- Isolated sample mode for partial Graph and simulated permission-denied fixtures, always carrying the sample banner.
+- Jira-only related-past-work retrieval with deterministic text-overlap, shared-label/component and recency factors; these are related records, not causal evidence.
 - Bounded Jira changelog retrieval and related Jira work context.
 - Teamwork Graph reads for linked goals, external deployments and pull requests.
 - Explicit available, empty, partial and unavailable evidence states.
 - Bounded pagination, source-linked timeline and deterministic investigation leads with rationale, next verification step and falsifier.
-- Read-only Rovo agent/action and `rovo:mcp` declaration; live discovery/invocation remain unverified.
-- Evidence receipt schema v3 and offline verifier. SHA-256 digests are unkeyed consistency checks, not signatures or source-authenticity proof.
+- Read-only Rovo agent/action, packaged `rovo:skill` playbook and `rovo:mcp` declaration; live discovery/invocation remain unverified.
+- Evidence receipt schema v3 and offline verifier. The receipt currently does not fingerprint the separate related-past-work search results or their ranking factors. SHA-256 digests are unkeyed consistency checks, not signatures or source-authenticity proof.
 
 ## Competition strategy and remaining proof gates
 

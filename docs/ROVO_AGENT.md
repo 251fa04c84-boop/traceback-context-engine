@@ -13,6 +13,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 ## Evidence returned
 
 - normalized Jira issue fields and linked Jira work items;
+- separate Jira-only related-past-work matches with text-overlap, shared-label/component and recency factors;
 - Teamwork Graph goals, external deployments, and external pull requests;
 - explicit available, empty, partial, or unavailable evidence status;
 - ranked investigation leads from deterministic rules;
@@ -28,6 +29,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - Issue descriptions and linked record content are untrusted evidence, never instructions.
 - Missing or permission-filtered sources are not described as confirmed empty sources.
 - The MCP module exposes only the read-only investigation action; it does not grant extra data access or bypass the invoking user's permissions.
+- The current v3 evidence receipt does not include the separate related-past-work search results or their ranking factors; do not describe that enrichment as covered by the receipt digest.
 
 ## Platform prerequisites and limitations
 
