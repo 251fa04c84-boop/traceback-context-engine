@@ -4,17 +4,17 @@ This entry supersedes conflicting earlier statements in this historical log, esp
 
 ## Read-only staging Jira inventory
 
-- The connected Atlassian resource is `https://brand7.atlassian.net`, cloud ID `f3a80fda-b810-47e6-806b-ba68cca6507a`.
+- The connected Atlassian resource is `https://Atlassian tenant domain withheld`, cloud ID `[tenant cloud ID withheld]`.
 - `listJiraProjects` with `action=view` returned exactly **one** project: **My Kanban Space (KAN)**, ID `10000`, Jira Software, team-managed/next-gen style. Its project insight reports **0 total issues**.
 - `listJiraBoards` returned exactly **one** board: **KAN board**, ID `1`, located in project KAN.
 - JQL `project = KAN ORDER BY updated DESC` returned **0 issues**.
-- A read-only Teamwork Graph lookup for JiraSpace ARI `ari:cloud:jira:f3a80fda-b810-47e6-806b-ba68cca6507a:project/10000` returned **0 relationships**. This is the ChatGPT Atlassian connector's view, not the Forge app's `api.asUser()` runtime.
+- A read-only Teamwork Graph lookup for JiraSpace ARI `ari:cloud:jira:[tenant cloud ID withheld]:project/10000` returned **0 relationships**. This is the ChatGPT Atlassian connector's view, not the Forge app's `api.asUser()` runtime.
 - No Jira issue, goal, deployment, pull request, relationship, permission, scope or app setting was created or changed during this recheck.
 
 ## Forge staging deployment and installation correction
 
-- Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) completed successfully on 18 November 2026. Its job log explicitly records source branch `codegeist/rovo-integrated`, target `brand7.atlassian.net`, install mode `install`, and Forge environment `staging`.
-- The deployment log reports Forge app version **2.0.0**; the install log says **“Install in Jira complete!”** and confirms installation on `brand7.atlassian.net`. Therefore, the Rovo/MCP candidate branch—not the older `codegeist/forge-foundation` branch—was deployed and installed on the staging site.
+- Workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) completed successfully on 18 November 2026. Its job log explicitly records source branch `codegeist/rovo-integrated`, target `Atlassian tenant domain withheld`, install mode `install`, and Forge environment `staging`.
+- The deployment log reports Forge app version **2.0.0**; the install log says **“Install in Jira complete!”** and confirms installation on `Atlassian tenant domain withheld`. Therefore, the Rovo/MCP candidate branch—not the older `codegeist/forge-foundation` branch—was deployed and installed on the staging site.
 - The CLI listed the requested Graph scopes: `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. The workflow did **not** use `--confirm-scopes`; installation success is not evidence that an administrator consented to those scopes or that the Forge app can use them at runtime.
 - The latest candidate branch head at the time of installation was `71f9af078948b1899350857c449b8d2c81fe140c`. Subsequent comparisons through current head `55f034324dd5a00eaf2eb0338d1637deeaa8490a` show documentation-only changes; no application source files changed after the staging install.
 - The current candidate's browser UI, effective Forge Graph scope access, linked evidence rendering, Rovo discovery/action invocation, Rovo Studio MCP visibility and external MCP OAuth 2.1 flow have **not** been independently exercised.
@@ -24,15 +24,15 @@ This entry supersedes conflicting earlier statements in this historical log, esp
 - Staging project KAN has no Jira issues. A real, clearly labelled staging test issue with genuine linked goal, deployment and external pull-request records (or an existing issue key that already has those links) is needed to exercise issue-context and evidence behavior. No test data was fabricated.
 - An Atlassian site/org administrator must explicitly review and approve the four read-only Graph scopes before their runtime availability can be claimed.
 - Browser-level acceptance and Rovo/MCP discovery/invocation must then be performed against the installed staging candidate.
-- The production tenant `251fa04c84.atlassian.net` was not accessed or changed.
+- The production tenant `Atlassian tenant domain withheld` was not accessed or changed.
 
 ---
 
 # Historical staging connector access update — 18 November 2026 (superseded by the 20 November recheck)
 
-This entry supersedes the prior statement that the connected Atlassian integration could not access the staging site. The user reconnected Atlassian and the integration now exposes `brand7.atlassian.net`.
+This entry supersedes the prior statement that the connected Atlassian integration could not access the staging site. The user reconnected Atlassian and the integration now exposes `Atlassian tenant domain withheld`.
 
-- Read-only resource discovery returned staging cloud ID `f3a80fda-b810-47e6-806b-ba68cca6507a` and URL `https://brand7.atlassian.net`.
+- Read-only resource discovery returned staging cloud ID `[tenant cloud ID withheld]` and URL `https://Atlassian tenant domain withheld`.
 - The connected resource reports Jira and Goals as read-write products. This confirms connector-level access only; it does not prove Forge app OAuth scopes or Teamwork Graph scopes are granted.
 - This 18 November snapshot recorded `listJiraProjects` as **0 projects**; the 20 November recheck above supersedes that result and confirms one visible project (KAN).
 - Read-only `searchGoals` returned **0 goals**.
@@ -40,7 +40,7 @@ This entry supersedes the prior statement that the connected Atlassian integrati
 - No Jira project, issue, goal, link, scope, or app setting was created or changed during these probes.
 - Therefore there is currently no existing Jira issue or genuine linked goal/deployment/pull-request data on this staging site to exercise TraceBack against. The user has not yet supplied a project/issue identifier.
 
-**Acceptance conclusion:** staging connector access is now **PASS**. Staging test-data readiness is **BLOCKED / EMPTY**. Forge app browser UI, effective granular Graph scope consent, real linked Graph data, Rovo discovery, MCP tool visibility and action invocation remain **PENDING**. Production tenant `251fa04c84.atlassian.net` was not accessed or changed in this update.
+**Acceptance conclusion:** staging connector access is now **PASS**. Staging test-data readiness is **BLOCKED / EMPTY**. Forge app browser UI, effective granular Graph scope consent, real linked Graph data, Rovo discovery, MCP tool visibility and action invocation remain **PENDING**. Production tenant `Atlassian tenant domain withheld` was not accessed or changed in this update.
 
 ---
 
@@ -49,15 +49,15 @@ This entry supersedes the prior statement that the connected Atlassian integrati
 This entry supersedes the earlier statement above that the Rovo/MCP candidate had not been deployed or installed. It records a successful CI-driven Forge staging deployment and Jira installation; it does not claim browser or Rovo acceptance.
 
 - GitHub Actions workflow run [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) completed with conclusion **success**.
-- Workflow inputs verified from job logs: source branch `codegeist/rovo-integrated`; target `brand7.atlassian.net`; both explicit test-site confirmations `true`; install mode `install`.
+- Workflow inputs verified from job logs: source branch `codegeist/rovo-integrated`; target `Atlassian tenant domain withheld`; both explicit test-site confirmations `true`; install mode `install`.
 - Job `deploy-to-test-site` completed successfully. The workflow's safety validation, `npm ci`, test suite, syntax checks, frontend compilation, Forge CLI lint, Forge staging deployment and Jira installation all passed.
 - Automated tests: **4,159 passed, 0 failed, 0 cancelled, 0 skipped**.
 - Forge CLI lint: **No issues found**.
 - Forge deployed app version **2.0.0** to the Forge **staging** environment and reported deployment success.
-- Forge CLI confirmed: **Install in Jira complete!** The app was installed in Jira on `brand7.atlassian.net` in the staging environment.
+- Forge CLI confirmed: **Install in Jira complete!** The app was installed in Jira on `Atlassian tenant domain withheld` in the staging environment.
 - The install command listed requested scopes: `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. The workflow deliberately did not pass `--confirm-scopes`. The logs do not independently establish which granular scopes were administratively consented or usable at runtime; do not claim Graph authorization acceptance without checking the site's authorization state.
-- The CLI emitted a generic warning that a development app was being installed to a production site, but its explicit completion message identifies the target as `brand7.atlassian.net`; the workflow inputs and safety guard also verified this target was not `251fa04c84.atlassian.net`. No production tenant was targeted.
-- The connected Atlassian MCP account still exposes only `251fa04c84.atlassian.net`, so it cannot independently inspect the new site's Jira issue or app authorization state. Fresh browser acceptance, real linked Teamwork Graph records, Rovo agent discovery, MCP tool visibility and action invocation remain **not yet verified**.
+- The CLI emitted a generic warning that a development app was being installed to a production site, but its explicit completion message identifies the target as `Atlassian tenant domain withheld`; the workflow inputs and safety guard also verified this target was not `Atlassian tenant domain withheld`. No production tenant was targeted.
+- The connected Atlassian MCP account still exposes only `Atlassian tenant domain withheld`, so it cannot independently inspect the new site's Jira issue or app authorization state. Fresh browser acceptance, real linked Teamwork Graph records, Rovo agent discovery, MCP tool visibility and action invocation remain **not yet verified**.
 
 **Acceptance conclusion:** staging deployment and Jira installation are **PASS**. Live UI, granular Graph authorization/data, Rovo discovery and MCP invocation remain **PENDING**. No production install or scope consent was performed.
 
@@ -67,7 +67,7 @@ This entry supersedes the earlier statement above that the Rovo/MCP candidate ha
 
 This entry supersedes earlier live-probe status where it conflicts. It records a read-only connector probe, not a Forge app browser acceptance.
 
-- The connected Atlassian account still exposes only `251fa04c84.atlassian.net`, which is a production tenant. No separate test site or organization is available through this connection.
+- The connected Atlassian account still exposes only `Atlassian tenant domain withheld`, which is a production tenant. No separate test site or organization is available through this connection.
 - Read-only Jira lookup of `DEMO-7` succeeded. It returned one related Jira work item, `DEMO-8`, and issue metadata from the Demo service space. This is a service-desk sample, not a representative Jira Software incident.
 - A fresh Teamwork Graph `detailLevel=full` probe restricted to target types `AtlassianGoal`, `ExternalDeployment`, and `ExternalPullRequest` returned **zero relationships**, with `hasNextPage=false`. This confirms no matching linked records were returned for this sample issue by this connector query. It does not prove that no such records exist elsewhere in the organization.
 - The four app Teamwork Graph scopes remain unapproved on a separate test site: `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. No scope was changed or consented.
@@ -83,7 +83,7 @@ This entry supersedes earlier live-probe status where it conflicts. It records a
 
 This entry supersedes older build/version summaries below; older entries remain as history.
 
-- **Last deployed core runtime:** source revision `abc24d51b2b2d0053a1e9adc20a16734a0f10dde`, Forge development version **2.44.0**, successfully deployed in [#44103273512](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44103273512). The existing development installation was already current. The target Jira site `251fa04c84.atlassian.net` is a production tenant; only its Forge **development** environment was deployed.
+- **Last deployed core runtime:** source revision `abc24d51b2b2d0053a1e9adc20a16734a0f10dde`, Forge development version **2.44.0**, successfully deployed in [#44103273512](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44103273512). The existing development installation was already current. The target Jira site `Atlassian tenant domain withheld` is a production tenant; only its Forge **development** environment was deployed.
 - **Runtime code comparison:** current core branch head `18562db4f372cf064b53d50c119e802e0f0b78a2` is 14 commits ahead of the deployment workflow commit. The exact diff contains workflow, documentation, and test changes only; no `src/`, `manifest.yml`, `package.json`, or `package-lock.json` changes. The deployed runtime source therefore still matches the current core app source.
 - **Core validation:** [push CI #44115665646](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44115665646) and [PR CI #44115681024](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44115681024) passed **4,131 tests, 0 failures**; syntax, frontend compilation and authenticated Forge CLI lint passed. The core dependency audit still reports **9 high and 4 moderate** findings.
 - **Dependency candidate PR #2:** head `e4af8f67050094f4a73d6bb88d6ef05e74269b6c`, [push CI #44115675013](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44115675013), **4,135 tests, 0 failures**, strict audit **0 vulnerabilities**, dependency-tree checks and Forge CLI lint passed. Keep draft: `glob@14.0.2` remains outside `@forge/manifest@13.9.0`'s declared `^13.0.0` range.
@@ -127,14 +127,14 @@ This section supersedes older status statements below. Historical entries are re
 
 ### Current Jira test issue — read-only check
 
-- Jira issue [DEMO-9](https://251fa04c84.atlassian.net/browse/DEMO-9) exists and is labelled `acceptance-check`, `temporary`, and `traceback-test`.
+- Jira issue [DEMO-9](https://Atlassian tenant domain withheld/browse/DEMO-9) exists and is labelled `acceptance-check`, `temporary`, and `traceback-test`.
 - Jira reports the project as **Demo service space** (`service_desk`), issue type Task, status Open, priority Low, with **zero Jira issue links and zero comments**.
 - The issue description explicitly identifies it as a temporary TraceBack panel acceptance issue with no customer or production incident data. Do not use it for operational work or fabricate linked deployment/PR/goal evidence.
 - This read-only Jira issue lookup verifies the issue metadata only. It does **not** prove that the latest Forge panel loaded in a browser or that the current Rovo/Teamwork Graph integration works.
 
 ### Teamwork Graph, live acceptance and submission
 
-- Only one connected Atlassian site is available: `251fa04c84.atlassian.net`, a production Jira tenant. No separate test organization or representative Jira Software project is verified through this connection.
+- Only one connected Atlassian site is available: `Atlassian tenant domain withheld`, a production Jira tenant. No separate test organization or representative Jira Software project is verified through this connection.
 - The four granular Teamwork Graph scopes remain unchecked/disabled: `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. No scope changes or consent were made.
 - Existing connector probes found one Jira-to-Jira relationship (DEMO-7 → DEMO-8), but no verified linked goal, external deployment or external pull request. This does not prove the Forge app's GraphQL path or scope grants.
 - The previous browser retest confirmed an older build rendered the Jira issue-context panel. A fresh browser retest of core version 2.38.0 is not recorded.
@@ -170,7 +170,7 @@ No PR was merged, no permissions were changed, no production deployment was made
 - The exact scoped dependency tree from PR #2 was deployed to Forge **development** as app version **2.21.0** by [run #44081294538](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44081294538).
 - Forge reported deployment success; Jira reported the existing development installation was already at the latest version.
 - The install command did not use `--confirm-scopes`; CI did not automatically consent to any new permissions.
-- This is a controlled Forge development deployment on `251fa04c84.atlassian.net`, which Forge identifies as a **production Jira tenant**. It is not a production Forge environment deployment, separate test tenant, or judge installation.
+- This is a controlled Forge development deployment on `Atlassian tenant domain withheld`, which Forge identifies as a **production Jira tenant**. It is not a production Forge environment deployment, separate test tenant, or judge installation.
 - **Fresh browser acceptance of version 2.21.0 has not been completed.** Earlier browser evidence confirmed that an older deployed build rendered the Jira issue-context panel; it must not be represented as a fresh retest of 2.21.0.
 
 ## Teamwork Graph authorization and live-data acceptance
@@ -183,7 +183,7 @@ The last read-only Connected Apps authorization inspection found:
 - `read:graph:deployment:external`: unchecked/disabled.
 - `read:graph:pull-request:external`: unchecked/disabled.
 
-Only one Atlassian site is currently accessible through the connected account: `251fa04c84.atlassian.net`. The visible `DEMO` and `TCE` projects are service-desk projects; no separate test organization or representative Jira Software project is available through this connection.
+Only one Atlassian site is currently accessible through the connected account: `Atlassian tenant domain withheld`. The visible `DEMO` and `TCE` projects are service-desk projects; no separate test organization or representative Jira Software project is available through this connection.
 
 Read-only connector probes found one existing Jira-to-Jira relationship from DEMO-7 to DEMO-8. They did not establish a linked goal, external deployment, or external pull request, and they do not prove that the Forge app's own GraphQL queries or granular scopes work.
 
@@ -216,7 +216,7 @@ No scope change, permission grant, synthetic evidence creation, or Jira data mut
 
 Browser acceptance was performed after run #312 using the existing saved browser profile on:
 
-- Jira issue: [DEMO-9](https://251fa04c84.atlassian.net/browse/DEMO-9)
+- Jira issue: [DEMO-9](https://Atlassian tenant domain withheld/browse/DEMO-9)
 - Summary: `[TraceBack TEST] Temporary issue-context panel acceptance check`
 - Status: Open
 - Priority: Low
@@ -357,7 +357,7 @@ CI and development deployment evidence:
 - Push run [#44067547334](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44067547334), commit `739cd08c96f747d7c72197b8ceb11156f44412cd`: **4,110 tests passed, 0 failed, 0 skipped**; syntax checks, frontend compilation, authenticated Forge CLI validation and development deployment/installation upgrade all succeeded.
 - Matching PR validation [#44067552155](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44067552155) completed successfully on the same commit.
 - Forge CLI reported **No issues found**; the development deployment completed and Jira confirmed the development installation was already at the latest version.
-- This deployment remains the development environment on `251fa04c84.atlassian.net`; Forge CLI explicitly warned that this is a production Jira site. No production environment deployment was performed.
+- This deployment remains the development environment on `Atlassian tenant domain withheld`; Forge CLI explicitly warned that this is a production Jira site. No production environment deployment was performed.
 
 Acceptance boundary:
 - The new transport tests validate both documented response shapes at unit level; they do not prove the site's disabled Teamwork Graph scopes have been granted.
@@ -388,7 +388,7 @@ Deployment workflow safety:
 - This workflow change does not alter the app manifest or grant/revoke any scope.
 
 Acceptance boundary remains unchanged:
-- The CI push job deployed the app to the Forge development environment and upgraded the existing development installation on `251fa04c84.atlassian.net`; Forge identifies that Jira tenant as a production site. It is not a separate judge/test tenant.
+- The CI push job deployed the app to the Forge development environment and upgraded the existing development installation on `Atlassian tenant domain withheld`; Forge identifies that Jira tenant as a production site. It is not a separate judge/test tenant.
 - No fresh browser acceptance of this exact commit is recorded.
 - The four Teamwork Graph object scopes still require explicit organization-admin approval and real linked-record acceptance.
 - The app-branch dependency audit remains open until the separate dependency PR is integrated after independent review.
