@@ -96,7 +96,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_source="3d98f1889b5bdb8df9030d731d988e5749989e0d"
+          expected_source="7bd1634fb25bd8788674e4aa83ca48307740b336"
           actual="$(git rev-parse HEAD)"
           if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
             echo "::error title=Validated source commit missing::The candidate does not contain the exact CI-validated source, test and dependency-lockfile commit from PR #59."
