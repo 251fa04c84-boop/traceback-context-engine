@@ -219,7 +219,7 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     source: 'Jira issue fields, Jira change history and Atlassian Teamwork Graph',
     status: graphStatus,
     incidentTimestamp: incidentTime === null ? null : new Date(incidentTime).toISOString(),
-    events: events.slice(0, MAX_TIMELINE_EVENTS),
+    events: events.slice(-MAX_TIMELINE_EVENTS),
     eventCount: events.length,
     truncated,
     coverage,
