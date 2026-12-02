@@ -4,7 +4,7 @@
 **Format:** screen recording of the actual Jira new-issue view, concise English narration, accurate captions.  
 **Audio:** narration only is safest. Add music only if it is original or properly licensed. Do not add third-party logos or copyrighted clips.
 
-> **Current build:** app version 2.5.0 is deployed to Forge staging and upgraded in Jira on `one-atlas-pukn.atlassian.net` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). It uses validated source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. **Do not record the final video yet.** Replace every bracketed placeholder only after browser acceptance, Teamwork Graph source verification, Rovo/MCP checks, and permission-isolation tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
+> **Earlier staging build:** app version 2.5.0 was deployed to Forge staging and upgraded in Jira on `one-atlas-pukn.atlassian.net` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)), using source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. This is **not** the current PR #60 source. The clean-mainline candidate has not been redeployed or browser-accepted. **Do not record the final video yet.** Replace every bracketed placeholder only after browser acceptance, Teamwork Graph source verification, Rovo/MCP checks, and permission-isolation tests pass. Never show mocked or fabricated deployment, pull-request, goal, telemetry, or incident evidence.
 
 ## Pre-recording checklist
 
