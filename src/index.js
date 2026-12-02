@@ -13,6 +13,7 @@ const { resolveIssueKey, normalizeIssue } = require('./domain/incident');
 const { runTracebackInvestigationAction } = require('./domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('./domain/action-context');
 const { buildInvestigationLeads } = require('./domain/investigation');
+const { buildEvidenceTimeline } = require('./domain/evidence-timeline');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
 
@@ -32,10 +33,16 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
   );
   const normalizedIssue = normalizeIssue(issue);
   const teamworkGraph = await fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId);
+  const evidenceTimeline = buildEvidenceTimeline({
+    issue: normalizedIssue,
+    relatedWorkItems: normalizedIssue.relatedWorkItems,
+    teamworkGraph
+  });
 
   return {
     ...normalizedIssue,
-    teamworkGraph
+    teamworkGraph,
+    evidenceTimeline
   };
 });
 
