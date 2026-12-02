@@ -25,7 +25,7 @@ Submission deadline from the current Devpost event record: **22 December 2026, 1
 | Project start date | **Needs entrant confirmation.** GitHub repository creation is recorded as 16 November 2026, but that alone does not prove the project's true start date if work existed elsewhere. |
 | New or Existing before 27 October 2026 | **Needs entrant confirmation.** Do not infer from the current repository creation date alone. |
 | Existing-project explanation | Leave blank if New. If Existing, explain the pre-27 October work and the Forge modules/build changes made during the event period. |
-| Judge installation URL | **Not ready.** Generate only after exact candidate staging, sharing configuration, and judge-safe installation acceptance. |
+| Judge installation URL | **Not ready.** The candidate is deployed/installed on `one-atlas-pukn.atlassian.net` in Forge staging, but browser acceptance and official Forge distribution link generation are still pending. |
 | Testing instructions | Use the prepared judge guide only after live acceptance. Current guide: [JUDGE_INSTALLATION.md](JUDGE_INSTALLATION.md). |
 | App ID | `ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157` |
 | Main technology requirement | Draft below. |
@@ -67,7 +67,7 @@ Do not claim multiple bonus categories in a single dropdown response. Do not sel
 
 ## Still blocking submission
 
-1. Exact candidate must pass live staging and browser acceptance.
+1. The exact candidate has passed Forge staging deployment and Jira installation; browser acceptance on `one-atlas-pukn.atlassian.net` is still required.
 2. Teamwork Graph administrator scopes and genuine linked test records must be verified on a separate non-production site.
 3. Two-user permission isolation must be tested.
 4. Rovo and MCP bonus claims must be verified if selected.
