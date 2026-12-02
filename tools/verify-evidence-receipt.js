@@ -23,7 +23,7 @@ async function main() {
   }
 
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    process.stderr.write('INVALID: expected a JSON investigation result.\\n');
+    process.stderr.write('INVALID: expected a JSON investigation result.\n');
     process.exitCode = 2;
     return;
   }
@@ -42,12 +42,12 @@ async function main() {
     });
     receipt = payload.evidenceReceipt;
   } else {
-    process.stderr.write('INVALID: expected { snapshot, receipt } or a full investigation result with evidenceReceipt.\\n');
+    process.stderr.write('INVALID: expected { snapshot, receipt } or a full investigation result with evidenceReceipt.\n');
     process.exitCode = 2;
     return;
   }
 
-  if (!verifyEvidenceReceipt(payload.snapshot, payload.receipt)) {
+  if (!verifyEvidenceReceipt(snapshot, receipt)) {
     process.stderr.write('FAIL: receipt does not match the supplied normalized snapshot and metadata.\n');
     process.exitCode = 1;
     return;
