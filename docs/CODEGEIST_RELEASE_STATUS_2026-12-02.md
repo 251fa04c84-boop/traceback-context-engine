@@ -13,7 +13,7 @@
 
 ## Latest verified application-source verification
 
-[CI run #46836880915](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717571) completed successfully on the exact application-source commit above.
+[CI run #46836880915](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880915) completed successfully on the exact application-source commit above.
 
 | Check | Verified result |
 |---|---:|
@@ -31,7 +31,7 @@
 
 The application source commit above includes the Jira changelog, history-derived leads, newest-event timeline behavior, and the Rovo prompt semantics. Subsequent commits on PR #60 update documentation only; the current documentation-head CI is running separately. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
 
-The matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+The matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880922) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
 ## Earlier staging installation — separate evidence
 
@@ -49,7 +49,7 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
 - Equal-priority leads and timeline ties have deterministic ordering.
 - Latest exact-head CI validates these changes: 4,205 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
-- Matching staging workflow safety validation [#46836717574](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717574) passed; its deployment/install jobs were skipped. No site update occurred.
+- Matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880922) passed; its deployment/install jobs were skipped. No site update occurred.
 
 ## Product capability in the candidate
 
