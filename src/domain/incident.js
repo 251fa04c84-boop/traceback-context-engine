@@ -112,7 +112,7 @@ function normalizeIssue(issue) {
     evidenceSources: ['Jira issue fields'],
     relatedWorkItems: normalizeRelatedIssues(fields.issuelinks),
     connectedOperationalSources: [],
-    assessment: 'Jira context retrieved. No telemetry, logs, deployment history, or tracing source is connected, so a root cause cannot yet be verified.'
+    assessment: 'Jira context retrieved. No service telemetry, logs, traces, or health metrics are connected, so a root cause cannot yet be verified.'
   };
 }
 
