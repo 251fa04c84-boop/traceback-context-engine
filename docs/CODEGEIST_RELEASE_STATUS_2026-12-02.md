@@ -8,11 +8,10 @@
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
 - Exact verified application source commit: `50db559b8f240c954fe99ea7a654c290cfd85c1a`
-- Latest documentation-only branch head: `d11152503a11ade8278f3f6d351ac370041783cc`
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
-## Latest exact-head automated verification
+## Latest verified application-source verification
 
 [CI run #46836717571](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836717571) completed successfully on the exact application-source commit above.
 
