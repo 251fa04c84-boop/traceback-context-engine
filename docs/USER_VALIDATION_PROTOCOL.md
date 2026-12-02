@@ -17,7 +17,7 @@ Counterbalance task order:
 
 Give each participant the same task statement:
 
-> “Investigate this Jira incident. Identify the relevant linked work and delivery evidence, decide what you would verify next, and explain what you still do not know. Do not make changes to production.”
+> “Investigate this Jira incident. Identify relevant Jira change history, linked work and delivery evidence, decide what you would verify next, and explain what you still do not know. Do not make changes to production.”
 
 Do not coach participants during the timed task. Ask them to think aloud only if doing so will not distort the time measurement; if used, apply it consistently to both conditions.
 
@@ -29,7 +29,7 @@ Record raw observations per participant and per scenario:
 2. **Context switches:** count distinct tool/product changes needed to inspect the evidence.
 3. **Source traceability:** proportion of factual findings for which the participant can open the original source.
 4. **Evidence-state accuracy:** whether the participant correctly distinguishes available, empty, partial, and unavailable data.
-5. **Causality discipline:** whether the participant avoids claiming that temporal proximity or a Jira link proves root cause.
+5. **History-state accuracy:** whether the participant correctly understands the bounded newest-page window and recognizes partial/unavailable Jira change history.\n6. **Causality discipline:** whether the participant avoids claiming that temporal proximity or a Jira link proves root cause.
 6. **Task success:** whether the participant identifies the evidence-supported next verification step and explicitly states important unknowns.
 7. **Usability issues:** confusion, dead ends, unclear labels, accessibility problems, or incorrect assumptions caused by the interface.
 
