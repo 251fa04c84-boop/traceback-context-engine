@@ -31,6 +31,16 @@ The staging installation is an engineering milestone, **not** browser acceptance
 - Teamwork Graph administrator approval: **not verified** (install omitted `--confirm-scopes`)
 - Browser/Jira panel acceptance: **not performed**
 
+## Distribution-link gate — production authorization required
+
+Atlassian's current [Forge distribution guide](https://developer.atlassian.com/platform/forge/distribute-your-apps/) states that a Forge app must first be deployed to the **production** environment before enabling sharing and generating the install link in Developer Console. A staging deployment/install does not create a public judge link.
+
+The app is currently deployed only to Forge `staging` and installed on the separate developer site. **No production deployment, distribution-status change, or public sharing link has been performed.** These are external distribution actions and require the app owner's explicit approval after the staging/browser acceptance gates pass.
+
+For Codegeist judges outside the app owner's Atlassian organization, Atlassian's distribution guide describes the **Sharing** distribution status; **Sharing within organization** is limited to users belonging to an organization of the app owner. The owner must review app details, permissions, compatible products, and sharing scope in Developer Console before enabling it. The install link must then be copied from the Distribution page and tested with a clean non-contributor admin account.
+
+Do not use the staging site URL, Forge app ID, or a guessed developer-console URL as a substitute for the official generated installation link. Generating a replacement link invalidates the previous link, so do not regenerate it casually.
+
 ## What judges should evaluate
 
 TraceBack is a read-only Jira issue-context app for software teams. It assembles:
