@@ -150,7 +150,7 @@ function App() {
         {incident.evidenceReceipt ? (
           <>
             <Inline space="space.100" shouldWrap alignBlock="center">
-              <Badge appearance="discovery">{incident.evidenceReceipt.algorithm}</Badge>
+              <Badge appearance="discovery">{incident.evidenceReceipt.algorithm} · v{incident.evidenceReceipt.schemaVersion}</Badge>
               <Text>{incident.evidenceReceipt.capturedAt || 'Capture time unavailable'}</Text>
             </Inline>
             <Text>{incident.evidenceReceipt.evidenceDigest}</Text>
