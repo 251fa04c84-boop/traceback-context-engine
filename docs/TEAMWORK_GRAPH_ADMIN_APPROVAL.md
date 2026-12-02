@@ -1,13 +1,13 @@
 # Current Teamwork Graph approval status — 1 December 2026
 
-**Approval/runtime status: NOT VERIFIED.** The Forge manifest requests four read-only Teamwork Graph scopes, but installation history does not prove administrator consent or runtime access.
+**Approval/runtime status: NOT VERIFIED.** The current candidate was installed to `one-atlas-pukn.atlassian.net` on 2 December 2026, but the installation omitted `--confirm-scopes`; this does not prove administrator consent or runtime access. See [workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671).
 
-- Historical Forge app version 2.0.0 was installed on `brand7.atlassian.net` in the staging environment on 18 November. The CLI listed the four scopes but did not use `--confirm-scopes`; consent was therefore not established by that workflow.
+- Forge app version 2.1.0 was installed on `one-atlas-pukn.atlassian.net` in the staging environment on 2 December ([workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)). The CLI listed the four Graph scopes but did not use `--confirm-scopes`; consent was therefore not established by that workflow.
 - The recorded `brand7.atlassian.net` inventory had one Jira project/board and zero issues, with no genuine linked goal, deployment, or pull-request fixtures. The current PR #59 security candidate has not been deployed there.
 - The connected `251fa04c84.atlassian.net` site is production. Do not approve or test the new scopes there.
-- The guarded test-site workflow is PR #57, draft/unmerged. It blocks the production tenant, requires two explicit test-site confirmations, and never auto-consents scopes. It must be reviewed/merged before use.
-- The historical `brand7.atlassian.net` site may be reused only after the owner verifies it remains a separate developer/test site and can provide genuine non-production fixtures; otherwise create a separate developer site.
-- The current security-reviewed source/dependency snapshot passed 4,166 tests and has 0 high / 2 moderate dependency findings. CI is not proof of Graph runtime access.
+- The guarded manual-dispatch workflow PR #57 remains draft/unmerged. The current deployment was performed by a separate one-time workflow branch targeting only `one-atlas-pukn.atlassian.net`; it did not use the connected production tenant and did not auto-consent scopes.
+- The current separate developer site is `one-atlas-pukn.atlassian.net`. Its issue inventory, genuine linked records, and effective Graph scope access still need browser/admin verification. The connected Atlassian connector currently exposes only `brand7.atlassian.net`, so it cannot inspect the new site.
+- The current security-reviewed source/dependency snapshot passed 4,166 tests and reports 0 npm audit vulnerabilities. Forge deployment and Jira installation succeeded, but CI/install success is not proof of Graph runtime access.
 
 ## Requested read-only scopes
 
