@@ -10,7 +10,7 @@ function route(strings, ...values) {
 }
 
 function dependencies(overrides = {}) {
-  const calls = { asUser: 0, asApp: 0, jira: [], graph: [] };
+  const calls = { asUser: 0, asApp: 0, jira: [], graph: [], changelog: 0 };
   const api = {
     asUser() {
       calls.asUser += 1;
@@ -35,6 +35,18 @@ function dependencies(overrides = {}) {
       return { id: '10001', key: 'PAY-123' };
     },
     defaultJiraRequestTimeoutMs: 8000,
+    defaultJiraChangelogTimeoutMs: 2500,
+    fetchJiraChangelog: async (request, timeoutMs) => {
+      calls.changelog += 1;
+      assert.equal(timeoutMs, 2500);
+      await request();
+      return {
+        status: 'available',
+        histories: [{ id: '1001', created: '2026-12-01T09:00:00Z', items: [{ field: 'status', from: 'Open', to: 'In Progress' }] }],
+        total: 1,
+        truncated: false
+      };
+    },
     resolveActionIssueKey,
     normalizeIssue: (issue) => ({
       ...issue,
@@ -64,7 +76,7 @@ test('runs the action as the invoking user and passes the documented Jira contex
     }
   });
 
-  assert.equal(calls.asUser, 1);
+  assert.equal(calls.asUser, 2);
   assert.equal(calls.asApp, 0);
   assert.equal(calls.jira.length, 1);
   assert.match(calls.jira[0].url, /\/issue\/PAY-123\?/);
@@ -105,6 +117,7 @@ test('rejects a mismatched issue key before making any Jira or Graph request', a
   assert.equal(calls.asUser, 0);
   assert.equal(calls.jira.length, 0);
   assert.equal(calls.graph.length, 0);
+  assert.equal(calls.changelog, 0);
 });
 
 test('requires a valid issue key when active issue context is absent', async () => {
@@ -116,6 +129,7 @@ test('requires a valid issue key when active issue context is absent', async () 
   assert.equal(calls.asUser, 0);
   assert.equal(calls.jira.length, 0);
   assert.equal(calls.graph.length, 0);
+  assert.equal(calls.changelog, 0);
 });
 
 test('propagates Jira read failures without attempting Graph access', async () => {
