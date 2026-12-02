@@ -22,9 +22,9 @@ Submission deadline from the current Devpost event record: **22 December 2026, 1
 | Submitter Country of Residence | **Entrant must confirm actual country of residence** before selecting. |
 | Canadian province | Enter `N/A` only if the entrant/team does not reside in Canada. |
 | Organization Name | Enter `N/A` only if not representing an organization. |
-| Project start date | **Needs entrant confirmation.** GitHub repository creation is recorded as 16 November 2026, but that alone does not prove the project's true start date if work existed elsewhere. |
-| New or Existing before 27 October 2026 | **Needs entrant confirmation.** Do not infer from the current repository creation date alone. |
-| Existing-project explanation | Leave blank if New. If Existing, explain the pre-27 October work and the Forge modules/build changes made during the event period. |
+| Project start date | **Recommended: 16 November 2026**, based on the repository creation timestamp and the first dated product-design artifact. Entrant must confirm that no earlier TraceBack Context Engine-specific work existed outside this repository. |
+| New or Existing before 27 October 2026 | **Recommended: New**, because the earliest located records for TraceBack Context Engine are after 27 October and the earlier TraceBack AI project is distinct. Change this only if earlier work on this exact Context Engine project existed before the cutoff. |
+| Existing-project explanation | Leave blank if selecting New. If earlier TraceBack Context Engine work did exist before 27 October, disclose it and explain the Forge modules/build changes made during the submission period; do not transfer the separate TraceBack AI project's history. |
 | Judge installation URL | **Not ready.** The candidate is deployed/installed on `one-atlas-pukn.atlassian.net` in Forge staging, but browser acceptance is pending. Atlassian requires a production deployment and explicit Developer Console sharing configuration before the official installation link can be generated; that production/distribution action has not been authorized or performed. |
 | Testing instructions | Use the prepared judge guide only after live acceptance. Current guide: [JUDGE_INSTALLATION.md](JUDGE_INSTALLATION.md). |
 | App ID | `ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157` |
