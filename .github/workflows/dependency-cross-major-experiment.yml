@@ -102,6 +102,20 @@ jobs:
           npx --yes @forge/cli@15.1.0 lint
       - name: Inspect Forge developer-site provisioning options
         run: npx --yes @forge/cli@15.1.0 site provision --help
+      - name: Provision or identify the free Forge demo site
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+          CI: "true"
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FORGE_EMAIL" || -z "$FORGE_API_TOKEN" ]]; then
+            echo "::error title=Forge credentials missing::Cannot provision or identify the developer site without the existing Forge repository secrets."
+            exit 1
+          fi
+          timeout 300s npx --yes @forge/cli@15.1.0 site provision
+
       - name: Commit generated lockfile to this experiment branch only
         shell: bash
         run: |
