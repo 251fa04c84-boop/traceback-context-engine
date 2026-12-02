@@ -1,5 +1,13 @@
 # TraceBack Context Engine — Devpost submission draft
 
+## Project origin declaration — draft for the Devpost form
+
+- **Project start date:** 16 November 2026 (earliest located Codegeist repository creation and dated product-design record).
+- **New project relative to the 27 October 2026 cutoff:** Yes, based on the available Codegeist project records.
+- **Prior similarly named project:** The entrant previously built a separate project named TraceBack AI for the Builder.io Agent-Native Hackathon. That project is documented in https://github.com/251fa04c84-boop/traceback-ai and uses a different Next.js/simulated-incident/shared-action architecture. TraceBack Context Engine is the separate Atlassian Forge/Jira/Teamwork Graph project documented in this repository.
+- Do not use the earlier TraceBack AI repository date as the start date for this Codegeist project. This declaration is based on the records located so far; disclose any earlier TraceBack Context Engine-specific prototype or work outside this repository if applicable.
+
+
 > **Draft only. Do not submit until the final checklist is complete.** The text below describes implemented design and automated validation. Live Teamwork Graph, Rovo/MCP, judge installation and public video claims must be updated only after those capabilities are demonstrated on the final build.
 
 ## Project title
