@@ -78,7 +78,7 @@ function normalizeTeamworkGraphResponse(response) {
       name: displayValue(goal.name, 'Untitled goal', 500),
       description: displayValue(goal.description, '', 2000),
       url: safeHttpsUrl(goal.url),
-      updatedAt: goal.updatedAt || null,
+      updatedAt: displayValue(goal.updatedAt, '', 100) || null,
       archived: typeof goal.archived === 'boolean' ? goal.archived : null
     }))
     .filter((goal) => Boolean(goal.id));
@@ -97,8 +97,8 @@ function normalizeTeamworkGraphResponse(response) {
       provider: displayValue(deployment.provider?.name, 'Unknown provider', 160),
       url: safeHttpsUrl(deployment.url),
       region: displayValue(deployment.region, '', 160),
-      createdAt: deployment.createdAt || null,
-      updatedAt: deployment.lastUpdatedAt || null
+      createdAt: displayValue(deployment.createdAt, '', 100) || null,
+      updatedAt: displayValue(deployment.lastUpdatedAt, '', 100) || null
     }))
     .filter((deployment) => Boolean(deployment.id));
 
@@ -113,8 +113,8 @@ function normalizeTeamworkGraphResponse(response) {
       status: displayValue(pullRequest.status, 'UNKNOWN', 120),
       provider: displayValue(pullRequest.provider?.name, 'Unknown provider', 160),
       url: safeHttpsUrl(pullRequest.url),
-      createdAt: pullRequest.createdAt || null,
-      updatedAt: pullRequest.lastUpdatedAt || null
+      createdAt: displayValue(pullRequest.createdAt, '', 100) || null,
+      updatedAt: displayValue(pullRequest.lastUpdatedAt, '', 100) || null
     }))
     .filter((pullRequest) => Boolean(pullRequest.id));
 
