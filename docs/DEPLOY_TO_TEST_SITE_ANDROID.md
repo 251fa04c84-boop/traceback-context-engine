@@ -42,7 +42,7 @@ After PR #57 is reviewed and merged into `main`:
 
 The selected security branch must contain the exact CI-validated application/test/dependency snapshot:
 
-`7bd1634fb25bd8788674e4aa83ca48307740b336`
+`62b54ee852b735270a2621c0d4c1a6eb98aca00a`
 
 The workflow checks that this commit is an ancestor of the selected branch and rejects any later changes to application source, tests, dependency manifests, Forge manifest, or the CI workflow. Documentation-only commits are allowed. If application code or dependencies change, CI must pass and the pin must be reviewed and updated before staging.
 
