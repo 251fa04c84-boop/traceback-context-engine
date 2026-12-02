@@ -122,7 +122,7 @@ jobs:
             echo "::error title=Explicit test-site confirmation required::Confirm both test-site and non-production-site checkboxes before continuing."
             exit 1
           fi
-          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba1-91fb-48733c1c2157$' manifest.yml; then
+          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157$' manifest.yml; then
             echo "::error title=Unexpected Forge app ID::The selected branch must contain the existing TraceBack app ID. This workflow never registers or re-registers an app."
             exit 1
           fi
