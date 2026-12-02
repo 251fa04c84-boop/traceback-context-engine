@@ -100,6 +100,8 @@ jobs:
           fi
           npx --yes @forge/cli@15.1.0 settings set usage-analytics false
           npx --yes @forge/cli@15.1.0 lint
+      - name: Inspect Forge developer-site provisioning options
+        run: npx --yes @forge/cli@15.1.0 site provision --help
       - name: Commit generated lockfile to this experiment branch only
         shell: bash
         run: |
