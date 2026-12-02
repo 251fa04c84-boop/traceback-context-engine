@@ -84,9 +84,9 @@ TraceBack Investigator is the preferred bonus candidate because the Forge app in
 
 ### Best apps with Teamwork Graph integration — alternative candidate
 
-TraceBack Investigator is a read-only Rovo Agent that invokes a Forge GET action to assemble the same Jira and Teamwork Graph investigation snapshot. It distinguishes observed facts, missing or partial evidence, and hypotheses; rejects issue-key mismatches with the active Jira context; and never offers production mutations or unsupported root-cause claims.
+TraceBack consumes Atlassian Teamwork Graph through curated GraphQL queries for linked goals, external deployments and pull requests. It preserves source provenance, current-user permissions, bounded pagination, and explicit available/empty/partial/unavailable states. The Jira issue-context panel and the optional Rovo action use this same evidence path; missing access is not misrepresented as proof that no record exists.
 
-**Acceptance evidence required before selecting:** [Insert the Rovo agent discovery screenshot, live action invocation, returned evidence/source links, and permission-boundary test results after the current PR #59 candidate is validated, deployed and accepted.]
+**Acceptance evidence required before selecting:** [Insert a live Jira panel capture showing genuine Graph records, the exact Graph response category and source links, and current-user permission/partial-result checks from the accepted test-site build.]
 
 ### Best app with Atlassian MCP — alternative candidate
 
@@ -130,7 +130,7 @@ Do not show synthetic records as real integrations. Do not record the final vide
 
 ## Release and submission checklist
 
-- [ ] Latest application and Rovo PR revisions pass CI.
+- [ ] Exact application/dependency snapshot passes CI; the latest documentation-only PR head also passes its own CI.
 - [ ] The npm audit reports zero findings on the tested candidate; review the documented cross-major glob/minimatch compatibility caveat and the remaining upstream React peer warning before release.
 - [ ] A separate Atlassian test site is available.
 - [ ] Organization administrator approves the four read-only Teamwork Graph scopes.
