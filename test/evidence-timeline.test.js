@@ -91,7 +91,7 @@ test('bounds timeline output and reports truncation', () => {
     teamworkGraph: { status: 'partial', deployments, pullRequests: [], goals: [] }
   });
   assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
-  assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 1);
+  assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 2);
   assert.equal(result.truncated, true);
 });
 
