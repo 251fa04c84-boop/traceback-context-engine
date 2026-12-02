@@ -4,7 +4,7 @@
 
 TraceBack Context Engine **app version 2.5.0** is deployed to Forge `staging` and successfully upgraded/installed in Jira on the separate provisioned developer site:
 
-- Site: `one-atlas-pukn.atlassian.net`
+- Site: `separate developer/test site (domain withheld)`
 - Successful deployment/upgrade: [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)
 - Ops workflow commit: `d64a664e1cc28a70568d0f3364ae9a91b99e89ac`
 - Validated application/dependency/test snapshot: `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`
@@ -30,7 +30,7 @@ The successful job verified the exact source snapshot and non-production site; r
 
 The CLI listed `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`. No workflow used `--confirm-scopes`. Upgrade completion does not prove organization-admin approval or effective Teamwork Graph runtime access.
 
-The CLI printed a generic warning that development apps are being installed on a production site. The target was the separate developer/demo site above, not connected production tenant `251fa04c84.atlassian.net`; the workflow explicitly blocked that tenant.
+The CLI printed a generic warning that development apps are being installed on a production site. The target was the separate developer/demo site above, not connected production tenant `connected production Jira tenant (domain withheld)`; the workflow explicitly blocked that tenant.
 
 ## What this proves — and does not prove
 
