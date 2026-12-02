@@ -119,6 +119,9 @@ function App() {
           <Badge appearance={evidenceTimeline.status === 'available' ? 'success' : evidenceTimeline.status === 'partial' ? 'warning' : 'default'}>
             Graph: {evidenceTimeline.status}
           </Badge>
+          <Badge appearance={evidenceTimeline.coverage.jiraChangelog?.status === 'available' ? 'success' : evidenceTimeline.coverage.jiraChangelog?.status === 'partial' ? 'warning' : 'default'}>
+            Jira history: {evidenceTimeline.coverage.jiraChangelog?.status || 'unavailable'}
+          </Badge>
         </Inline>
         <Text>Chronological source-record timestamps relative to the incident. Timing is a clue, not proof of cause.</Text>
         {evidenceTimeline.events.length > 0 ? evidenceTimeline.events.slice(0, 30).map((event) => (
@@ -135,7 +138,9 @@ function App() {
         {evidenceTimeline.events.length > 30 ? (
           <Text>Showing the first 30 of {evidenceTimeline.eventCount} timeline events; {evidenceTimeline.events.length - 30} additional loaded events are not displayed in this panel.</Text>
         ) : null}
-        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}`).join(' · ')}</Text>
+        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' ? <Text>Jira change history is partial; only the first bounded page is included. Additional history may exist.</Text> : null}
+        {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
         {evidenceTimeline.truncated ? <Text>Timeline display is bounded; {evidenceTimeline.eventCount - evidenceTimeline.events.length} later events were omitted.</Text> : null}
         <Text>{evidenceTimeline.boundary}</Text>
       </Stack>
