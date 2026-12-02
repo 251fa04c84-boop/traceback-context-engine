@@ -18,7 +18,7 @@
 | Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Added; pending exact-head run |
 | Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Added; pending exact-head run |
 
-Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out.
+Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. If GitHub does not automatically start CI for a bot-authored commit, manually trigger the CI workflow on the release branch with: `gh workflow run ci.yml --ref release/codegeist-clean-mainline-2026-12-02` and then watch it with `gh run watch --exit-status`.
 
 ## 2. Forge staging workflow readiness (not a deployment authorization)
 

@@ -77,3 +77,8 @@ The entrant must personally confirm legal age/eligibility, project provenance/st
 ## Related-past-work coverage refinement
 
 The Jira-only related-past-work search now parses Jira rich-text descriptions for text overlap and reports a partial source state when Jira's result total exceeds the 25-issue retrieval cap. The source pin is `68b71576f4c16e22d95f9de65d9d29c5d2ca0421`; the change and its new tests are not yet backed by a completed exact-head CI run.
+
+
+## CI dispatch availability
+
+The repository CI workflow now also supports manual workflow_dispatch so an authorized maintainer can run the full validation against the current release branch when bot-authored commits do not trigger pull-request/push events. No workflow_dispatch was invoked from this session. Exact-head validation remains pending.
