@@ -16,8 +16,46 @@ import { getIssueKeyFromProductContext, getRetryIssueKey } from '../domain/incid
 import { buildInvestigationLeads } from '../domain/investigation';
 import { buildEvidenceTimeline } from '../domain/evidence-timeline';
 import { getCategoryEmptyStateMessage } from '../domain/evidence-copy';
-import { buildSampleIncident } from '../domain/sample-incident';
+import { SAMPLE_BANNER, buildSampleInputs } from '../domain/sample-incident-fixture';
 
+function buildSamplePresentation(mode) {
+  const inputs = buildSampleInputs(mode);
+  const issue = { ...inputs.issue, changelog: inputs.changelog };
+  const evidenceTimeline = buildEvidenceTimeline({
+    issue,
+    relatedWorkItems: issue.relatedWorkItems,
+    teamworkGraph: inputs.teamworkGraph
+  });
+  const investigationLeads = buildInvestigationLeads({
+    issue,
+    relatedWorkItems: issue.relatedWorkItems,
+    teamworkGraph: inputs.teamworkGraph
+  });
+
+  return {
+    ...issue,
+    teamworkGraph: inputs.teamworkGraph,
+    evidenceTimeline,
+    investigationLeads,
+    evidenceReceipt: null,
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'unavailable',
+      items: [],
+      total: 0,
+      truncated: false,
+      warning: 'Related past work is not included in this local sample.'
+    },
+    isSample: true,
+    sampleCase: mode,
+    sampleBanner: SAMPLE_BANNER,
+    sampleNote: mode === 'permission-denied'
+      ? 'Permission-denied simulation: Teamwork Graph returned an error and no records. This does not test your account permissions.'
+      : 'Partial Graph simulation: synthetic goal, deployment and pull-request records are shown while an upstream category reports an error.',
+    accessBoundary: 'This is a local synthetic sample. No Jira or Teamwork Graph request is made for the sample data.',
+    evidenceBoundary: 'All records in this sample are synthetic. Relationships and timestamps are context only, not proof of causation.'
+  };
+}
 const EMPTY_GRAPH = {
   source: 'Atlassian Teamwork Graph',
   status: 'unavailable',
@@ -41,7 +79,7 @@ function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [sampleCase, setSampleCase] = useState(null);
-  const sampleIncident = sampleCase ? buildSampleIncident(sampleCase) : null;
+  const sampleIncident = sampleCase ? buildSamplePresentation(sampleCase) : null;
   const displayedIncident = sampleIncident || incident;
   const displayedIssueKey = sampleIncident?.key || issueKey;
   const requestSequence = useRef(0);
