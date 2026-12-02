@@ -216,7 +216,7 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
 
   const truncated = events.length > MAX_TIMELINE_EVENTS;
   return {
-    source: 'Jira and Atlassian Teamwork Graph',
+    source: 'Jira issue fields, Jira change history and Atlassian Teamwork Graph',
     status: graphStatus,
     incidentTimestamp: incidentTime === null ? null : new Date(incidentTime).toISOString(),
     events: events.slice(0, MAX_TIMELINE_EVENTS),
