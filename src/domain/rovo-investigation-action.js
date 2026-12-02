@@ -1,7 +1,6 @@
 'use strict';
 
 const { buildInvestigationResult } = require('./investigation-result');
-const { fetchRelatedPastWork } = require('../services/related-past-work');
 
 async function runTracebackInvestigationAction({
   payload = {},
@@ -43,7 +42,9 @@ async function runTracebackInvestigationAction({
         defaultJiraChangelogTimeoutMs
       )
       : Promise.resolve({ status: 'unavailable', histories: [], total: 0, truncated: false }),
-    fetchRelatedPastWork(api, route, normalizedIssue)
+    typeof fetchRelatedPastWork === 'function'
+      ? fetchRelatedPastWork(api, route, normalizedIssue)
+      : Promise.resolve({ source: 'Jira related past work', status: 'unavailable', items: [], warning: 'Related past work search was not configured.' })
   ]);
   return buildInvestigationResult({
     issue: normalizedIssue,
