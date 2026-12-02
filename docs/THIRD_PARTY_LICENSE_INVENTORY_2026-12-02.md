@@ -78,3 +78,8 @@ A recursive Git tree scan of candidate commit `424ec1bea20e07ece44171127ed106fdd
 - [ ] Confirm entrant/developer acceptance and applicability of the Atlassian Developer Terms, including Section 6(f); do not treat this document as legal advice or acceptance.
 - [ ] Review inline SVG/icons, copied snippets, and generated/bundled third-party material in source files.
 - [ ] Produce a consolidated third-party notices file before public redistribution if required by the inspected terms.
+
+
+### Source-level UI and application scan
+
+Reviewed all 15 tracked application files under `src/` at candidate branch head `b491eed20358d6cfbeaa3a684a5dd0ab84798155`. A targeted scan found no inline SVG markup, `@font-face`, embedded `data:image` payloads, external font/image asset URLs, Lucide references, icon-font references, or copyright markers in those source files. The Forge UI entry imports UI primitives from `@forge/react`; the root `package.json` declares no separate font or icon-library dependency. This narrows the source-level asset review, but it is not a complete copyright review of all repository text, generated build output, or third-party package contents.
