@@ -67,7 +67,7 @@ jobs:
           workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
           required = [
               "if: github.event_name == 'workflow_dispatch'",
-              'expected_source="04e7d1ac52d5e3050770c4ba1a3853e522e0ba39"',
+              'expected_source="68b71576f4c16e22d95f9de65d9d29c5d2ca0421"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
               'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
@@ -128,7 +128,7 @@ jobs:
           set -euo pipefail
           case "$SOURCE_BRANCH" in
             release/codegeist-clean-mainline-2026-12-02)
-              expected_source="04e7d1ac52d5e3050770c4ba1a3853e522e0ba39"
+              expected_source="68b71576f4c16e22d95f9de65d9d29c5d2ca0421"
               ;;
             *)
               echo "::error title=Unapproved source branch::Only the exact CI-reviewed PR #60 release branch is selectable."
