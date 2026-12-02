@@ -77,7 +77,9 @@ jobs:
           workflow="workflow-source/.github/workflows/forge-test-site-deploy.yml"
           manifest="candidate-source/manifest.yml"
           grep -Fqx "  id: $expected" "$manifest"
-          grep -Fq "grep -Eq '^  id: $expected\
+          grep -Fq "grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba1-91fb-48733c1c2157" "$workflow"
+          echo "Workflow guard and maintained candidate manifest agree on $expected."
+          echo "No deployment or installation is performed by this validation job."
   deploy-to-test-site:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
