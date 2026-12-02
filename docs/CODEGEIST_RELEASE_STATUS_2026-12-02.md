@@ -35,19 +35,19 @@ The matching staging workflow safety validation [#46844948438](https://github.co
 
 ## Current live connector evidence — not candidate acceptance
 
-A read-only check through the currently authorized Atlassian connector retrieved the synthetic Jira issue `KAN-1` on `brand7.atlassian.net`. Its description explicitly identifies it as test data, not a customer incident. The issue has no changelog histories or Jira issue links. Its Teamwork Graph response exposed user relationships only; no linked deployment, pull request, or goal evidence was returned. This is a useful negative-evidence case, but it is not a complete incident fixture and does not validate the Forge panel, Rovo action, or MCP tool.
+A read-only check through the currently authorized Atlassian connector retrieved the synthetic Jira issue `KAN-1` on `authorized connector site (domain withheld)`. Its description explicitly identifies it as test data, not a customer incident. The issue has no changelog histories or Jira issue links. Its Teamwork Graph response exposed user relationships only; no linked deployment, pull request, or goal evidence was returned. This is a useful negative-evidence case, but it is not a complete incident fixture and does not validate the Forge panel, Rovo action, or MCP tool.
 
-The separate staging developer site `one-atlas-pukn.atlassian.net` is not currently authorized in the Atlassian connector. Do not bypass that authorization boundary. The latest PR #60 candidate has not been browser-tested on that site.
+The separate staging developer site `separate developer/test site (domain withheld)` is not currently authorized in the Atlassian connector. Do not bypass that authorization boundary. The latest PR #60 candidate has not been browser-tested on that site.
 
 The staging workflow now offers only the earlier security-reviewed branch or the current PR #60 release branch. The release branch is pinned to exact application-source commit `7b8aae1f1785cb026757842c74719e7bfb408dfb`; before staging, the workflow checks that application source, tests, verifier tools, dependency manifests, Forge manifest and CI workflow have not drifted from that validated snapshot. Exact workflow-safety validation [#46845708113](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46845708113) passed; the deployment job was skipped. The workflow remains manual and requires explicit test-site and non-production confirmations. It must be available from the repository default branch before normal `workflow_dispatch` use; no dispatch or deployment has occurred.
 
 ## Earlier staging installation — separate evidence
 
-Forge app version **2.5.0** was deployed to Forge staging and successfully upgraded/installed on the separate developer site `one-atlas-pukn.atlassian.net` in [workflow run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
+Forge app version **2.5.0** was deployed to Forge staging and successfully upgraded/installed on the separate developer site `separate developer/test site (domain withheld)` in [workflow run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
 
 That installed build corresponds to the earlier tested source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The current PR #60 candidate includes later source and test hardening, including the cursor-size limit. **The current PR #60 head has not been redeployed to the developer site and has not passed live browser acceptance.**
 
-The connected production tenant `251fa04c84.atlassian.net` remains excluded. No production installation, production scope approval, Jira mutation, or automated scope consent has been performed.
+The connected production tenant `connected production Jira tenant (domain withheld)` remains excluded. No production installation, production scope approval, Jira mutation, or automated scope consent has been performed.
 
 ## Latest candidate upgrades
 
@@ -107,7 +107,7 @@ No user-impact percentage or MTTR improvement is measured yet. The user-validati
 - PR #60 remains draft/open/unmerged.
 - Do not touch PR #9 or PR #12.
 - Keep the prior `traceback-ai` repository untouched and separate.
-- Do not deploy to `251fa04c84.atlassian.net`, grant production scopes, auto-confirm scopes, merge PRs, register or submit to Devpost, or accept competition terms without the required explicit authorization.
+- Do not deploy to `connected production Jira tenant (domain withheld)`, grant production scopes, auto-confirm scopes, merge PRs, register or submit to Devpost, or accept competition terms without the required explicit authorization.
 - A successful CI run, Forge lint, or earlier staging installation is not live customer acceptance or a guarantee of competition placement.
 
 
