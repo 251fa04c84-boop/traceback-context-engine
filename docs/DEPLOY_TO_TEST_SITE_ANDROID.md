@@ -13,7 +13,7 @@ A historical staging install used `authorized connector site (domain withheld)`,
 1. Open [Atlassian developer-site signup](https://go.atlassian.com/cloud-dev) on your phone.
 2. Sign in with the Atlassian account that owns the registered TraceBack Forge app.
 3. Create a separate developer/test site with Jira Software.
-4. Copy only that site's domain, for example `my-traceback-test.atlassian.net`.
+4. Copy only that site's domain, for example `separate Atlassian test/production tenant (domain withheld)`.
 
 Never use `connected production Jira tenant (domain withheld)`; it is the connected production tenant. Do not put production/customer data in the test site. The workflow cannot create the site for you.
 
@@ -33,7 +33,7 @@ After PR #57 is reviewed and merged into `main`:
 1. Open [GitHub Actions → Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml).
 2. Choose **Run workflow**.
 3. Select `security/untrusted-evidence-text-2026-12-01` to test the current Rovo/MCP candidate with evidence-text hardening and the ProseMirror dependency mitigation.
-4. Enter only the separate developer-site domain, such as `my-traceback-test.atlassian.net`.
+4. Enter only the separate developer-site domain, such as `separate Atlassian test/production tenant (domain withheld)`.
 5. Choose `install` for the first staging install. Choose `upgrade` only if this TraceBack app is already installed on that test site in Forge `staging`.
 6. Check both confirmations: separate developer/test site, and not the connected production tenant.
 7. Start the workflow and review the logs.
