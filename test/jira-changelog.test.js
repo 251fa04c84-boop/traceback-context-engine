@@ -5,21 +5,21 @@ const assert = require('node:assert/strict');
 const { fetchJiraChangelog, CHANGELOG_PAGE_SIZE } = require('../src/services/jira-changelog');
 
 test('retrieves a bounded page of Jira change history and reports pagination as partial', async () => {
-  let calls = 0;
-  const result = await fetchJiraChangelog(async () => {
-    calls += 1;
+  const calls = [];
+  const result = await fetchJiraChangelog(async (startAt, maxResults) => {
+    calls.push({ startAt, maxResults });
     return {
       ok: true,
       status: 200,
       async json() {
         return {
-          startAt: 0,
-          maxResults: 50,
+          startAt,
+          maxResults,
           total: 60,
-          isLast: false,
+          isLast: startAt > 0,
           values: [{
-            id: '1001',
-            created: '2026-12-01T09:30:00Z',
+            id: startAt > 0 ? 'history-latest' : 'history-oldest',
+            created: startAt > 0 ? '2026-12-02T09:30:00Z' : '2026-11-01T09:30:00Z',
             author: { displayName: 'Do not expose this author' },
             items: [
               { field: 'status', fromString: 'Open', toString: 'In Progress' },
@@ -31,15 +31,18 @@ test('retrieves a bounded page of Jira change history and reports pagination as 
       }
     };
   });
-  assert.equal(calls, 1);
+  assert.deepEqual(calls, [{ startAt: 0, maxResults: 50 }, { startAt: 10, maxResults: 50 }]);
   assert.equal(result.status, 'partial');
   assert.equal(result.total, 60);
+  assert.equal(result.startAt, 10);
   assert.equal(result.histories.length, 1);
+  assert.equal(result.histories[0].id, 'history-latest');
   assert.deepEqual(result.histories[0].items, [
     { field: 'status', from: 'Open', to: 'In Progress' },
     { field: 'priority', from: 'Low', to: 'High' }
   ]);
   assert.equal(result.warning.includes('Do not expose'), false);
+  assert.match(result.warning, /most recent page/i);
   assert.equal(result.truncated, true);
   assert.equal(result.maxResults, CHANGELOG_PAGE_SIZE);
 });
