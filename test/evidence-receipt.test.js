@@ -129,7 +129,7 @@ test('fingerprint is independent of event order and duplicate-identity record or
   );
   const reordered = fixture();
   reordered.teamworkGraph.deployments.push(...duplicateRecords.slice().reverse());
-  reordered.evidenceTimeline.events.push(...original.evidenceTimeline.events.slice().reverse());
+  reordered.evidenceTimeline.events = original.evidenceTimeline.events.slice().reverse();
   assert.equal(
     buildEvidenceReceipt(original).evidenceDigest,
     buildEvidenceReceipt(reordered).evidenceDigest
