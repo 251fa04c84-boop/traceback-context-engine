@@ -261,7 +261,7 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
   changed.issue.summary = 'Altered incident summary';
   assert.equal(verifyEvidenceReceipt(changed, receipt), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, algorithm: 'MD5' }), false);
-  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, schemaVersion: 1 }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, schemaVersion: 2 }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, issueKey: 'OTHER-1' }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, {
     ...receipt,
@@ -273,6 +273,8 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
   }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, truncated: false }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, capturedAt: 'yesterday' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, capturedAt: '2026-12-03T07:00:00.000Z' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, metadataDigest: '0'.repeat(64) }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, integrityNote: 'Cryptographically signed' }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
   assert.equal(verifyEvidenceReceipt(null, receipt), false);
