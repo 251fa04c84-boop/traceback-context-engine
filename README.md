@@ -67,7 +67,7 @@ See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.m
 
 ## Safe test-site deployment
 
-Use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md) to create a separate free Atlassian developer site and deploy the Rovo candidate to the isolated Forge staging environment from GitHub Actions. This does not touch the connected production Jira tenant and does not auto-consent to Teamwork Graph scopes.
+The security-reviewed candidate (app version 2.1.0) is now deployed to Forge staging and installed in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([deployment/install run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)). Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); it uses guarded staging controls and never targets the connected production tenant.
 
 ## Deploy without Codespaces
 
