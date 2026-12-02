@@ -49,6 +49,8 @@ test('normalizes untrusted Jira summary, description and linked-work labels', ()
   });
 
   assert.equal(issue.summary, 'Checkout[U+202E RIGHT-TO-LEFT OVERRIDE]exe.txt');
+  assert.equal(issue.created, '2026-12-02T01:00:00.000Z[U+202E RIGHT-TO-LEFT OVERRIDE]');
+  assert.equal(issue.updated, '2026-12-02T01:05:00.000Z[U+200B ZERO WIDTH SPACE]');
   assert.match(issue.description, /\[U\+200B ZERO WIDTH SPACE\]/);
   assert.equal(issue.status, 'In Progress[U+202E RIGHT-TO-LEFT OVERRIDE]');
   assert.equal(issue.relatedWorkItems[0].summary, 'Linked issue[U+200B ZERO WIDTH SPACE] title');
@@ -62,21 +64,26 @@ test('normalizes untrusted Teamwork Graph display fields without changing source
         edges: [{ node: { id: 'goal-1', name: 'Goal\u202Etxt', description: 'Details\u200B', url: 'https://example.com/goal' } }]
       },
       jiraWorkItemLinkedExternalDeployments: {
-        edges: [{ node: { id: 'deploy-1', displayName: 'Release\u2067hidden', state: 'FAILED\u202E', environment: { displayName: 'Production\u200B', type: 'PRODUCTION' }, provider: { name: 'GitHub' }, url: 'https://example.com/deploy' } }]
+        edges: [{ node: { id: 'deploy-1', displayName: 'Release\u2067hidden', state: 'FAILED\u202E', environment: { displayName: 'Production\u200B', type: 'PRODUCTION' }, provider: { name: 'GitHub' }, createdAt: '2026-12-02T01:00:00.000Z\\u202E', lastUpdatedAt: '2026-12-02T01:02:00.000Z\\u200B', url: 'https://example.com/deploy' } }]
       },
       jiraWorkItemLinkedExternalPullRequests: {
-        edges: [{ node: { id: 'pr-1', title: 'Fix\u202Etxt', displayId: '42\u200B', status: 'OPEN', provider: { name: 'GitHub' }, url: 'https://example.com/pr/42' } }]
+        edges: [{ node: { id: 'pr-1', title: 'Fix\u202Etxt', displayId: '42\u200B', status: 'OPEN', provider: { name: 'GitHub' }, createdAt: '2026-12-02T01:00:00.000Z\\u202E', lastUpdatedAt: '2026-12-02T01:02:00.000Z\\u200B', url: 'https://example.com/pr/42' } }]
       }
     }
   });
 
   assert.equal(graph.goals[0].name, 'Goal[U+202E RIGHT-TO-LEFT OVERRIDE]txt');
   assert.equal(graph.goals[0].description, 'Details[U+200B ZERO WIDTH SPACE]');
+  assert.equal(graph.goals[0].updatedAt, '2026-12-02T01:00:00.000Z[U+202E RIGHT-TO-LEFT OVERRIDE]');
   assert.equal(graph.goals[0].url, 'https://example.com/goal');
   assert.equal(graph.deployments[0].title, 'Release[U+2067 RIGHT-TO-LEFT ISOLATE]hidden');
   assert.equal(graph.deployments[0].state, 'FAILED[U+202E RIGHT-TO-LEFT OVERRIDE]');
   assert.equal(graph.deployments[0].environment, 'Production[U+200B ZERO WIDTH SPACE]');
+  assert.equal(graph.deployments[0].createdAt, '2026-12-02T01:00:00.000Z[U+202E RIGHT-TO-LEFT OVERRIDE]');
+  assert.equal(graph.deployments[0].updatedAt, '2026-12-02T01:02:00.000Z[U+200B ZERO WIDTH SPACE]');
   assert.equal(graph.deployments[0].url, 'https://example.com/deploy');
   assert.equal(graph.pullRequests[0].title, 'Fix[U+202E RIGHT-TO-LEFT OVERRIDE]txt');
   assert.equal(graph.pullRequests[0].displayId, '42[U+200B ZERO WIDTH SPACE]');
+  assert.equal(graph.pullRequests[0].createdAt, '2026-12-02T01:00:00.000Z[U+202E RIGHT-TO-LEFT OVERRIDE]');
+  assert.equal(graph.pullRequests[0].updatedAt, '2026-12-02T01:02:00.000Z[U+200B ZERO WIDTH SPACE]');
 });
