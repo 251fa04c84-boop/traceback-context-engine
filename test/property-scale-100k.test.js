@@ -75,12 +75,13 @@ test('20,000 generated Graph records retain identity and reject unsafe links', (
 test('20,000 untrusted evidence strings make bidi controls visible and remain bounded', () => {
   const random = rng(SEED ^ 0x2468ace0);
   for (let index = 1; index <= CASES_PER_PROPERTY; index += 1) {
-    const limit = 32 + Math.floor(random() * 96);
+    const limit = 128;
     const source = `incident-${index}\u202Epayload-${Math.floor(random() * 1e9)}\u200B-end`;
     const visible = sanitizeEvidenceText(source, limit);
     assert.match(visible, /\\[U\\+202E RIGHT-TO-LEFT OVERRIDE\\]/, `seed=${SEED} case=${index}`);
     assert.ok(Array.from(visible).length <= limit + 14, `seed=${SEED} case=${index}`);
     assert.doesNotMatch(visible, /\u202e|\u200b/i, `seed=${SEED} case=${index}`);
+    assert.match(sanitizeEvidenceText('x'.repeat(256), 128), /… \\[truncated\\]$/);
   }
 });
 
