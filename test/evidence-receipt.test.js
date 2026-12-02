@@ -261,6 +261,17 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
   changed.issue.summary = 'Altered incident summary';
   assert.equal(verifyEvidenceReceipt(changed, receipt), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, algorithm: 'MD5' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, schemaVersion: 1 }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, issueKey: 'OTHER-1' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, {
+    ...receipt,
+    recordCounts: { ...receipt.recordCounts, deployments: 99 }
+  }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, {
+    ...receipt,
+    sourceStates: { ...receipt.sourceStates, teamworkGraph: 'available' }
+  }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, truncated: false }), false);
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
   assert.equal(verifyEvidenceReceipt(null, receipt), false);
 });
