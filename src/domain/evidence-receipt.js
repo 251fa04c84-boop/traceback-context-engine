@@ -85,10 +85,10 @@ function stableTimelineEvents(value) {
 
 const COVERAGE_FIELDS = [
   'status', 'records', 'timestampedEvents', 'timestampedRecords',
-  'untimedRecords', 'timestampsNotRequested'
+  'untimedRecords', 'timestampsNotRequested', 'truncated'
 ];
 const COVERAGE_SOURCES = [
-  'jiraIssue', 'relatedJiraIssues', 'deployments', 'pullRequests', 'goals'
+  'jiraIssue', 'jiraChangelog', 'relatedJiraIssues', 'deployments', 'pullRequests', 'goals'
 ];
 
 function normalizeCoverage(value) {
@@ -104,7 +104,9 @@ function normalizeCoverage(value) {
       normalized.status = item.status;
     }
     for (const field of COVERAGE_FIELDS.slice(1)) {
-      if (Number.isSafeInteger(item[field]) && item[field] >= 0) {
+      if (field === 'truncated' && typeof item[field] === 'boolean') {
+        normalized[field] = item[field];
+      } else if (Number.isSafeInteger(item[field]) && item[field] >= 0) {
         normalized[field] = item[field];
       }
     }
@@ -120,10 +122,39 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
   normalizedIssue.relatedWorkItems = stableRecords(
     issue.relatedWorkItems, RELATED_ISSUE_FIELDS, ['key']
   );
+  const changelog = issue.changelog && typeof issue.changelog === 'object'
+    ? issue.changelog
+    : {};
+  const changelogHistories = (Array.isArray(changelog.histories) ? changelog.histories : [])
+    .map((history) => {
+      const normalized = pickFields(history, ['id', 'created']);
+      normalized.items = (Array.isArray(history?.items) ? history.items : [])
+        .map((item) => pickFields(item, ['field', 'from', 'to']))
+        .sort((a, b) => compareText(canonicalJSON(a), canonicalJSON(b)));
+      return normalized;
+    })
+    .sort((a, b) => compareText(String(a.id || ''), String(b.id || ''))
+      || compareText(canonicalJSON(a), canonicalJSON(b)));
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     issue: normalizedIssue,
+    jiraChangelog: {
+      status: ['available', 'empty', 'partial', 'unavailable'].includes(changelog.status)
+        ? changelog.status
+        : 'unavailable',
+      total: Number.isSafeInteger(changelog.total) && changelog.total >= 0
+        ? changelog.total
+        : changelogHistories.length,
+      startAt: Number.isSafeInteger(changelog.startAt) && changelog.startAt >= 0
+        ? changelog.startAt
+        : 0,
+      maxResults: Number.isSafeInteger(changelog.maxResults) && changelog.maxResults >= 0
+        ? changelog.maxResults
+        : 0,
+      truncated: changelog.truncated === true,
+      histories: changelogHistories
+    },
     teamworkGraph: {
       source: typeof graph.source === 'string' ? graph.source : 'Atlassian Teamwork Graph',
       status: ['available', 'empty', 'partial', 'unavailable'].includes(graph.status)
@@ -157,28 +188,32 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
   const canonical = canonicalJSON(snapshot);
   const evidenceDigest = createHash('sha256').update(canonical, 'utf8').digest('hex');
   const graph = snapshot.teamworkGraph;
+  const changelog = snapshot.jiraChangelog;
   const captureTime = typeof capturedAt === 'string' && Number.isFinite(Date.parse(capturedAt))
     ? new Date(Date.parse(capturedAt)).toISOString()
     : null;
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     algorithm: 'SHA-256',
     evidenceDigest,
     capturedAt: captureTime,
     issueKey: typeof issue.key === 'string' ? issue.key : null,
     sourceStates: {
       jiraIssue: 'available',
+      jiraChangelog: changelog.status,
       teamworkGraph: graph.status
     },
     recordCounts: {
       relatedJiraIssues: snapshot.issue.relatedWorkItems.length,
+      jiraChangelogHistories: changelog.histories.length,
+      jiraChangelogTotal: changelog.total,
       goals: graph.goals.length,
       deployments: graph.deployments.length,
       pullRequests: graph.pullRequests.length,
       timelineEvents: snapshot.timeline.events.length
     },
-    truncated: snapshot.timeline.truncated || graph.truncatedCategories.length > 0,
+    truncated: snapshot.timeline.truncated || changelog.truncated || graph.truncatedCategories.length > 0,
     integrityNote: 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.'
   };
 }
