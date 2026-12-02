@@ -4,7 +4,7 @@ TraceBack's Jira panel and read-only investigation action return an allowlisted 
 
 ## Input format
 
-Save the exact normalized snapshot and its matching receipt in one JSON object:
+You can pass either a compact snapshot/receipt pair, or the full JSON result returned by the Jira issue-context resolver or read-only Rovo action (which contains the issue fields, `teamworkGraph`, `evidenceTimeline`, and `evidenceReceipt`). The verifier rebuilds the allowlisted snapshot from that full result. Alternatively, save an explicit snapshot/receipt pair in this shape:
 
 ```json
 {
@@ -13,7 +13,7 @@ Save the exact normalized snapshot and its matching receipt in one JSON object:
 }
 ```
 
-Do not rebuild the snapshot from a summary or edit its fields. Use the full normalized snapshot corresponding to the receipt.
+Do not rebuild the snapshot from a summary or edit its fields. Use the full investigation result or exact normalized snapshot corresponding to the receipt.
 
 ## Run
 
