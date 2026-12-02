@@ -41,7 +41,6 @@ test('test-site deployment rejects the connected production tenant and requires 
   assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \$\{\{ secrets\.FORGE_PRODUCTION_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \$\{\{ secrets\.FORGE_TEST_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /-z "\$PRODUCTION_SITE_DOMAIN" \|\| -z "\$ALLOWED_TEST_SITE_DOMAIN"/);
-  assert.match(testSiteWorkflow, /-z \\"\\$PRODUCTION_SITE_DOMAIN\\" \\|\\| -z \\"\\$ALLOWED_TEST_SITE_DOMAIN\\"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" == "\$PRODUCTION_SITE_DOMAIN"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" != "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\.atlassian\.net/);
