@@ -71,12 +71,23 @@ See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.m
 
 ## Safe test-site deployment
 
-App version 2.5.0 was deployed to Forge staging and upgraded in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). That installed build uses earlier validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The newer clean-mainline candidate in PR #60 has additional source and test hardening and has **not** been redeployed or browser-accepted. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); it uses guarded staging controls and never targets the connected production tenant.
+App version 2.5.0 was deployed to Forge staging and upgraded in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). That installed build uses earlier validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The newer clean-mainline candidate in PR #60 has additional source and test hardening and has **not** been redeployed or browser-accepted. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); the current PR #60 workflow includes a release-branch source pin at `7b8aae1f1785cb026757842c74719e7bfb408dfb`, requires manual test-site/non-production confirmations, and never auto-confirms scopes. The workflow has passed safety validation but has not been dispatched for the current candidate.
 
 See [docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md](docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md) for exact-head CI evidence, competition strategy and outstanding release gates.
 ## Deploy without Codespaces
 
 Use [docs/DEPLOY_FROM_GITHUB_ANDROID.md](docs/DEPLOY_FROM_GITHUB_ANDROID.md) to register, lint, deploy, and install through a consent-gated GitHub Actions workflow. It uses repository secrets; never put an Atlassian API token in chat or source control. See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the evidence-safe under-five-minute demo storyboard; it is a plan, not a recorded video. See [docs/ROVO_AGENT.md](docs/ROVO_AGENT.md) and [docs/JUDGE_INSTALLATION.md](docs/JUDGE_INSTALLATION.md) for the Rovo/MCP design and judge acceptance instructions.
+
+## Offline evidence receipt verification
+
+The Jira panel and read-only Rovo action return a normalized evidence snapshot fingerprint and receipt metadata. Reviewers can check an exported investigation result offline without calling Jira or Teamwork Graph:
+
+```bash
+npm ci
+npm run verify:receipt < evidence-export.json
+```
+
+The verifier accepts a full Jira/Rovo investigation result or an explicit `{ "snapshot": ..., "receipt": ... }` pair. Exit code 0 means the receipt is internally consistent with the supplied snapshot; non-zero means malformed input or a mismatch. The hashes are unkeyed SHA-256 checks: they are not signatures, immutable audit records, source-authenticity proofs or proof of causation. See [docs/EVIDENCE_RECEIPT_VERIFICATION.md](docs/EVIDENCE_RECEIPT_VERIFICATION.md).
 
 ## Dependency security
 
