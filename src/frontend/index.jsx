@@ -124,7 +124,7 @@ function App() {
             Jira history: {evidenceTimeline.coverage.jiraChangelog?.status || 'unavailable'}
           </Badge>
         </Inline>
-        <Text>Chronological source-record timestamps relative to the incident. Timing is a clue, not proof of cause.</Text>
+        <Text>Chronological source-record timestamps relative to Jira issue creation (not necessarily symptom onset). Timing is a clue, not proof of cause.</Text>
         {visibleTimelineEvents.length > 0 ? visibleTimelineEvents.map((event) => (
           <Stack key={event.id} space="space.050">
             <Inline space="space.100" shouldWrap alignBlock="center">
