@@ -8,7 +8,9 @@ async function runTracebackInvestigationAction({
   api,
   route,
   fetchJiraIssue,
+  fetchJiraChangelog,
   defaultJiraRequestTimeoutMs,
+  defaultJiraChangelogTimeoutMs,
   resolveActionIssueKey,
   normalizeIssue,
   fetchTeamworkGraphEvidence,
@@ -29,7 +31,19 @@ async function runTracebackInvestigationAction({
     defaultJiraRequestTimeoutMs
   );
   const normalizedIssue = normalizeIssue(issue);
-  const teamworkGraph = await fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId);
+  const [teamworkGraph, jiraChangelog] = await Promise.all([
+    fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId),
+    typeof fetchJiraChangelog === 'function'
+      ? fetchJiraChangelog(
+        () => api.asUser().requestJira(
+          route`/rest/api/3/issue/${issueKey}/changelog?startAt=0&maxResults=50`,
+          { headers: { Accept: 'application/json' } }
+        ),
+        defaultJiraChangelogTimeoutMs
+      )
+      : Promise.resolve({ status: 'unavailable', histories: [], total: 0, truncated: false })
+  ]);
+  normalizedIssue.changelog = jiraChangelog;
   const evidenceTimeline = buildEvidenceTimeline({
     issue: normalizedIssue,
     relatedWorkItems: normalizedIssue.relatedWorkItems,
