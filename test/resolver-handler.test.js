@@ -89,10 +89,17 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   assert.equal(result.teamworkGraph.status, 'empty');
   assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'unavailable');
   assert.equal(calls.jira.length, 3);
-  assert.match(calls.jira[0].url, /DEMO-9/);
-  assert.match(calls.jira[1].url, /changelog/);
-  assert.match(calls.jira[2].url, /\/search\?/);
-  assert.equal(calls.jira[0].options.headers.Accept, 'application/json');
+
+  // Changelog and related-work reads run concurrently; assert the request set,
+  // not an incidental Promise scheduling order.
+  const jiraPaths = calls.jira.map(({ url }) => new URL(url, 'https://jira.example').pathname);
+  assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/issue/DEMO-9')));
+  assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/issue/DEMO-9/changelog')));
+  assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/search')));
+  const issueRequest = calls.jira.find(({ url }) =>
+    new URL(url, 'https://jira.example').pathname.endsWith('/issue/DEMO-9')
+  );
+  assert.equal(issueRequest.options.headers.Accept, 'application/json');
 });
 
 test('resolver rejects cross-issue payload targeting before any Jira or Graph request', async () => {
@@ -165,7 +172,10 @@ test('resolver uses current-user API context for both Jira and Teamwork Graph re
 test('resolver requests only the fields needed for the issue context view', async () => {
   const { handler, calls } = loadResolverHandler();
   await handler({ payload: { issueKey: 'DEMO-9' }, context: ISSUE_CONTEXT });
-  const requested = new URLSearchParams(calls.jira[0].url.split('?')[1]).get('fields');
+  const issueRequest = calls.jira.find(({ url }) =>
+    new URL(url, 'https://jira.example').pathname.endsWith('/issue/DEMO-9')
+  );
+  const requested = new URLSearchParams(issueRequest.url.split('?')[1]).get('fields');
   assert.equal(
     requested,
     'summary,description,status,priority,issuetype,created,updated,project,labels,components,issuelinks'
