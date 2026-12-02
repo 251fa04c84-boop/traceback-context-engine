@@ -373,7 +373,7 @@ After the direct `@forge/manifest@13.9.0` consumer tests passed, the exact scope
 - Strict npm audit on the matching PR validation remains **0 vulnerabilities** ([#44081054112](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44081054112)).
 - Forge CLI deployed the scoped tree as development app version **2.21.0**; Jira reported the existing development installation was already at the latest version.
 - The install command did not pass `--confirm-scopes`; no automatic scope consent was requested.
-- This is a controlled development deployment on `251fa04c84.atlassian.net`, which Forge identifies as a production Jira site. It is not a production environment deployment, separate test tenant, or judge installation.
+- This is a controlled development deployment on `Atlassian tenant domain withheld`, which Forge identifies as a production Jira site. It is not a production environment deployment, separate test tenant, or judge installation.
 - A fresh browser retest of version 2.21.0 is still outstanding. The four Teamwork Graph scopes and representative real linked-record acceptance remain separate administrator/runtime gates.
 
 The workflow's temporary exact-branch development-deploy condition has been reverted after this one validation run. Future security-branch pushes will not automatically deploy; the normal application branch workflow remains the only automatic development deployment path. It still does not auto-consent to scopes.
