@@ -54,7 +54,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 
 ## Honest limits — not yet proven
 
-- **Live acceptance is unproven.** The current PR #60 candidate has not been redeployed and browser-accepted.
+- **Live acceptance is unproven.** The current PR #60 application source passed exact-head CI at `90efcdd08f6e97f75846c526e6a8ed55549c77d9`, but that source has not been redeployed and browser-accepted. The current PR head includes subsequent documentation-only commits.
 - **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
@@ -65,6 +65,19 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
 - **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
 - **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
+
+## Latest automated validation — 2 December 2026
+
+GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
+
+- **4,234 tests passed; 0 failed; 0 skipped.**
+- All 18 labelled synthetic incident regression scenarios passed. The fixture set reported 15 true positives, 0 false positives and 0 false negatives (precision/recall/F1 1.0). This is synthetic regression consistency, not real-world accuracy.
+- Dependency installation/tree and patched ProseMirror checks passed; npm audit reported 0 vulnerabilities.
+- Syntax lint and frontend browser-bundle lint passed.
+- Forge CLI 15.1.0 lint reported “No issues found.”
+- Deployment steps were skipped.
+
+The PR head later advanced through documentation-only updates; application source, tests, dependencies, manifest and workflow remain at the CI-tested application/test commit. Automated validation does not establish live Jira, Teamwork Graph, Rovo, MCP or two-user acceptance. See `docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md` and `docs/ACCEPTANCE_EVIDENCE.md`.
 
 ## Build and validation
 
