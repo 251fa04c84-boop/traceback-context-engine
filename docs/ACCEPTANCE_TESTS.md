@@ -6,6 +6,8 @@
 
 ## Verified engineering and deployment state
 
+- **Latest staging update:** the timestamp-hardening application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951) with 4,166/4,166 tests passing. Forge deployed version **2.2.0** successfully in [#46792679769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792679769), but the Jira install step failed because the app was already installed. The last confirmed installed version remains **2.1.0**; the ops workflow now uses `--upgrade all`, but that updated workflow has not yet completed a run. See [STAGING_DEPLOYMENT_2026-12-02.md](STAGING_DEPLOYMENT_2026-12-02.md).
+
 - **PR #59:** draft/open/unmerged. Current branch head: `fa6acc6af99e48ede22a8bfb9a5c9e9860ada4db`. The validated application/dependency snapshot is `62b54ee852b735270a2621c0d4c1a6eb98aca00a`; commits after that snapshot are documentation-only.
 - **Exact-head CI:** [run #46789542588](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789542588) passed **4,166 tests, 0 failures, 0 skips**, syntax checks and frontend compilation. npm audit reported **0 critical, 0 high, 0 moderate, 0 low**. The React/react-scrolllock peer mismatch remains a separately documented warning; the dependency tree is not described as warning-free.
 - **Forge CLI validation:** pinned Forge CLI 15.1.0 lint passed in isolated compatibility run [#46786212861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46786212861), with “No issues found.”
