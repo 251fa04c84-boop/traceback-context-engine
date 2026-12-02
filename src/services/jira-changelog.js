@@ -58,29 +58,33 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
 
   try {
     const body = await withTimeout(async () => {
-      async function readPage(startAt) {
-        let response;
-        try {
-          response = await requestJira(startAt, CHANGELOG_PAGE_SIZE);
-        } catch {
-          throw new Error('Jira changelog request failed.');
-        }
-        const status = Number(response?.status);
-        const hasStatus = Number.isFinite(status) && status >= 100 && status <= 599;
-        if (!response || response.ok !== true || (hasStatus && (status < 200 || status >= 300))) {
-          throw new Error('Jira changelog request failed.');
-        }
-        if (typeof response.json !== 'function') {
-          throw new Error('Jira changelog response was invalid.');
-        }
-        try {
-          return await response.json();
-        } catch {
-          throw new Error('Jira changelog response was unreadable.');
-        }
+      async function readPage(startAt, pageTimeoutMs) {
+        return withTimeout(async () => {
+          let response;
+          try {
+            response = await requestJira(startAt, CHANGELOG_PAGE_SIZE);
+          } catch {
+            throw new Error('Jira changelog request failed.');
+          }
+          const status = Number(response?.status);
+          const hasStatus = Number.isFinite(status) && status >= 100 && status <= 599;
+          if (!response || response.ok !== true || (hasStatus && (status < 200 || status >= 300))) {
+            throw new Error('Jira changelog request failed.');
+          }
+          if (typeof response.json !== 'function') {
+            throw new Error('Jira changelog response was invalid.');
+          }
+          try {
+            return await response.json();
+          } catch {
+            throw new Error('Jira changelog response was unreadable.');
+          }
+        }, pageTimeoutMs, 'Jira changelog page timed out.');
       }
 
-      const firstPage = await readPage(0);
+      const firstPageTimeout = Math.max(1, Math.floor(timeoutMs * 0.55));
+      const secondPageTimeout = Math.max(1, Math.floor(timeoutMs * 0.40));
+      const firstPage = await readPage(0, firstPageTimeout);
       if (!firstPage || typeof firstPage !== 'object' || Array.isArray(firstPage) || !Array.isArray(firstPage.values)) {
         throw new Error('Jira changelog response was invalid.');
       }
@@ -89,21 +93,41 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       const firstIsLast = typeof firstPage.isLast === 'boolean'
         ? firstPage.isLast
         : firstStartAt + firstPage.values.length >= total;
-      if (total <= CHANGELOG_PAGE_SIZE || firstIsLast) return firstPage;
+      if (total <= CHANGELOG_PAGE_SIZE || firstIsLast) {
+        return { body: firstPage, newestPageUnavailable: false };
+      }
 
       // Jira returns changelogs oldest-first. Fetch the newest bounded page so
       // a long-lived issue does not spend its only page on stale history.
-      return readPage(Math.max(0, total - CHANGELOG_PAGE_SIZE));
+      try {
+        const newestPage = await readPage(
+          Math.max(0, total - CHANGELOG_PAGE_SIZE),
+          secondPageTimeout
+        );
+        return { body: newestPage, newestPageUnavailable: false };
+      } catch {
+        // Preserve the first page as explicitly partial evidence if the
+        // preferred newest page cannot be retrieved within the budget.
+        return { body: firstPage, newestPageUnavailable: true };
+      }
     }, timeoutMs, 'Jira changelog request timed out.');
 
-    if (!body || typeof body !== 'object' || Array.isArray(body) || !Array.isArray(body.values)) {
+    const selected = body;
+    const page = selected && typeof selected === 'object' && Object.prototype.hasOwnProperty.call(selected, 'body')
+      ? selected
+      : { body: selected, newestPageUnavailable: false };
+    const changelogBody = page.body;
+    if (!changelogBody || typeof changelogBody !== 'object' || Array.isArray(changelogBody) || !Array.isArray(changelogBody.values)) {
       return unavailableChangelog('Jira change history returned an invalid response.');
     }
 
+    const body = changelogBody;
     const startAt = safeCount(body.startAt);
     const total = safeCount(body.total, body.values.length);
     const histories = body.values.map(normalizeHistory).filter(Boolean);
-    const truncated = startAt > 0 || startAt + histories.length < total;
+    const truncated = page.newestPageUnavailable === true
+      || startAt > 0
+      || startAt + histories.length < total;
     return {
       status: truncated ? 'partial' : histories.length > 0 ? 'available' : 'empty',
       histories,
@@ -111,8 +135,10 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       startAt,
       maxResults: safeCount(body.maxResults, CHANGELOG_PAGE_SIZE),
       truncated,
-      warning: truncated
-        ? 'Jira change history exceeds the bounded window; the most recent page is included and older history may be omitted.'
+      warning: page.newestPageUnavailable
+        ? 'The newest Jira change-history page could not be loaded; the first page is shown and newer history may be missing.'
+        : truncated
+          ? 'Jira change history exceeds the bounded window; the most recent page is included and older history may be omitted.'
         : ''
     };
   } catch (error) {
