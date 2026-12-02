@@ -41,12 +41,40 @@ Nine Atlassian Forge SDK packages declare `SEE LICENSE IN LICENSE.txt` rather th
 
 Before a public source release or redistribution of bundled dependencies, inspect the exact upstream `LICENSE.txt` files for these versions and include any required notices. Do not infer their terms from the package publisher or SPDX labels on unrelated packages.
 
-## Release gate
 
-- [x] Every locked package entry has a declared license field in the lockfile.
-- [x] Inventory counts recorded for all 404 locked package entries.
-- [ ] Inspect the nine Forge SDK `LICENSE.txt` files at the exact locked versions.
-- [ ] Review non-package assets, fonts, icons, copied snippets, and any generated/bundled third-party material.
+## Exact Forge SDK license-file inspection — 2 December 2026
+
+The exact `LICENSE.txt` files were retrieved from the published package contents for all nine locked versions listed above. All nine files contain the same notice:
+
+- Copyright (c) 2026 Atlassian.
+- Permission to use the software is expressly subject to the Atlassian Developer Terms.
+- The notice states that use is not permitted if those terms are not agreed to.
+- The notice does not label the package MIT, Apache-2.0, or another OSI-approved permissive license.
+
+Exact inspected package files:
+
+| Package | Version | Inspected license file |
+| --- | ---: | --- |
+| @forge/api | 8.5.1 | https://unpkg.com/@forge/api@8.5.1/LICENSE.txt |
+| @forge/auth | 1.0.0 | https://unpkg.com/@forge/auth@1.0.0/LICENSE.txt |
+| @forge/bridge | 7.4.0 | https://unpkg.com/@forge/bridge@7.4.0/LICENSE.txt |
+| @forge/egress | 3.0.1 | https://unpkg.com/@forge/egress@3.0.1/LICENSE.txt |
+| @forge/i18n | 1.0.2 | https://unpkg.com/@forge/i18n@1.0.2/LICENSE.txt |
+| @forge/manifest | 13.9.1 | https://unpkg.com/@forge/manifest@13.9.1/LICENSE.txt |
+| @forge/react | 12.6.0 | https://unpkg.com/@forge/react@12.6.0/LICENSE.txt |
+| @forge/resolver | 2.0.2 | https://unpkg.com/@forge/resolver@2.0.2/LICENSE.txt |
+| @forge/util | 4.1.0 | https://unpkg.com/@forge/util@4.1.0/LICENSE.txt |
+
+The referenced [Atlassian Developer Terms](https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/) are effective 1 December 2025. In addition to the separate Forge copyleft restriction, those terms contain restrictions on use of the Atlassian Platform, including a restriction on using it to build a competitive product or an app that substantially replicates Atlassian App functionality (Section 6(f)). Whether this incident-investigation app remains a permitted complementary integration is a legal/product-scope question for the entrant to confirm; this inventory does not make that determination or accept terms on the entrant's behalf.
+
+## Non-package asset scan
+
+A recursive Git tree scan of candidate commit `424ec1bea20e07ece44171127ed106fdd2ac30d4` returned 94 tracked paths and no standalone files with common font, image, video, or PDF extensions (`.woff`, `.woff2`, `.ttf`, `.otf`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.ico`, `.mp4`, or `.pdf`). This is a filename-based scan only; it does not prove that source files contain no inline SVG, copied snippets, embedded assets, or generated third-party material. Those source-level items remain a manual review item.
+
+## Updated release gate
+
+- [x] Inspect the nine Forge SDK `LICENSE.txt` files at the exact locked versions; all nine reference Atlassian Developer Terms.
+- [x] Scan tracked paths for standalone common font/image/video/PDF assets; none found by extension.
+- [ ] Confirm entrant/developer acceptance and applicability of the Atlassian Developer Terms, including Section 6(f); do not treat this document as legal advice or acceptance.
+- [ ] Review inline SVG/icons, copied snippets, and generated/bundled third-party material in source files.
 - [ ] Produce a consolidated third-party notices file before public redistribution if required by the inspected terms.
-
-The external competitor-repository review is separate: no competitor source code or runtime dependency was copied into this project.
