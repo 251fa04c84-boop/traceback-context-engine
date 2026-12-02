@@ -37,8 +37,8 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
   const [teamworkGraph, jiraChangelog] = await Promise.all([
     fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId),
     fetchJiraChangelog(
-      () => api.asUser().requestJira(
-        route`/rest/api/3/issue/${issueKey}/changelog?startAt=0&maxResults=50`,
+      (startAt = 0, maxResults = 50) => api.asUser().requestJira(
+        route`/rest/api/3/issue/${issueKey}/changelog?startAt=${startAt}&maxResults=${maxResults}`,
         { headers: { Accept: 'application/json' } }
       ),
       DEFAULT_CHANGELOG_TIMEOUT_MS
