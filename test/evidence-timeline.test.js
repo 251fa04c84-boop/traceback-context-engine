@@ -101,3 +101,32 @@ test('formats relative time without implying causation', () => {
   assert.equal(formatRelativeTime(86400000), '1d after incident');
   assert.equal(formatRelativeTime(null), 'relative time unknown');
 });
+
+
+test('includes Jira status changes in the cross-source timeline and reports partial history', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-10',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'partial',
+        total: 60,
+        histories: [{
+          id: '1001',
+          created: '2026-12-01T09:45:00Z',
+          items: [{ field: 'status', from: 'Open', to: 'In Progress' }]
+        }],
+        truncated: true
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+  const change = result.events.find((event) => event.sourceType === 'jiraChangelog');
+  assert.equal(change.title, 'Jira issue status changed');
+  assert.match(change.detail, /Open → In Progress/);
+  assert.equal(change.relativeToIncident, '15m before incident');
+  assert.equal(change.url, '/browse/PAY-10');
+  assert.equal(result.coverage.jiraChangelog.status, 'partial');
+  assert.equal(result.coverage.jiraChangelog.records, 60);
+  assert.equal(result.coverage.jiraChangelog.truncated, true);
+});
