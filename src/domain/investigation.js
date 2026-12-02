@@ -25,6 +25,20 @@ function withinOneDay(first, second) {
     && Math.abs(firstTime - secondTime) <= ONE_DAY_MS;
 }
 
+function priorityRank(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  const ranks = {
+    highest: 0, blocker: 0, critical: 0, p0: 0,
+    high: 1, p1: 1,
+    medium: 2, normal: 2, p2: 2,
+    low: 3, minor: 3, p3: 3,
+    lowest: 4, trivial: 4, p4: 4
+  };
+  return Object.prototype.hasOwnProperty.call(ranks, normalized)
+    ? ranks[normalized]
+    : null;
+}
+
 function buildInvestigationLeads({
   issue = {},
   relatedWorkItems = [],
@@ -128,6 +142,52 @@ function buildInvestigationLeads({
     }
   }
 
+  for (const history of (Array.isArray(issue.changelog?.histories) ? issue.changelog.histories : [])) {
+    if (!history || typeof history !== 'object') continue;
+    const changes = Array.isArray(history.items) ? history.items : [];
+    const statusChange = changes.find((item) => String(item?.field || '').toLowerCase() === 'status');
+    const priorityChange = changes.find((item) => String(item?.field || '').toLowerCase() === 'priority');
+    const historyId = String(history.id || history.created || 'unknown-history');
+    const historyUrl = issue.key ? '/browse/' + issue.key : '';
+    const sourceLabel = issue.key ? 'Jira issue ' + issue.key + ' history' : 'Jira issue history';
+
+    if (
+      statusChange
+      && TERMINAL_JIRA_STATUSES.has(String(statusChange.from || '').trim().toLowerCase())
+      && !TERMINAL_JIRA_STATUSES.has(String(statusChange.to || '').trim().toLowerCase())
+    ) {
+      addLead({
+        sourceType: 'jiraChangelog',
+        sourceId: historyId + ':reopened',
+        sourceLabel,
+        title: 'Investigate reopened incident',
+        priority: 'high',
+        rationale: 'Jira history records a transition from ' + statusChange.from + ' to ' + statusChange.to + '. This confirms a workflow reopening, not that the original failure recurred.',
+        verificationStep: 'Compare the new symptom report and reopening time with the previous resolution evidence; verify whether the same failure returned or the issue was reopened administratively.',
+        falsifier: 'Lower this lead if the transition was caused by workflow automation or an administrative correction without renewed incident symptoms.',
+        url: historyUrl
+      });
+    }
+
+    if (priorityChange) {
+      const fromRank = priorityRank(priorityChange.from);
+      const toRank = priorityRank(priorityChange.to);
+      if (fromRank !== null && toRank !== null && toRank < fromRank) {
+        addLead({
+          sourceType: 'jiraChangelog',
+          sourceId: historyId + ':priority-escalation',
+          sourceLabel,
+          title: 'Verify incident priority escalation',
+          priority: 'medium',
+          rationale: 'Jira history records priority increasing from ' + priorityChange.from + ' to ' + priorityChange.to + '. This is a severity-workflow signal, not independent proof of increased customer impact.',
+          verificationStep: 'Confirm the escalation against documented blast radius, affected services, customer impact, and the time symptoms worsened.',
+          falsifier: 'Lower this lead if the priority was corrected administratively or changed by policy without new impact evidence.',
+          url: historyUrl
+        });
+      }
+    }
+  }
+
   for (const item of related) {
     const status = String(item.status || '').trim();
     if (!status || TERMINAL_JIRA_STATUSES.has(status.toLowerCase())) continue;
@@ -176,7 +236,7 @@ function buildInvestigationLeads({
   }
 
   const priorityOrder = { high: 0, medium: 1, low: 2 };
-  const sourceOrder = { deployment: 0, pullRequest: 1, jiraIssue: 2, goal: 3, availability: 4 };
+  const sourceOrder = { deployment: 0, jiraChangelog: 1, pullRequest: 2, jiraIssue: 3, goal: 4, availability: 5 };
   return leads.sort((a, b) => (
     priorityOrder[a.priority] - priorityOrder[b.priority]
     || (sourceOrder[a.sourceType] ?? 99) - (sourceOrder[b.sourceType] ?? 99)
