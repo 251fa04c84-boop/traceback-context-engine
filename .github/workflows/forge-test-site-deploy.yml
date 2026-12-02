@@ -19,7 +19,7 @@ on:
           - release/codegeist-clean-mainline-2026-12-02
         default: security/untrusted-evidence-text-2026-12-01
       target_site:
-        description: Free Atlassian developer-site domain only (example.atlassian.net; no https://)
+        description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
         type: string
       confirm_test_site_install:
@@ -174,7 +174,7 @@ jobs:
             exit 1
           fi
           if [[ ! "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]]; then
-            echo "::error title=Invalid target site::Enter only a site domain such as example.atlassian.net; do not include https:// or a path."
+            echo "::error title=Invalid target site::Enter only a valid Atlassian site domain; do not include https:// or a path."
             exit 1
           fi
           if [[ "$ALLOWED_TEST_SITE_DOMAIN" == "$PRODUCTION_SITE_DOMAIN" || "$TARGET_SITE" != "$ALLOWED_TEST_SITE_DOMAIN" ]]; then
