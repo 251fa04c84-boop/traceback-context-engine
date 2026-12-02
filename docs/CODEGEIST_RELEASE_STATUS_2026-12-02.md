@@ -13,11 +13,11 @@
 
 ## Latest verified application-source verification
 
-[CI run #46836880915](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880915) completed successfully on the exact application-source commit above.
+[Latest exact-head CI run #46842792426](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46842792426) completed successfully on PR #60 head `72162dd0b0d9e079c4b9100bfde70ed14ee0101c`.
 
 | Check | Verified result |
 |---|---:|
-| Node test-runner tests | **4,205 passed; 0 failed; 0 skipped** |
+| Node test-runner tests | **4,206 passed; 0 failed; 0 skipped** |
 | Deterministic generated property cases | **100,000** |
 | Concurrent Teamwork Graph investigations | **2,000** |
 | Repeated-cursor attack scenarios | **1,000** |
@@ -29,9 +29,9 @@
 | JavaScript syntax and frontend compilation | Passed |
 | Forge CLI 15.1.0 manifest/source lint | Passed — **No issues found** |
 
-The application source commit above includes the Jira changelog, history-derived leads, newest-event timeline behavior, and the Rovo prompt semantics. Subsequent commits on PR #60 update documentation only; the current documentation-head CI is running separately. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
+The validated PR head includes the evidence-receipt metadata and claim-integrity checks added in commits `559d40d` and `5d2915c`, with regression coverage in `c46fbac` and `72162dd`. The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
 
-The matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880922) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+The matching staging workflow safety validation [#46842792406](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46842792406) passed; its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
 
 ## Earlier staging installation — separate evidence
 
@@ -48,8 +48,8 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 - Timeline retains the newest 400 events; the panel shows the newest 30 chronologically and labels offsets relative to Jira issue creation, not presumed symptom onset.
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
 - Equal-priority leads and timeline ties have deterministic ordering.
-- Latest exact-head CI validates these changes: 4,205 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
-- Matching staging workflow safety validation [#46836880922](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46836880922) passed; its deployment/install jobs were skipped. No site update occurred.
+- Latest exact-head CI [#46842792426](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46842792426) validates these changes: 4,206 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
+- Matching staging workflow safety validation [#46842792406](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46842792406) passed; its deployment job was skipped. No site update occurred.
 
 ## Product capability in the candidate
 
