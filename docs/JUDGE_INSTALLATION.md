@@ -1,6 +1,6 @@
 # Current judge-installation status — 2 December 2026
 
-**NOT READY.** PR #59 exact head `468c6b9d2829ea637256bad89498a87c13e27830` passed [CI #46685794778](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46685794778): 4,166 tests, syntax/frontend checks, and the ProseMirror dependency-tree assertion. Audit: 0 high, 2 moderate. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
+**NOT READY.** PR #59 exact head `57508aea99154431b55317b3d9053d01c4158599` passed [CI #46785704454](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46785704454): 4,166 tests, syntax/frontend checks, and the ProseMirror dependency-tree assertion. Audit: 0 high, 2 moderate. This candidate has not been deployed or browser-accepted and this is not a public judge installation link.
 
 - The historical app version 2.0.0 install on `brand7.atlassian.net` had zero Jira issues and no representative linked external evidence. Reuse it only after independently verifying that it remains a separate non-production developer/test site and can be populated with genuine test records.
 - Teamwork Graph scope approval, Jira panel/source-link acceptance, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
