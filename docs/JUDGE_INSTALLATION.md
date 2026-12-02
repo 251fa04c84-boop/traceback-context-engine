@@ -1,12 +1,16 @@
 # Current judge-installation status — 2 December 2026
 
-**NOT READY.** The tested PR #59 app/dependency/CI snapshot `62b54ee852b735270a2621c0d4c1a6eb98aca00a` passed exact CI [#46788337477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46788337477): 4,166 tests, syntax/frontend checks, strict audit/peer gates, and npm audit with 0 vulnerabilities. It was deployed as Forge app version **2.1.0** to the Forge `staging` environment and installed on `one-atlas-pukn.atlassian.net`; see [workflow #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671). Browser acceptance, effective Graph scope approval, Rovo/MCP invocation, and two-user permission isolation are not yet verified. This is not a public judge installation link.
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The security-reviewed candidate passed exact-head CI [#46789542588](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789542588): 4,166 tests, 0 failures, 0 skips, syntax/frontend checks, and npm audit with 0 vulnerabilities. Forge staging deployment and Jira installation on the separate developer site `one-atlas-pukn.atlassian.net` succeeded in [run #46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671), deploying app version 2.1.0.
 
-- The new test-site install on `one-atlas-pukn.atlassian.net` is confirmed, but its Jira issue inventory and linked evidence have not yet been inspected. The older `brand7.atlassian.net` installation is historical and should not be treated as acceptance of version 2.1.0.
-- Teamwork Graph scope approval, Jira panel/source-link acceptance, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation remain unverified.
-- No judge installation URL, public demo video, or Devpost submission receipt is ready or verified.
-- The connected `251fa04c84.atlassian.net` tenant is production and must never be used as the staging target.
-- Guarded manual-dispatch workflow PR #57 remains draft/unmerged; the successful one-time deployment used the separate ops workflow branch documented above.
+The staging installation is an engineering milestone, **not** browser acceptance or a public judge installation. The Jira panel, live Teamwork Graph evidence/scope access, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation still need live acceptance. The official judge installation URL and public demo video are not ready.
+
+- Connected production tenant `251fa04c84.atlassian.net` remains excluded.
+- No `--confirm-scopes` flag was used. The CLI listed the requested read scopes, but effective Teamwork Graph administrator approval/access is not verified.
+- PR #59 remains draft/open/unmerged; PR #57's separate guarded manual workflow has not been dispatched.
+- The staging site must not be presented as a judge install URL.
+
+---
+
 
 ---
 
