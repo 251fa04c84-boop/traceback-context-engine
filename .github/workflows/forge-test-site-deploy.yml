@@ -173,12 +173,12 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$INSTALL_MODE" == "upgrade" ]]; then
-            # This site already has the app installed; plain install returns ALREADY_INSTALLED.
-          npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
-          else
             npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
+            echo "Upgraded the existing TraceBack Jira installation on $TARGET_SITE in Forge staging."
+          else
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
+            echo "Installed TraceBack to $TARGET_SITE in Forge staging."
           fi
-          echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
           echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
 
   deploy-to-provisioned-demo-site:
