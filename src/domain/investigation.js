@@ -17,12 +17,17 @@ function parseTimestamp(value) {
   return Number.isFinite(time) ? time : null;
 }
 
-function withinOneDay(first, second) {
+function timestampDistance(first, second) {
   const firstTime = parseTimestamp(first);
   const secondTime = parseTimestamp(second);
-  return firstTime !== null
-    && secondTime !== null
-    && Math.abs(firstTime - secondTime) <= ONE_DAY_MS;
+  return firstTime === null || secondTime === null
+    ? null
+    : Math.abs(firstTime - secondTime);
+}
+
+function withinOneDay(first, second) {
+  const distance = timestampDistance(first, second);
+  return distance !== null && distance <= ONE_DAY_MS;
 }
 
 function priorityRank(value) {
@@ -67,16 +72,25 @@ function buildInvestigationLeads({
     const state = String(deployment.state || '').toUpperCase();
     const production = String(deployment.environmentType || '').toUpperCase() === 'PRODUCTION'
       || String(deployment.environment || '').toLowerCase() === 'production';
-    const recent = withinOneDay(issue.created, deployment.createdAt || deployment.updatedAt);
+    const deploymentDistance = timestampDistance(issue.created, deployment.createdAt || deployment.updatedAt);
+    const recent = deploymentDistance !== null && deploymentDistance <= ONE_DAY_MS;
 
     if (state === 'FAILED') {
+      const priority = production
+        ? deploymentDistance === null ? 'medium' : recent ? 'high' : 'low'
+        : deploymentDistance === null || recent ? 'medium' : 'low';
+      const timingNote = deploymentDistance === null
+        ? ' Its timing relative to issue creation is unknown.'
+        : recent
+          ? ' It was recorded within 24 hours of issue creation.'
+          : ' It was recorded more than 24 hours from issue creation, so its age lowers its priority.';
       addLead({
         sourceType: 'deployment',
         sourceId: deployment.id || deployment.title || 'failed-deployment',
         sourceLabel: deployment.title || 'Linked deployment',
         title: 'Inspect failed deployment',
-        priority: production ? 'high' : 'medium',
-        rationale: 'The linked ' + (production ? 'production ' : '') + 'deployment record reports FAILED. Inspect its source record; this status does not establish that the deployment caused the Jira issue.',
+        priority,
+        rationale: 'The linked ' + (production ? 'production ' : '') + 'deployment record reports FAILED.' + timingNote + ' Inspect its source record; this status does not establish that the deployment caused the Jira issue.',
         verificationStep: 'Open the deployment run and inspect the failed stage, affected service, environment, release identifier, and health checks around the incident window.',
         falsifier: 'Lower this lead if the run targets a different service or environment, or if its failure predates the incident without a plausible operational link.',
         url: deployment.url || ''
@@ -110,19 +124,26 @@ function buildInvestigationLeads({
 
   for (const pullRequest of pullRequests) {
     const status = String(pullRequest.status || '').toUpperCase();
-    const recent = withinOneDay(
+    const pullRequestDistance = timestampDistance(
       issue.created,
       pullRequest.updatedAt || pullRequest.createdAt
     );
+    const recent = pullRequestDistance !== null && pullRequestDistance <= 7 * ONE_DAY_MS;
 
     if (status === 'OPEN' || status === 'DRAFT') {
+      const priority = pullRequestDistance !== null && !recent ? 'low' : 'medium';
+      const ageNote = pullRequestDistance === null
+        ? ' Its age relative to issue creation is unknown.'
+        : recent
+          ? ' It was updated within seven days of issue creation.'
+          : ' It was last updated more than seven days from issue creation, so its age lowers its priority.';
       addLead({
         sourceType: 'pullRequest',
         sourceId: pullRequest.id || pullRequest.displayId || pullRequest.title || 'open-pull-request',
         sourceLabel: pullRequest.title || 'Linked pull request',
         title: 'Review pending pull request',
-        priority: 'medium',
-        rationale: 'The linked pull request is still ' + status + '. Review its changes and review status; its open state does not establish that it caused the Jira issue.',
+        priority,
+        rationale: 'The linked pull request is still ' + status + '.' + ageNote + ' Review its changes and review status; its open state does not establish that it caused the Jira issue.',
         verificationStep: 'Inspect the diff, affected components, checks, reviewers, and whether any portion was deployed to the affected environment.',
         falsifier: 'Lower this lead if the pull request does not modify the affected service or its changes were never deployed.',
         url: pullRequest.url || ''
