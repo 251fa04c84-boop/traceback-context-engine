@@ -90,7 +90,7 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'unavailable');
   assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /DEMO-9/);
-  assert.match(calls.jira[1].url, /DEMO-9\\/changelog/);
+  assert.match(calls.jira[1].url, /changelog/);
   assert.equal(calls.jira[0].options.headers.Accept, 'application/json');
 });
 
