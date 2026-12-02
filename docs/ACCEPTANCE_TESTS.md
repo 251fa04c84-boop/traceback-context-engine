@@ -17,6 +17,12 @@
 - **PR #58:** external-reference adoption review, draft/open/unmerged. Eleven supplied repositories reviewed; no external source code or runtime dependencies copied.
 - No PR has been merged. PR #9 and PR #12 remain untouched.
 
+## Read-only Jira fixture inspection — 2 December 2026
+
+The connected Atlassian integration exposes `brand7.atlassian.net`, not the newly provisioned `one-atlas-pukn.atlassian.net` staging site. A read-only JQL probe on the connected `brand7` site found synthetic issue **KAN-1** in project KAN. Its summary is explicitly marked `[TRACEBACK DEMO ONLY]`; its description says it is synthetic validation data, not a customer incident, and must not be treated as operational evidence. The issue has no Jira issue links, comments, or attached real deployment/PR/goal evidence. It can support a limited issue-context/synthetic-data handling check only; it does not validate the installed 2.5.0 app on the separate developer site, Teamwork Graph runtime access, or end-to-end evidence aggregation.
+
+A direct read attempt against `one-atlas-pukn.atlassian.net` through the connected Atlassian integration was denied because that site is not explicitly granted to the connection. No further access attempt was made. This is an access boundary, not proof that the site or its issue inventory is empty.
+
 ## Live acceptance and submission
 
 - **Jira browser acceptance:** pending. App version 2.5.0 is installed, but the issue-context panel has not yet been independently exercised against a representative issue on the new site.
