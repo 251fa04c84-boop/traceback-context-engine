@@ -60,7 +60,9 @@ function stableRecords(value, fields, identityFields) {
         }
         return '';
       };
-      return identity(a).localeCompare(identity(b));
+      const left = identity(a);
+      const right = identity(b);
+      return left < right ? -1 : left > right ? 1 : 0;
     });
 }
 
