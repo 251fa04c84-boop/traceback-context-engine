@@ -36,7 +36,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - For third-party MCP clients, Atlassian documents a further `asUser()` prerequisite: the invoking user needs an app consent entry for this app in Connected apps. Without it, Jira `asUser()` requests can fail. Keep the action user-scoped; do not silently switch to `asApp()` to hide this authorization limitation. Verify the consent path on the target test site before claiming external MCP acceptance.
 - App-based agents and tools are limited to data in the workspace where the app is installed. Multi-product access requires appropriate Forge app compatibility.
 - The existing four granular Teamwork Graph scopes remain unchanged and still require relevant organization-admin approval.
-- The security-reviewed candidate (app version 2.5.0) is deployed to Forge staging and upgraded/installed in Jira on `one-atlas-pukn.atlassian.net` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). This confirms app deployment/installation only. Agent discovery, MCP connection, live action invocation, and Teamwork Graph runtime behavior have not yet been browser-accepted.
+- The security-reviewed candidate (app version 2.5.0) is deployed to Forge staging and upgraded/installed in Jira on `separate Atlassian test/production tenant (domain withheld)` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). This confirms app deployment/installation only. Agent discovery, MCP connection, live action invocation, and Teamwork Graph runtime behavior have not yet been browser-accepted.
 
 
 
