@@ -10,39 +10,12 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
-test('Forge development deployment pins GitHub Actions and disables package-manager caching', () => {
-  assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(workflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
-  assert.match(workflow, /package-manager-cache: false/);
-  assert.doesNotMatch(workflow, /uses: actions\/(?:checkout|setup-node)@v\d/);
+test('legacy Forge development deployment workflow is retired and validation-only', () => {
+  assert.match(workflow, /Retired Forge development deployment workflow/);
+  assert.match(workflow, /validate-retirement:/);
+  assert.doesNotMatch(workflow, /workflow_dispatch/);
+  assert.doesNotMatch(workflow, /FORGE_API_TOKEN|forge\\s+(?:install|deploy)|--confirm-scopes/);
 });
-
-test('Forge install workflow never automatically confirms or consents to scopes', () => {
-  assert.doesNotMatch(workflow, /--confirm-scopes/);
-});
-
-test('deployment requires explicit confirmation of prior organization-admin scope approval', () => {
-  assert.match(workflow, /confirm_admin_scope_approval:/);
-  assert.match(workflow, /CONFIRM_ADMIN_SCOPE_APPROVAL/);
-  assert.match(workflow, /CONFIRM_ADMIN_SCOPE_APPROVAL" != "true"/);
-});
-
-test('deployment requires a separate explicit target-site installation confirmation', () => {
-  assert.match(workflow, /confirm_development_site_install:/);
-  assert.match(workflow, /CONFIRM_DEVELOPMENT_SITE_INSTALL" != "true"/);
-});
-
-test('manual deployment is restricted to the intended Forge application branch', () => {
-  assert.match(workflow, /SOURCE_BRANCH" != "codegeist\/forge-foundation"/);
-});
-
-test('push events only validate the workflow definition and cannot deploy', () => {
-  assert.match(workflow, /validate-workflow-on-push:/);
-  assert.match(workflow, /if: github\.event_name == 'push'/);
-  assert.match(workflow, /register-lint-deploy-install:/);
-  assert.match(workflow, /if: github\.event_name == 'workflow_dispatch'/);
-});
-
 
 const testSiteWorkflow = fs.readFileSync(
   path.join(__dirname, '..', '.github', 'workflows', 'forge-test-site-deploy.yml'),
@@ -66,7 +39,11 @@ test('test-site deployment is restricted to the exact CI-validated security cand
 test('test-site deployment rejects the connected production tenant and requires two explicit confirmations', () => {
   assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \$\{\{ secrets\.FORGE_PRODUCTION_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \$\{\{ secrets\.FORGE_TEST_SITE_DOMAIN \}\}/);
-  assert.match(testSiteWorkflow, /TARGET_SITE" == "\$PRODUCTION_SITE_DOMAIN"/);
+  assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \\$\\{\\{ secrets\\.FORGE_PRODUCTION_SITE_DOMAIN \\}\\}/);
+  assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \\$\\{\\{ secrets\\.FORGE_TEST_SITE_DOMAIN \\}\\}/);
+  assert.match(testSiteWorkflow, /TARGET_SITE" == "\\$PRODUCTION_SITE_DOMAIN"/);
+  assert.match(testSiteWorkflow, /TARGET_SITE" != "\\$ALLOWED_TEST_SITE_DOMAIN"/);
+  assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\\.atlassian\\.net/);
   assert.match(testSiteWorkflow, /TARGET_SITE" != "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\.atlassian\.net/);
   assert.match(testSiteWorkflow, /CONFIRM_TEST_SITE_INSTALL" != "true"/);
