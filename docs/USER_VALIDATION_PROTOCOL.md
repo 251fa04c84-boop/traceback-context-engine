@@ -29,9 +29,10 @@ Record raw observations per participant and per scenario:
 2. **Context switches:** count distinct tool/product changes needed to inspect the evidence.
 3. **Source traceability:** proportion of factual findings for which the participant can open the original source.
 4. **Evidence-state accuracy:** whether the participant correctly distinguishes available, empty, partial, and unavailable data.
-5. **History-state accuracy:** whether the participant correctly understands the bounded newest-page window and recognizes partial/unavailable Jira change history.\n6. **Causality discipline:** whether the participant avoids claiming that temporal proximity or a Jira link proves root cause.
-6. **Task success:** whether the participant identifies the evidence-supported next verification step and explicitly states important unknowns.
-7. **Usability issues:** confusion, dead ends, unclear labels, accessibility problems, or incorrect assumptions caused by the interface.
+5. **History-state accuracy:** whether the participant correctly understands the bounded newest-page window and recognizes partial/unavailable Jira change history.
+6. **Causality discipline:** whether the participant avoids claiming that temporal proximity or a Jira link proves root cause.
+7. **Task success:** whether the participant identifies the evidence-supported next verification step and explicitly states important unknowns.
+8. **Usability issues:** confusion, dead ends, unclear labels, accessibility problems, or incorrect assumptions caused by the interface.
 
 Do not turn these measures into a single composite score unless the scoring rule is defined before the study.
 
