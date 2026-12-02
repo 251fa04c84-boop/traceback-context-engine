@@ -81,3 +81,19 @@ test('every rovo:mcp tool is backed by a GET action and every manifest handler e
   }
   assert.match(index, /exports\.getTracebackInvestigation\s*=/);
 });
+
+
+test('Rovo skill metadata, packaged playbook and agent attachment stay synchronized', () => {
+  const manifest = read('manifest.yml');
+  const skill = read('skills/incident-investigation-playbook/SKILL.md');
+  assert.match(manifest, /rovo:\n    tag: tracebk/);
+  assert.match(manifest, /rovo:skill:\n    - key: incident-investigation-playbook/);
+  assert.match(manifest, /source:\n        dir: skills\/incident-investigation-playbook/);
+  assert.match(manifest, /skills:\n        - incident-investigation-playbook/);
+  assert.match(manifest, /conversationStarters:/);
+  assert.match(skill, /name: incident-investigation-playbook/);
+  assert.match(skill, /allowed-tools: get-traceback-investigation/);
+  assert.match(skill, /falsifier/i);
+  assert.match(skill, /not proof of causation/i);
+  assert.match(read('docs/ROVO_AGENT.md'), /incident-investigation-playbook/);
+});

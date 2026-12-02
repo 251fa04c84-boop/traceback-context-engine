@@ -7,6 +7,13 @@ modules:
       render: native
       title: TraceBack Context Engine
       label: Investigate
+  rovo:skill:
+    - key: incident-investigation-playbook
+      source:
+        dir: skills/incident-investigation-playbook
+      dependencies:
+        tools:
+          - get-traceback-investigation
   rovo:agent:
     - key: traceback-investigator
       name: TraceBack Investigator
@@ -29,6 +36,8 @@ modules:
         - Explain what evidence is missing
       actions:
         - get-traceback-investigation
+      skills:
+        - incident-investigation-playbook
   rovo:mcp:
     - key: traceback-investigation-tools
       name: TraceBack Tools
@@ -60,6 +69,15 @@ resources:
     entry:
       entry: index.jsx
 app:
+  rovo:
+    tag: tracebk
+    description: Evidence-backed Jira incident investigation with read-only tools
+    keywords:
+      - incident
+      - investigation
+      - jira
+      - evidence
+      - deployment
   runtime:
     name: nodejs24.x
     memoryMB: 256
