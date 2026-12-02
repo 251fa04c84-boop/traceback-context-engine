@@ -29,16 +29,18 @@ test('test-site deployment is pinned to immutable GitHub Actions releases', () =
   assert.doesNotMatch(testSiteWorkflow, /uses: actions\/(?:checkout|setup-node)@v\d/);
 });
 
-test('test-site deployment is restricted to the exact CI-validated security candidate', () => {
-  assert.match(testSiteWorkflow, /options:\s*\n\s*- security\/untrusted-evidence-text-2026-12-01/);
-  assert.doesNotMatch(testSiteWorkflow, /codegeist\/(?:rovo-integrated|forge-foundation)/);
-  assert.match(testSiteWorkflow, /expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"/);
-  assert.match(testSiteWorkflow, /app\/b7cbb6a8-de78-4ba8-91fb-48733c1c2157/);
+test('test-site deployment is restricted to the exact CI-validated PR #60 release candidate', () => {
+  assert.match(testSiteWorkflow, /options:\\s*\\n\\s*- release\\/codegeist-clean-mainline-2026-12-02/);
+  assert.doesNotMatch(testSiteWorkflow, /security\\/untrusted-evidence-text-2026-12-01/);
+  assert.doesNotMatch(testSiteWorkflow, /codegeist\\/(?:rovo-integrated|forge-foundation)/);
+  assert.match(testSiteWorkflow, /expected_source="6951799d78a8b353af4546ba4da94d9f7a50974d"/);
+  assert.match(testSiteWorkflow, /app\\/b7cbb6a8-de78-4ba8-91fb-48733c1c2157/);
 });
 
 test('test-site deployment rejects the connected production tenant and requires two explicit confirmations', () => {
   assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \$\{\{ secrets\.FORGE_PRODUCTION_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \$\{\{ secrets\.FORGE_TEST_SITE_DOMAIN \}\}/);
+  assert.match(testSiteWorkflow, /-z \\"\\$PRODUCTION_SITE_DOMAIN\\" \\|\\| -z \\"\\$ALLOWED_TEST_SITE_DOMAIN\\"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" == "\$PRODUCTION_SITE_DOMAIN"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" != "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\.atlassian\.net/);
