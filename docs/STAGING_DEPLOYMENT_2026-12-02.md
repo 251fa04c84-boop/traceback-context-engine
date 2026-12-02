@@ -34,3 +34,21 @@ The Forge CLI printed a generic warning that development apps are being installe
 **Not yet proven:** browser rendering/interaction of the Jira issue panel; real linked Teamwork Graph evidence; administrator approval and runtime access for Graph scopes; Rovo agent discovery/action invocation; Rovo MCP tool visibility/invocation; two-user permission isolation; public judge installation/distribution; public demo video; Devpost registration/submission.
 
 This is not a production release, public judge installation link, or substitute for remaining live acceptance tests.
+
+
+## Latest timestamp-hardened staging upgrade — 2 December 2026
+
+The latest validated application/dependency/test snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed exact source CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, zero npm audit findings, dependency-tree checks, syntax checks and frontend compilation. The latest PR documentation head also passed [CI #46793630443](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793630443).
+
+- Successful staging deployment and Jira upgrade: [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)
+- Forge app version deployed and installed: **2.5.0**
+- Target: `one-atlas-pukn.atlassian.net`
+- Source branch: `security/untrusted-evidence-text-2026-12-01`; the workflow verified the validated source snapshot above and rejected any app/test/dependency/manifest/CI changes after it.
+- The workflow completed `npm ci`, all **4,166 tests**, dependency-tree checks, syntax/frontend checks, Forge CLI 15.1.0 lint, staging deployment, and `forge install --upgrade all`.
+- Forge CLI confirmed: “Your app in the staging environment is at the latest in Jira on one-atlas-pukn.atlassian.net.”
+- No `--confirm-scopes` flag was used. Administrator approval and effective Teamwork Graph runtime access remain unverified.
+- The connected production tenant `251fa04c84.atlassian.net` was not targeted.
+
+An earlier 2.2.0 deployment succeeded but its initial plain-install step failed because the app was already installed ([run #46792679769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792679769)). The corrected upgrade mode resolved that installation issue. The one-time push-deploy path has since been disabled; future staging deployments require the guarded manual workflow in PR #57.
+
+**Still not proven:** browser panel rendering, live Teamwork Graph records and scopes, Rovo agent/action discovery, MCP invocation, two-user permission isolation, public judge distribution, public demo video, or Devpost submission.

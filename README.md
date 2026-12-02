@@ -67,7 +67,7 @@ See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.m
 
 ## Safe test-site deployment
 
-The security-reviewed candidate (app version 2.1.0) is now deployed to Forge staging and installed in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([deployment/install run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)). Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); it uses guarded staging controls and never targets the connected production tenant.
+The security-reviewed candidate (app version 2.5.0) is deployed to Forge staging and upgraded in Jira on the separate developer site `one-atlas-pukn.atlassian.net` ([successful deployment/upgrade run](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). The installed build uses validated source/test/dependency snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. Live Jira panel, Teamwork Graph, Rovo/MCP, and two-user acceptance remain pending. For repeatable future deployments, use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md); it uses guarded staging controls and never targets the connected production tenant.
 
 ## Deploy without Codespaces
 

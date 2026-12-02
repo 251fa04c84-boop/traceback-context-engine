@@ -4,7 +4,7 @@
 >
 # TraceBack Context Engine — Codegeist 2026 submission draft
 
-> **Status: draft only.** This copy is prepared from the current repository implementation and recorded acceptance evidence. Do not submit it as final until the release gates at the end are complete. Replace bracketed fields only with verified facts. The Rovo/MCP candidate is deployed and installed on the test site, but do not claim live feature acceptance until discovery, invocation and permission checks pass.
+> **Status: draft only.** This copy is prepared from the current repository implementation and recorded acceptance evidence. Do not submit it as final until the release gates at the end are complete. Replace bracketed fields only with verified facts. The Rovo/MCP candidate (app version 2.5.0) is deployed and installed on the test site, but do not claim live feature acceptance until discovery, invocation and permission checks pass.
 
 ## Suggested category
 
