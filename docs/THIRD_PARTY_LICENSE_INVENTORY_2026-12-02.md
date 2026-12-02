@@ -21,6 +21,10 @@ This is a metadata inventory of the committed `package-lock.json` on the Codegei
 
 No package entry in this lockfile snapshot had a missing `license` field. No GPL, AGPL, SSPL or other obvious strong-copyleft identifier appeared in the declared metadata inventory. This observation is limited to package-lock declarations and should not be treated as proof that all transitive code, bundled assets, fonts, or generated artifacts are free of additional terms.
 
+## Atlassian Forge licensing constraint
+
+Atlassian's [Forge Terms](https://developer.atlassian.com/platform/forge/developer-terms/) state that Forge apps must not include code licensed under GPL, Affero, or another copyleft license. Treat this as a hard release gate, not merely a preference. The current lockfile's declared metadata inventory shows no such license identifier, but the nine `SEE LICENSE IN LICENSE.txt` entries and all non-package assets still require inspection before legal clearance.
+
 ## Required manual follow-up
 
 Nine Atlassian Forge SDK packages declare `SEE LICENSE IN LICENSE.txt` rather than an SPDX identifier:
