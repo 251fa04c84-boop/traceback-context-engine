@@ -7,17 +7,17 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Exact verified head: `a78b492c212b91e0025351097a543ff345b49dea`
+- Exact verified head: `28a75d096c4c6600da86ea59950972e9276b0e75`
 - PR status: open, draft, unmerged. Do not merge without explicit approval.
 - The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
 
 ## Latest exact-head automated verification
 
-[CI run #46833870154](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46833870154) completed successfully on the exact PR #60 head above.
+[CI run #46835995384](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995384) completed successfully on the exact PR #60 head above.
 
 | Check | Verified result |
 |---|---:|
-| Node test-runner tests | **4,192 passed; 0 failed; 0 skipped** |
+| Node test-runner tests | **4,205 passed; 0 failed; 0 skipped** |
 | Deterministic generated property cases | **100,000** |
 | Concurrent Teamwork Graph investigations | **2,000** |
 | Repeated-cursor attack scenarios | **1,000** |
@@ -46,8 +46,8 @@ The connected production tenant `251fa04c84.atlassian.net` remains excluded. No 
 - Deterministic SHA-256 evidence snapshot fingerprint with stable record/event ordering and allowlisted coverage metadata.
 - Every investigation lead includes a concrete verification step and a falsifier/condition that would lower its relevance.
 - Equal-priority leads and timeline ties have deterministic ordering.
-- Latest exact-head CI validates these changes: 4,192 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
-- Matching staging workflow safety validation [#46833870120](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46833870120) passed; its deployment/install jobs were skipped. No site update occurred.
+- Latest exact-head CI validates these changes: 4,205 tests passed, zero audit vulnerabilities, syntax/frontend checks, and Forge CLI 15.1.0 lint passed (“No issues found”).
+- Matching staging workflow safety validation [#46835995205](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46835995205) passed; its deployment/install jobs were skipped. No site update occurred.
 
 ## Product capability in the candidate
 
