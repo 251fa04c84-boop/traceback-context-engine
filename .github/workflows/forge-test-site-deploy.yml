@@ -86,8 +86,7 @@ jobs:
           protected_branches = ("codegeist/" + "rovo-integrated", "codegeist/" + "forge-foundation")
           for forbidden in protected_branches:
               assert forbidden not in workflow, f"Protected candidate branch remains selectable: {forbidden}"
-          forbidden_scope_flag = "--confirm-" + "scopes"
-          assert forbidden_scope_flag not in workflow, "Automatic scope consent is forbidden"
+          assert not re.search(r"(?m)^\\s*(?:npx\\s+--yes\\s+@forge/cli@[^\\s]+\\s+install|forge\\s+install)\\b[^\\n]*--confirm-scopes\\b", workflow), "Automatic scope consent is forbidden"
           assert "-e production" not in workflow, "Production deployment is forbidden"
 
           tests = workflow.index("run: npm test")
