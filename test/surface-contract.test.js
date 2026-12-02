@@ -75,10 +75,10 @@ test('every rovo:mcp tool is backed by a GET action and every manifest handler e
 
   // Match the top-level YAML key exactly; an action's nested "function:" field
   // must not be mistaken for the manifest's top-level function module.
-  const functionStart = manifest.search(/^  function:$/m);
+  const functionModuleStart = manifest.search(/^  function:$/m);
   const resourcesStart = manifest.search(/^resources:$/m);
-  const functionSection = functionStart >= 0 && resourcesStart > functionStart
-    ? manifest.slice(functionStart, resourcesStart)
+  const functionSection = functionModuleStart >= 0 && resourcesStart > functionModuleStart
+    ? manifest.slice(functionModuleStart, resourcesStart)
     : '';
   const handlers = [...functionSection.matchAll(/^        handler: ([a-zA-Z0-9_.]+)$/gm)].map((match) => match[1]);
   assert.ok(handlers.length > 0, 'manifest must declare functions');
