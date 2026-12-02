@@ -223,8 +223,35 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
     || snapshot.schemaVersion !== 2
     || !receipt || typeof receipt !== 'object'
+    || receipt.schemaVersion !== 2
     || receipt.algorithm !== 'SHA-256'
     || !/^[a-f0-9]{64}$/.test(receipt.evidenceDigest || '')
+  ) return false;
+
+  const graph = snapshot.teamworkGraph || {};
+  const changelog = snapshot.jiraChangelog || {};
+  const timeline = snapshot.timeline || {};
+  const expectedCounts = {
+    relatedJiraIssues: Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
+    jiraChangelogHistories: Array.isArray(changelog.histories) ? changelog.histories.length : 0,
+    jiraChangelogTotal: Number.isSafeInteger(changelog.total) ? changelog.total : 0,
+    goals: Array.isArray(graph.goals) ? graph.goals.length : 0,
+    deployments: Array.isArray(graph.deployments) ? graph.deployments.length : 0,
+    pullRequests: Array.isArray(graph.pullRequests) ? graph.pullRequests.length : 0,
+    timelineEvents: Array.isArray(timeline.events) ? timeline.events.length : 0
+  };
+  const expectedStates = {
+    jiraIssue: 'available',
+    jiraChangelog: changelog.status || 'unavailable',
+    teamworkGraph: graph.status || 'unavailable'
+  };
+  const expectedTruncated = timeline.truncated === true || changelog.truncated === true
+    || (Array.isArray(graph.truncatedCategories) && graph.truncatedCategories.length > 0);
+  if (
+    receipt.issueKey !== (typeof snapshot.issue?.key === 'string' ? snapshot.issue.key : null)
+    || canonicalJSON(receipt.sourceStates) !== canonicalJSON(expectedStates)
+    || canonicalJSON(receipt.recordCounts) !== canonicalJSON(expectedCounts)
+    || receipt.truncated !== expectedTruncated
   ) return false;
 
   const expected = createHash('sha256').update(canonicalJSON(snapshot), 'utf8').digest();
