@@ -32,6 +32,8 @@ test('prioritizes a failed linked deployment without claiming it caused the issu
   assert.match(leads[0].rationale, /FAILED/);
   assert.match(leads[0].rationale, /does not establish/i);
   assert.match(leads[0].rationale, /cause|caused|causation/i);
+  assert.match(leads[0].verificationStep, /failed stage|health checks/i);
+  assert.match(leads[0].falsifier, /different service|different environment/i);
 });
 
 test('flags a production deployment recorded near issue creation as a timeline lead only', () => {
@@ -58,6 +60,8 @@ test('flags a production deployment recorded near issue creation as a timeline l
   assert.equal(leads[0].title, 'Review recent production deployment');
   assert.match(leads[0].rationale, /within 24 hours/i);
   assert.match(leads[0].rationale, /does not establish causation/i);
+  assert.match(leads[0].verificationStep, /deployed commit|health signals/i);
+  assert.match(leads[0].falsifier, /symptoms clearly began before/i);
 });
 
 test('suggests reviewing open pull requests and unresolved related Jira work', () => {
@@ -93,6 +97,7 @@ test('suggests reviewing open pull requests and unresolved related Jira work', (
   assert.equal(leads[1].sourceType, 'jiraIssue');
   assert.equal(leads[1].title, 'Review related Jira work');
   assert.equal(leads[1].url, '/browse/DEMO-8');
+  assert.ok(leads.every((lead) => lead.verificationStep && lead.falsifier));
 });
 
 test('shows a scope and connector check when no external graph records are returned', () => {
@@ -112,6 +117,8 @@ test('shows a scope and connector check when no external graph records are retur
   assert.equal(leads[0].sourceType, 'availability');
   assert.equal(leads[0].title, 'Verify connected evidence sources');
   assert.match(leads[0].rationale, /scopes|permissions|connectors/i);
+  assert.match(leads[0].verificationStep, /connector configuration|approved Graph scopes/i);
+  assert.match(leads[0].falsifier, /empty response alone is insufficient/i);
 });
 
 test('does not infer time proximity when issue or evidence timestamps are invalid', () => {
