@@ -7,15 +7,13 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Candidate commit at this status update: `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`
+- Current verified release-branch candidate commit: `90efcdd08f6e97f75846c526e6a8ed55549c77d9` (PR #60 head).
 - PR #60 remains open, draft and unmerged. Do not merge without explicit approval.
 - The earlier `traceback-ai` repository is separate and untouched.
 
 ## Automated verification — carefully separated
 
-The latest completed CI run currently evidenced is [#46911685010](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46911685010), which checked out merge commit `c19feac` containing PR head `f1b06fb8220580a07e717abbde523cad946e76a7`. It passed **4,205 tests, 0 failures**, dependency audit, syntax checks, frontend compilation and Forge CLI 15.1.0 lint (“No issues found”). The matching workflow run is not a validation of later source changes.
-
-Since that run, the candidate source has changed in `src/domain/investigation.js` and a new 17-scenario synthetic incident-evaluation benchmark has been added. The current candidate commit `3ecd682650adf57dbf3e014db5694e848f387af3` has **not yet been validated by a completed CI run**. Do not describe the current head as passing until exact-head CI completes.
+Latest exact-head validation: [GitHub Actions run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out release branch `release/codegeist-clean-mainline-2026-12-02` at exact commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`. It passed **4,234 tests, 0 failures, 0 skipped**, all 18 synthetic incident-evaluation scenarios, syntax lint, frontend lint/browser bundle build, dependency installation/tree and ProseMirror checks, and Forge CLI 15.1.0 lint (“No issues found”). `npm ci` reported 0 vulnerabilities. The synthetic benchmark recorded 15 true positives, 0 false positives and 0 false negatives (precision/recall/F1 = 1.0); this measures consistency against hand-authored fixtures only, not real-world accuracy. Deployment detection and deployment steps were skipped. This run validates the exact candidate commit above.
 
 ### New investigation-quality work in the current candidate
 
@@ -68,17 +66,26 @@ The entrant must personally confirm legal age/eligibility, project provenance/st
 
 - PR #60 now contains isolated local sample mode (partial Graph and simulated permission-denied cases), Jira-only related-past-work retrieval with deterministic text/label/component/recency factors, shared panel/Rovo result construction, MCP/manifest contract tests, a packaged Rovo skill, and a reproducible receipt tamper demo.
 - The README, submission checklist, blank human acceptance evidence template, merge plan and manual staging guide have been refreshed.
-- The current staging source pin is `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`. The staging workflow remains undispatched; the pin is a prepared source snapshot, not evidence that CI or live acceptance passed.
-- Exact-head CI is still pending. The latest completed CI on an earlier feature commit ran 4,225 tests: 4,217 passed, 8 failed. Subsequent commits address the failing test contracts; no completed CI run for the current source snapshot is available. Do not describe the current candidate as green.
-- The 18-case synthetic incident benchmark is included in CI after npm test. It has not yet run on the current candidate.
+- The staging workflow remains undispatched. Its prepared source pin `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8` is older than the currently CI-validated candidate and must not be mistaken for the current release build.
+- Exact-head CI is green on `90efcdd08f6e97f75846c526e6a8ed55549c77d9`: 4,234 tests passed, 0 failed/skipped; the 18-case synthetic incident benchmark, syntax lint, frontend lint and Forge CLI lint all passed. See run #46925717026 above.
 - No live Jira panel, real linked Graph records, Rovo/MCP invocation or two-user isolation has been accepted. No deployment, install, upgrade, scope change, merge or submission was performed.
 
 
 ## Related-past-work coverage refinement
 
-The Jira-only related-past-work search now parses Jira rich-text descriptions for text overlap and reports a partial source state when Jira's result total exceeds the 25-issue retrieval cap. The source pin is `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`; the change and its new tests are not yet backed by a completed exact-head CI run.
+The Jira-only related-past-work search now parses Jira rich-text descriptions for text overlap and reports a partial source state when Jira's result total exceeds the 25-issue retrieval cap. The implementation and tests are included in the exact-head candidate validated by CI run #46925717026 at `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
 
 
 ## CI dispatch availability
 
-The repository CI workflow now also supports manual workflow_dispatch so an authorized maintainer can run the full validation against the current release branch when bot-authored commits do not trigger pull-request/push events. No workflow_dispatch was invoked from this session. Exact-head validation remains pending.
+The repository CI workflow supports manual `workflow_dispatch`. Run #46925717026 was manually dispatched and completed successfully against the exact current release-branch candidate `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
+
+
+## Exact-head CI result — 2 December 2026
+
+- Run: [#46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026); checked out exact commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
+- Tests: 4,234 passed; 0 failed; 0 skipped.
+- Incident regression evaluation: 18 synthetic scenarios passed; 15 TP, 0 FP, 0 FN; precision/recall/F1 = 1.0 on this fixture set only.
+- Syntax lint, frontend lint/browser bundle build, dependency checks, npm audit (0 vulnerabilities), and Forge CLI 15.1.0 lint passed.
+- Deployment steps were skipped. No deployment, install, upgrade, scope change or tenant mutation was performed.
+- Live Jira/Graph/Rovo/MCP/two-user acceptance remains unverified; status remains **not submission-ready**.
