@@ -100,7 +100,7 @@ test('bounds timeline output and reports truncation', () => {
 test('formats relative time without implying causation', () => {
   assert.equal(formatRelativeTime(-3600000), '1h before issue creation');
   assert.equal(formatRelativeTime(0), 'at issue creation');
-  assert.equal(formatRelativeTime(86400000), '1d after incident');
+  assert.equal(formatRelativeTime(86400000), '1d after issue creation');
   assert.equal(formatRelativeTime(null), 'relative time unknown');
 });
 
