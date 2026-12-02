@@ -17,6 +17,7 @@ const { buildEvidenceTimeline } = require('./domain/evidence-timeline');
 const { buildEvidenceReceipt } = require('./domain/evidence-receipt');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
+const { fetchJiraChangelog, DEFAULT_CHANGELOG_TIMEOUT_MS } = require('./services/jira-changelog');
 
 // Forge UI/resolver invocations are stopped after 25 seconds. Leave time for
 // normalization and the optional Graph request instead of waiting indefinitely.
@@ -33,7 +34,17 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
     DEFAULT_JIRA_REQUEST_TIMEOUT_MS
   );
   const normalizedIssue = normalizeIssue(issue);
-  const teamworkGraph = await fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId);
+  const [teamworkGraph, jiraChangelog] = await Promise.all([
+    fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId),
+    fetchJiraChangelog(
+      () => api.asUser().requestJira(
+        route`/rest/api/3/issue/${issueKey}/changelog?startAt=0&maxResults=50`,
+        { headers: { Accept: 'application/json' } }
+      ),
+      DEFAULT_CHANGELOG_TIMEOUT_MS
+    )
+  ]);
+  normalizedIssue.changelog = jiraChangelog;
   const evidenceTimeline = buildEvidenceTimeline({
     issue: normalizedIssue,
     relatedWorkItems: normalizedIssue.relatedWorkItems,
@@ -61,7 +72,9 @@ exports.getTracebackInvestigation = (payload = {}) => runTracebackInvestigationA
   api,
   route,
   fetchJiraIssue,
+  fetchJiraChangelog,
   defaultJiraRequestTimeoutMs: DEFAULT_JIRA_REQUEST_TIMEOUT_MS,
+  defaultJiraChangelogTimeoutMs: DEFAULT_CHANGELOG_TIMEOUT_MS,
   resolveActionIssueKey,
   normalizeIssue,
   fetchTeamworkGraphEvidence,
