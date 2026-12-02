@@ -226,6 +226,8 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     || receipt.schemaVersion !== 2
     || receipt.algorithm !== 'SHA-256'
     || !/^[a-f0-9]{64}$/.test(receipt.evidenceDigest || '')
+    || (receipt.capturedAt !== null && (typeof receipt.capturedAt !== 'string' || !Number.isFinite(Date.parse(receipt.capturedAt)) || new Date(Date.parse(receipt.capturedAt)).toISOString() !== receipt.capturedAt))
+    || receipt.integrityNote !== 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.'
   ) return false;
 
   const graph = snapshot.teamworkGraph || {};
