@@ -54,7 +54,7 @@ jobs:
             console.error('::error title=Dependency tree integrity::Missing or extraneous dependencies were found.');
             process.exit(1);
           }
-          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\\.3\\.1 .*node_modules\\/react$/.test(item));
+          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\.3\.1 .*node_modules\/react$/.test(item));
           const unexpectedInvalid = invalid.filter((item) => !knownReactPeer.includes(item));
           if (unexpectedInvalid.length) {
             console.error('::error title=Unexpected dependency constraints::Unreviewed invalid peer/version constraints were found.');
