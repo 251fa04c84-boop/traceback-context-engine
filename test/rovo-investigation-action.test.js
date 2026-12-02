@@ -78,9 +78,14 @@ test('runs the action as the invoking user and passes the documented Jira contex
 
   assert.equal(calls.asUser, 2);
   assert.equal(calls.asApp, 0);
-  assert.equal(calls.jira.length, 1);
+  assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /\/issue\/PAY-123\?/);
   assert.deepEqual(calls.jira[0].options, { headers: { Accept: 'application/json' } });
+  assert.match(calls.jira[1].url, /changelog\\?startAt=0&maxResults=50/);
+  assert.deepEqual(calls.jira[1].options, { headers: { Accept: 'application/json' } });
+  assert.equal(calls.changelog, 1);
+  assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'available');
+  assert.equal(result.evidenceReceipt.sourceStates.jiraChangelog, 'available');
   assert.equal(calls.graph[0].client, deps.api);
   assert.equal(calls.graph[0].issueId, '10001');
   assert.equal(calls.graph[0].cloudId, 'cloud-123');
@@ -98,7 +103,7 @@ test('uses an explicit issue key only when it matches active Jira context', asyn
       context: { jira: { issueKey: 'PAY-123' }, cloudId: 'cloud-123' }
     }
   });
-  assert.equal(calls.jira.length, 1);
+  assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /\/issue\/PAY-123\?/);
 });
 
