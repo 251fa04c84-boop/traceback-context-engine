@@ -57,7 +57,7 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
   }
 
   try {
-    const body = await withTimeout(async () => {
+    const selectedPage = await withTimeout(async () => {
       async function readPage(startAt, pageTimeoutMs) {
         return withTimeout(async () => {
           let response;
@@ -112,7 +112,7 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       }
     }, timeoutMs, 'Jira changelog request timed out.');
 
-    const selected = body;
+    const selected = selectedPage;
     const page = selected && typeof selected === 'object' && Object.prototype.hasOwnProperty.call(selected, 'body')
       ? selected
       : { body: selected, newestPageUnavailable: false };
