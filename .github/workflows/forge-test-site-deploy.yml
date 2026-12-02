@@ -55,8 +55,153 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm GitHub accepted the workflow definition
-        run: echo "Forge test-site deployment workflow syntax was accepted by GitHub; no deployment runs on push or pull_request."
+      - name: Check out the workflow revision under review
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: workflow-source
+          persist-credentials: false
+
+      - name: Check out the maintained Forge candidate manifest
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: codegeist/rovo-integrated
+          path: candidate-source
+          persist-credentials: false
+
+      - name: Verify workflow app-ID guard matches the registered manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba1-91fb-48733c1c2157"
+          workflow="workflow-source/.github/workflows/forge-test-site-deploy.yml"
+          manifest="candidate-source/manifest.yml"
+          grep -Fqx "  id: $expected" "$manifest"
+          grep -Fq "grep -Eq '^  id: $expected\
+  deploy-to-test-site:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      SOURCE_BRANCH: ${{ inputs.source_branch }}
+      TARGET_SITE: ${{ inputs.target_site }}
+      CONFIRM_TEST_SITE_INSTALL: ${{ inputs.confirm_test_site_install }}
+      CONFIRM_NOT_PRODUCTION_SITE: ${{ inputs.confirm_not_production_site }}
+      INSTALL_MODE: ${{ inputs.install_mode }}
+    steps:
+      - name: Check out selected candidate branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pin the validated Rovo candidate to its tested commit
+        if: inputs.source_branch == 'fix/termux-portable-lint-rovo-2026-12-01'
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="58bb04c859afad31be97da206d4449bf9788115b"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error title=Candidate revision changed::The Rovo portability candidate no longer matches the exact commit validated by PR #55. Re-run CI and update this pin before staging."
+            exit 1
+          fi
+          echo "Exact CI-validated Rovo candidate commit confirmed: $actual"
+
+      - name: Verify the security-reviewed Rovo source and test snapshot
+        if: inputs.source_branch == 'security/untrusted-evidence-text-2026-12-01'
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_source="b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36"
+          actual="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
+            echo "::error title=Validated source commit missing::The candidate does not contain the exact CI-validated source, test and dependency-lockfile commit from PR #59."
+            exit 1
+          fi
+          if ! git diff --quiet "$expected_source" "$actual" -- src test package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
+            echo "::error title=Application source changed::The candidate's source, tests, dependency manifests, Forge manifest, or CI workflow changed after exact-head CI. Run CI and update this validation pin before staging."
+            exit 1
+          fi
+          echo "Source, tests, dependency manifests, Forge manifest and CI workflow match latest exact-head CI-validated snapshot $expected_source."
+          echo "Documentation-only commits after the validated source snapshot are allowed."
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Verify credentials, site safety and explicit confirmations
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FORGE_EMAIL" || -z "$FORGE_API_TOKEN" ]]; then
+            echo "::error title=Forge credentials missing::Add FORGE_EMAIL and FORGE_API_TOKEN as repository Actions secrets."
+            exit 1
+          fi
+          if [[ "$SOURCE_BRANCH" != "codegeist/forge-foundation" && "$SOURCE_BRANCH" != "codegeist/rovo-integrated" && "$SOURCE_BRANCH" != "fix/termux-portable-lint-rovo-2026-12-01" && "$SOURCE_BRANCH" != "security/untrusted-evidence-text-2026-12-01" ]]; then
+            echo "::error title=Unapproved source branch::Only the maintained core, reviewed Rovo/MCP, exact-head CI-validated portability candidate, and exact-head CI-validated security-reviewed candidate branches may be installed to the isolated staging site."
+            exit 1
+          fi
+          if [[ ! "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]]; then
+            echo "::error title=Invalid target site::Enter only a site domain such as example.atlassian.net; do not include https:// or a path."
+            exit 1
+          fi
+          if [[ "$TARGET_SITE" == "251fa04c84.atlassian.net" ]]; then
+            echo "::error title=Production tenant blocked::This workflow cannot install to the connected production Jira tenant."
+            exit 1
+          fi
+          if [[ "$CONFIRM_TEST_SITE_INSTALL" != "true" || "$CONFIRM_NOT_PRODUCTION_SITE" != "true" ]]; then
+            echo "::error title=Explicit test-site confirmation required::Confirm both test-site and non-production-site checkboxes before continuing."
+            exit 1
+          fi
+          if ! grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba1-91fb-48733c1c2157$' manifest.yml; then
+            echo "::error title=Unexpected Forge app ID::The selected branch must contain the existing TraceBack app ID. This workflow never registers or re-registers an app."
+            exit 1
+          fi
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run core test suite
+        run: npm test
+
+      - name: Validate the patched ProseMirror dependency tree
+        run: npm ls prosemirror-view --all
+
+      - name: Run syntax checks
+        run: npm run lint:syntax
+
+      - name: Compile the frontend bundle
+        run: npm run lint:frontend
+
+      - name: Disable interactive Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+
+      - name: Validate Forge manifest and source
+        run: npx --yes @forge/cli@15.1.0 lint
+
+      - name: Deploy selected branch to isolated Forge staging environment
+        run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
+
+      - name: Install to the separate developer site without automatic scope consent
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$INSTALL_MODE" == "upgrade" ]]; then
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
+          else
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
+          fi
+          echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
+          echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
+ manifest.yml" "$workflow"
+          echo "Workflow guard and maintained candidate manifest agree on $expected."
+          echo "No deployment or installation is performed by this validation job."
 
   deploy-to-test-site:
     if: github.event_name == 'workflow_dispatch'
