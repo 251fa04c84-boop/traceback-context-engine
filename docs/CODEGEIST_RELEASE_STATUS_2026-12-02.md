@@ -7,13 +7,13 @@
 - Repository: `251fa04c84-boop/traceback-context-engine`
 - PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
 - Branch: `release/codegeist-clean-mainline-2026-12-02`
-- Current verified release-branch candidate commit: `90efcdd08f6e97f75846c526e6a8ed55549c77d9` (PR #60 head).
+- Current verified application/test source commit: `90efcdd08f6e97f75846c526e6a8ed55549c77d9`. PR #60 later advanced through documentation-only commits; its current head is recorded in the PR itself.
 - PR #60 remains open, draft and unmerged. Do not merge without explicit approval.
 - The earlier `traceback-ai` repository is separate and untouched.
 
 ## Automated verification — carefully separated
 
-Latest exact-head validation: [GitHub Actions run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out release branch `release/codegeist-clean-mainline-2026-12-02` at exact commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`. It passed **4,234 tests, 0 failures, 0 skipped**, all 18 synthetic incident-evaluation scenarios, syntax lint, frontend lint/browser bundle build, dependency installation/tree and ProseMirror checks, and Forge CLI 15.1.0 lint (“No issues found”). `npm ci` reported 0 vulnerabilities. The synthetic benchmark recorded 15 true positives, 0 false positives and 0 false negatives (precision/recall/F1 = 1.0); this measures consistency against hand-authored fixtures only, not real-world accuracy. Deployment detection and deployment steps were skipped. This run validates the exact candidate commit above.
+Latest exact-head validation: [GitHub Actions run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out release branch `release/codegeist-clean-mainline-2026-12-02` at exact application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`. It passed **4,234 tests, 0 failures, 0 skipped**, all 18 synthetic incident-evaluation scenarios, syntax lint, frontend lint/browser bundle build, dependency installation/tree and ProseMirror checks, and Forge CLI 15.1.0 lint (“No issues found”). `npm ci` reported 0 vulnerabilities. The synthetic benchmark recorded 15 true positives, 0 false positives and 0 false negatives (precision/recall/F1 = 1.0); this measures consistency against hand-authored fixtures only, not real-world accuracy. Deployment detection and deployment steps were skipped. This run validates the exact candidate commit above.
 
 ### New investigation-quality work in the current candidate
 
