@@ -1,0 +1,91 @@
+# Codegeist 2026 release and proof status — 2 December 2026
+
+**Status: engineering candidate; not ready for final submission.** This page is the current evidence index for the clean-mainline candidate. It separates automated verification, earlier staging installation, and live acceptance so that CI results are not mistaken for proof of real Atlassian tenant behavior.
+
+## Current candidate
+
+- Repository: `251fa04c84-boop/traceback-context-engine`
+- Candidate PR: [#60 — clean-mainline integration](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60)
+- Branch: `release/codegeist-clean-mainline-2026-12-02`
+- Exact verified head: `14f785c39e8aebddb57e8e721b552d1847f50257`
+- PR status: open, draft, unmerged. Do not merge without explicit approval.
+- The old `traceback-ai` repository is a separate earlier hackathon project. It is not part of this Codegeist project and must remain untouched.
+
+## Latest exact-head automated verification
+
+[CI run #46827670242](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46827670242) completed successfully on the exact PR #60 head above.
+
+| Check | Verified result |
+|---|---:|
+| Node test-runner tests | **4,177 passed; 0 failed; 0 skipped** |
+| Deterministic generated property cases | **100,000** |
+| Concurrent Teamwork Graph investigations | **2,000** |
+| Repeated-cursor attack scenarios | **1,000** |
+| Concurrent full Rovo action invocations | **1,000** |
+| Concurrent mismatched-issue attacks | **250** |
+| Oversized-cursor regression | Passed; maximum cursor length **2,048 characters** |
+| npm audit | **0 vulnerabilities** |
+| Locked dependency tree and patched ProseMirror checks | Passed |
+| JavaScript syntax and frontend compilation | Passed |
+| Forge CLI 15.1.0 manifest/source lint | Passed — **No issues found** |
+
+The generated property cases are executed inside the test suite; they are not 100,000 separately registered test-runner entries. Concurrency tests use mocked clients. They demonstrate deterministic request/context isolation in the tested code, not live two-account tenant authorization.
+
+The matching staging workflow safety validation [#46827670178](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46827670178) passed. Its deployment job was skipped. No deployment, installation, upgrade, or scope grant occurred in that run.
+
+## Earlier staging installation — separate evidence
+
+Forge app version **2.5.0** was deployed to Forge staging and successfully upgraded/installed on the separate developer site `one-atlas-pukn.atlassian.net` in [workflow run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
+
+That installed build corresponds to the earlier tested source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`. The current PR #60 candidate includes later source and test hardening, including the cursor-size limit. **The current PR #60 head has not been redeployed to the developer site and has not passed live browser acceptance.**
+
+The connected production tenant `251fa04c84.atlassian.net` remains excluded. No production installation, production scope approval, Jira mutation, or automated scope consent has been performed.
+
+## Product capability in the candidate
+
+- Native Forge Jira issue-context panel.
+- Current-user Jira issue retrieval and linked Jira work-item context.
+- Teamwork Graph curated reads for goals, external deployments and pull requests.
+- Bounded pagination, per-category partial-result reporting, cursor-loop detection and cursor-size limits.
+- Explicit available, empty, partial and unavailable evidence states.
+- Source-linked deterministic investigation leads; no unsupported root-cause or probability claims.
+- Read-only TraceBack Investigator Rovo agent and GET action.
+- TraceBack Tools `rovo:mcp` module exposing the same read-only action.
+- Untrusted-evidence text normalization, URL checks, request deadlines and dependency/security controls.
+
+The app does not provide rollback, deployment triggering, feature-flag changes, Jira writes, or production operations.
+
+## Competition strategy and evidence gates
+
+- Recommended category: **Apps for Software Teams**.
+- Preferred bonus candidate: **Best Agents — Rovo**, but only after agent discovery and a successful live action invocation are recorded.
+- Alternative bonus candidate: **Best apps with Teamwork Graph integration**, if genuine Graph records, source links and user-permission behavior are more completely demonstrated.
+- The Devpost form allows one bonus selection. Do not select an unverified bonus. Rovo MCP is a separate optional integration and is Preview, not GA; do not claim MCP bonus acceptance without a live tool invocation and administrator-approved exposure/OAuth flow.
+- Differentiation: TraceBack focuses on investigation evidence provenance, completeness and causality discipline, rather than presenting a generated root-cause answer or a decision ledger. Keep comparisons factual and avoid unverified competitor claims.
+- The eleven supplied external repositories were reviewed for patterns and licensing in PR #58. No external source code or third-party runtime dependencies were copied.
+
+## Project provenance
+
+The current repository was created on **16 November 2026**, and the earliest located product-design artifact is `docs/superpowers/specs/2026-11-16-traceback-codegeist-design.md`. Use **16 November 2026** as the project start date only if the entrant confirms there was no earlier TraceBack Context Engine-specific work outside this repository. Do not use the separate TraceBack AI project's history or dates.
+
+## Outstanding release and submission gates
+
+1. Redeploy the exact PR #60 candidate to the separate developer site only after an explicitly authorized staging deployment.
+2. Browser-accept the Jira issue-context panel on a real test issue.
+3. Confirm administrator-approved Teamwork Graph scopes on the test site and verify genuine linked goal/deployment/pull-request records where available.
+4. Verify Rovo agent discovery and a successful live GET action invocation.
+5. Verify TraceBack Tools MCP visibility and invocation only if that integration will be claimed; external MCP requires separate administrator enablement and OAuth consent.
+6. Complete two real test-user permission-isolation checks with deliberately different Jira access.
+7. Generate and test the official judge installation/distribution link using an account other than the developer.
+8. Record a public, captioned YouTube demo under five minutes using only verified, non-sensitive test data.
+9. The entrant personally confirms eligibility, project-start declaration, AI-tool disclosures and competition terms, then reviews and submits through Devpost.
+
+No user-impact percentage or MTTR improvement is measured yet. The user-validation protocol in `docs/USER_VALIDATION_PROTOCOL.md` must be run before making quantified impact claims.
+
+## Safety and governance
+
+- PR #60 remains draft/open/unmerged.
+- Do not touch PR #9 or PR #12.
+- Keep the prior `traceback-ai` repository untouched and separate.
+- Do not deploy to `251fa04c84.atlassian.net`, grant production scopes, auto-confirm scopes, merge PRs, register or submit to Devpost, or accept competition terms without the required explicit authorization.
+- A successful CI run, Forge lint, or earlier staging installation is not live customer acceptance or a guarantee of competition placement.
