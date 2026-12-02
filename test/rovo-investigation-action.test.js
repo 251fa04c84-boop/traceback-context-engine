@@ -81,7 +81,7 @@ test('runs the action as the invoking user and passes the documented Jira contex
   assert.equal(calls.jira.length, 2);
   assert.match(calls.jira[0].url, /\/issue\/PAY-123\?/);
   assert.deepEqual(calls.jira[0].options, { headers: { Accept: 'application/json' } });
-  assert.match(calls.jira[1].url, /changelog\\?startAt=0&maxResults=50/);
+  assert.match(calls.jira[1].url, /changelog\?startAt=0&maxResults=50/);
   assert.deepEqual(calls.jira[1].options, { headers: { Accept: 'application/json' } });
   assert.equal(calls.changelog, 1);
   assert.equal(result.evidenceTimeline.coverage.jiraChangelog.status, 'available');
