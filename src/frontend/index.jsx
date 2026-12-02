@@ -14,6 +14,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { getIssueKeyFromProductContext, getRetryIssueKey } from '../domain/incident';
 import { buildInvestigationLeads } from '../domain/investigation';
+import { buildEvidenceTimeline } from '../domain/evidence-timeline';
 import { getCategoryEmptyStateMessage } from '../domain/evidence-copy';
 
 const EMPTY_GRAPH = {
@@ -77,6 +78,11 @@ function App() {
 
   const graph = incident.teamworkGraph || EMPTY_GRAPH;
   const evidenceCount = graph.goals.length + graph.deployments.length + graph.pullRequests.length;
+  const evidenceTimeline = incident.evidenceTimeline || buildEvidenceTimeline({
+    issue: incident,
+    relatedWorkItems: incident.relatedWorkItems,
+    teamworkGraph: graph
+  });
   const investigationLeads = buildInvestigationLeads({
     issue: incident,
     relatedWorkItems: incident.relatedWorkItems,
@@ -106,6 +112,30 @@ function App() {
           <Text>Jira links and external delivery records are context only; a relationship does not prove cause.</Text>
         </Stack>
       </SectionMessage>
+
+      <Stack space="space.200">
+        <Inline alignBlock="center" space="space.100" shouldWrap>
+          <Heading size="medium">Evidence timeline ({evidenceTimeline.events.length})</Heading>
+          <Badge appearance={evidenceTimeline.status === 'available' ? 'success' : evidenceTimeline.status === 'partial' ? 'warning' : 'default'}>
+            {evidenceTimeline.status}
+          </Badge>
+        </Inline>
+        <Text>Chronological source-record timestamps relative to the incident. Timing is a clue, not proof of cause.</Text>
+        {evidenceTimeline.events.length > 0 ? evidenceTimeline.events.slice(0, 30).map((event) => (
+          <Stack key={event.id} space="space.050">
+            <Inline space="space.100" shouldWrap alignBlock="center">
+              <Text>{event.title}</Text>
+              <Badge appearance="default">{event.relativeToIncident}</Badge>
+            </Inline>
+            <Text>{event.timestamp} · {event.sourceLabel}</Text>
+            {event.detail ? <Text>{event.detail}</Text> : null}
+            {event.url ? <SourceLink url={event.url} label="Open timeline source" /> : null}
+          </Stack>
+        )) : <Text>No usable source timestamps were returned. See coverage counts below.</Text>}
+        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.records} records, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`).join(' · ')}</Text>
+        {evidenceTimeline.truncated ? <Text>Timeline display is bounded; {evidenceTimeline.eventCount - evidenceTimeline.events.length} later events were omitted.</Text> : null}
+        <Text>{evidenceTimeline.boundary}</Text>
+      </Stack>
 
       <Stack space="space.100">
         <Heading size="medium">Suggested next checks ({investigationLeads.length})</Heading>
