@@ -9,11 +9,14 @@ Evidence-backed incident and delivery context inside Jira, built as an Atlassian
 - A read-only resolver that reads the active Jira issue as the signed-in user.
 - Normalized Jira issue summary, description, status, type, priority, project, and timestamps.
 - Existing inward/outward Jira issue links, including relationship, status, type, priority and safe same-site issue links.
-- A user-scoped Jira changelog reader that retrieves the newest bounded page (up to 50 histories), respects Jira's oldest-first pagination, preserves partial evidence on fallback, and excludes author identity/arbitrary metadata.\n- A cross-source evidence timeline combining Jira issue changes, linked Jira work, Teamwork Graph goals, deployments, and pull requests. It retains the newest 400 events; the panel shows the newest 30 in chronological order and anchors offsets explicitly to Jira issue creation time, not presumed symptom onset.\n- A Teamwork Graph client that retrieves linked goals, external deployments, and pull requests through Atlassian's curated GraphQL queries, following cursors for up to five pages (125 records) per category and reporting when the safety cap or bounded request-time budget is reached.
+- A user-scoped Jira changelog reader that retrieves the newest bounded page (up to 50 histories), respects Jira's oldest-first pagination, preserves partial evidence on fallback, and excludes author identity/arbitrary metadata.
+- A cross-source evidence timeline combining Jira issue changes, linked Jira work, Teamwork Graph goals, deployments, and pull requests. It retains the newest 400 events; the panel shows the newest 30 in chronological order and anchors offsets explicitly to Jira issue creation time, not presumed symptom onset.
+- A Teamwork Graph client that retrieves linked goals, external deployments, and pull requests through Atlassian's curated GraphQL queries, following cursors for up to five pages (125 records) per category and reporting when the safety cap or bounded request-time budget is reached.
 - Source-linked evidence with status, environment, provider, timestamps, and verified HTTPS links.
 - Explicit graph states: available, empty, partial, and unavailable. Empty results are not treated as proof that no upstream data exists. Jira requests including response-body parsing and optional Graph requests have deadlines sized below Forge's 25-second resolver invocation ceiling; timed-out Graph pagination preserves already loaded evidence.
 - Suggested next checks prioritized from observed deployment, pull-request, linked Jira-work and Jira change-history states/timestamps, with rationale, verification steps, falsifiers and source links where available. Reopening and priority-escalation leads are workflow signals, not proof of recurrence or impact.
-- A schema-versioned SHA-256 evidence snapshot fingerprint covering normalized Jira change history and Graph evidence, with source states, loaded/total counts and truncation. It is a snapshot fingerprint, not a signature or immutable audit log.\n- Tests for issue normalization, Jira changelog paging/sanitization/fallback/timeouts, history-derived investigation leads, timeline recency/anchor semantics, evidence fingerprint canonicalization, related Jira work links, issue ARI validation, Graph pagination, concurrency, adversarial evidence text, and unsafe source URLs.
+- A schema-versioned SHA-256 evidence snapshot fingerprint covering normalized Jira change history and Graph evidence, with source states, loaded/total counts and truncation. It is a snapshot fingerprint, not a signature or immutable audit log.
+- Tests for issue normalization, Jira changelog paging/sanitization/fallback/timeouts, history-derived investigation leads, timeline recency/anchor semantics, evidence fingerprint canonicalization, related Jira work links, issue ARI validation, Graph pagination, concurrency, adversarial evidence text, and unsafe source URLs.
 
 ## Why TraceBack
 
@@ -21,7 +24,8 @@ An engineer investigating a Jira incident needs more than an issue description. 
 
 ## Evidence and safety boundaries
 
-- Jira issue content, Jira change-history values, Jira issue relationships, and linked external metadata are untrusted evidence.\n- Changelog extraction uses a field allowlist and omits author identities; history may be partial and is visibly marked.
+- Jira issue content, Jira change-history values, Jira issue relationships, and linked external metadata are untrusted evidence.
+- Changelog extraction uses a field allowlist and omits author identities; history may be partial and is visibly marked.
 - Jira and Teamwork Graph reads execute as the current user.
 - The server derives the Jira issue ARI from the fetched issue ID and Forge invocation cloud context; it does not trust a client- or model-supplied ARI.
 - Teamwork Graph records are permission-filtered and may be omitted when a scope or permission is missing. An empty result therefore includes a visible warning.
