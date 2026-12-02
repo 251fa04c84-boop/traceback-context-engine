@@ -8,6 +8,14 @@
 >
 # TraceBack Context Engine — Codegeist 2026 submission draft
 
+## Project origin — submission declaration draft
+
+- **Start date:** 16 November 2026, the earliest located Codegeist repository and dated product-design record.
+- **New project after the 27 October 2026 cutoff:** Yes, based on the records currently available.
+- The entrant's earlier **TraceBack AI** project was built for the Builder.io Agent-Native Hackathon and is a separate project: https://github.com/251fa04c84-boop/traceback-ai. Its documented Next.js incident-simulation and shared-action architecture is distinct from this project's Atlassian Forge/Jira/Teamwork Graph architecture.
+- Do not conflate the two repositories or transfer the earlier project's date or hackathon history into this Codegeist declaration. If any TraceBack Context Engine-specific work predating 16 November exists outside this repository, disclose it and revise the date accordingly.
+
+
 > **Status: draft only.** This copy is prepared from the current repository implementation and recorded acceptance evidence. Do not submit it as final until the release gates at the end are complete. Replace bracketed fields only with verified facts. Never present the Rovo/MCP branch as live until it has been deployed and accepted.
 
 ## Suggested category
