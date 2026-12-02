@@ -13,6 +13,9 @@ const MAX_PAGES_PER_CATEGORY = 5;
 // normalization and response serialization.
 const MAX_TOTAL_DURATION_MS = 12_000;
 const MAX_REQUEST_DURATION_MS = 5_000;
+// Graph cursors are opaque server data. Bound their size before echoing them
+// into a subsequent request to avoid oversized variables and memory pressure.
+const MAX_CURSOR_LENGTH = 2_048;
 const CATEGORY_CONFIG = {
   goals: {
     field: 'jiraWorkItemGoals',
@@ -300,7 +303,11 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
           ? pageInfo.endCursor.trim()
           : '';
 
-        if (!nextCursor || seenCursors[category].has(nextCursor)) {
+        if (
+          !nextCursor
+          || nextCursor.length > MAX_CURSOR_LENGTH
+          || seenCursors[category].has(nextCursor)
+        ) {
           truncated[category] = true;
           include[category] = false;
           continue;
