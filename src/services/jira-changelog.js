@@ -89,12 +89,13 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
         throw new Error('Jira changelog response was invalid.');
       }
       const total = safeCount(firstPage.total, firstPage.values.length);
-      const effectivePageSize = safeCount(firstPage.maxResults, CHANGELOG_PAGE_SIZE) || CHANGELOG_PAGE_SIZE;
+      const effectivePageSize = Math.min(
+        CHANGELOG_PAGE_SIZE,
+        safeCount(firstPage.maxResults, CHANGELOG_PAGE_SIZE) || CHANGELOG_PAGE_SIZE
+      );
       const firstStartAt = safeCount(firstPage.startAt);
-      const firstIsLast = typeof firstPage.isLast === 'boolean'
-        ? firstPage.isLast
-        : firstStartAt + firstPage.values.length >= total;
-      if (total <= effectivePageSize || firstIsLast) {
+      const firstPageCoversTotal = firstStartAt + firstPage.values.length >= total;
+      if (total <= effectivePageSize || firstPageCoversTotal) {
         return { body: firstPage, newestPageUnavailable: false };
       }
 
