@@ -175,7 +175,7 @@ jobs:
           if [[ "$INSTALL_MODE" == "upgrade" ]]; then
             npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
           else
-            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
+            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
           fi
           echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
           echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
@@ -255,10 +255,10 @@ jobs:
       - name: Deploy only to Forge staging
         run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
 
-      - name: Install to verified demo site without scope auto-consent
+      - name: Upgrade installed demo-site app without automatic scope consent
         shell: bash
         run: |
           set -euo pipefail
           npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
-          echo "Installed the selected TraceBack candidate to $TARGET_SITE in Forge staging."
+          echo "Upgraded the selected TraceBack candidate on $TARGET_SITE in Forge staging."
           echo "No --confirm-scopes flag was used. Teamwork Graph scope approval remains an explicit administrator action."
