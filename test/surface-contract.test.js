@@ -97,3 +97,14 @@ test('Rovo skill metadata, packaged playbook and agent attachment stay synchroni
   assert.match(skill, /not proof of causation/i);
   assert.match(read('docs/ROVO_AGENT.md'), /incident-investigation-playbook/);
 });
+
+
+test('related past work retrieval is wired into both user-scoped surfaces', () => {
+  const index = read('src/index.js');
+  const rovo = read('src/domain/rovo-investigation-action.js');
+  const service = read('src/services/related-past-work.js');
+  assert.match(index, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
+  assert.match(rovo, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
+  assert.match(service, /apiClient\.asUser\(\)\.requestJira/);
+  assert.doesNotMatch(service, /\.asApp\(\)/);
+});

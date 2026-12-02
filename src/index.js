@@ -16,6 +16,7 @@ const { buildInvestigationResult } = require('./domain/investigation-result');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
 const { fetchJiraChangelog, DEFAULT_CHANGELOG_TIMEOUT_MS } = require('./services/jira-changelog');
+const { fetchRelatedPastWork } = require('./services/related-past-work');
 
 // Forge UI/resolver invocations are stopped after 25 seconds. Leave time for
 // normalization and the optional Graph request instead of waiting indefinitely.
@@ -26,13 +27,13 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
 
   const issue = await fetchJiraIssue(
     () => api.asUser().requestJira(
-      route`/rest/api/3/issue/${issueKey}?fields=summary,description,status,priority,issuetype,created,updated,project,issuelinks`,
+      route`/rest/api/3/issue/${issueKey}?fields=summary,description,status,priority,issuetype,created,updated,project,labels,components,issuelinks`,
       { headers: { Accept: 'application/json' } }
     ),
     DEFAULT_JIRA_REQUEST_TIMEOUT_MS
   );
   const normalizedIssue = normalizeIssue(issue);
-  const [teamworkGraph, jiraChangelog] = await Promise.all([
+  const [teamworkGraph, jiraChangelog, relatedPastWork] = await Promise.all([
     fetchTeamworkGraphEvidence(api, issue.id, context?.cloudId),
     fetchJiraChangelog(
       (startAt = 0, maxResults = 50) => api.asUser().requestJira(
@@ -40,12 +41,14 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
         { headers: { Accept: 'application/json' } }
       ),
       DEFAULT_CHANGELOG_TIMEOUT_MS
-    )
+    ),
+    fetchRelatedPastWork(api, route, normalizedIssue)
   ]);
   return buildInvestigationResult({
     issue: normalizedIssue,
     teamworkGraph,
-    changelog: jiraChangelog
+    changelog: jiraChangelog,
+    relatedPastWork
   });
 });
 

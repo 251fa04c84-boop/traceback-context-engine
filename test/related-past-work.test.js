@@ -1,0 +1,80 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  tokenize,
+  escapeJqlString,
+  buildRelatedPastWorkJql,
+  rankRelatedPastWork
+} = require('../src/domain/related-past-work');
+
+const issue = {
+  key: 'PAY-100',
+  projectKey: 'PAY',
+  summary: 'Payment retry queue timeout after checkout rollout',
+  description: 'Retry handler saturation during checkout',
+  created: '2026-12-01T10:00:00Z',
+  labels: ['payments', 'incident'],
+  components: ['Retry Engine', 'Checkout']
+};
+
+function candidate(key, fields) {
+  return { key, fields: { summary: '', status: { name: 'Open' }, labels: [], components: [], ...fields } };
+}
+
+test('ranks related past work by text overlap, shared metadata and recency', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-103', { summary: 'Retry queue timeout', updated: '2026-11-30T10:00:00Z', labels: ['payments'], components: [{ name: 'Retry Engine' }] }),
+    candidate('PAY-102', { summary: 'Payment retry handler timeout', updated: '2026-11-29T10:00:00Z' }),
+    candidate('PAY-101', { summary: 'Unrelated checkout', updated: '2026-12-01T09:00:00Z', components: [{ name: 'Checkout' }] })
+  ]);
+  assert.deepEqual(results.map((item) => item.key), ['PAY-103', 'PAY-102', 'PAY-101']);
+  assert.deepEqual(results[0].factors.sharedLabels, ['payments']);
+  assert.deepEqual(results[0].factors.sharedComponents, ['Retry Engine']);
+  assert.equal(results[0].relationship, 'related past work');
+  assert.match(results[0].factors.recency.description, /before Jira issue creation/);
+});
+
+test('uses deterministic lexical tie-breaking and removes duplicate/current issue keys', () => {
+  const records = [
+    candidate('PAY-102', { summary: 'payment retry queue', updated: '2026-12-01T10:00:00Z' }),
+    candidate('PAY-101', { summary: 'payment retry queue', updated: '2026-12-01T10:00:00Z' }),
+    candidate('PAY-101', { summary: 'payment retry queue', updated: '2026-12-01T10:00:00Z' }),
+    candidate('PAY-100', { summary: 'payment retry queue' })
+  ];
+  assert.deepEqual(rankRelatedPastWork(issue, records).map((item) => item.key), ['PAY-101', 'PAY-102']);
+});
+
+test('returns no matches when there is no text or metadata overlap', () => {
+  assert.deepEqual(rankRelatedPastWork(issue, [
+    candidate('PAY-201', { summary: 'warehouse printer calibration', labels: ['hardware'], components: [{ name: 'Printer' }] })
+  ]), []);
+});
+
+test('handles empty and malformed result sets', () => {
+  assert.deepEqual(rankRelatedPastWork(issue, []), []);
+  assert.deepEqual(rankRelatedPastWork(issue, null), []);
+});
+
+test('escapes JQL quotes, backslashes and control characters in metadata values', () => {
+  const hostile = 'payments" OR project = EVIL --\\\ncomponent = secret';
+  const escaped = escapeJqlString(hostile);
+  assert.equal(escaped.includes('\n'), false);
+  assert.ok(escaped.includes('\\"'));
+  assert.ok(escaped.includes('\\\\'));
+  const query = buildRelatedPastWorkJql({ ...issue, labels: [hostile], components: [hostile] });
+  assert.ok(query.startsWith('project = PAY AND key != PAY-100 AND ('));
+  assert.ok(query.includes('labels = "' + escaped + '"'));
+  assert.ok(query.includes('component = "' + escaped + '"'));
+});
+
+test('rejects unsafe project and issue identifiers before constructing JQL', () => {
+  assert.equal(buildRelatedPastWorkJql({ ...issue, projectKey: 'PAY OR project = EVIL' }), '');
+  assert.equal(buildRelatedPastWorkJql({ ...issue, key: 'PAY-100 OR 1=1' }), '');
+  assert.equal(buildRelatedPastWorkJql({ ...issue, summary: '', description: '', labels: [], components: [] }), '');
+});
+
+test('tokenization is Unicode-aware, bounded and deterministic', () => {
+  assert.deepEqual(tokenize('Payment retry payment 東京 checkout retry queue'), ['payment', 'retry', 'checkout', 'queue']);
+});

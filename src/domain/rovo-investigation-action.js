@@ -1,6 +1,7 @@
 'use strict';
 
 const { buildInvestigationResult } = require('./investigation-result');
+const { fetchRelatedPastWork } = require('../services/related-past-work');
 
 async function runTracebackInvestigationAction({
   payload = {},
@@ -23,13 +24,13 @@ async function runTracebackInvestigationAction({
 
   const issue = await fetchJiraIssue(
     () => api.asUser().requestJira(
-      route`/rest/api/3/issue/${issueKey}?fields=summary,description,status,priority,issuetype,created,updated,project,issuelinks`,
+      route`/rest/api/3/issue/${issueKey}?fields=summary,description,status,priority,issuetype,created,updated,project,labels,components,issuelinks`,
       { headers: { Accept: 'application/json' } }
     ),
     defaultJiraRequestTimeoutMs
   );
   const normalizedIssue = normalizeIssue(issue);
-  const [teamworkGraph, jiraChangelog] = await Promise.all([
+  const [teamworkGraph, jiraChangelog, relatedPastWork] = await Promise.all([
     fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId),
     typeof fetchJiraChangelog === 'function'
       ? fetchJiraChangelog(
@@ -39,12 +40,14 @@ async function runTracebackInvestigationAction({
         ),
         defaultJiraChangelogTimeoutMs
       )
-      : Promise.resolve({ status: 'unavailable', histories: [], total: 0, truncated: false })
+      : Promise.resolve({ status: 'unavailable', histories: [], total: 0, truncated: false }),
+    fetchRelatedPastWork(api, route, normalizedIssue)
   ]);
   return buildInvestigationResult({
     issue: normalizedIssue,
     teamworkGraph,
-    changelog: jiraChangelog
+    changelog: jiraChangelog,
+    relatedPastWork
   });
 }
 

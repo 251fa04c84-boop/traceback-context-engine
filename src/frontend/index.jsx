@@ -249,6 +249,25 @@ function App() {
         )) : <Text>No linked Jira work items were returned.</Text>}
       </Stack>
 
+      <Stack space="space.100">
+        <Heading size="medium">Related past work ({displayedIncident.relatedPastWork?.items?.length || 0})</Heading>
+        <Text>Jira-only text and metadata similarity. These are related past issues, not evidence of cause.</Text>
+        {displayedIncident.relatedPastWork?.warning ? <Text>{displayedIncident.relatedPastWork.warning}</Text> : null}
+        {displayedIncident.relatedPastWork?.items?.length ? displayedIncident.relatedPastWork.items.map((item) => (
+          <Stack key={item.key} space="space.050">
+            <Text>{item.summary}</Text>
+            <Inline space="space.100" shouldWrap alignBlock="center">
+              <Badge appearance="default">{item.key}</Badge>
+              <Badge appearance="default">{item.status}</Badge>
+            </Inline>
+            <Text>Text overlap: {item.factors.textOverlap.count}/{item.factors.textOverlap.issueTermCount} terms ({item.factors.textOverlap.matchedTerms.join(', ') || 'none'})</Text>
+            <Text>Shared labels: {item.factors.sharedLabels.join(', ') || 'none'} · Shared components: {item.factors.sharedComponents.join(', ') || 'none'}</Text>
+            <Text>Recency: {item.factors.recency.description}</Text>
+            <Link href={item.url}>Open related past work</Link>
+          </Stack>
+        )) : <Text>No related past work matched the current Jira issue text, labels or components.</Text>}
+      </Stack>
+
       <Stack space="space.200">
         <Inline alignBlock="center" space="space.100">
           <Heading size="medium">Teamwork Graph evidence</Heading>

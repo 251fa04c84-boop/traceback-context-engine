@@ -109,6 +109,8 @@ function normalizeIssue(issue) {
     created: typeof fields.created === 'string' ? sanitizeEvidenceText(fields.created, 100) : null,
     updated: typeof fields.updated === 'string' ? sanitizeEvidenceText(fields.updated, 100) : null,
     projectKey: fields.project?.key ? sanitizeEvidenceText(fields.project.key, 64) : null,
+    labels: Array.isArray(fields.labels) ? fields.labels.filter((label) => typeof label === 'string').map((label) => sanitizeEvidenceText(label, 120)) : [],
+    components: Array.isArray(fields.components) ? fields.components.map((component) => sanitizeEvidenceText(component?.name || '', 120)).filter(Boolean) : [],
     evidenceSources: ['Jira issue fields'],
     relatedWorkItems: normalizeRelatedIssues(fields.issuelinks),
     connectedOperationalSources: [],
