@@ -81,7 +81,7 @@ test('20,000 untrusted evidence strings make bidi controls visible and remain bo
     assert.match(visible, /\\[U\\+202E RIGHT-TO-LEFT OVERRIDE\\]/, `seed=${SEED} case=${index}`);
     assert.ok(Array.from(visible).length <= limit + 14, `seed=${SEED} case=${index}`);
     assert.doesNotMatch(visible, /\u202e|\u200b/i, `seed=${SEED} case=${index}`);
-    assert.match(sanitizeEvidenceText('x'.repeat(256), 128), /… \\[truncated\\]$/);
+    assert.match(sanitizeEvidenceText('x'.repeat(256), 128), /… \[truncated\]$/);
   }
 });
 
