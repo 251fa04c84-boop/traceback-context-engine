@@ -113,3 +113,27 @@ test('preserves the first Jira history page as partial evidence if the newest pa
   assert.equal(result.histories[0].id, 'oldest-page');
   assert.match(result.warning, /newest.*could not be loaded/i);
 });
+
+
+test('respects Jira API page-size caps when locating the newest changelog page', async () => {
+  const starts = [];
+  const result = await fetchJiraChangelog(async (startAt, maxResults) => {
+    starts.push({ startAt, maxResults });
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          startAt,
+          maxResults: 20,
+          total: 60,
+          isLast: startAt > 0,
+          values: [{ id: startAt === 0 ? 'old' : 'new', created: '2026-12-01T10:00:00Z', items: [] }]
+        };
+      }
+    };
+  });
+  assert.deepEqual(starts, [{ startAt: 0, maxResults: 50 }, { startAt: 40, maxResults: 20 }]);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.histories[0].id, 'new');
+});
