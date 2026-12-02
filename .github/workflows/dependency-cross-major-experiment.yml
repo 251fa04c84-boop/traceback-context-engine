@@ -58,7 +58,14 @@ jobs:
             process.exit(1);
           }
           const summary = report.metadata.vulnerabilities;
-          console.log(JSON.stringify({ summary, packages: Object.keys(report.vulnerabilities || {}) }, null, 2));
+          const packages = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+            name,
+            severity: item.severity,
+            range: item.range,
+            fixAvailable: item.fixAvailable,
+            via: (item.via || []).map(v => typeof v === 'string' ? v : ({ title: v.title, url: v.url, range: v.range, severity: v.severity }))
+          }));
+          console.log(JSON.stringify({ summary, packages }, null, 2));
           if (Object.values(summary).some((count) => count > 0)) {
             console.error('::error title=Audit findings remain::This experiment is not eligible for release consideration.');
             process.exit(1);
