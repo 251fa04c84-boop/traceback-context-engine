@@ -24,9 +24,9 @@ The staging deployment/installation is an engineering milestone, **not** browser
 
 - Site: `one-atlas-pukn.atlassian.net` (separate free developer site)
 - Forge environment: `staging`
-- Last confirmed installed app version: **2.1.0**
-- Installed source/dependency snapshot: `62b54ee852b735270a2621c0d4c1a6eb98aca00a`
-- Latest deployed staging version: **2.2.0** (timestamp-hardened snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`); Jira upgrade pending
+- Installed app version: **2.5.0**
+- Installed source/dependency snapshot: `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`
+- Latest staging deployment and Jira upgrade: **PASS** in [workflow #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); Forge CLI confirmed the app is at the latest version in Jira.
 - Workflow: [#46790799671](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46790799671)
 - Forge CLI lint: **No issues found**
 - Deployment: **✔ Deployed**

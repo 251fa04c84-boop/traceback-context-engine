@@ -1,6 +1,6 @@
 ## Exact-head zero-audit dependency validation — 2 December 2026
 
-**Current candidate snapshot:** `62b54ee852b735270a2621c0d4c1a6eb98aca00a` on PR #59 passed exact-head CI [#46789542588](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46789542588): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was subsequently deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
+**Current candidate snapshot:** `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` on PR #59 passed exact-head CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
 
 ### Tested override set
 
