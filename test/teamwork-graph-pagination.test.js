@@ -169,3 +169,25 @@ test('advances all active evidence categories together for five bounded pages', 
   assert.deepEqual(result.truncatedCategories, []);
   assert.notEqual(result.status, 'partial');
 });
+
+
+test('rejects oversized opaque pagination cursors without echoing them into another request', async () => {
+  const captured = [];
+  const oversizedCursor = 'x'.repeat(2_049);
+  const client = apiClientFor([
+    graphResponse({
+      goals: connection([{ id: 'goal-before-oversized-cursor', name: 'Keep first-page evidence' }], true, oversizedCursor),
+      deployments: connection([]),
+      pullRequests: connection([])
+    })
+  ], captured);
+
+  const result = await fetchTeamworkGraphEvidence(client, '10006', CLOUD_ID);
+
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].variables.goalsAfter, null);
+  assert.equal(result.status, 'partial');
+  assert.deepEqual(result.goals.map((goal) => goal.id), ['goal-before-oversized-cursor']);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.doesNotMatch(result.warning, /x{100}/);
+});
