@@ -125,12 +125,12 @@ function normalizeRelatedPastWork(value) {
     const recency = factors.recency && typeof factors.recency === 'object' ? factors.recency : {};
     normalized.factors = {
       textOverlap: {
-        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').slice(0, 5).sort() : [],
+        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, 5) : [],
         count: Number.isSafeInteger(overlap.count) && overlap.count >= 0 ? overlap.count : 0,
         issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0
       },
-      sharedLabels: Array.isArray(factors.sharedLabels) ? factors.sharedLabels.filter((item) => typeof item === 'string').slice(0, 5).sort() : [],
-      sharedComponents: Array.isArray(factors.sharedComponents) ? factors.sharedComponents.filter((item) => typeof item === 'string').slice(0, 5).sort() : [],
+      sharedLabels: Array.isArray(factors.sharedLabels) ? factors.sharedLabels.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
+      sharedComponents: Array.isArray(factors.sharedComponents) ? factors.sharedComponents.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
       recency: {
         updatedAt: typeof recency.updatedAt === 'string' ? recency.updatedAt : null,
         distanceMs: Number.isSafeInteger(recency.distanceMs) && recency.distanceMs >= 0 ? recency.distanceMs : null,
