@@ -13,7 +13,7 @@ The versioned dataset is `test/fixtures/incident-evaluation.v1.json`. The test s
 
 ## What v1 covers
 
-15 synthetic cases: recent and stale failed production deployments; recent failed non-production deployment; recent and old successful production deployments; stale open and recent merged pull requests; Jira issue reopening; priority escalation; empty and unavailable Teamwork Graph states; archived goals; unresolved and terminal related Jira issues; and unknown deployment timestamps.
+17 synthetic cases: recent and stale failed production deployments; recent failed non-production deployment; recent and old successful production deployments; stale open and recent/stale merged pull requests; Jira issue reopening; priority escalation; empty and unavailable Teamwork Graph states; archived goals; unresolved and terminal related Jira issues; and unknown deployment timestamps.
 
 ## Current product-quality improvement
 

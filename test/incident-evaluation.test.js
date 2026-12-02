@@ -37,7 +37,7 @@ test('deployment and open-PR priority decays when source records are stale', () 
 
 test('fixture evaluation metrics are computed from explicit labels, not claimed production accuracy', () => {
   const result = evaluate();
-  assert.equal(result.scenarioCount, 15);
+  assert.equal(result.scenarioCount, 17);
   assert.equal(result.falsePositives, 0);
   assert.equal(result.falseNegatives, 0);
   assert.equal(result.precision, 1);

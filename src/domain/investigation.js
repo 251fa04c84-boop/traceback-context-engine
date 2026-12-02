@@ -128,10 +128,11 @@ function buildInvestigationLeads({
       issue.created,
       pullRequest.updatedAt || pullRequest.createdAt
     );
-    const recent = pullRequestDistance !== null && pullRequestDistance <= 7 * ONE_DAY_MS;
+    const recent = pullRequestDistance !== null && pullRequestDistance <= ONE_DAY_MS;
+    const recentlyUpdated = pullRequestDistance !== null && pullRequestDistance <= 7 * ONE_DAY_MS;
 
     if (status === 'OPEN' || status === 'DRAFT') {
-      const priority = pullRequestDistance !== null && !recent ? 'low' : 'medium';
+      const priority = pullRequestDistance !== null && !recentlyUpdated ? 'low' : 'medium';
       const ageNote = pullRequestDistance === null
         ? ' Its age relative to issue creation is unknown.'
         : recent

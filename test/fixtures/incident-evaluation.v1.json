@@ -433,6 +433,57 @@
           "priority": "medium"
         }
       ]
+    },
+    {
+      "id": "merged-pr-stale",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-merged-old",
+              "title": "Older merged change",
+              "status": "MERGED",
+              "updatedAt": "2026-11-25T10:00:00Z",
+              "url": "https://example.test/pull/merged-old"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "merged-pr-within-day",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-merged-day",
+              "title": "Recent merged change",
+              "status": "MERGED",
+              "updatedAt": "2026-11-30T12:00:00Z",
+              "url": "https://example.test/pull/merged-day"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-merged-day",
+          "priority": "medium"
+        }
+      ]
     }
   ]
 }
