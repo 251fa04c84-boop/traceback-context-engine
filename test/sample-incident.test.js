@@ -55,9 +55,12 @@ test('sample banner is always returned and rendered for every sample mode', () =
 });
 
 test('sample mode is a local fixture and does not invoke the live resolver', () => {
-  const sampleSource = fs.readFileSync(path.join(root, 'src/domain/sample-incident.js'), 'utf8');
+  const sampleSource = fs.readFileSync(path.join(root, 'src/domain/sample-incident-fixture.js'), 'utf8');
   assert.doesNotMatch(sampleSource, /@forge\/bridge|\binvoke\s*\(/);
   assert.match(sampleSource, /SAMPLE, not your site/);
+  const frontend = fs.readFileSync(path.join(root, 'src/frontend/index.jsx'), 'utf8');
+  assert.match(frontend, /sample-incident-fixture/);
+  assert.doesNotMatch(frontend, /sample-incident['\"];?/);
 });
 
 test('unknown sample modes fail closed', () => {
