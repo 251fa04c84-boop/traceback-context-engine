@@ -51,7 +51,7 @@ The workflow pins the PR #60 source/test/dependency snapshot to:
 
 The workflow checks that this exact commit is an ancestor of the selected release branch and rejects changes to src, test, tools, package.json, package-lock.json, manifest.yml or the CI workflow after that snapshot. Documentation-only commits are permitted. The workflow runs npm ci, npm test, npm run evaluate:incidents, npm run lint:syntax, npm run lint:frontend and Forge CLI 15.1.0 lint before the staging deployment step.
 
-The staging deployment job runs only for workflow_dispatch. Ordinary pull-request and push events execute the safety-validation job and skip deployment. This work has not dispatched the staging workflow.
+The main CI workflow is validation-only and contains no Forge deploy/install/upgrade command. The staging deployment job runs only for workflow_dispatch. Ordinary pull-request and push events execute the safety-validation job and skip deployment. This work has not dispatched the staging workflow.
 
 ## After a separately approved test-site install
 
