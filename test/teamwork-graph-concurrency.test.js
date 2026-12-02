@@ -134,3 +134,50 @@ test('concurrent requests preserve fail-closed identity validation without invok
   assert.equal(invalid.status, 'unavailable');
   assert.equal(validTenantCalls, 1);
 });
+
+test('1,000 concurrent repeated-cursor attacks terminate independently and mark evidence partial', async () => {
+  const invocations = 1_000;
+  const results = await Promise.all(
+    Array.from({ length: invocations }, async (_, offset) => {
+      const index = offset + 1;
+      let calls = 0;
+      const cursor = 'repeated-cursor-' + index;
+      const client = {
+        asUser() {
+          return {
+            async requestTeamworkGraph() {
+              calls += 1;
+              return {
+                data: {
+                  jiraWorkItemGoals: connection([
+                    { id: 'cycle-' + index + '-page-' + calls, name: 'Cycle page ' + calls }
+                  ], true, cursor),
+                  ...(calls === 1 ? {
+                    jiraWorkItemLinkedExternalDeployments: connection(),
+                    jiraWorkItemLinkedExternalPullRequests: connection()
+                  } : {})
+                }
+              };
+            }
+          };
+        }
+      };
+      const result = await fetchTeamworkGraphEvidence(
+        client,
+        String(300_000 + index),
+        cloudId(10_000 + index)
+      );
+      return { index, calls, result };
+    })
+  );
+
+  for (const { index, calls, result } of results) {
+    assert.equal(calls, 2, 'cursor loop did not terminate at invocation ' + index);
+    assert.equal(result.status, 'partial', 'cursor loop was not marked partial at invocation ' + index);
+    assert.deepEqual(
+      result.goals.map((goal) => goal.id),
+      ['cycle-' + index + '-page-1', 'cycle-' + index + '-page-2']
+    );
+    assert.deepEqual(result.truncatedCategories, ['goals']);
+  }
+});
