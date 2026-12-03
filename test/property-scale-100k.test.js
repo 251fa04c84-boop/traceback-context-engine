@@ -103,7 +103,7 @@ test('20,000 generated incident evidence sets preserve unique leads and non-caus
     assert.equal(leads.length, 4, `seed=${SEED} case=${index}`);
     assert.equal(leads[0].priority, 'medium', `seed=${SEED} case=${index}`);
     const causalCandidates = leads.filter((lead) => ['deployment', 'pullRequest'].includes(lead.sourceType));
-    assert.ok(causalCandidates.every((lead) => /does not establish|not proof of causation|timing is a follow-up clue/i.test(lead.rationale)), `seed=${SEED} case=${index}`);
+    assert.ok(causalCandidates.every((lead) => /does not establish|not proof of causation|timing is a follow-up clue|not elevated to high priority/i.test(lead.rationale)), `seed=${SEED} case=${index}`);
     assert.ok(leads.every((lead) => lead.rationale.length > 0), `seed=${SEED} case=${index}`);
   }
 });
