@@ -56,7 +56,7 @@ test('open PRs updated within seven days keep medium priority and an accurate ag
 
 test('benchmark reports micro and per-source metrics plus priority mismatches', () => {
   const result = evaluate();
-  assert.equal(result.scenarioCount, 18);
+  assert.equal(result.scenarioCount, 20);
   assert.equal(result.falsePositives, 0);
   assert.equal(result.falseNegatives, 0);
   assert.equal(result.priorityMismatches, 0);
