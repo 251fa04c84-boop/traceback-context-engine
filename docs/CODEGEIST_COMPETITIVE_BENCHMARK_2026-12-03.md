@@ -31,7 +31,7 @@ TraceBack should not attempt to out-feature Precedent at decision capture or Tri
 
 **Important integrity boundary:** the receipt is unkeyed SHA-256. It detects mismatch against a supplied receipt but does not authenticate Jira, the author, the capture time, or the origin. It is not a digital signature, immutable audit log, or proof of causation. Do not market it as cryptographic provenance.
 
-## Current verified TraceBack baseline
+## Last CI-verified TraceBack baseline
 
 At PR #62 head `daf87f8c22a6f10a45c7fec97039d0271448b106`, exact-head CI run #47101609514 completed successfully:
 - 4,240 tests passed; 0 failed; 0 skipped.
@@ -40,7 +40,18 @@ At PR #62 head `daf87f8c22a6f10a45c7fec97039d0271448b106`, exact-head CI run #47
 - Syntax lint and frontend lint passed.
 - Forge CLI 15.1.0 lint passed ("No issues found").
 
-This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority. See https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47101609514.
+This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority. See https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47101609514. Later docs-only head `3de08a5df762ddf72ebd36a893d80571038228e0` also passed exact-head CI run #47102265903.
+
+## Benchmark evaluator improvement — 3 December 2026
+
+The existing synthetic fixture suite already checks exact lead identities and priorities in its unit test. Its CLI summary, however, previously reported only aggregate identity-level TP/FP/FN. Evaluator version 1.1.0 now makes the output more diagnostic:
+
+- Reports per-source-type TP/FP/FN and precision/recall/F1 for deployment, pull request, Jira changelog, related Jira issue, goal and availability leads.
+- Reports priority mismatches separately, so a lead emitted at the wrong priority cannot hide behind an identity-level true positive.
+- Includes per-scenario expected/actual outputs and priority mismatch counts for auditability.
+- Fails the benchmark command on false positives, false negatives, or priority mismatches.
+
+This is a reporting and regression-detection improvement, **not** a new held-out dataset. The 18 fixtures remain synthetic and visible to developers; their perfect score must not be described as independent or real-world accuracy. Exact-head CI for this evaluator change is pending and must be run before calling it validated.
 
 ## Gap analysis and prioritized work
 
