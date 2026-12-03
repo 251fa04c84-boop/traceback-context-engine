@@ -1,0 +1,161 @@
+'use strict';
+
+const { isValidIssueKey, plainText } = require('./incident');
+const { sanitizeEvidenceText } = require('./evidence-text');
+
+const STOP_WORDS = new Set([
+  'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
+  'between', 'could', 'does', 'from', 'have', 'into', 'issue', 'issues',
+  'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
+  'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
+  'which', 'while', 'with', 'would', 'your'
+]);
+const MAX_TERMS = 5;
+const MAX_JQL_VALUE_LENGTH = 120;
+
+function tokenize(value) {
+  const text = typeof value === 'string' ? value.normalize('NFKC').toLowerCase() : '';
+  const matches = text.match(/[\p{L}\p{N}]{3,}/gu) || [];
+  const unique = [];
+  const seen = new Set();
+  for (const token of matches) {
+    if (STOP_WORDS.has(token) || seen.has(token)) continue;
+    seen.add(token);
+    unique.push(token);
+    if (unique.length >= MAX_TERMS) break;
+  }
+  return unique;
+}
+
+function escapeJqlString(value) {
+  return String(value ?? '')
+    .slice(0, MAX_JQL_VALUE_LENGTH)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .trim();
+}
+
+function safeNames(values) {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values
+    .filter((value) => typeof value === 'string')
+    .map((value) => sanitizeEvidenceText(value.trim(), MAX_JQL_VALUE_LENGTH))
+    .filter(Boolean))].slice(0, MAX_TERMS);
+}
+
+function buildRelatedPastWorkJql(issue) {
+  if (!issue || typeof issue !== 'object' || !isValidIssueKey(issue.key)) return '';
+  const projectKey = typeof issue.projectKey === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(issue.projectKey)
+    ? issue.projectKey
+    : '';
+  if (!projectKey) return '';
+
+  const terms = tokenize([issue.summary, issue.description].filter(Boolean).join(' '));
+  const labels = safeNames(issue.labels);
+  const components = safeNames(issue.components);
+  const clauses = [
+    ...terms.map((term) => 'text ~ "' + escapeJqlString(term) + '"'),
+    ...labels.map((label) => 'labels = "' + escapeJqlString(label) + '"'),
+    ...components.map((component) => 'component = "' + escapeJqlString(component) + '"')
+  ];
+  if (!clauses.length) return '';
+
+  return 'project = ' + projectKey
+    + ' AND key != ' + issue.key
+    + ' AND (' + clauses.join(' OR ') + ')'
+    + ' ORDER BY updated DESC';
+}
+
+function parseTime(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function relativeRecency(updatedAt, issueCreated) {
+  const updated = parseTime(updatedAt);
+  const anchor = parseTime(issueCreated);
+  if (updated === null || anchor === null) {
+    return { updatedAt: typeof updatedAt === 'string' ? updatedAt : null, distanceMs: null, description: 'Timing unknown' };
+  }
+  const delta = updated - anchor;
+  const days = Math.round(Math.abs(delta) / 86_400_000);
+  return {
+    updatedAt: new Date(updated).toISOString(),
+    distanceMs: Math.abs(delta),
+    description: delta === 0
+      ? 'Updated at Jira issue creation'
+      : delta < 0
+        ? 'Updated ' + days + ' day(s) before Jira issue creation'
+        : 'Updated ' + days + ' day(s) after Jira issue creation'
+  };
+}
+
+function candidateTokens(candidate) {
+  return new Set(tokenize([
+    candidate?.fields?.summary,
+    plainText(candidate?.fields?.description)
+  ].filter(Boolean).join(' ')));
+}
+
+function rankRelatedPastWork(issue, candidates) {
+  const issueTerms = tokenize([issue?.summary, issue?.description].filter(Boolean).join(' '));
+  const issueTermSet = new Set(issueTerms);
+  const issueLabels = new Set(safeNames(issue?.labels));
+  const issueComponents = new Set(safeNames(issue?.components));
+  const seen = new Set();
+  const ranked = [];
+
+  for (const candidate of Array.isArray(candidates) ? candidates : []) {
+    const key = typeof candidate?.key === 'string' ? candidate.key.trim() : '';
+    if (!isValidIssueKey(key) || key === issue?.key || seen.has(key)) continue;
+    seen.add(key);
+    const fields = candidate.fields && typeof candidate.fields === 'object' ? candidate.fields : {};
+    const matchedTerms = [...candidateTokens(candidate)].filter((term) => issueTermSet.has(term)).sort();
+    const labels = safeNames(fields.labels);
+    const components = safeNames((Array.isArray(fields.components) ? fields.components : []).map((item) => item?.name));
+    const sharedLabels = labels.filter((label) => issueLabels.has(label));
+    const sharedComponents = components.filter((component) => issueComponents.has(component));
+    if (!matchedTerms.length && !sharedLabels.length && !sharedComponents.length) continue;
+
+    const updatedAt = typeof fields.updated === 'string' ? fields.updated : null;
+    const recency = relativeRecency(updatedAt, issue?.created);
+    const updatedTime = parseTime(updatedAt);
+    const summary = sanitizeEvidenceText(typeof fields.summary === 'string' ? fields.summary : 'Untitled related issue', 500);
+    ranked.push({
+      key,
+      summary,
+      status: sanitizeEvidenceText(fields.status?.name || 'Unknown', 120),
+      issueType: sanitizeEvidenceText(fields.issuetype?.name || 'Unknown', 120),
+      priority: sanitizeEvidenceText(fields.priority?.name || 'Unspecified', 120),
+      createdAt: typeof fields.created === 'string' ? fields.created : null,
+      updatedAt,
+      url: '/browse/' + key,
+      relationship: 'related past work',
+      factors: {
+        textOverlap: { matchedTerms, count: matchedTerms.length, issueTermCount: issueTerms.length },
+        sharedLabels,
+        sharedComponents,
+        recency
+      },
+      _rank: {
+        textOverlap: matchedTerms.length,
+        sharedSignals: sharedLabels.length + sharedComponents.length,
+        distance: recency.distanceMs === null ? Number.POSITIVE_INFINITY : recency.distanceMs,
+        updated: updatedTime === null ? Number.NEGATIVE_INFINITY : updatedTime
+      }
+    });
+  }
+
+  ranked.sort((a, b) => (
+    b._rank.textOverlap - a._rank.textOverlap
+    || b._rank.sharedSignals - a._rank.sharedSignals
+    || a._rank.distance - b._rank.distance
+    || b._rank.updated - a._rank.updated
+    || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  ));
+  return ranked.slice(0, 10).map(({ _rank, ...item }) => item);
+}
+
+module.exports = { tokenize, escapeJqlString, buildRelatedPastWorkJql, rankRelatedPastWork };

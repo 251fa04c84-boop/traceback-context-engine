@@ -1,0 +1,56 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const scenarios = require('./fixtures/incident-evaluation.v1.json').scenarios;
+const { buildInvestigationLeads } = require('../src/domain/investigation');
+const { evaluate } = require('../tools/incident-benchmark-lib');
+
+
+test('versioned incident fixtures match labelled lead identities and priorities', () => {
+  for (const scenario of scenarios) {
+    const actual = buildInvestigationLeads(scenario.input).map(({ id, priority }) => ({ id, priority }));
+    assert.deepEqual(actual, scenario.expected, scenario.id);
+  }
+});
+
+test('every emitted investigation lead includes a verification step and falsifier', () => {
+  for (const scenario of scenarios) {
+    const leads = buildInvestigationLeads(scenario.input);
+    for (const lead of leads) {
+      assert.ok(lead.rationale, scenario.id + ': missing rationale');
+      assert.ok(lead.verificationStep, scenario.id + ': missing verification step');
+      assert.ok(lead.falsifier, scenario.id + ': missing falsifier');
+      if (['deployment', 'pullRequest'].includes(lead.sourceType)) {
+        assert.match(lead.rationale, /does not establish|not proof|not independent proof/i, scenario.id + ': causal boundary missing');
+      }
+    }
+  }
+});
+
+test('deployment and open-PR priority decays when source records are stale', () => {
+  const staleDeployment = buildInvestigationLeads(scenarios.find((item) => item.id === 'failed-prod-stale').input)[0];
+  const stalePullRequest = buildInvestigationLeads(scenarios.find((item) => item.id === 'open-pr-stale').input)[0];
+  assert.equal(staleDeployment.priority, 'low');
+  assert.equal(stalePullRequest.priority, 'low');
+  const unknownTiming = buildInvestigationLeads(scenarios.find((item) => item.id === 'unknown-deployment-time').input)[0];
+  assert.equal(unknownTiming.priority, 'high');
+  assert.match(unknownTiming.rationale, /timing relative to issue creation is unknown/i);
+});
+
+test('open PRs updated within seven days keep medium priority and an accurate age explanation', () => {
+  const lead = buildInvestigationLeads(scenarios.find((item) => item.id === 'open-pr-within-seven-days').input)[0];
+  assert.equal(lead.priority, 'medium');
+  assert.match(lead.rationale, /updated within seven days/i);
+});
+
+test('fixture evaluation metrics are computed from explicit labels, not claimed production accuracy', () => {
+  const result = evaluate();
+  assert.equal(result.scenarioCount, 18);
+  assert.equal(result.falsePositives, 0);
+  assert.equal(result.falseNegatives, 0);
+  assert.equal(result.precision, 1);
+  assert.equal(result.recall, 1);
+});
+
+module.exports = { evaluate };
