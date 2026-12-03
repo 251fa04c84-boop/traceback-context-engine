@@ -72,18 +72,31 @@ function buildInvestigationLeads({
     const state = String(deployment.state || '').toUpperCase();
     const production = String(deployment.environmentType || '').toUpperCase() === 'PRODUCTION'
       || String(deployment.environment || '').toLowerCase() === 'production';
-    const deploymentDistance = timestampDistance(issue.created, deployment.createdAt || deployment.updatedAt);
+    const issueTime = parseTimestamp(issue.created);
+    const deploymentTime = parseTimestamp(deployment.createdAt || deployment.updatedAt);
+    const deploymentDelta = issueTime === null || deploymentTime === null
+      ? null
+      : deploymentTime - issueTime;
+    const deploymentDistance = deploymentDelta === null ? null : Math.abs(deploymentDelta);
     const recent = deploymentDistance !== null && deploymentDistance <= ONE_DAY_MS;
 
     if (state === 'FAILED') {
-      const priority = production
-        ? deploymentDistance !== null && !recent ? 'low' : 'high'
-        : deploymentDistance !== null && !recent ? 'low' : 'medium';
+      const priority = deploymentDistance === null
+        ? 'medium'
+        : !recent
+          ? 'low'
+          : deploymentDelta > 0
+            ? 'medium'
+            : production ? 'high' : 'medium';
       const timingNote = deploymentDistance === null
-        ? ' Its timing relative to issue creation is unknown.'
-        : recent
-          ? ' It was recorded within 24 hours of issue creation.'
-          : ' It was recorded more than 24 hours from issue creation, so its age lowers its priority.';
+        ? ' Its timing relative to issue creation is unknown, so it is not elevated to high priority.'
+        : deploymentDelta > 0
+          ? recent
+            ? ' It was recorded after issue creation, so it may be a response or follow-up event rather than the cause of initial onset.'
+            : ' It was recorded more than 24 hours after issue creation, so it is a lower-priority follow-up event.'
+          : recent
+            ? ' It was recorded within 24 hours before issue creation.'
+            : ' It was recorded more than 24 hours before issue creation, so its age lowers its priority.';
       addLead({
         sourceType: 'deployment',
         sourceId: deployment.id || deployment.title || 'failed-deployment',
