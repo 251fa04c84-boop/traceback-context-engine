@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const scenarios = require('./fixtures/incident-evaluation.v1.json').scenarios;
 const { buildInvestigationLeads } = require('../src/domain/investigation');
 const { evaluate } = require('../tools/incident-benchmark-lib');
@@ -59,3 +60,19 @@ test('benchmark reports micro and per-source metrics plus priority mismatches', 
 });
 
 module.exports = { evaluate };
+
+
+test('benchmark CLI exposes per-scenario expected and actual leads', () => {
+  const output = execFileSync(process.execPath, ['tools/evaluate-incident-benchmark.js'], {
+    encoding: 'utf8'
+  });
+  const summary = JSON.parse(output);
+  assert.equal(summary.version, '1.1.0');
+  assert.equal(summary.scenarios.length, scenarios.length);
+  const graphUnavailable = summary.scenarios.find((scenario) => scenario.id === 'graph-unavailable');
+  assert.ok(graphUnavailable);
+  assert.ok(Array.isArray(graphUnavailable.expected));
+  assert.ok(Array.isArray(graphUnavailable.actual));
+  assert.equal(typeof graphUnavailable.priorityMismatches, 'number');
+  assert.equal(graphUnavailable.priorityMismatches, 0);
+});
