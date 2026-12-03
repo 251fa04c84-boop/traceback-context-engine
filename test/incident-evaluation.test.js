@@ -44,13 +44,18 @@ test('open PRs updated within seven days keep medium priority and an accurate ag
   assert.match(lead.rationale, /updated within seven days/i);
 });
 
-test('fixture evaluation metrics are computed from explicit labels, not claimed production accuracy', () => {
+test('benchmark reports micro and per-source metrics plus priority mismatches', () => {
   const result = evaluate();
   assert.equal(result.scenarioCount, 18);
   assert.equal(result.falsePositives, 0);
   assert.equal(result.falseNegatives, 0);
+  assert.equal(result.priorityMismatches, 0);
   assert.equal(result.precision, 1);
   assert.equal(result.recall, 1);
+  assert.ok(result.bySourceType.deployment);
+  assert.ok(result.bySourceType.pullRequest);
+  assert.ok(result.details.some((scenario) => scenario.id === 'graph-unavailable'));
+  assert.equal(result.details.find((scenario) => scenario.id === 'graph-unavailable').priorityMismatches, 0);
 });
 
 module.exports = { evaluate };
