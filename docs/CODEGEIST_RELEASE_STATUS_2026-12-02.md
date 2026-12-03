@@ -1,6 +1,6 @@
-# Codegeist 2026 release and proof status — 2 December 2026
+# Codegeist 2026 release and proof status — 3 December 2026
 
-**Status: not submission-ready.** This document is the current evidence ledger. A passing unit-test run is not live product acceptance, and an older staging install is not proof that the current candidate works.
+**Status: not submission-ready.** Historical entries below are retained as an audit trail; the current exact-head results and superseding status are recorded in the addendum at the end. This document is the current evidence ledger. A passing unit-test run is not live product acceptance, and an older staging install is not proof that the current candidate works.
 
 ## Current candidate
 
@@ -94,3 +94,34 @@ The repository CI workflow supports manual `workflow_dispatch`. Run #46925717026
 ## CI deployment-safety follow-up — 2 December 2026
 
 The release candidate's `.github/workflows/ci.yml` previously included an automatic Forge development deployment on pushes to `codegeist/forge-foundation`. That behavior was removed: CI is now validation-only and cannot deploy, install or upgrade the app. The deployment-safety regression test now enforces this boundary. The current PR #60 head is `7014d5194cb68d669be1ea24f95a16b892135294`; this workflow/test change has not yet received a fresh exact-head CI run. Do not treat the earlier run #46925717026 as validation of this later head. The separate staging workflow remains manually dispatched, requires explicit confirmations and exact allowlisted non-production site matching, and has not been dispatched for this candidate.
+
+
+## Current verification addendum — 3 December 2026
+
+This addendum supersedes older candidate-head and CI-status references above. It does not close any live acceptance gate.
+
+### PR #60 — clean-mainline release candidate
+
+- Current exact head: `65698605a17a16ed4c450f0c84bbb4bb01317a49`.
+- GitHub Actions [run #46929160484](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46929160484) completed successfully on that exact head.
+- 4,233 tests passed; 0 failed; 0 skipped.
+- All 18 synthetic incident scenarios passed: 15 TP, 0 FP, 0 FN; P/R/F1 = 1.0 against synthetic fixtures only.
+- Dependency checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 lint passed. The CI workflow is validation-only; no deployment/install/upgrade occurred.
+- PR #60 remains draft, open and unmerged. This candidate contains receipt schema v3.
+
+### PR #62 — receipt-v4 feature stack
+
+- Current exact synchronized head: `ff4d78164066d31c77424a2cccb4f3a25507201a`; it includes PR #60 head `65698605a17a16ed4c450f0c84bbb4bb01317a49` as its second parent.
+- GitHub Actions [run #47011734493](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47011734493) completed successfully on that exact synchronized head.
+- 4,240 tests passed; 0 failed; 0 skipped.
+- All 18 synthetic incident scenarios passed: 15 TP, 0 FP, 0 FN; P/R/F1 = 1.0 against synthetic fixtures only.
+- Lockfile installation, complete dependency-tree inspection, patched ProseMirror validation, dependency audit reporting, syntax lint, frontend lint and Forge CLI 15.1.0 lint passed. No deployment/install/upgrade occurred.
+- PR #62 adds snapshot schema v3 / receipt schema v4 and fingerprints related-past-work result state, matches and allowlisted ranking factors while preserving legacy snapshot-v2/receipt-v3 verification. PR #62 remains draft, open and unmerged, stacked on PR #60.
+
+### Staging and live acceptance remain blocked
+
+The staging workflow still pins source snapshot `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8`. That pin has not been reconciled with the latest release candidate and must not be treated as authorization or proof that the current PR #60/PR #62 candidate is stageable. PR #57, which carries the guarded workflow prerequisite, remains open and unmerged. The staging workflow has not been dispatched.
+
+The separate staging developer site is not currently authorized through the Atlassian connector. Do not bypass that authorization boundary. No current-candidate deployment, browser acceptance, two-user permission isolation, live Rovo discovery/action invocation, or MCP invocation is evidenced. Production remains out of bounds.
+
+The 18-case benchmark is synthetic regression consistency only, not measured real-world root-cause accuracy. This project remains **not submission-ready** until live acceptance and presentation gates are independently completed.
