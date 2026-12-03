@@ -49,10 +49,10 @@ Evaluator version 1.1.0 now:
 - Reports aggregate and per-source-type TP/FP/FN and precision/recall/F1.
 - Reports priority mismatches separately, so an identity match at the wrong priority is visible.
 - Includes each scenario's expected and actual lead lists plus its priority-mismatch count in the CLI JSON output.
-- Has a CLI-level regression test that parses the emitted JSON and verifies scenario details are present.
+- The latest changes add a CLI-level regression test that parses the emitted JSON and verifies scenario details are present; this test is pending exact-head CI.
 - Exits nonzero on false positives, false negatives, or priority mismatches.
 
-The 18 fixtures remain synthetic and visible to developers; the perfect score must not be described as independent or real-world accuracy. The latest exact-head CI run above validates evaluator v1.1.0 and its CLI reporting test.
+The 18 fixtures remain synthetic and visible to developers; the perfect score must not be described as independent or real-world accuracy. Run #47103078832 validated the evaluator metrics at its then-current head, but predates the CLI scenario-output change and its new regression test. Those latest changes require a fresh exact-head CI run.
 
 ## Gap analysis and prioritized work
 
