@@ -125,3 +125,13 @@ The staging workflow still pins source snapshot `40ecd08ea0024d39c8c7a6caf2dfa7c
 The separate staging developer site is not currently authorized through the Atlassian connector. Do not bypass that authorization boundary. No current-candidate deployment, browser acceptance, two-user permission isolation, live Rovo discovery/action invocation, or MCP invocation is evidenced. Production remains out of bounds.
 
 The 18-case benchmark is synthetic regression consistency only, not measured real-world root-cause accuracy. This project remains **not submission-ready** until live acceptance and presentation gates are independently completed.
+
+
+## Staging source-pin correction — 3 December 2026
+
+- Static comparison proved the prior staging pin `40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8` was stale: the release branch had 22 commits after it, including application, test and CI changes. The workflow's own diff guard would therefore have rejected the current release candidate.
+- Updated both staging workflow pin occurrences to the exact PR #60 source/test snapshot `65698605a17a16ed4c450f0c84bbb4bb01317a49`, which passed exact-head CI run [#46929160484](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46929160484). The release branch currently has only documentation/workflow/test follow-up commits after that snapshot; the workflow's guarded source-path diff remains in place.
+- The workflow's validation-only self-check and deployment gate now carry the same exact source pin. The existing source-path diff guard remains unchanged; no test or application file was changed after the pinned snapshot. The workflow edit itself has **not yet received CI validation**; dispatch CI before treating the updated guard as verified.
+- This was a repository-only change. The staging workflow was not dispatched; no Forge deploy/install/upgrade, scope consent, tenant mutation or production access occurred.
+- PR #62 is now behind the updated PR #60 base and must be synchronized and revalidated before it is considered current. PR #60 and PR #62 remain draft and unmerged.
+- The exact staging site remains unauthorized through the Atlassian connector. Do not bypass that authorization. Live panel, Graph, Rovo/MCP and two-user acceptance remain unproven.
