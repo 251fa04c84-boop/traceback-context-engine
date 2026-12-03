@@ -53,7 +53,15 @@ Evaluator version 1.1.0:
 - Has a CLI-level regression test that parses the output and verifies the per-scenario details.
 - Exits nonzero on false positives, false negatives, or priority mismatches.
 
-Exact-head CI run #47103764881 passed this evaluator and the CLI regression test. The 18 fixtures remain synthetic, visible to developers, and used by the regression suite. Their perfect score is a consistency check against those labels—not held-out evaluation, independent validation, or real-world root-cause accuracy. Do not change fixture labels merely to improve the score.
+Exact-head CI run #47103764881 passed this evaluator and the CLI regression test. At the validated head, the 18 fixtures were synthetic, visible to developers, and used by the regression suite. Their perfect score was a consistency check against those labels—not held-out evaluation, independent validation, or real-world root-cause accuracy. Do not change fixture labels merely to improve the score.
+
+## Deployment chronology hardening — pending exact-head CI
+
+A follow-up source review identified a ranking flaw: failed deployments were prioritized using absolute timestamp distance, so a failure recorded after issue creation could receive the same high priority as a failure recorded before incident onset. Missing timestamps were also elevated to high. The implementation now requires known timing and a failed production deployment within 24 hours **before** issue creation for high priority. Unknown timing and post-creation events within 24 hours are medium; post-creation events older than 24 hours are low. The rationale calls out post-incident failures as possible response/follow-up events, not evidence of initial cause.
+
+Two synthetic adversarial cases were added (post-incident failure within 24 hours and more than 24 hours after issue creation), and the unknown-timing expected priority was corrected. The fixture set now contains 20 scenarios. The new exact-head CI is pending on branch head `434adb850e0d699af4950ee82cbfa6322d2f422d`; successful run #47103764881 validates the preceding head only and must not be treated as validation of these chronology changes.
+
+These are transparent synthetic regression fixtures, not a genuinely held-out evaluation. A separate independently labelled challenge set and authorized live two-user testing remain open requirements.
 
 ## Gap analysis and prioritized work
 
