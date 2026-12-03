@@ -34,6 +34,7 @@ test('test-site deployment is restricted to the exact CI-validated PR #60 releas
   assert.doesNotMatch(testSiteWorkflow, /security\/untrusted-evidence-text-2026-12-01/);
   assert.doesNotMatch(testSiteWorkflow, /codegeist\/(?:rovo-integrated|forge-foundation)/);
   assert.match(testSiteWorkflow, /expected_source="[a-f0-9]{40}"/);
+  assert.equal((testSiteWorkflow.match(/expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"/g) || []).length, 2);
   assert.match(testSiteWorkflow, /app\/b7cbb6a8-de78-4ba8-91fb-48733c1c2157/);
 });
 
