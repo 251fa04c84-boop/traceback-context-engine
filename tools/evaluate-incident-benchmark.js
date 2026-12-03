@@ -25,6 +25,7 @@ const summary = {
       f1: Number(metrics.f1.toFixed(4))
     }
   ])),
+  scenarios: result.details,
   interpretation: 'Synthetic regression consistency only; not a measurement of real-world root-cause accuracy, customer outcomes, or production precision.'
 };
 process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
