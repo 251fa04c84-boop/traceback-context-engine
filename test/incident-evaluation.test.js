@@ -35,8 +35,17 @@ test('deployment and open-PR priority decays when source records are stale', () 
   assert.equal(staleDeployment.priority, 'low');
   assert.equal(stalePullRequest.priority, 'low');
   const unknownTiming = buildInvestigationLeads(scenarios.find((item) => item.id === 'unknown-deployment-time').input)[0];
-  assert.equal(unknownTiming.priority, 'high');
+  assert.equal(unknownTiming.priority, 'medium');
   assert.match(unknownTiming.rationale, /timing relative to issue creation is unknown/i);
+  assert.match(unknownTiming.rationale, /not elevated to high priority/i);
+
+  const afterIncident = buildInvestigationLeads(scenarios.find((item) => item.id === 'failed-prod-after-incident').input)[0];
+  assert.equal(afterIncident.priority, 'medium');
+  assert.match(afterIncident.rationale, /recorded after issue creation/i);
+  assert.match(afterIncident.rationale, /response or follow-up event/i);
+
+  const staleAfterIncident = buildInvestigationLeads(scenarios.find((item) => item.id === 'failed-prod-after-incident-stale').input)[0];
+  assert.equal(staleAfterIncident.priority, 'low');
 });
 
 test('open PRs updated within seven days keep medium priority and an accurate age explanation', () => {
