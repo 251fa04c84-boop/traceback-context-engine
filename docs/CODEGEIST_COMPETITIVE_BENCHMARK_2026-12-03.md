@@ -55,13 +55,15 @@ Evaluator version 1.1.0:
 
 Exact-head CI run #47103764881 passed this evaluator and the CLI regression test. At the validated head, the 18 fixtures were synthetic, visible to developers, and used by the regression suite. Their perfect score was a consistency check against those labels—not held-out evaluation, independent validation, or real-world root-cause accuracy. Do not change fixture labels merely to improve the score.
 
-## Deployment chronology hardening — pending exact-head CI
+## Deployment chronology hardening — exact-head CI passed 3 December 2026
 
 A follow-up source review identified a ranking flaw: failed deployments were prioritized using absolute timestamp distance, so a failure recorded after issue creation could receive the same high priority as a failure recorded before incident onset. Missing timestamps were also elevated to high. The implementation now requires known timing and a failed production deployment within 24 hours **before** issue creation for high priority. Unknown timing and post-creation events within 24 hours are medium; post-creation events older than 24 hours are low. The rationale calls out post-incident failures as possible response/follow-up events, not evidence of initial cause.
 
-Two synthetic adversarial cases were added (post-incident failure within 24 hours and more than 24 hours after issue creation), and the unknown-timing expected priority was corrected. The fixture set now contains 20 scenarios. Exact-head run #47104500536 on `688100c41b2056ef02afb0e8b2813e7b38a957a9` reached the test suite but failed four tests because older adversarial/property tests still expected unknown-timestamp production failures to be high priority. The implementation behavior was consistent with the new policy. Follow-up test-only corrections now give high-priority production ranking tests explicit pre-incident timestamps and expect medium priority plus non-elevation rationale when generated deployment timing is unknown. These corrections are pending a new exact-head CI run.
+Two synthetic adversarial cases were added (post-incident failure within 24 hours and more than 24 hours after issue creation), and the unknown-timing expected priority was corrected. The fixture set now contains 20 scenarios. The first exact-head run #47104500536 exposed four stale test assumptions about unknown timestamps; the tests were corrected by adding explicit pre-incident timestamps to cases asserting high priority and expecting medium priority plus the non-elevation rationale when timing is unknown. No tests were removed or skipped and no application rule was weakened to obtain a green run.
 
-These are transparent synthetic regression fixtures, not a genuinely held-out evaluation. A separate independently labelled challenge set and authorized live two-user testing remain open requirements.
+GitHub Actions [run #47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808) passed on exact PR #62 head `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`. All 4,241 tests passed; 0 failed and 0 skipped. The 20-scenario synthetic evaluator completed with zero false positives, zero false negatives and zero priority mismatches. The two new post-incident cases resolved to medium and low respectively; the unknown-time case resolved to medium. Syntax lint, frontend lint, dependency checks and Forge CLI 15.1.0 validation (“No issues found”) also passed.
+
+These remain transparent synthetic regression fixtures, not a genuinely held-out evaluation. A separate independently labelled challenge set and authorized live two-user testing remain open requirements. CI is validation-only; no deployment, installation, upgrade or tenant mutation occurred.
 
 ## Gap analysis and prioritized work
 
