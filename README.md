@@ -40,7 +40,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Sample mode:** isolated synthetic incident fixtures for partial Graph and simulated permission-denied states. The persistent banner says “SAMPLE, not your site's data.”
 - **Rovo:** TraceBack Investigator, conversation starters and a packaged incident-investigation playbook using the existing GET action.
 - **MCP:** TraceBack Tools exposes the same read-only investigation action.
-- **Evidence receipt:** normalized snapshot fingerprint and offline verifier. Receipt v4 fingerprints the separate related-past-work matches and ranking factors; exact-head CI passed on 2 December 2026 (run [#46928459477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46928459477), commit `39dbf8fd41088804f5f50692d64d5124ad1c3478`). Run npm run demo:receipt -- ./artifacts/evidence-export.json for a synthetic pass-and-tamper demonstration.
+- **Evidence receipt:** normalized snapshot fingerprint and offline verifier. Receipt v4 fingerprints the separate related-past-work matches and ranking factors; the current feature branch passed exact-head CI on 3 December 2026 (run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808), commit `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`). Run `npm run demo:receipt -- ./artifacts/evidence-export.json` for a synthetic pass-and-tamper demonstration.
 
 ## Safety boundaries
 
@@ -60,16 +60,16 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
 - **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
-- **Receipt v4 passed exact-head automated CI** on 2 December 2026 (run [#46928459477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46928459477), commit `39dbf8fd41088804f5f50692d64d5124ad1c3478`): 4,241 tests passed, 0 failed, 0 skipped. The regression suite covers legacy full-result CLI reconstruction with a schema-v3 receipt and proves ranking-factor arrays are canonicalized before the five-value cap, so reordered inputs cannot change the digest. The implementation fingerprints related-past-work result state, total/truncation, returned matches and allowlisted ranking factors, while retaining schema-v2/v3 verification. Live tenant acceptance remains unproven.
+- **Receipt v4 and chronology hardening passed exact-head automated CI** on 3 December 2026 (run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808), commit `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`): 4,241 tests passed, 0 failed, 0 skipped. The regression suite covers legacy full-result CLI reconstruction with a schema-v3 receipt, canonical ranking-factor ordering before the five-value cap, and chronology rules that prevent unknown-time or post-incident failures from receiving high priority. The implementation fingerprints related-past-work result state, total/truncation, returned matches and allowlisted ranking factors, while retaining schema-v2/v3 verification. Live tenant acceptance remains unproven.
 - **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
 - **Dependency compatibility risk remains:** the glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range. Passing tests do not eliminate that compatibility risk.
 - **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
 - **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
 - **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
 
-## Latest automated validation — 2 December 2026
+## Latest automated validation — 3 December 2026
 
-The CI results below cover both the prior PR #60 application/test baseline and the receipt-v4 feature branch. The receipt-v4 exact-head run is [#46928459477](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46928459477) at `39dbf8fd41088804f5f50692d64d5124ad1c3478`.
+The current receipt-v4 feature branch passed exact-head CI run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808) at `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`: **4,241 tests passed, 0 failed, 0 skipped**. The 20-scenario synthetic incident evaluator reported zero false positives, zero false negatives and zero priority mismatches. Dependency checks, syntax lint, frontend lint and Forge CLI 15.1.0 validation passed. This is synthetic regression consistency, not held-out or live-tenant accuracy.
 
 GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
 
