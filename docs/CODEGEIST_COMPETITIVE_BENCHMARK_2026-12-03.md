@@ -31,27 +31,28 @@ TraceBack should not attempt to out-feature Precedent at decision capture or Tri
 
 **Important integrity boundary:** the receipt is unkeyed SHA-256. It detects mismatch against a supplied receipt but does not authenticate Jira, the author, the capture time, or the origin. It is not a digital signature, immutable audit log, or proof of causation. Do not market it as cryptographic provenance.
 
-## Last CI-verified TraceBack baseline
+## Latest exact-head CI validation
 
-At PR #62 head `daf87f8c22a6f10a45c7fec97039d0271448b106`, exact-head CI run #47101609514 completed successfully:
-- 4,240 tests passed; 0 failed; 0 skipped.
-- 18 synthetic incident regression scenarios: 15 TP, 0 FP, 0 FN; precision/recall/F1 = 1.0 on those fixtures only.
-- Dependency audit: 0 vulnerabilities.
-- Syntax lint and frontend lint passed.
-- Forge CLI 15.1.0 lint passed ("No issues found").
+At PR #62 head `da3f97bae266c84c228ca56bcaf551eca609a108`, GitHub Actions run #47103078832 completed successfully:
+- Dependency lockfile installation and complete dependency-tree inspection passed.
+- Patched ProseMirror dependency-tree validation passed.
+- Dependency audit completed; the reviewed `react-scrolllock@5.0.1` peer-range mismatch with React 18.3.1 remains documented in `docs/DEPENDENCY_AUDIT.md`.
+- `npm test`, labelled incident regression evaluation, syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source validation passed.
+- CI remains validation-only. This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority.
 
-This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority. See https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47101609514. Later docs-only head `3de08a5df762ddf72ebd36a893d80571038228e0` also passed exact-head CI run #47102265903.
+Run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47103078832
 
 ## Benchmark evaluator improvement — 3 December 2026
 
-The existing synthetic fixture suite already checks exact lead identities and priorities in its unit test. Its CLI summary, however, previously reported only aggregate identity-level TP/FP/FN. Evaluator version 1.1.0 now makes the output more diagnostic:
+Evaluator version 1.1.0 now:
+- Reports aggregate and per-source-type TP/FP/FN and precision/recall/F1.
+- Reports priority mismatches separately, so an identity match at the wrong priority is visible.
+- Includes each scenario's expected and actual lead lists plus its priority-mismatch count in the CLI JSON output.
+- Has a CLI-level regression test that parses the emitted JSON and verifies scenario details are present.
+- Exits nonzero on false positives, false negatives, or priority mismatches.
 
-- Reports per-source-type TP/FP/FN and precision/recall/F1 for deployment, pull request, Jira changelog, related Jira issue, goal and availability leads.
-- Reports priority mismatches separately, so a lead emitted at the wrong priority cannot hide behind an identity-level true positive.
-- Includes per-scenario expected/actual outputs and priority mismatch counts for auditability.
-- Fails the benchmark command on false positives, false negatives, or priority mismatches.
-
-This is a reporting and regression-detection improvement, **not** a new held-out dataset. The 18 fixtures remain synthetic and visible to developers; their perfect score must not be described as independent or real-world accuracy. Exact-head CI for this evaluator change is pending and must be run before calling it validated.
+The 18 fixtures remain synthetic and visible to developers; the perfect score must not be described as independent or real-world accuracy. The latest exact-head CI run above validates evaluator v1.1.0 and its CLI reporting test.
 
 ## Gap analysis and prioritized work
 
