@@ -31,28 +31,29 @@ TraceBack should not attempt to out-feature Precedent at decision capture or Tri
 
 **Important integrity boundary:** the receipt is unkeyed SHA-256. It detects mismatch against a supplied receipt but does not authenticate Jira, the author, the capture time, or the origin. It is not a digital signature, immutable audit log, or proof of causation. Do not market it as cryptographic provenance.
 
-## Latest exact-head CI validation
+## Latest exact-head CI validation — 3 December 2026
 
-At PR #62 head `da3f97bae266c84c228ca56bcaf551eca609a108`, GitHub Actions run #47103078832 completed successfully:
-- Dependency lockfile installation and complete dependency-tree inspection passed.
-- Patched ProseMirror dependency-tree validation passed.
-- Dependency audit completed; the reviewed `react-scrolllock@5.0.1` peer-range mismatch with React 18.3.1 remains documented in `docs/DEPENDENCY_AUDIT.md`.
-- `npm test`, labelled incident regression evaluation, syntax lint and frontend lint passed.
-- Forge CLI 15.1.0 manifest/source validation passed.
-- CI remains validation-only. This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority.
+GitHub Actions [run #47103764881](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47103764881) completed successfully on exact PR #62 head `c59514bf5170063249dc3f0972c0d826597c8f96`.
 
-Run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47103078832
+- **4,241 tests passed; 0 failed.** This includes a CLI-level regression test that parses the emitted benchmark JSON and checks per-scenario expected/actual evidence.
+- All 18 labelled synthetic incident scenarios passed: 15 true positives, 0 false positives, 0 false negatives, and 0 priority mismatches. Precision/recall/F1 are 1.0 on these fixtures only; this is not a held-out or real-world accuracy measurement.
+- Dependency audit reported **0 vulnerabilities**. Lockfile installation, full dependency-tree inspection, and patched ProseMirror validation passed.
+- Syntax lint and frontend lint passed. Forge manifest/source validation completed; CLI output included “No issues found.”
+- The reviewed `react-scrolllock@5.0.1` / React 18.3.1 peer-range mismatch remains documented in `docs/DEPENDENCY_AUDIT.md`; no automatic upgrade was applied.
+- CI is validation-only. No deployment, installation, upgrade, registration, scope change, production access, or tenant mutation occurred.
 
-## Benchmark evaluator improvement — 3 December 2026
+Run #47103764881 validates the benchmark CLI per-scenario output and its regression test. It does not turn the 18 visible synthetic fixtures into an independent test set or establish live tenant acceptance.
 
-Evaluator version 1.1.0 now:
+## Benchmark evaluator v1.1.0 — validated, synthetic-only
+
+Evaluator version 1.1.0:
 - Reports aggregate and per-source-type TP/FP/FN and precision/recall/F1.
 - Reports priority mismatches separately, so an identity match at the wrong priority is visible.
-- Includes each scenario's expected and actual lead lists plus its priority-mismatch count in the CLI JSON output.
-- The latest changes add a CLI-level regression test that parses the emitted JSON and verifies scenario details are present; this test is pending exact-head CI.
+- Includes each scenario's expected and actual lead lists plus its priority-mismatch count in CLI JSON.
+- Has a CLI-level regression test that parses the output and verifies the per-scenario details.
 - Exits nonzero on false positives, false negatives, or priority mismatches.
 
-The 18 fixtures remain synthetic and visible to developers; the perfect score must not be described as independent or real-world accuracy. Run #47103078832 validated the evaluator metrics at its then-current head, but predates the CLI scenario-output change and its new regression test. Those latest changes require a fresh exact-head CI run.
+Exact-head CI run #47103764881 passed this evaluator and the CLI regression test. The 18 fixtures remain synthetic, visible to developers, and used by the regression suite. Their perfect score is a consistency check against those labels—not held-out evaluation, independent validation, or real-world root-cause accuracy. Do not change fixture labels merely to improve the score.
 
 ## Gap analysis and prioritized work
 
