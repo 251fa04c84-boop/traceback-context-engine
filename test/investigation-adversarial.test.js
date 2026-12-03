@@ -39,8 +39,8 @@ test('treats failed deployment states case-insensitively and prioritizes product
     issue: ISSUE,
     teamworkGraph: graph({
       deployments: [
-        { id: 'prod', state: 'failed', environmentType: 'production' },
-        { id: 'stage', state: 'FAILED', environmentType: 'STAGING' }
+        { id: 'prod', state: 'failed', environmentType: 'production', createdAt: '2026-11-16T09:30:00.000Z' },
+        { id: 'stage', state: 'FAILED', environmentType: 'STAGING', createdAt: '2026-11-16T09:30:00.000Z' }
       ]
     })
   });
@@ -55,7 +55,7 @@ test('recognizes production environment labels when environment type is not mapp
   const leads = buildInvestigationLeads({
     issue: ISSUE,
     teamworkGraph: graph({
-      deployments: [{ id: 'prod-label', state: 'FAILED', environment: 'Production' }]
+      deployments: [{ id: 'prod-label', state: 'FAILED', environment: 'Production', createdAt: '2026-11-16T09:30:00.000Z' }]
     })
   });
   assert.equal(leads[0].priority, 'high');
@@ -131,8 +131,8 @@ test('sorts high, medium and low priority leads without losing source order with
     relatedWorkItems: [{ key: 'DEMO-8', status: 'Open' }],
     teamworkGraph: graph({
       deployments: [
-        { id: 'stage-failed', state: 'FAILED', environmentType: 'STAGING' },
-        { id: 'prod-failed', state: 'FAILED', environmentType: 'PRODUCTION' }
+        { id: 'stage-failed', state: 'FAILED', environmentType: 'STAGING', createdAt: '2026-11-16T09:30:00.000Z' },
+        { id: 'prod-failed', state: 'FAILED', environmentType: 'PRODUCTION', createdAt: '2026-11-16T09:30:00.000Z' }
       ],
       pullRequests: [{ id: 'pr-open', status: 'OPEN' }],
       goals: [{ id: 'old-goal', archived: true }]
