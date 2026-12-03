@@ -1,0 +1,76 @@
+# Codegeist 2026 competitive benchmark and TraceBack response — 3 December 2026
+
+## Scope and evidence standard
+
+This is a public-repository/README review, not a full clone, independent execution, tenant installation, or validation of competitor claims. Capability descriptions and benchmark numbers below are attributed to the authors. No competitor source code is copied.
+
+Reviewed:
+- https://github.com/qybaihe/precedent
+- https://github.com/vanichitkara/precedent
+- https://github.com/Emart29/precedent
+- https://github.com/Luecria/triage-copilot
+
+## Competitor capability comparison
+
+| Project | Publicly described strengths | Evidence / caveats |
+|---|---|---|
+| qybaihe/precedent | Broad decision-memory workflow: Confluence decision capture, Jira issue/project panels, create-time warning, workflow validator, JQL properties, decision radar/log/inbox, Rovo, nine MCP actions, Teamwork Graph connector, coding-agent brief and tripwires | README describes a large Forge feature surface and a 68-test pure-logic suite. README also says its external MCP endpoint authenticated but refused tools/list on the author's test sites; Rovo Studio tools worked. Repository metadata showed last push 29 Oct 2026, so freshness is uncertain. |
+| vanichitkara/precedent | Permission-filtered decision ledger across panel, dashboard, Rovo and MCP; Teamwork Graph blast radius; decision capture and conflict review | README documents a two-account permission test and says restricted source-page decisions disappear for the second account across surfaces. This is an author-reported test, not independently reproduced. Installation link was still TODO in the reviewed README. |
+| Emart29/precedent | Decision conflict/revisit detection; exact quote verification against source text; Rovo, MCP and Teamwork Graph; held-out evaluation | README reports held-out 30-item results: 93% conflict precision (14/15), 100% conflict recall (14/14), 75% revisit precision (3/4), 100% revisit recall (3/3), and 2 false alarms among 14 quiet items. The authors identify the held-out errors. These are author-reported, not independently reproduced. |
+| Luecria/triage-copilot | Seven-check DoD checklist, deterministic 0–100 severity, Teamwork Graph-informed assignee ranking, duplicate discovery, Jira panel, Rovo agent and six MCP tools | README describes confirmation-gated writes for assignee/comment/duplicate link. It is a broad triage assistant, not a full incident evidence reconstruction product. Claims are not independently tenant-tested here. |
+
+## TraceBack's defensible differentiation
+
+TraceBack should not attempt to out-feature Precedent at decision capture or Triage Copilot at general issue triage. Those are different product centers. Its strongest product thesis is **incident evidence reconstruction with explicit uncertainty and independently checkable exports**:
+
+1. Reconstruct a time-ordered incident view from Jira issue history and linked delivery context (deployments, pull requests and goals).
+2. Distinguish direct observations from investigative leads; every lead includes rationale, next verification step and a falsifier. Temporal proximity or a failed deployment is never represented as causal proof.
+3. Show source state and coverage (available, empty, partial, unavailable), including truncation and timestamp coverage, rather than silently treating missing data as a negative finding.
+4. Include related past Jira work with ranking factors, freshness and truncation state in receipt v4.
+5. Provide an offline SHA-256 consistency verifier for the exact normalized evidence snapshot.
+
+**Important integrity boundary:** the receipt is unkeyed SHA-256. It detects mismatch against a supplied receipt but does not authenticate Jira, the author, the capture time, or the origin. It is not a digital signature, immutable audit log, or proof of causation. Do not market it as cryptographic provenance.
+
+## Current verified TraceBack baseline
+
+At PR #62 head `daf87f8c22a6f10a45c7fec97039d0271448b106`, exact-head CI run #47101609514 completed successfully:
+- 4,240 tests passed; 0 failed; 0 skipped.
+- 18 synthetic incident regression scenarios: 15 TP, 0 FP, 0 FN; precision/recall/F1 = 1.0 on those fixtures only.
+- Dependency audit: 0 vulnerabilities.
+- Syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 lint passed ("No issues found").
+
+This is code/fixture validation, not live tenant acceptance, real-world incident accuracy, or competitor superiority. See https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47101609514.
+
+## Gap analysis and prioritized work
+
+### P0 — Evidence and evaluation quality
+- Expand the labelled incident benchmark with a genuinely held-out set that is authored before tuning and never used to adjust ranking rules.
+- Include hard negatives: unrelated failed deployments, same-time changes in a different service, old merged PRs, reopened issues caused by administrative transitions, incomplete/permission-filtered Graph results, and contradictory timestamps.
+- Report per-class precision/recall, false-positive examples, coverage, and confidence intervals where sample size permits. Keep synthetic and live results separate.
+- Add a benchmark protocol and immutable fixture versioning. Never change labels merely to improve the score.
+
+### P0 — Permission and surface parity
+- Independently verify two-user visibility boundaries on an explicitly authorized disposable Atlassian site.
+- Confirm that Jira panel, Rovo action and MCP action return the same user-scoped evidence and source-state caveats.
+- Test that one user's inaccessible Jira/Graph records never leak through cached or shared state to another user.
+- Do not add scopes or change the manifest without a separate permission review. Do not test on production.
+
+### P1 — Incident-specific depth
+- Add evidence grouping by service/component and a clear distinction between temporal correlation, direct operational status, and verified causal linkage.
+- Surface missing evidence that would most reduce uncertainty (e.g. no telemetry, no deployment-to-service mapping, no changelog coverage), with a concrete next check.
+- Make contradictory and stale evidence visible, not merely lower-ranked.
+- Ensure a reviewer can move from every lead to its exact source record.
+
+### P1 — Judge-ready proof
+- Prepare one reproducible incident walkthrough with a deliberate false lead and a falsifier that changes the ranking.
+- Export the full result and verify its receipt offline; also demonstrate that modifying a field causes verification to fail.
+- Clearly label all seeded examples as synthetic. Do not imply a live deployment or acceptance until a human has tested the current candidate on an authorized site.
+
+## Product decisions
+
+- Do not copy Precedent's decision ledger, create-time guardrails, workflow enforcement or Triage Copilot's generic DoD/assignee/write workflow.
+- Do not add an LLM or external service merely to match competitors; deterministic, auditable evidence handling is the differentiator.
+- Keep all Jira and Teamwork Graph reads user-scoped and the app read-only.
+- No production tenant access, deployment, installation, upgrade, scope expansion, or tenant mutation is authorized by this research.
+- No claim that TraceBack is "better" or "wins" is justified until the live proof and independent evaluation gaps above are closed.
