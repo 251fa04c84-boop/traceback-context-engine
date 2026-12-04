@@ -223,7 +223,7 @@ function App() {
         {evidenceTimeline.eventCount > visibleTimelineEvents.length ? (
           <Text>Showing the {visibleTimelineEvents.length} most recent of {evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.</Text>
         ) : null}
-        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
+        <Text>Source coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records${value.timestampsNotRequested ? `, ${value.timestampsNotRequested} timestamps not requested` : `, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.untimedRecords ? `, ${value.untimedRecords} untimed` : ''}${value.unobservedRecords ? `, ${value.unobservedRecords} unobserved` : ''}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
         {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !displayedIncident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
         {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !displayedIncident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
         {displayedIncident.changelog?.warning ? <Text>{displayedIncident.changelog.warning}</Text> : null}
