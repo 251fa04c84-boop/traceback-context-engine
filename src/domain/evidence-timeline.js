@@ -93,11 +93,12 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     : { status: 'unavailable', histories: [], total: 0, truncated: false };
   const histories = Array.isArray(changelog.histories) ? changelog.histories : [];
   let changelogTimestamped = 0;
-  // The service filters malformed history entries before this layer. Count
-  // those omitted records as untimed so coverage cannot imply full visibility.
-  let changelogUntimed = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length
+  // Records outside the selected page or filtered as malformed were not
+  // observed here; do not mislabel them as records with missing timestamps.
+  let changelogUnobservedRecords = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length
     ? changelog.total - histories.length
     : 0;
+  let changelogUntimed = 0;
   for (const [index, history] of histories.entries()) {
     if (!history || typeof history !== 'object') {
       changelogUntimed += 1;
@@ -133,6 +134,7 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     records: Number.isSafeInteger(changelog.total) && changelog.total >= 0 ? changelog.total : histories.length,
     timestampedEvents: changelogTimestamped,
     untimedRecords: changelogUntimed,
+    unobservedRecords: changelogUnobservedRecords,
     truncated: changelog.truncated === true
   };
 
