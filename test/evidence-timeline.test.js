@@ -168,6 +168,28 @@ test('counts malformed changelog entries omitted by the service in timeline cove
 
   assert.equal(result.coverage.jiraChangelog.records, 3);
   assert.equal(result.coverage.jiraChangelog.timestampedEvents, 1);
-  assert.equal(result.coverage.jiraChangelog.untimedRecords, 2);
+  assert.equal(result.coverage.jiraChangelog.untimedRecords, 0);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 2);
   assert.equal(result.coverage.jiraChangelog.status, 'partial');
+});
+
+test('counts returned changelog records without timestamps as untimed, not unobserved', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-13',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'available',
+        total: 1,
+        histories: [{ id: 'untimed-history', created: null, items: [] }],
+        truncated: false
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+
+  assert.equal(result.coverage.jiraChangelog.records, 1);
+  assert.equal(result.coverage.jiraChangelog.timestampedEvents, 0);
+  assert.equal(result.coverage.jiraChangelog.untimedRecords, 1);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 0);
 });
