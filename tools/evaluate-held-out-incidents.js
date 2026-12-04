@@ -106,13 +106,18 @@ function countsFor(rows) {
       recall3Eligible++;
     }
   }
-  const precision = tp + fp ? tp / (tp + fp) : 0;
-  const recall = tp + fn ? tp / (tp + fn) : 0;
-  const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+  const precisionDenominator = tp + fp;
+  const recallDenominator = tp + fn;
+  const precision = precisionDenominator ? tp / precisionDenominator : null;
+  const recall = recallDenominator ? tp / recallDenominator : null;
+  const f1 = precision === null || recall === null
+    ? null
+    : precision + recall ? 2 * precision * recall / (precision + recall) : 0;
   const n = rows.length;
   return {
     incidents: n, truePositives: tp, falsePositives: fp, falseNegatives: fn, priorityMismatches,
     precision, recall, f1,
+    precisionDenominator, recallDenominator,
     precisionAt1: at1 / n, precisionAt3: at3 / (3 * n), recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
     precisionAt1Denominator: n, precisionAt3Denominator: 3 * n, recallAt3EligibleIncidents: recall3Eligible,
     falseHighRate: predictedHigh ? highNotExpected / predictedHigh : null,
@@ -133,10 +138,12 @@ function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
   const values = [];
   for (let i = 0; i < iterations; i++) {
     const sample = Array.from({ length: rows.length }, () => rows[Math.floor(random() * rows.length)]);
-    values.push(countsFor(sample)[metric]);
+    const value = countsFor(sample)[metric];
+    if (typeof value === 'number' && Number.isFinite(value)) values.push(value);
   }
+  if (!values.length) return null;
   values.sort((a, b) => a - b);
-  return { method: 'incident-cluster percentile bootstrap', confidenceLevel: 0.95, lower: values[Math.floor(iterations * 0.025)], upper: values[Math.min(iterations - 1, Math.floor(iterations * 0.975))], iterations };
+  return { method: 'incident-cluster percentile bootstrap', confidenceLevel: 0.95, lower: values[Math.floor(values.length * 0.025)], upper: values[Math.min(values.length - 1, Math.floor(values.length * 0.975))], iterations: values.length, requestedIterations: iterations };
 }
 
 
