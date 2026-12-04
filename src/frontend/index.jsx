@@ -303,7 +303,13 @@ function App() {
             <Text>Recency: {item.factors.recency.description}</Text>
             <Link href={item.url}>Open related past work</Link>
           </Stack>
-        )) : <Text>No related past work matched the current Jira issue text, labels or components.</Text>}
+        )) : displayedIncident.relatedPastWork?.status === 'unavailable' ? (
+          <Text>Related past work is unavailable with the current user's Jira access. No conclusion can be drawn about whether matching issues exist.</Text>
+        ) : displayedIncident.relatedPastWork?.status === 'partial' ? (
+          <Text>No matches were found in the results currently available. Coverage is partial, so additional matching issues may be missing.</Text>
+        ) : (
+          <Text>No related past work matched the current Jira issue text, labels or components.</Text>
+        )}
       </Stack>
 
       <Stack space="space.200">
