@@ -211,27 +211,35 @@ function nominalAgreement(pairs, field) {
 }
 
 function annotatorAgreement(incidents) {
-  const relevancePairs = [], priorityPairs = [];
-  let annotatorPairs = 0;
+  const groups = new Map();
   for (const incident of incidents) {
     const annotations = incident.annotations;
     for (let i = 0; i < annotations.length; i++) {
       for (let j = i + 1; j < annotations.length; j++) {
-        annotatorPairs++;
+        const ids = [annotations[i].annotatorId, annotations[j].annotatorId].sort();
+        const key = ids.join('::');
+        if (!groups.has(key)) groups.set(key, { annotators: ids, relevancePairs: [], priorityPairs: [] });
+        const group = groups.get(key);
         const right = new Map(annotations[j].labels.map(label => [label.id, label]));
         for (const leftLabel of annotations[i].labels) {
           const rightLabel = right.get(leftLabel.id);
-          relevancePairs.push([leftLabel, rightLabel]);
-          priorityPairs.push([leftLabel, rightLabel]);
+          group.relevancePairs.push([leftLabel, rightLabel]);
+          if (leftLabel.relevance === 'relevant' && rightLabel.relevance === 'relevant') {
+            group.priorityPairs.push([leftLabel, rightLabel]);
+          }
         }
       }
     }
   }
+  const byAnnotatorPair = [...groups.values()].map(group => ({
+    annotators: group.annotators,
+    relevance: nominalAgreement(group.relevancePairs, 'relevance'),
+    priorityAmongMutuallyRelevant: nominalAgreement(group.priorityPairs, 'priority')
+  }));
   return {
-    method: 'pairwise nominal Cohen kappa; pooled candidate-level annotations',
-    annotatorPairs,
-    relevance: nominalAgreement(relevancePairs, 'relevance'),
-    priority: nominalAgreement(priorityPairs, 'priority')
+    method: 'Cohen kappa calculated separately for each stable annotator pair; priority agreement restricted to candidates both marked relevant',
+    annotatorPairCount: byAnnotatorPair.length,
+    byAnnotatorPair
   };
 }
 
@@ -241,7 +249,7 @@ function evaluate(dataset, commit) {
     incidentId: incident.incidentId,
     sourceAvailability: incident.sourceAvailability,
     expected: incident.expectedLeads,
-    predicted: buildInvestigationLeads(incident.input).map(({ id, sourceType, priority }) => ({ id, sourceType, priority })),
+    predicted: buildInvestigationLeads(incident.input).map(({ id, sourceType, sourceId, priority }) => ({ id, sourceType, sourceId, priority })),
     recencyPredicted: null
   }));
   rows.forEach((row, index) => { row.recencyPredicted = recencyRank(dataset.incidents[index].input, row.predicted); });
