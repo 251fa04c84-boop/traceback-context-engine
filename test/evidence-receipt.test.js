@@ -390,6 +390,28 @@ test('verifier retains compatibility with schema-v2 snapshots and schema-v3 rece
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
+test('rejects non-normalized snapshots even when an unkeyed digest is recomputed', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const altered = structuredClone(snapshot);
+  altered.issue.unreviewedPrivateField = 'unexpected';
+  receipt.evidenceDigest = createHash('sha256').update(canonicalJSON(altered), 'utf8').digest('hex');
+  const metadata = {
+    schemaVersion: receipt.schemaVersion,
+    algorithm: receipt.algorithm,
+    evidenceDigest: receipt.evidenceDigest,
+    capturedAt: receipt.capturedAt,
+    issueKey: receipt.issueKey,
+    sourceStates: receipt.sourceStates,
+    recordCounts: receipt.recordCounts,
+    truncated: receipt.truncated,
+    integrityNote: receipt.integrityNote
+  };
+  receipt.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(altered, receipt), false);
+});
+
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
   const input = fixture();
   const snapshot = buildEvidenceSnapshot(input);
