@@ -150,3 +150,63 @@ test('propagates Jira read failures without attempting Graph access', async () =
   );
   assert.equal(calls.graph.length, 0);
 });
+
+
+test('includes related past work in the Rovo response and receipt', async () => {
+  const { dependencies: deps, calls } = dependencies();
+  let receivedIssue = null;
+  let receivedApi = null;
+  const relatedPastWork = {
+    source: 'Jira related past work',
+    status: 'available',
+    items: [{
+      key: 'PAY-119',
+      summary: 'Earlier payment retry incident',
+      status: 'Done',
+      issueType: 'Bug',
+      priority: 'High',
+      createdAt: '2026-11-29T08:00:00Z',
+      updatedAt: '2026-11-30T08:00:00Z',
+      url: '/browse/PAY-119',
+      relationship: 'related past work',
+      factors: {
+        textOverlap: { matchedTerms: ['payment', 'retry'], count: 2, issueTermCount: 3 },
+        sharedLabels: ['payments'],
+        sharedComponents: ['Retry Engine'],
+        recency: {
+          updatedAt: '2026-11-30T08:00:00.000Z',
+          distanceMs: 93600000,
+          description: 'Updated 1 day(s) before Jira issue creation'
+        }
+      }
+    }],
+    total: 1,
+    truncated: false,
+    warning: ''
+  };
+
+  const result = await runTracebackInvestigationAction({
+    ...deps,
+    fetchRelatedPastWork: async (api, routeFn, issue) => {
+      receivedApi = api;
+      receivedIssue = issue;
+      assert.equal(typeof routeFn, 'function');
+      return relatedPastWork;
+    },
+    payload: {
+      context: {
+        cloudId: 'cloud-123',
+        jira: { url: 'https://example.atlassian.net/browse/PAY-123' }
+      }
+    }
+  });
+
+  assert.equal(receivedApi, deps.api);
+  assert.equal(receivedIssue.key, 'PAY-123');
+  assert.equal(result.relatedPastWork.status, 'available');
+  assert.equal(result.relatedPastWork.items[0].key, 'PAY-119');
+  assert.equal(result.evidenceReceipt.sourceStates.relatedPastWork, 'available');
+  assert.equal(result.evidenceReceipt.recordCounts.relatedPastWorkMatches, 1);
+  assert.equal(result.evidenceReceipt.recordCounts.relatedPastWorkTotal, 1);
+  assert.equal(calls.asApp, 0);
+});
