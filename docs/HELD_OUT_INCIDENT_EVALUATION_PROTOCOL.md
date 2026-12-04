@@ -1,6 +1,6 @@
 # Held-out incident evaluation protocol
 
-**Status: protocol only — no held-out dataset or result is claimed.**
+**Status: protocol plus guarded evaluator implemented — no held-out dataset or result is claimed.**
 
 This protocol defines the evidence required before TraceBack reports incident-ranking performance beyond its synthetic regression fixtures. The existing `test/fixtures/incident-evaluation.v1.json` remains a deterministic regression suite. It is not a held-out test set because its cases and expected outputs are authored alongside the implementation.
 
@@ -91,6 +91,12 @@ Until a qualifying held-out set has been independently annotated and scored:
 - Keep the held-out evaluation gate open in release documentation and submission materials.
 - If no authorized dataset can be obtained, report the limitation honestly rather than manufacturing or relabeling synthetic cases as real incidents.
 
+## Evaluator implementation status
+
+A separate native-Node evaluator is available at `tools/evaluate-held-out-incidents.js` (`npm run evaluate:held-out`). It is intentionally separate from the synthetic regression CLI and requires an explicit dataset path plus the exact frozen 40-character application commit SHA. It rejects data not marked as held-out real incidents, a mismatched commit, a missing source-manifest digest, fewer than two independent annotators, missing adjudication, duplicate incident IDs, duplicate lead IDs, invalid priorities, and rubric-version mismatches. It reports lead precision/recall/F1, P@1, P@3, R@3, priority confusion, false-high rate, per-source-type and source-availability strata, and deterministic incident-clustered percentile bootstrap intervals.
+
+The evaluator cannot independently verify source authorization, source provenance, annotator independence, or truthfulness of metadata. The manifest digest is not source authentication. A recency-only baseline and annotator agreement statistic are not computed by this version and must be supplied separately before calling the protocol complete. The evaluator is a scoring tool, not a dataset generator or evidence of evaluation completion.
+
 ## Current status
 
-No held-out incidents have been collected or annotated through this protocol. No held-out score, baseline comparison, confidence interval, or real-world accuracy claim is available. The protocol is a preparation artifact, not evidence that the evaluation has been completed.
+No held-out incidents have been collected or annotated through this protocol. No held-out score, baseline comparison, annotator-agreement result, or real-world accuracy claim is available. The evaluator has not been run against a qualifying real dataset. The protocol and evaluator are preparation artifacts, not evidence that the evaluation has been completed.
