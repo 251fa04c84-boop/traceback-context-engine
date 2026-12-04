@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement } = require('../tools/evaluate-held-out-incidents');
+const { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, pairedDeltaInterval } = require('../tools/evaluate-held-out-incidents');
 
 const COMMIT = 'a'.repeat(40);
 const DIGEST = 'b'.repeat(64);
@@ -115,4 +115,23 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   const invalid = dataset();
   invalid.incidents[0].annotations[0].labels[0].relevance = 'maybe';
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
+});
+
+test('does not turn undefined denominators into perfect recall or zero false-high rate', () => {
+  const result = countsFor([{ predicted: [], expected: [] }]);
+  assert.equal(result.recallAt3, null);
+  assert.equal(result.recallAt3EligibleIncidents, 0);
+  assert.equal(result.falseHighRate, null);
+  assert.equal(result.falseHighRateDenominator, 0);
+});
+
+test('paired baseline interval resamples the same incidents for both systems', () => {
+  const rows = [
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
+    { predicted: [{ id: 'b', priority: 'high' }], expected: [{ id: 'b', priority: 'high' }], recencyPredicted: [] }
+  ];
+  const interval = pairedDeltaInterval(rows, 'f1');
+  assert.equal(interval.method, 'paired incident-cluster percentile bootstrap');
+  assert.equal(interval.lower, 0);
+  assert.equal(interval.upper, 1);
 });
