@@ -31,6 +31,7 @@ For each incident, preserve a private, immutable evaluation record containing:
 - Evidence items available at the declared cutoff, each with source type, source timestamp, observed timestamp, status, and a stable pseudonymous reference.
 - The candidate leads produced by the exact application commit under evaluation.
 - Independent expected lead identities and next-check priority labels.
+- For each incident, each annotator's complete candidate-level labels before adjudication: candidate ID, relevance (`relevant` / `not_relevant`), and priority (`high` / `medium` / `low` / `none`). Every annotator must label the same candidate-ID set.
 - Annotator IDs (pseudonymous), annotation timestamps, disagreements, adjudication notes, and the rubric version.
 - Dataset split, exclusion reasons, and a digest of the private source manifest.
 
@@ -74,7 +75,7 @@ Report counts and denominators alongside every metric. At minimum:
 - Annotator agreement and adjudication rate.
 - Confidence intervals appropriate to the unit of analysis; resample by incident, not by evidence row.
 
-Always publish the raw TP / FP / FN / priority-mismatch counts. Do not present a single aggregate score without the class balance, source coverage, sample size, and uncertainty. Compare against a simple, documented baseline (for example, recency-only ranking) on the same incidents and cutoff. Do not describe a small convenience sample as statistically representative.
+Always publish the raw TP / FP / FN / priority-mismatch counts. Do not present a single aggregate score without the class balance, source coverage, sample size, and uncertainty. Compare against a simple, documented baseline (for example, recency-only ranking) on the same incidents and cutoff. Report the baseline's candidate-generation limitations: a ranking-only baseline over TraceBack's candidates does not test candidate discovery. Do not describe a small convenience sample as statistically representative.
 
 ## 7. Reproducibility and public evidence
 
@@ -95,7 +96,7 @@ Until a qualifying held-out set has been independently annotated and scored:
 
 A separate native-Node evaluator is available at `tools/evaluate-held-out-incidents.js` (`npm run evaluate:held-out`). It is intentionally separate from the synthetic regression CLI and requires an explicit dataset path plus the exact frozen 40-character application commit SHA. It rejects data not marked as held-out real incidents, a mismatched commit, a missing source-manifest digest, fewer than two independent annotators, missing adjudication, duplicate incident IDs, duplicate lead IDs, invalid priorities, and rubric-version mismatches. It reports lead precision/recall/F1, P@1, P@3, R@3, priority confusion, false-high rate, per-source-type and source-availability strata, and deterministic incident-clustered percentile bootstrap intervals.
 
-The evaluator cannot independently verify source authorization, source provenance, annotator independence, or truthfulness of metadata. The manifest digest is not source authentication. A recency-only baseline and annotator agreement statistic are not computed by this version and must be supplied separately before calling the protocol complete. The evaluator is a scoring tool, not a dataset generator or evidence of evaluation completion.
+The evaluator now reports a recency-only ordering baseline over the exact candidate set produced by TraceBack (newest source timestamp first; unknown timestamps last; stable-ID tie-break). This isolates ranking contribution but does not compare candidate discovery. It also reports pooled pairwise nominal Cohen's kappa and raw observed agreement separately for relevance and priority labels, using the pre-adjudication candidate-level annotations. The evaluator cannot independently verify source authorization, source provenance, annotator independence, or truthfulness of metadata. The manifest digest is not source authentication. Agreement estimates can be unstable on small or highly imbalanced samples and must be shown with decision counts. The evaluator is a scoring tool, not a dataset generator or evidence of evaluation completion.
 
 ## Current status
 
