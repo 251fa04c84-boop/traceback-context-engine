@@ -96,3 +96,8 @@ npx --yes @forge/cli@15.1.0 lint
 ~~~
 
 See docs/SUBMISSION_CHECKLIST.md for release gates and human acceptance steps, docs/ROVO_AGENT.md for Rovo/MCP behavior, and docs/DEMO_SCRIPT.md for the demo plan.
+
+
+## Exact-head validation update — 4 December 2026
+
+The latest PR #62 commit `f55d073bd8290051b0827571768d465eda90abcf` passed GitHub Actions [run #47344122162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47344122162): **4,241 tests passed, 0 failed**; all 20 labelled synthetic incident regression scenarios passed (17 TP, 0 FP, 0 FN, 0 priority mismatches; precision/recall/F1 = 1.0 on these fixtures only); dependency audit reported 0 vulnerabilities; lockfile/dependency-tree and patched ProseMirror checks, syntax lint, frontend lint and Forge CLI 15.1.0 validation passed (“No issues found”). This exact-head run includes the UI correction that distinguishes unavailable and partial related-past-work search from a genuine no-match result. These are synthetic regression results, not held-out or real-world accuracy. PR #62 remains open, draft and unmerged. Live Jira/Teamwork Graph/Rovo/MCP acceptance and independent two-user permission isolation remain unverified. No deployment, install, upgrade, registration, scope change or tenant mutation occurred.
