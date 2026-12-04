@@ -290,6 +290,18 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     || receipt.integrityNote !== 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.'
   ) return false;
 
+  // A matching digest alone does not establish that a supplied snapshot follows
+  // the schema's field allowlists and normalization rules. Rebuild the canonical
+  // representation before comparing hashes so unknown or malformed fields fail.
+  const normalizedSnapshot = buildEvidenceSnapshot({
+    issue: { ...(snapshot.issue || {}), changelog: snapshot.jiraChangelog || {} },
+    teamworkGraph: snapshot.teamworkGraph || {},
+    evidenceTimeline: snapshot.timeline || {},
+    relatedPastWork: snapshot.relatedPastWork || {},
+    schemaVersion: snapshot.schemaVersion
+  });
+  if (canonicalJSON(normalizedSnapshot) !== canonicalJSON(snapshot)) return false;
+
   const graph = snapshot.teamworkGraph || {};
   const changelog = snapshot.jiraChangelog || {};
   const timeline = snapshot.timeline || {};
