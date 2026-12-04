@@ -126,12 +126,30 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
 });
 
-test('does not turn undefined denominators into perfect recall or zero false-high rate', () => {
-  const result = countsFor([{ predicted: [], expected: [] }]);
-  assert.equal(result.recallAt3, null);
-  assert.equal(result.recallAt3EligibleIncidents, 0);
-  assert.equal(result.falseHighRate, null);
-  assert.equal(result.falseHighRateDenominator, 0);
+test('does not turn undefined denominators into zero or perfect overall metrics', () => {
+  const empty = countsFor([{ predicted: [], expected: [] }]);
+  assert.equal(empty.precision, null);
+  assert.equal(empty.recall, null);
+  assert.equal(empty.f1, null);
+  assert.equal(empty.precisionDenominator, 0);
+  assert.equal(empty.recallDenominator, 0);
+  assert.equal(empty.recallAt3, null);
+  assert.equal(empty.recallAt3EligibleIncidents, 0);
+  assert.equal(empty.falseHighRate, null);
+  assert.equal(empty.falseHighRateDenominator, 0);
+  assert.equal(intervalByIncident([
+    { predicted: [], expected: [] }, { predicted: [], expected: [] }
+  ], 'precision'), null);
+
+  const noPredictions = countsFor([{ predicted: [], expected: [{ id: 'missed', priority: 'high' }] }]);
+  assert.equal(noPredictions.precision, null);
+  assert.equal(noPredictions.recall, 0);
+  assert.equal(noPredictions.f1, null);
+
+  const noExpected = countsFor([{ predicted: [{ id: 'extra', priority: 'low' }], expected: [] }]);
+  assert.equal(noExpected.precision, 0);
+  assert.equal(noExpected.recall, null);
+  assert.equal(noExpected.f1, null);
 });
 
 test('paired baseline interval resamples the same incidents for both systems', () => {
