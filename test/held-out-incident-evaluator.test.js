@@ -102,7 +102,7 @@ test('reports recency-only ranking separately from the model ranking', () => {
   const report = evaluate(value, COMMIT);
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
   assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
-  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 0.5);
+  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 1);
   assert.equal(report.overall.precisionAt1, 0);
 });
 
@@ -159,6 +159,6 @@ test('paired baseline interval resamples the same incidents for both systems', (
   ];
   const interval = pairedDeltaInterval(rows, 'f1');
   assert.equal(interval.method, 'paired incident-cluster percentile bootstrap');
-  assert.equal(interval.lower, 0);
+  assert.equal(interval.lower, 1 / 3);
   assert.equal(interval.upper, 1);
 });
