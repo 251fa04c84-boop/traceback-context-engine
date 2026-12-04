@@ -139,6 +139,17 @@ test('recency baseline resolves timestamps for every supported lead source and l
   ]);
 });
 
+test('recency timestamp lookup falls back when the preferred source timestamp is malformed', () => {
+  const input = { teamworkGraph: { pullRequests: [
+    { id: 'pr-fallback', updatedAt: 'not-a-date', createdAt: '2026-12-03T10:00:00Z' }
+  ] } };
+  const ranked = recencyRank(input, [
+    { id: 'pullRequest:pr-fallback', sourceType: 'pullRequest', sourceId: 'pr-fallback' },
+    { id: 'pullRequest:unknown', sourceType: 'pullRequest', sourceId: 'unknown' }
+  ]);
+  assert.equal(ranked[0].id, 'pullRequest:pr-fallback');
+});
+
 test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
   const result = annotatorAgreement(dataset().incidents);
   assert.equal(result.annotatorPairCount, 2);
