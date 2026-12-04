@@ -135,3 +135,22 @@ The 18-case benchmark is synthetic regression consistency only, not measured rea
 - This was a repository-only change. The staging workflow was not dispatched; no Forge deploy/install/upgrade, scope consent, tenant mutation or production access occurred.
 - PR #62 has since been synchronized onto the updated PR #60 base at merge head `846db94f2388e82749e62446996372595208ec36`; GitHub comparison reports 25 commits ahead and zero behind. The synchronized receipt-v4 head still requires its own exact-head CI run. PR #60 and PR #62 remain draft and unmerged.
 - The exact staging site remains unauthorized through the Atlassian connector. Do not bypass that authorization. Live panel, Graph, Rovo/MCP and two-user acceptance remain unproven.
+
+
+## Exact-head verification addendum — 4 December 2026
+
+This addendum supersedes the older PR #62 pending-validation statements above. It does not close live acceptance gates.
+
+### PR #62 — receipt-v4 feature branch
+
+- Branch: `codex/receipt-related-past-work-v4-2026-12-02`; PR [#62](https://github.com/251fa04c84-boop/traceback-context-engine/pull/62) targets `release/codegeist-clean-mainline-2026-12-02`.
+- Exact validated head: `f55d073bd8290051b0827571768d465eda90abcf`.
+- GitHub Actions [run #47344122162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47344122162) completed successfully on that exact head.
+- **4,241 tests passed; 0 failed.** All 20 labelled synthetic incident scenarios passed: 17 TP, 0 FP, 0 FN and 0 priority mismatches; P/R/F1 = 1.0 on these fixtures only. This is not held-out or real-world accuracy.
+- Lockfile installation, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported 0 vulnerabilities. Syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (“No issues found”).
+- The tested head includes the frontend empty-state correction: unavailable and partial related-past-work retrieval are not presented as a true no-match result.
+- PR #62 remains open, draft and unmerged. CI was validation-only; no deployment, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+### Remaining acceptance blockers
+
+Live Jira panel/browser acceptance, genuine Teamwork Graph linked-record validation, live Rovo discovery/action invocation, MCP client invocation, and independent two-user permission-isolation proof remain unverified. The separate staging site remains unauthorized through the Atlassian connector; do not bypass that boundary. No current-candidate staging or production deployment is authorized. The 20-case benchmark remains synthetic regression consistency only. Project status remains **not submission-ready** until live acceptance and presentation gates are independently completed.
