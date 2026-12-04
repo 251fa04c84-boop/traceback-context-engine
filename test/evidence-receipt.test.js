@@ -440,3 +440,30 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
   assert.equal(verifyEvidenceReceipt(null, receipt), false);
 });
+
+test('malformed receipt metadata and non-normalized snapshot sections fail closed without throwing', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const malformedReceipt of [
+    { ...receipt, sourceStates: null },
+    { ...receipt, recordCounts: null },
+    { ...receipt, sourceStates: [] },
+    { ...receipt, recordCounts: [] }
+  ]) {
+    assert.doesNotThrow(() => verifyEvidenceReceipt(snapshot, malformedReceipt));
+    assert.equal(verifyEvidenceReceipt(snapshot, malformedReceipt), false);
+  }
+
+  for (const malformedSnapshot of [
+    { ...snapshot, issue: null },
+    { ...snapshot, teamworkGraph: null },
+    { ...snapshot, jiraChangelog: null },
+    { ...snapshot, timeline: null },
+    { ...snapshot, relatedPastWork: null }
+  ]) {
+    assert.doesNotThrow(() => verifyEvidenceReceipt(malformedSnapshot, receipt));
+    assert.equal(verifyEvidenceReceipt(malformedSnapshot, receipt), false);
+  }
+});
