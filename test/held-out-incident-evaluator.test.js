@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validateDataset, countsFor, intervalByIncident } = require('../tools/evaluate-held-out-incidents');
+const { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement } = require('../tools/evaluate-held-out-incidents');
 
 const COMMIT = 'a'.repeat(40);
 const DIGEST = 'b'.repeat(64);
@@ -16,8 +16,8 @@ function dataset() {
       independentAnnotatorCount: 2, adjudication: 'completed'
     },
     incidents: [
-      { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], adjudicated: true },
-      { incidentId: 'inc-2', sourceAvailability: 'partial', input: { issue: { created: '2026-12-02T10:00:00Z' }, teamworkGraph: { status: 'unavailable', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-c'], adjudicated: true }
+      { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'candidate:a', relevance: 'relevant', priority: 'high' }, { id: 'candidate:b', relevance: 'not_relevant', priority: 'none' }] }, { annotatorId: 'ann-b', labels: [{ id: 'candidate:a', relevance: 'relevant', priority: 'medium' }, { id: 'candidate:b', relevance: 'not_relevant', priority: 'none' }] }], adjudicated: true },
+      { incidentId: 'inc-2', sourceAvailability: 'partial', input: { issue: { created: '2026-12-02T10:00:00Z' }, teamworkGraph: { status: 'unavailable', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-c'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'candidate:c', relevance: 'relevant', priority: 'low' }] }, { annotatorId: 'ann-c', labels: [{ id: 'candidate:c', relevance: 'not_relevant', priority: 'none' }] }], adjudicated: true }
     ]
   };
 }
@@ -81,4 +81,38 @@ test('cluster bootstrap is deterministic and does not resample evidence rows ind
     { predicted: [], expected: [{ id: 'y', priority: 'low' }] }
   ];
   assert.deepEqual(intervalByIncident(rows, 'recall'), intervalByIncident(rows, 'recall'));
+});
+
+test('reports recency-only ranking separately from the model ranking', () => {
+  const input = { teamworkGraph: { deployments: [
+    { id: 'older', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' },
+    { id: 'newer', state: 'FAILED', createdAt: '2026-12-01T11:00:00Z' }
+  ] } };
+  const ranked = recencyRank(input, [
+    { id: 'deployment:older', sourceType: 'deployment', sourceId: 'older', priority: 'high' },
+    { id: 'deployment:newer', sourceType: 'deployment', sourceId: 'newer', priority: 'high' }
+  ]);
+  assert.deepEqual(ranked.map(item => item.id), ['deployment:newer', 'deployment:older']);
+  const report = evaluate(dataset(), COMMIT);
+  assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
+  assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
+});
+
+test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
+  const result = annotatorAgreement(dataset().incidents);
+  assert.equal(result.annotatorPairs, 2);
+  assert.equal(result.relevance.decisions, 3);
+  assert.equal(result.relevance.observedAgreement, 2 / 3);
+  assert.equal(result.priority.decisions, 3);
+  assert.equal(result.priority.observedAgreement, 1 / 3);
+  assert.equal(result.method.includes('Cohen kappa'), true);
+});
+
+test('rejects annotators who omit candidate labels or use invalid relevance classes', () => {
+  const value = dataset();
+  value.incidents[0].annotations[1].labels.pop();
+  assert.throws(() => validateDataset(value, COMMIT), /same candidate IDs/);
+  const invalid = dataset();
+  invalid.incidents[0].annotations[0].labels[0].relevance = 'maybe';
+  assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
 });
