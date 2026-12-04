@@ -177,6 +177,8 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
           status: 'partial',
           records: 3,
           timestampedRecords: 2,
+          untimedRecords: 0,
+          unobservedRecords: 1,
           secret: 'must-not-enter-digest',
           nested: { accessToken: 'must-not-enter-digest' }
         },
@@ -190,7 +192,7 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
   assert.equal(serialized.includes('must-not-enter-digest'), false);
   assert.equal(serialized.includes('arbitrarySource'), false);
   assert.deepEqual(snapshot.timeline.coverage, {
-    deployments: { status: 'partial', records: 3, timestampedRecords: 2 },
+    deployments: { status: 'partial', records: 3, timestampedRecords: 2, untimedRecords: 0, unobservedRecords: 1 },
     goals: {}
   });
 });
