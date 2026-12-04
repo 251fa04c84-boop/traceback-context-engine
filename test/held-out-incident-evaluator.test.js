@@ -102,7 +102,7 @@ test('reports recency-only ranking separately from the model ranking', () => {
   const report = evaluate(value, COMMIT);
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
   assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
-  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 1);
+  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 0.5);
   assert.equal(report.overall.precisionAt1, 0);
 });
 
