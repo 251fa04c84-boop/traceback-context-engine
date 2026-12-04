@@ -154,3 +154,16 @@ This addendum supersedes the older PR #62 pending-validation statements above. I
 ### Remaining acceptance blockers
 
 Live Jira panel/browser acceptance, genuine Teamwork Graph linked-record validation, live Rovo discovery/action invocation, MCP client invocation, and independent two-user permission-isolation proof remain unverified. The separate staging site remains unauthorized through the Atlassian connector; do not bypass that boundary. No current-candidate staging or production deployment is authorized. The 20-case benchmark remains synthetic regression consistency only. Project status remains **not submission-ready** until live acceptance and presentation gates are independently completed.
+
+
+## Exact-head CI result — Rovo response and receipt regression — 4 December 2026
+
+GitHub Actions [run #47345684978](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47345684978) completed successfully against exact PR #62 head `5903576f604d52fdfad74052f85320e5256bd872` (workflow_dispatch).
+
+- **4,242 tests passed; 0 failed.** The new Rovo integration regression passed: related past work is included in the Rovo action response and the evidence receipt, with the invoking user's Jira API context and no app-level authorization call.
+- All 20 labelled synthetic incident scenarios passed: 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches. Precision/recall/F1 = 1.0 on these hand-authored fixtures only; this is not held-out or real-world root-cause accuracy.
+- Lockfile installation, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported **0 vulnerabilities**.
+- Syntax lint and frontend lint passed. Forge CLI manifest/source validation passed with **“No issues found.”**
+- CI is validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+This run validates the exact Rovo response/receipt regression test commit and supersedes the earlier pending-CI note for commit `5903576f604d52fdfad74052f85320e5256bd872`. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph records, live Rovo discovery/action invocation, MCP invocation and two-user permission isolation remain unverified. The project remains **not submission-ready** until those live acceptance and presentation gates are independently completed.
