@@ -93,7 +93,11 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     : { status: 'unavailable', histories: [], total: 0, truncated: false };
   const histories = Array.isArray(changelog.histories) ? changelog.histories : [];
   let changelogTimestamped = 0;
-  let changelogUntimed = 0;
+  // The service filters malformed history entries before this layer. Count
+  // those omitted records as untimed so coverage cannot imply full visibility.
+  let changelogUntimed = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length
+    ? changelog.total - histories.length
+    : 0;
   for (const [index, history] of histories.entries()) {
     if (!history || typeof history !== 'object') {
       changelogUntimed += 1;
