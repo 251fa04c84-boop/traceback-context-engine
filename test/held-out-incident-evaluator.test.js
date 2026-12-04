@@ -193,7 +193,7 @@ test('paired baseline interval resamples the same incidents for both systems', (
   const interval = pairedDeltaInterval(rows, 'f1');
   assert.equal(interval.method, 'paired incident-cluster percentile bootstrap');
   assert.equal(interval.lower, 0);
-  assert.equal(interval.upper, 1 / 3);
+  assert.ok(Math.abs(interval.upper - (1 / 3)) < 1e-12);
   assert.equal(interval.iterations, 1490);
   assert.equal(interval.requestedIterations, 2000);
 });
