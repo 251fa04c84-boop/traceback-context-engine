@@ -64,7 +64,7 @@ No ranking rule, threshold, fixture, or label may be changed after inspecting he
 
 ## 6. Required metrics and reporting
 
-Report counts and denominators alongside every metric. At minimum:
+Report counts and denominators alongside every metric. If a metric denominator is zero, report it as not estimable (`null`) rather than zero or a perfect score; F1 is also not estimable when either precision or recall is undefined. Bootstrap intervals must omit undefined resamples and report the effective resample count. At minimum:
 
 - Lead-level precision and recall, with duplicate handling defined in advance.
 - Precision@1, precision@3, and recall@3 for actionable leads.
