@@ -92,8 +92,10 @@ test('bounds timeline output and reports truncation', () => {
   });
   assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
   assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 2);
-  assert.equal(result.events[0].sourceId, 'dep-1');
+  assert.equal(result.events[0].sourceId, 'dep-2');
   assert.equal(result.events.at(-1).sourceId, `dep-${MAX_TIMELINE_EVENTS}`);
+  assert.equal(result.events.some((event) => event.sourceType === 'jiraIssue' && event.eventType === 'created'), true);
+  assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
   assert.equal(result.truncated, true);
 });
 
