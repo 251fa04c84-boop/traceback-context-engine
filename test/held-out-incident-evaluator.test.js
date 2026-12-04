@@ -115,6 +115,30 @@ test('reports recency-only ranking separately from the model ranking', () => {
   assert.equal(report.overall.precisionAt1, 0.5);
 });
 
+test('recency baseline resolves timestamps for every supported lead source and leaves unknown times last', () => {
+  const input = {
+    issue: { changelog: { histories: [{ id: 'history-1', created: '2026-12-02T10:00:00Z' }] } },
+    relatedWorkItems: [{ key: 'OPS-9', updatedAt: '2026-12-03T10:00:00Z' }],
+    teamworkGraph: {
+      deployments: [{ id: 'dep-1', createdAt: '2026-12-01T10:00:00Z' }],
+      pullRequests: [{ id: 'pr-1', updatedAt: '2026-12-05T10:00:00Z' }],
+      goals: [{ id: 'goal-1', updatedAt: '2026-12-04T10:00:00Z' }]
+    }
+  };
+  const leads = [
+    { id: 'deployment:dep-1', sourceType: 'deployment', sourceId: 'dep-1' },
+    { id: 'jiraChangelog:history-1:reopened', sourceType: 'jiraChangelog', sourceId: 'history-1:reopened' },
+    { id: 'jiraIssue:OPS-9', sourceType: 'jiraIssue', sourceId: 'OPS-9' },
+    { id: 'goal:goal-1', sourceType: 'goal', sourceId: 'goal-1' },
+    { id: 'pullRequest:pr-1', sourceType: 'pullRequest', sourceId: 'pr-1' },
+    { id: 'unknown:missing', sourceType: 'unknown', sourceId: 'missing' }
+  ];
+  assert.deepEqual(recencyRank(input, leads).map(item => item.id), [
+    'pullRequest:pr-1', 'goal:goal-1', 'jiraIssue:OPS-9',
+    'jiraChangelog:history-1:reopened', 'deployment:dep-1', 'unknown:missing'
+  ]);
+});
+
 test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
   const result = annotatorAgreement(dataset().incidents);
   assert.equal(result.annotatorPairCount, 2);
