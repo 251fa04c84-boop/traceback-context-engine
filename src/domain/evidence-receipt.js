@@ -85,7 +85,7 @@ function stableTimelineEvents(value) {
 
 const COVERAGE_FIELDS = [
   'status', 'records', 'timestampedEvents', 'timestampedRecords',
-  'untimedRecords', 'timestampsNotRequested', 'truncated'
+  'untimedRecords', 'unobservedRecords', 'timestampsNotRequested', 'truncated'
 ];
 const COVERAGE_SOURCES = [
   'jiraIssue', 'jiraChangelog', 'relatedJiraIssues', 'deployments', 'pullRequests', 'goals'
