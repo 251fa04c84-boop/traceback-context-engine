@@ -128,9 +128,11 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
     const startAt = safeCount(body.startAt);
     const total = safeCount(body.total, body.values.length);
     const histories = body.values.map(normalizeHistory).filter(Boolean);
+    const malformedRecords = body.values.length - histories.length;
     const truncated = page.newestPageUnavailable === true
       || startAt > 0
-      || startAt + histories.length < total;
+      || startAt + body.values.length < total
+      || malformedRecords > 0;
     return {
       status: truncated ? 'partial' : histories.length > 0 ? 'available' : 'empty',
       histories,
@@ -138,11 +140,14 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       startAt,
       maxResults: safeCount(body.maxResults, CHANGELOG_PAGE_SIZE),
       truncated,
+      malformedRecords,
       warning: page.newestPageUnavailable
         ? 'The newest Jira change-history page could not be loaded; the first page is shown and newer history may be missing.'
-        : truncated
-          ? 'Jira change history exceeds the bounded window; the most recent page is included and older history may be omitted.'
-        : ''
+        : malformedRecords > 0
+          ? 'Some Jira change-history entries were malformed and omitted from the evidence.'
+          : truncated
+            ? 'Jira change history exceeds the bounded window; the most recent page is included and older history may be omitted.'
+            : ''
     };
   } catch (error) {
     const message = /timed out/i.test(error?.message || '')

@@ -95,3 +95,22 @@ test('marks bounded Jira search results partial when more than 25 matches exist'
   assert.equal(result.truncated, true);
   assert.match(result.warning, /capped at 25/);
 });
+
+test('applies the Jira search deadline to response body parsing as well as request headers', async () => {
+  const { api } = fixture();
+  api.asUser = () => ({
+    requestJira: async () => ({
+      ok: true,
+      status: 200,
+      json: () => new Promise(() => {})
+    })
+  });
+  const result = await fetchRelatedPastWork(api, route, {
+    key: 'PAY-100', projectKey: 'PAY', summary: 'payment retry',
+    created: '2026-12-01T10:00:00Z'
+  }, { timeoutMs: 10 });
+
+  assert.equal(result.status, 'unavailable');
+  assert.deepEqual(result.items, []);
+  assert.match(result.warning, /current user/);
+});

@@ -1,0 +1,210 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, pairedDeltaInterval } = require('../tools/evaluate-held-out-incidents');
+
+const COMMIT = 'a'.repeat(40);
+const DIGEST = 'b'.repeat(64);
+function dataset() {
+  return {
+    schemaVersion: 1,
+    metadata: {
+      datasetStatus: 'held_out', split: 'held_out', synthetic: false,
+      dataOrigin: 'real_incidents', evaluationCommitSha: COMMIT,
+      sourceManifestSha256: DIGEST, rubricVersion: '1.0',
+      independentAnnotatorCount: 3, adjudication: 'completed'
+    },
+    incidents: [
+      { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'high' }] }, { annotatorId: 'ann-b', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'medium' }] }], adjudicated: true },
+      { incidentId: 'inc-2', sourceAvailability: 'partial', input: { issue: { created: '2026-12-02T10:00:00Z' }, teamworkGraph: { status: 'unavailable', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-c'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'low' }] }, { annotatorId: 'ann-c', labels: [{ id: 'availability:teamwork-graph', relevance: 'not_relevant', priority: 'none' }] }], adjudicated: true }
+    ]
+  };
+}
+
+test('rejects synthetic or development data instead of mislabelling it held-out', () => {
+  const value = dataset();
+  value.metadata.synthetic = true;
+  assert.throws(() => validateDataset(value, COMMIT), /synthetic=false/);
+  value.metadata.synthetic = false;
+  value.metadata.split = 'development';
+  assert.throws(() => validateDataset(value, COMMIT), /held_out/);
+});
+
+test('requires frozen commit, source digest, independent annotation and adjudication', () => {
+  const value = dataset();
+  assert.throws(() => validateDataset(value, 'c'.repeat(40)), /must match --commit/);
+  value.metadata.evaluationCommitSha = COMMIT;
+  value.metadata.independentAnnotatorCount = 1;
+  assert.throws(() => validateDataset(value, COMMIT), /two independent annotators/);
+});
+
+test('rejects duplicate incidents, duplicate leads and invalid priority labels', () => {
+  const value = dataset();
+  value.incidents[1].incidentId = 'inc-1';
+  assert.throws(() => validateDataset(value, COMMIT), /incidentId values must be unique/);
+  const row = { predicted: [{ id: 'x', priority: 'high' }, { id: 'x', priority: 'low' }], expected: [] };
+  assert.throws(() => countsFor([row]), /duplicate id/);
+});
+
+test('requires every declared annotator to contribute and metadata to match the dataset roster', () => {
+  const missing = dataset();
+  missing.incidents[0].annotatorIds.push('ann-unused');
+  assert.throws(() => validateDataset(missing, COMMIT), /every declared annotator must contribute exactly one annotation/);
+  const mismatch = dataset();
+  mismatch.metadata.independentAnnotatorCount = 2;
+  assert.throws(() => validateDataset(mismatch, COMMIT), /must equal the number of distinct annotators represented/);
+});
+
+test('computes lead, top-k and false-high metrics with explicit counts', () => {
+  const result = countsFor([{
+    predicted: [{ id: 'deployment:a', priority: 'high' }, { id: 'jira:b', priority: 'low' }],
+    expected: [{ id: 'deployment:a', priority: 'medium' }, { id: 'jira:c', priority: 'high' }]
+  }]);
+  assert.equal(result.truePositives, 1);
+  assert.equal(result.falsePositives, 1);
+  assert.equal(result.falseNegatives, 1);
+  assert.equal(result.priorityMismatches, 1);
+  assert.equal(result.precision, 0.5);
+  assert.equal(result.recall, 0.5);
+  assert.equal(result.precisionAt1, 1);
+  assert.equal(result.precisionAt3, 1 / 3);
+  assert.equal(result.recallAt3, 0.5);
+  assert.equal(result.falseHighRate, 1);
+});
+
+test('evaluates only frozen held-out records and reports incident-clustered intervals', () => {
+  const value = dataset();
+  const result = evaluate(value, COMMIT);
+  assert.equal(result.incidentCount, 2);
+  assert.equal(result.evaluatedCommitSha, COMMIT);
+  assert.equal(result.byAvailability.available.incidents, 1);
+  assert.equal(result.byAvailability.unavailable.incidents, 0);
+  assert.equal(result.confidenceIntervals.f1.method, 'incident-cluster percentile bootstrap');
+  assert.match(result.limitations[0], /does not independently verify/);
+});
+
+test('cluster bootstrap is deterministic and does not resample evidence rows independently', () => {
+  const rows = [
+    { predicted: [{ id: 'x', priority: 'high' }], expected: [{ id: 'x', priority: 'high' }] },
+    { predicted: [], expected: [{ id: 'y', priority: 'low' }] }
+  ];
+  assert.deepEqual(intervalByIncident(rows, 'recall'), intervalByIncident(rows, 'recall'));
+});
+
+test('reports recency-only ranking separately from the model ranking', () => {
+  const input = { teamworkGraph: { deployments: [
+    { id: 'older', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' },
+    { id: 'newer', state: 'FAILED', createdAt: '2026-12-01T11:00:00Z' }
+  ] } };
+  const ranked = recencyRank(input, [
+    { id: 'deployment:older', sourceType: 'deployment', sourceId: 'older', priority: 'high' },
+    { id: 'deployment:newer', sourceType: 'deployment', sourceId: 'newer', priority: 'high' }
+  ]);
+  assert.deepEqual(ranked.map(item => item.id), ['deployment:newer', 'deployment:older']);
+  const value = dataset();
+  value.incidents[0].input.teamworkGraph.deployments = [
+    { id: 'a-old', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T09:00:00Z' },
+    { id: 'z-new', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T11:00:00Z' }
+  ];
+  value.incidents[0].expectedLeads = [{ id: 'deployment:z-new', priority: 'medium' }];
+  const report = evaluate(value, COMMIT);
+  assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
+  assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
+  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 1);
+  assert.equal(report.overall.precisionAt1, 0.5);
+});
+
+test('recency baseline resolves timestamps for every supported lead source and leaves unknown times last', () => {
+  const input = {
+    issue: { changelog: { histories: [{ id: 'history-1', created: '2026-12-02T10:00:00Z' }] } },
+    relatedWorkItems: [{ key: 'OPS-9', updatedAt: '2026-12-03T10:00:00Z' }],
+    teamworkGraph: {
+      deployments: [{ id: 'dep-1', createdAt: '2026-12-01T10:00:00Z' }],
+      pullRequests: [{ id: 'pr-1', updatedAt: '2026-12-05T10:00:00Z' }],
+      goals: [{ id: 'goal-1', updatedAt: '2026-12-04T10:00:00Z' }]
+    }
+  };
+  const leads = [
+    { id: 'deployment:dep-1', sourceType: 'deployment', sourceId: 'dep-1' },
+    { id: 'jiraChangelog:history-1:reopened', sourceType: 'jiraChangelog', sourceId: 'history-1:reopened' },
+    { id: 'jiraIssue:OPS-9', sourceType: 'jiraIssue', sourceId: 'OPS-9' },
+    { id: 'goal:goal-1', sourceType: 'goal', sourceId: 'goal-1' },
+    { id: 'pullRequest:pr-1', sourceType: 'pullRequest', sourceId: 'pr-1' },
+    { id: 'unknown:missing', sourceType: 'unknown', sourceId: 'missing' }
+  ];
+  assert.deepEqual(recencyRank(input, leads).map(item => item.id), [
+    'pullRequest:pr-1', 'goal:goal-1', 'jiraIssue:OPS-9',
+    'jiraChangelog:history-1:reopened', 'deployment:dep-1', 'unknown:missing'
+  ]);
+});
+
+test('recency timestamp lookup falls back when the preferred source timestamp is malformed', () => {
+  const input = { teamworkGraph: { pullRequests: [
+    { id: 'pr-fallback', updatedAt: 'not-a-date', createdAt: '2026-12-03T10:00:00Z' }
+  ] } };
+  const ranked = recencyRank(input, [
+    { id: 'pullRequest:pr-fallback', sourceType: 'pullRequest', sourceId: 'pr-fallback' },
+    { id: 'pullRequest:unknown', sourceType: 'pullRequest', sourceId: 'unknown' }
+  ]);
+  assert.equal(ranked[0].id, 'pullRequest:pr-fallback');
+});
+
+test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
+  const result = annotatorAgreement(dataset().incidents);
+  assert.equal(result.annotatorPairCount, 2);
+  const sharedPair = result.byAnnotatorPair.find(pair => pair.annotators.join(',') === 'ann-a,ann-b');
+  assert.equal(sharedPair.relevance.decisions, 1);
+  assert.equal(sharedPair.relevance.observedAgreement, 1);
+  assert.equal(sharedPair.priorityAmongMutuallyRelevant.decisions, 1);
+  assert.equal(sharedPair.priorityAmongMutuallyRelevant.observedAgreement, 0);
+  assert.equal(result.method.includes('stable annotator pair'), true);
+});
+
+test('rejects annotators who omit candidate labels or use invalid relevance classes', () => {
+  const value = dataset();
+  value.incidents[0].annotations[1].labels.pop();
+  assert.throws(() => validateDataset(value, COMMIT), /same candidate IDs/);
+  const invalid = dataset();
+  invalid.incidents[0].annotations[0].labels[0].relevance = 'maybe';
+  assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
+});
+
+test('does not turn undefined denominators into zero or perfect overall metrics', () => {
+  const empty = countsFor([{ predicted: [], expected: [] }]);
+  assert.equal(empty.precision, null);
+  assert.equal(empty.recall, null);
+  assert.equal(empty.f1, null);
+  assert.equal(empty.precisionDenominator, 0);
+  assert.equal(empty.recallDenominator, 0);
+  assert.equal(empty.recallAt3, null);
+  assert.equal(empty.recallAt3EligibleIncidents, 0);
+  assert.equal(empty.falseHighRate, null);
+  assert.equal(empty.falseHighRateDenominator, 0);
+  assert.equal(intervalByIncident([
+    { predicted: [], expected: [] }, { predicted: [], expected: [] }
+  ], 'precision'), null);
+
+  const noPredictions = countsFor([{ predicted: [], expected: [{ id: 'missed', priority: 'high' }] }]);
+  assert.equal(noPredictions.precision, null);
+  assert.equal(noPredictions.recall, 0);
+  assert.equal(noPredictions.f1, null);
+
+  const noExpected = countsFor([{ predicted: [{ id: 'extra', priority: 'low' }], expected: [] }]);
+  assert.equal(noExpected.precision, 0);
+  assert.equal(noExpected.recall, null);
+  assert.equal(noExpected.f1, null);
+});
+
+test('paired baseline interval resamples the same incidents for both systems', () => {
+  const rows = [
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
+    { predicted: [{ id: 'b', priority: 'high' }], expected: [{ id: 'b', priority: 'high' }], recencyPredicted: [] }
+  ];
+  const interval = pairedDeltaInterval(rows, 'f1');
+  assert.equal(interval.method, 'paired incident-cluster percentile bootstrap');
+  assert.equal(interval.lower, 0);
+  assert.ok(Math.abs(interval.upper - (1 / 3)) < 1e-12);
+  assert.equal(interval.iterations, 1490);
+  assert.equal(interval.requestedIterations, 2000);
+});

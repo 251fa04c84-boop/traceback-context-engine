@@ -92,8 +92,12 @@ test('bounds timeline output and reports truncation', () => {
   });
   assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
   assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 2);
-  assert.equal(result.events[0].sourceId, 'dep-1');
+  assert.equal(result.events[0].sourceType, 'jiraIssue');
+  assert.equal(result.events[0].eventType, 'created');
+  assert.equal(result.events[0].sourceId, 'PAY-4');
   assert.equal(result.events.at(-1).sourceId, `dep-${MAX_TIMELINE_EVENTS}`);
+  assert.equal(result.events.some((event) => event.sourceType === 'jiraIssue' && event.eventType === 'created'), true);
+  assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
   assert.equal(result.truncated, true);
 });
 
@@ -131,4 +135,65 @@ test('includes Jira status changes in the cross-source timeline and reports part
   assert.equal(result.coverage.jiraChangelog.status, 'partial');
   assert.equal(result.coverage.jiraChangelog.records, 60);
   assert.equal(result.coverage.jiraChangelog.truncated, true);
+});
+
+test('identifies exactly which Teamwork Graph categories were truncated', () => {
+  const result = buildEvidenceTimeline({
+    issue: { key: 'PAY-11', created: '2026-12-01T10:00:00Z' },
+    teamworkGraph: {
+      status: 'partial',
+      truncatedCategories: ['deployments'],
+      deployments: [{ id: 'dep-11', title: 'Deployment', createdAt: '2026-12-01T09:00:00Z' }],
+      pullRequests: [],
+      goals: []
+    }
+  });
+
+  assert.equal(result.coverage.deployments.status, 'partial');
+  assert.equal(result.coverage.deployments.truncated, true);
+  assert.equal(result.coverage.pullRequests.truncated, false);
+  assert.equal(result.coverage.goals.truncated, false);
+});
+
+test('counts malformed changelog entries omitted by the service in timeline coverage', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-12',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'partial',
+        total: 3,
+        histories: [{ id: 'valid-1', created: '2026-12-01T09:00:00Z', items: [] }],
+        truncated: true
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+
+  assert.equal(result.coverage.jiraChangelog.records, 3);
+  assert.equal(result.coverage.jiraChangelog.timestampedEvents, 1);
+  assert.equal(result.coverage.jiraChangelog.untimedRecords, 0);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 2);
+  assert.equal(result.coverage.jiraChangelog.status, 'partial');
+});
+
+test('counts returned changelog records without timestamps as untimed, not unobserved', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-13',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'available',
+        total: 1,
+        histories: [{ id: 'untimed-history', created: null, items: [] }],
+        truncated: false
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+
+  assert.equal(result.coverage.jiraChangelog.records, 1);
+  assert.equal(result.coverage.jiraChangelog.timestampedEvents, 0);
+  assert.equal(result.coverage.jiraChangelog.untimedRecords, 1);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 0);
 });

@@ -49,6 +49,8 @@ test('shared builder returns identical evidence classes, source states and recei
   assert.deepEqual(first.investigationLeads, second.investigationLeads);
   assert.equal(first.teamworkGraph.status, 'partial');
   assert.equal(first.evidenceReceipt.sourceStates.jiraChangelog, 'partial');
+  assert.equal(first.evidenceTimeline.coverage.jiraChangelog.untimedRecords, 0);
+  assert.equal(first.evidenceTimeline.coverage.jiraChangelog.unobservedRecords, 1);
   assert.match(first.evidenceBoundary, /not proof of causation/);
 });
 
@@ -119,4 +121,13 @@ test('related past work retrieval is wired into both user-scoped surfaces', () =
   assert.match(rovo, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
   assert.match(service, /apiClient\.asUser\(\)\.requestJira/);
   assert.doesNotMatch(service, /\.asApp\(\)/);
+});
+
+
+test('Jira panel exposes distinct untimed, unobserved and truncated source coverage', () => {
+  const frontend = read('src/frontend/index.jsx');
+  assert.match(frontend, /Source coverage:/);
+  assert.match(frontend, /value\.untimedRecords/);
+  assert.match(frontend, /value\.unobservedRecords/);
+  assert.match(frontend, /value\.truncated/);
 });

@@ -2,9 +2,9 @@
   "version": "1.0.0",
   "description": "Synthetic, deterministic regression fixtures for TraceBack incident lead ranking. Labels represent intended next-check priority, not causal truth or measured production accuracy.",
   "labelPolicy": {
-    "high": "Directly observed high-signal state (e.g. failed production deployment within 24h or Jira workflow reopening); still not a root-cause claim.",
-    "medium": "Potentially relevant evidence with limited or unknown temporal support.",
-    "low": "Worth retaining for completeness but stale, lower-impact, or contextual.",
+    "high": "Directly observed high-signal state with known temporal ordering (e.g. failed production deployment within 24h before issue creation or Jira workflow reopening); still not a root-cause claim.",
+    "medium": "Potentially relevant evidence with limited or unknown temporal support, including failed deployments recorded after issue creation.",
+    "low": "Worth retaining for completeness but stale, lower-impact, or contextual, including failed deployments recorded more than 24h after issue creation.",
     "none": "No actionable lead expected from the supplied evidence."
   },
   "scenarios": [
@@ -430,7 +430,67 @@
       "expected": [
         {
           "id": "deployment:dep-unknown-time",
-          "priority": "high"
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "failed-prod-after-incident",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-prod-after",
+              "title": "Production failure after incident start",
+              "state": "FAILED",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-12-01T12:00:00Z",
+              "url": "https://example.test/deployments/after"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-prod-after",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "failed-prod-after-incident-stale",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-prod-after-old",
+              "title": "Production failure long after incident start",
+              "state": "FAILED",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-12-03T10:00:00Z",
+              "url": "https://example.test/deployments/after-old"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-prod-after-old",
+          "priority": "low"
         }
       ]
     },

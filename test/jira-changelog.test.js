@@ -137,3 +137,28 @@ test('respects Jira API page-size caps when locating the newest changelog page',
   assert.equal(result.status, 'partial');
   assert.equal(result.histories[0].id, 'new');
 });
+
+test('marks malformed Jira history entries as partial instead of silently dropping them', async () => {
+  const result = await fetchJiraChangelog(async () => ({
+    ok: true,
+    status: 200,
+    async json() {
+      return {
+        startAt: 0,
+        maxResults: 50,
+        total: 2,
+        values: [
+          { id: 'valid', created: '2026-12-01T10:00:00Z', items: [] },
+          null
+        ]
+      };
+    }
+  }));
+
+  assert.equal(result.status, 'partial');
+  assert.equal(result.histories.length, 1);
+  assert.equal(result.total, 2);
+  assert.equal(result.malformedRecords, 1);
+  assert.equal(result.truncated, true);
+  assert.match(result.warning, /malformed.*omitted/i);
+});
