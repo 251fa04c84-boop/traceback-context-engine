@@ -182,7 +182,9 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
       status: graphStatus,
       records: list.length,
       timestampedRecords,
-      untimedRecords
+      untimedRecords,
+      truncated: Array.isArray(graph.truncatedCategories)
+        && graph.truncatedCategories.includes(category)
     };
   }
 
