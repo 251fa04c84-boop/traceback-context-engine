@@ -75,7 +75,7 @@ function countsFor(rows) {
   const confusion = Object.fromEntries(PRIORITIES.map(p => [p, Object.fromEntries(PRIORITIES.map(q => [q, 0]))]));
   let predictedHigh = 0;
   let highNotExpected = 0;
-  let at1 = 0, at3 = 0, recall3 = 0, relevantInTop3 = 0;
+  let at1 = 0, at3 = 0, recall3 = 0, recall3Eligible = 0;
   for (const row of rows) {
     const actualIds = uniqueById(row.predicted, 'predicted leads');
     const expectedIds = uniqueById(row.expected, 'expected leads');
@@ -98,12 +98,13 @@ function countsFor(rows) {
     }
     for (const e of row.expected) if (!actualIds.has(e.id)) fn++;
     const top = row.predicted.slice(0, 3);
-    const topIds = new Set(top.map(x => x.id));
     const relevant = top.filter(x => expectedIds.has(x.id)).length;
     at1 += row.predicted[0] && expectedIds.has(row.predicted[0].id) ? 1 : 0;
     at3 += relevant;
-    relevantInTop3 += relevant;
-    recall3 += expectedIds.size ? relevant / expectedIds.size : 1;
+    if (expectedIds.size) {
+      recall3 += relevant / expectedIds.size;
+      recall3Eligible++;
+    }
   }
   const precision = tp + fp ? tp / (tp + fp) : 0;
   const recall = tp + fn ? tp / (tp + fn) : 0;
@@ -112,11 +113,13 @@ function countsFor(rows) {
   return {
     incidents: n, truePositives: tp, falsePositives: fp, falseNegatives: fn, priorityMismatches,
     precision, recall, f1,
-    precisionAt1: at1 / n, precisionAt3: at3 / (3 * n), recallAt3: recall3 / n,
-    falseHighRate: predictedHigh ? highNotExpected / predictedHigh : 0,
+    precisionAt1: at1 / n, precisionAt3: at3 / (3 * n), recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
+    precisionAt1Denominator: n, precisionAt3Denominator: 3 * n, recallAt3EligibleIncidents: recall3Eligible,
+    falseHighRate: predictedHigh ? highNotExpected / predictedHigh : null,
     priorityConfusion: confusion,
     predictedHighCount: predictedHigh,
-    falseHighCount: highNotExpected
+    falseHighCount: highNotExpected,
+    falseHighRateDenominator: predictedHigh
   };
 }
 
@@ -136,6 +139,26 @@ function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
   return { method: 'incident-cluster percentile bootstrap', confidenceLevel: 0.95, lower: values[Math.floor(iterations * 0.025)], upper: values[Math.min(iterations - 1, Math.floor(iterations * 0.975))], iterations };
 }
 
+
+
+function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
+  if (rows.length < 2) return null;
+  let state = seed >>> 0;
+  const random = () => {
+    state = (1664525 * state + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const values = [];
+  for (let i = 0; i < iterations; i++) {
+    const sample = Array.from({ length: rows.length }, () => rows[Math.floor(random() * rows.length)]);
+    const model = countsFor(sample)[metric];
+    const baseline = countsFor(sample.map(row => ({ ...row, predicted: row.recencyPredicted })))[metric];
+    if (model !== null && baseline !== null) values.push(model - baseline);
+  }
+  if (!values.length) return null;
+  values.sort((a, b) => a - b);
+  return { method: 'paired incident-cluster percentile bootstrap', comparison: 'TraceBack minus recency-only baseline', confidenceLevel: 0.95, lower: values[Math.floor(values.length * 0.025)], upper: values[Math.min(values.length - 1, Math.floor(values.length * 0.975))], iterations: values.length };
+}
 
 function sourceTimestamp(input, lead) {
   const issue = input.issue || {};
@@ -253,7 +276,10 @@ function evaluate(dataset, commit) {
       f1: intervalByIncident(rows, 'f1'),
       precisionAt1: intervalByIncident(rows, 'precisionAt1'),
       precisionAt3: intervalByIncident(rows, 'precisionAt3'),
-      recallAt3: intervalByIncident(rows, 'recallAt3')
+      recallAt3: intervalByIncident(rows, 'recallAt3'),
+      pairedDeltaF1: pairedDeltaInterval(rows, 'f1'),
+      pairedDeltaPrecisionAt3: pairedDeltaInterval(rows, 'precisionAt3'),
+      pairedDeltaRecallAt3: pairedDeltaInterval(rows, 'recallAt3')
     },
     bySourceType,
     byAvailability,
@@ -282,4 +308,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, nominalAgreement };
+module.exports = { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, nominalAgreement, pairedDeltaInterval };
