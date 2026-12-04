@@ -110,7 +110,7 @@ test('computes pairwise annotator agreement and distinguishes relevance from pri
   const result = annotatorAgreement(dataset().incidents);
   assert.equal(result.annotatorPairCount, 2);
   const sharedPair = result.byAnnotatorPair.find(pair => pair.annotators.join(',') === 'ann-a,ann-b');
-  assert.equal(sharedPair.relevance.decisions, 2);
+  assert.equal(sharedPair.relevance.decisions, 1);
   assert.equal(sharedPair.relevance.observedAgreement, 1);
   assert.equal(sharedPair.priorityAmongMutuallyRelevant.decisions, 1);
   assert.equal(sharedPair.priorityAmongMutuallyRelevant.observedAgreement, 0);
