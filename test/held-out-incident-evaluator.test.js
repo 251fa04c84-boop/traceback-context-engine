@@ -93,19 +93,28 @@ test('reports recency-only ranking separately from the model ranking', () => {
     { id: 'deployment:newer', sourceType: 'deployment', sourceId: 'newer', priority: 'high' }
   ]);
   assert.deepEqual(ranked.map(item => item.id), ['deployment:newer', 'deployment:older']);
-  const report = evaluate(dataset(), COMMIT);
+  const value = dataset();
+  value.incidents[0].input.teamworkGraph.deployments = [
+    { id: 'a-old', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T09:00:00Z' },
+    { id: 'z-new', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T11:00:00Z' }
+  ];
+  value.incidents[0].expectedLeads = [{ id: 'deployment:z-new', priority: 'medium' }];
+  const report = evaluate(value, COMMIT);
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
   assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
+  assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 1);
+  assert.equal(report.overall.precisionAt1, 0);
 });
 
 test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
   const result = annotatorAgreement(dataset().incidents);
-  assert.equal(result.annotatorPairs, 2);
-  assert.equal(result.relevance.decisions, 3);
-  assert.equal(result.relevance.observedAgreement, 2 / 3);
-  assert.equal(result.priority.decisions, 3);
-  assert.equal(result.priority.observedAgreement, 1 / 3);
-  assert.equal(result.method.includes('Cohen kappa'), true);
+  assert.equal(result.annotatorPairCount, 2);
+  const sharedPair = result.byAnnotatorPair.find(pair => pair.annotators.join(',') === 'ann-a,ann-b');
+  assert.equal(sharedPair.relevance.decisions, 2);
+  assert.equal(sharedPair.relevance.observedAgreement, 1);
+  assert.equal(sharedPair.priorityAmongMutuallyRelevant.decisions, 1);
+  assert.equal(sharedPair.priorityAmongMutuallyRelevant.observedAgreement, 0);
+  assert.equal(result.method.includes('stable annotator pair'), true);
 });
 
 test('rejects annotators who omit candidate labels or use invalid relevance classes', () => {
