@@ -150,3 +150,24 @@ test('identifies exactly which Teamwork Graph categories were truncated', () => 
   assert.equal(result.coverage.pullRequests.truncated, false);
   assert.equal(result.coverage.goals.truncated, false);
 });
+
+test('counts malformed changelog entries omitted by the service in timeline coverage', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-12',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'partial',
+        total: 3,
+        histories: [{ id: 'valid-1', created: '2026-12-01T09:00:00Z', items: [] }],
+        truncated: true
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+
+  assert.equal(result.coverage.jiraChangelog.records, 3);
+  assert.equal(result.coverage.jiraChangelog.timestampedEvents, 1);
+  assert.equal(result.coverage.jiraChangelog.untimedRecords, 2);
+  assert.equal(result.coverage.jiraChangelog.status, 'partial');
+});
