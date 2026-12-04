@@ -29,7 +29,7 @@ function validateDataset(dataset, expectedCommit) {
   if (meta.datasetStatus !== 'held_out' || meta.split !== 'held_out') fail('dataset must be explicitly marked held_out');
   if (meta.synthetic !== false || meta.dataOrigin !== 'real_incidents') fail('dataset must declare real_incidents and synthetic=false');
   if (meta.evaluationCommitSha !== expectedCommit || !SHA.test(expectedCommit || '')) fail('frozen evaluationCommitSha must match --commit');
-  if (!SHA.test(meta.sourceManifestSha256 || '')) fail('sourceManifestSha256 must be a SHA-256 digest');
+  if (!/^[a-f0-9]{64}$/.test(meta.sourceManifestSha256 || '')) fail('sourceManifestSha256 must be a 64-character SHA-256 digest');
   if (typeof meta.rubricVersion !== 'string' || !meta.rubricVersion.trim()) fail('rubricVersion is required');
   if (!Number.isInteger(meta.independentAnnotatorCount) || meta.independentAnnotatorCount < 2) fail('at least two independent annotators are required');
   if (meta.adjudication !== 'completed') fail('adjudication must be completed');
