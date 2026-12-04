@@ -175,7 +175,11 @@ function sourceTimestamp(input, lead) {
   const find = (items, predicate, fields) => {
     const item = (Array.isArray(items) ? items : []).find(predicate);
     if (!item) return null;
-    for (const field of fields) if (item[field]) return Date.parse(item[field]) || null;
+    for (const field of fields) {
+      if (!item[field]) continue;
+      const timestamp = Date.parse(item[field]);
+      return Number.isFinite(timestamp) ? timestamp : null;
+    }
     return null;
   };
   if (lead.sourceType === 'deployment') return find(input.teamworkGraph?.deployments, item => String(item.id || item.title || 'failed-deployment') === String(lead.sourceId), ['createdAt', 'updatedAt']);
