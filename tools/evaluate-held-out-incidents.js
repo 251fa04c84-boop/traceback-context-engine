@@ -52,13 +52,15 @@ function validateDataset(dataset, expectedCommit) {
       if (!annotation || typeof annotation.annotatorId !== 'string' || !incident.annotatorIds.includes(annotation.annotatorId) || annotationIds.has(annotation.annotatorId)) fail('annotation records must have distinct declared annotator IDs for ' + incident.incidentId);
       annotationIds.add(annotation.annotatorId);
       if (!Array.isArray(annotation.labels)) fail('annotation labels are required for ' + incident.incidentId);
-      const ids = uniqueById(annotation.labels.map(label => ({ id: label.id, priority: label.priority })), 'annotation labels for ' + incident.incidentId);
+      const labelIds = new Set();
       for (const label of annotation.labels) {
+        if (!label || typeof label.id !== 'string' || !label.id.trim() || labelIds.has(label.id)) fail('annotation labels contain an invalid or duplicate id for ' + incident.incidentId);
+        labelIds.add(label.id);
         if (!['relevant', 'not_relevant'].includes(label.relevance)) fail('annotation relevance must be relevant or not_relevant');
         if (label.relevance === 'not_relevant' && label.priority !== 'none') fail('not_relevant annotation priority must be none');
         if (label.relevance === 'relevant' && !PRIORITIES.includes(label.priority)) fail('relevant annotation requires high, medium, or low priority');
       }
-      const candidateIds = [...ids].sort().join('|');
+      const candidateIds = [...labelIds].sort().join('|');
       if (expectedCandidateIds !== null && expectedCandidateIds !== candidateIds) fail('annotators must label the same candidate IDs for ' + incident.incidentId);
       expectedCandidateIds = candidateIds;
     }
@@ -280,4 +282,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { evaluate, validateDataset, countsFor, intervalByIncident };
+module.exports = { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, nominalAgreement };
