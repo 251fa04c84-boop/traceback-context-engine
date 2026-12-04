@@ -5,11 +5,12 @@
   "description": "Evidence-backed incident investigation and delivery context for Jira using Atlassian Forge.",
   "scripts": {
     "test": "node --test",
-    "lint:syntax": "node --check src/domain/evidence-copy.js && node --check src/domain/evidence-text.js && node --check src/index.js && node --check src/domain/incident.js && node --check src/domain/investigation.js && node --check src/domain/teamwork-graph.js && node --check src/services/teamwork-graph.js && node --check src/services/request-timeout.js && node --check src/services/jira-issue.js && node --check src/domain/investigation-result.js && node --check src/domain/rovo-investigation-action.js && node --check src/domain/sample-incident.js && node --check src/domain/related-past-work.js && node --check src/services/related-past-work.js && node --check tools/demo-receipt-beat.js && node --check tools/evaluate-incident-benchmark.js && node --check tools/verify-evidence-receipt.js && node --check tools/incident-benchmark-lib.js",
+    "lint:syntax": "node --check src/domain/evidence-copy.js && node --check src/domain/evidence-text.js && node --check src/index.js && node --check src/domain/incident.js && node --check src/domain/investigation.js && node --check src/domain/teamwork-graph.js && node --check src/services/teamwork-graph.js && node --check src/services/request-timeout.js && node --check src/services/jira-issue.js && node --check src/domain/investigation-result.js && node --check src/domain/rovo-investigation-action.js && node --check src/domain/sample-incident.js && node --check src/domain/related-past-work.js && node --check src/services/related-past-work.js && node --check tools/demo-receipt-beat.js && node --check tools/evaluate-incident-benchmark.js && node --check tools/verify-evidence-receipt.js && node --check tools/incident-benchmark-lib.js && node --check tools/evaluate-held-out-incidents.js",
     "lint:frontend": "npx --yes esbuild@0.25.5 src/frontend/index.jsx --bundle --platform=browser --external:@forge/* --external:react --outfile=.traceback-ui.js",
     "verify:receipt": "node tools/verify-evidence-receipt.js",
     "evaluate:incidents": "node tools/evaluate-incident-benchmark.js",
-    "demo:receipt": "node tools/demo-receipt-beat.js"
+    "demo:receipt": "node tools/demo-receipt-beat.js",
+    "evaluate:held-out": "node tools/evaluate-held-out-incidents.js"
   },
   "engines": {
     "node": ">=24"
