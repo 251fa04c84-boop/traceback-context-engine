@@ -16,14 +16,22 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
   }
 
   try {
-    const response = await withTimeout(
-      () => apiClient.asUser().requestJira(
+    // Keep the deadline active through body parsing: requestJira may resolve
+    // once headers arrive while response.json() is still waiting on the body.
+    const { response, body } = await withTimeout(async () => {
+      const response = await apiClient.asUser().requestJira(
         route`/rest/api/3/search?jql=${jql}&fields=summary,description,status,issuetype,priority,created,updated,labels,components&maxResults=${MAX_RESULTS}`,
         { headers: { Accept: 'application/json' } }
-      ),
-      timeoutMs,
-      'Related past work search timed out.'
-    );
+      );
+      const statusCode = Number(response?.status);
+      const hasStatus = Number.isFinite(statusCode) && statusCode >= 100 && statusCode <= 599;
+      if (!response || response.ok !== true || (hasStatus && (statusCode < 200 || statusCode >= 300))) {
+        return { response, body: null };
+      }
+      if (typeof response.json !== 'function') return { response, body: null };
+      return { response, body: await response.json() };
+    }, timeoutMs, 'Related past work search timed out.');
+
     const statusCode = Number(response?.status);
     const hasStatus = Number.isFinite(statusCode) && statusCode >= 100 && statusCode <= 599;
     if (!response || response.ok !== true || (hasStatus && (statusCode < 200 || statusCode >= 300))) {
@@ -32,7 +40,6 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     if (typeof response.json !== 'function') {
       return { source: 'Jira related past work', status: 'unavailable', items: [], warning: 'Jira returned an unreadable related past work response.' };
     }
-    const body = await response.json();
     const candidates = Array.isArray(body?.issues) ? body.issues : [];
     const items = rankRelatedPastWork(issue, candidates);
     const total = Number.isSafeInteger(body?.total) && body.total >= 0 ? body.total : candidates.length;
