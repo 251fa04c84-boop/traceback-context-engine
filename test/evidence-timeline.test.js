@@ -132,3 +132,21 @@ test('includes Jira status changes in the cross-source timeline and reports part
   assert.equal(result.coverage.jiraChangelog.records, 60);
   assert.equal(result.coverage.jiraChangelog.truncated, true);
 });
+
+test('identifies exactly which Teamwork Graph categories were truncated', () => {
+  const result = buildEvidenceTimeline({
+    issue: { key: 'PAY-11', created: '2026-12-01T10:00:00Z' },
+    teamworkGraph: {
+      status: 'partial',
+      truncatedCategories: ['deployments'],
+      deployments: [{ id: 'dep-11', title: 'Deployment', createdAt: '2026-12-01T09:00:00Z' }],
+      pullRequests: [],
+      goals: []
+    }
+  });
+
+  assert.equal(result.coverage.deployments.status, 'partial');
+  assert.equal(result.coverage.deployments.truncated, true);
+  assert.equal(result.coverage.pullRequests.truncated, false);
+  assert.equal(result.coverage.goals.truncated, false);
+});
