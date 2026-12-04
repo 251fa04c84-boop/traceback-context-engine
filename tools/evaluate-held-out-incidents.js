@@ -45,6 +45,24 @@ function validateDataset(dataset, expectedCommit) {
     uniqueById(expected, 'expectedLeads for ' + incident.incidentId);
     if (typeof incident.annotationRubricVersion !== 'string' || incident.annotationRubricVersion !== meta.rubricVersion) fail('annotation rubric mismatch for ' + incident.incidentId);
     if (!Array.isArray(incident.annotatorIds) || incident.annotatorIds.length < 2 || new Set(incident.annotatorIds).size < 2) fail('two distinct annotator IDs are required for ' + incident.incidentId);
+    if (!Array.isArray(incident.annotations) || incident.annotations.length < 2) fail('independent annotation records are required for ' + incident.incidentId);
+    const annotationIds = new Set();
+    let expectedCandidateIds = null;
+    for (const annotation of incident.annotations) {
+      if (!annotation || typeof annotation.annotatorId !== 'string' || !incident.annotatorIds.includes(annotation.annotatorId) || annotationIds.has(annotation.annotatorId)) fail('annotation records must have distinct declared annotator IDs for ' + incident.incidentId);
+      annotationIds.add(annotation.annotatorId);
+      if (!Array.isArray(annotation.labels)) fail('annotation labels are required for ' + incident.incidentId);
+      const ids = uniqueById(annotation.labels.map(label => ({ id: label.id, priority: label.priority })), 'annotation labels for ' + incident.incidentId);
+      for (const label of annotation.labels) {
+        if (!['relevant', 'not_relevant'].includes(label.relevance)) fail('annotation relevance must be relevant or not_relevant');
+        if (label.relevance === 'not_relevant' && label.priority !== 'none') fail('not_relevant annotation priority must be none');
+        if (label.relevance === 'relevant' && !PRIORITIES.includes(label.priority)) fail('relevant annotation requires high, medium, or low priority');
+      }
+      const candidateIds = [...ids].sort().join('|');
+      if (expectedCandidateIds !== null && expectedCandidateIds !== candidateIds) fail('annotators must label the same candidate IDs for ' + incident.incidentId);
+      expectedCandidateIds = candidateIds;
+    }
+    if (incident.annotations.length < 2 || [...annotationIds].some(id => !incident.annotatorIds.includes(id))) fail('two independent annotation records are required');
     if (incident.adjudicated !== true) fail('each incident must be adjudicated');
   }
   return dataset;
@@ -116,15 +134,94 @@ function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
   return { method: 'incident-cluster percentile bootstrap', confidenceLevel: 0.95, lower: values[Math.floor(iterations * 0.025)], upper: values[Math.min(iterations - 1, Math.floor(iterations * 0.975))], iterations };
 }
 
+
+function sourceTimestamp(input, lead) {
+  const issue = input.issue || {};
+  const find = (items, predicate, fields) => {
+    const item = (Array.isArray(items) ? items : []).find(predicate);
+    if (!item) return null;
+    for (const field of fields) if (item[field]) return Date.parse(item[field]) || null;
+    return null;
+  };
+  if (lead.sourceType === 'deployment') return find(input.teamworkGraph?.deployments, item => String(item.id || item.title || 'failed-deployment') === String(lead.sourceId), ['createdAt', 'updatedAt']);
+  if (lead.sourceType === 'pullRequest') return find(input.teamworkGraph?.pullRequests, item => String(item.id || item.displayId || item.title || 'open-pull-request') === String(lead.sourceId), ['updatedAt', 'createdAt']);
+  if (lead.sourceType === 'jiraChangelog') {
+    const historyId = String(lead.sourceId).replace(/:(reopened|priority-escalation)$/, '');
+    return find(issue.changelog?.histories, item => String(item.id || item.created || 'unknown-history') === historyId, ['created']);
+  }
+  if (lead.sourceType === 'jiraIssue') return find(input.relatedWorkItems, item => String(item.key || item.summary || 'related-issue') === String(lead.sourceId), ['updatedAt', 'createdAt']);
+  if (lead.sourceType === 'goal') return find(input.teamworkGraph?.goals, item => String(item.id || item.key || item.name || 'archived-goal') === String(lead.sourceId), ['updatedAt', 'createdAt']);
+  return null;
+}
+
+function recencyRank(input, predicted) {
+  return predicted.slice().sort((a, b) => {
+    const first = sourceTimestamp(input, a);
+    const second = sourceTimestamp(input, b);
+    if (first === null && second !== null) return 1;
+    if (first !== null && second === null) return -1;
+    if (first !== null && second !== null && first !== second) return second - first;
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+
+function nominalAgreement(pairs, field) {
+  const left = [], right = [];
+  for (const pair of pairs) {
+    left.push(pair[0][field]);
+    right.push(pair[1][field]);
+  }
+  if (!left.length) return { decisions: 0, observedAgreement: null, cohensKappa: null };
+  let observed = 0;
+  const categories = new Set(left.concat(right));
+  const leftCounts = new Map(), rightCounts = new Map();
+  for (let i = 0; i < left.length; i++) {
+    if (left[i] === right[i]) observed++;
+    leftCounts.set(left[i], (leftCounts.get(left[i]) || 0) + 1);
+    rightCounts.set(right[i], (rightCounts.get(right[i]) || 0) + 1);
+  }
+  const po = observed / left.length;
+  const pe = [...categories].reduce((sum, category) => sum + ((leftCounts.get(category) || 0) / left.length) * ((rightCounts.get(category) || 0) / right.length), 0);
+  return { decisions: left.length, observedAgreement: po, cohensKappa: 1 - pe === 0 ? null : (po - pe) / (1 - pe) };
+}
+
+function annotatorAgreement(incidents) {
+  const relevancePairs = [], priorityPairs = [];
+  let annotatorPairs = 0;
+  for (const incident of incidents) {
+    const annotations = incident.annotations;
+    for (let i = 0; i < annotations.length; i++) {
+      for (let j = i + 1; j < annotations.length; j++) {
+        annotatorPairs++;
+        const right = new Map(annotations[j].labels.map(label => [label.id, label]));
+        for (const leftLabel of annotations[i].labels) {
+          const rightLabel = right.get(leftLabel.id);
+          relevancePairs.push([leftLabel, rightLabel]);
+          priorityPairs.push([leftLabel, rightLabel]);
+        }
+      }
+    }
+  }
+  return {
+    method: 'pairwise nominal Cohen kappa; pooled candidate-level annotations',
+    annotatorPairs,
+    relevance: nominalAgreement(relevancePairs, 'relevance'),
+    priority: nominalAgreement(priorityPairs, 'priority')
+  };
+}
+
 function evaluate(dataset, commit) {
   validateDataset(dataset, commit);
   const rows = dataset.incidents.map(incident => ({
     incidentId: incident.incidentId,
     sourceAvailability: incident.sourceAvailability,
     expected: incident.expectedLeads,
-    predicted: buildInvestigationLeads(incident.input).map(({ id, sourceType, priority }) => ({ id, sourceType, priority }))
+    predicted: buildInvestigationLeads(incident.input).map(({ id, sourceType, priority }) => ({ id, sourceType, priority })),
+    recencyPredicted: null
   }));
+  rows.forEach((row, index) => { row.recencyPredicted = recencyRank(dataset.incidents[index].input, row.predicted); });
   const overall = countsFor(rows);
+  const recencyBaseline = countsFor(rows.map(row => ({ ...row, predicted: row.recencyPredicted })));
   const byAvailability = Object.fromEntries(AVAILABILITY.map(state => {
     const group = rows.filter(row => row.sourceAvailability === state);
     return [state, group.length ? countsFor(group) : { incidents: 0, note: 'No incidents in this stratum; metric not estimable.' }];
@@ -146,6 +243,8 @@ function evaluate(dataset, commit) {
     rubricVersion: dataset.metadata.rubricVersion,
     incidentCount: rows.length,
     overall,
+    recencyOnlyBaseline: { ranking: 'newest source timestamp first; unknown timestamps last; stable ID tie-break', metrics: recencyBaseline },
+    annotatorAgreement: annotatorAgreement(dataset.incidents),
     confidenceIntervals: {
       precision: intervalByIncident(rows, 'precision'),
       recall: intervalByIncident(rows, 'recall'),
@@ -159,7 +258,8 @@ function evaluate(dataset, commit) {
     limitations: [
       'This evaluator does not independently verify source authorization, provenance, annotation independence, or the truth of dataset metadata.',
       'The supplied source-manifest digest is an integrity reference, not proof of origin or authenticity.',
-      'A recency-only baseline and annotator agreement statistic are not computed by this version; report them separately before claiming protocol-complete evaluation.',
+      'The recency-only baseline reorders the same candidate set using source timestamps; it is not an independent candidate-generation system.',
+      'Annotator agreement is pooled pairwise nominal Cohen kappa; it is not a substitute for adjudication or a measure of annotator expertise.',
       'Results measure agreement with next-check annotations, not root-cause accuracy or causal attribution.'
     ]
   };
