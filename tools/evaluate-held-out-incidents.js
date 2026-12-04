@@ -302,7 +302,7 @@ function evaluate(dataset, commit) {
       'This evaluator does not independently verify source authorization, provenance, annotation independence, or the truth of dataset metadata.',
       'The supplied source-manifest digest is an integrity reference, not proof of origin or authenticity.',
       'The recency-only baseline reorders the same candidate set using source timestamps; it is not an independent candidate-generation system.',
-      'Annotator agreement is pooled pairwise nominal Cohen kappa; it is not a substitute for adjudication or a measure of annotator expertise.',
+      'Annotator agreement is calculated separately for each stable annotator pair; it is not a substitute for adjudication or a measure of annotator expertise.',
       'Results measure agreement with next-check annotations, not root-cause accuracy or causal attribution.'
     ]
   };
