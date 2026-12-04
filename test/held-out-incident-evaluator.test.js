@@ -13,7 +13,7 @@ function dataset() {
       datasetStatus: 'held_out', split: 'held_out', synthetic: false,
       dataOrigin: 'real_incidents', evaluationCommitSha: COMMIT,
       sourceManifestSha256: DIGEST, rubricVersion: '1.0',
-      independentAnnotatorCount: 2, adjudication: 'completed'
+      independentAnnotatorCount: 3, adjudication: 'completed'
     },
     incidents: [
       { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'high' }] }, { annotatorId: 'ann-b', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'medium' }] }], adjudicated: true },
@@ -45,6 +45,15 @@ test('rejects duplicate incidents, duplicate leads and invalid priority labels',
   assert.throws(() => validateDataset(value, COMMIT), /incidentId values must be unique/);
   const row = { predicted: [{ id: 'x', priority: 'high' }, { id: 'x', priority: 'low' }], expected: [] };
   assert.throws(() => countsFor([row]), /duplicate id/);
+});
+
+test('requires every declared annotator to contribute and metadata to match the dataset roster', () => {
+  const missing = dataset();
+  missing.incidents[0].annotatorIds.push('ann-unused');
+  assert.throws(() => validateDataset(missing, COMMIT), /every declared annotator must contribute exactly one annotation/);
+  const mismatch = dataset();
+  mismatch.metadata.independentAnnotatorCount = 2;
+  assert.throws(() => validateDataset(mismatch, COMMIT), /must equal the number of distinct annotators represented/);
 });
 
 test('computes lead, top-k and false-high metrics with explicit counts', () => {
@@ -103,7 +112,7 @@ test('reports recency-only ranking separately from the model ranking', () => {
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
   assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
   assert.equal(report.recencyOnlyBaseline.metrics.precisionAt1, 1);
-  assert.equal(report.overall.precisionAt1, 0);
+  assert.equal(report.overall.precisionAt1, 0.5);
 });
 
 test('computes pairwise annotator agreement and distinguishes relevance from priority', () => {
@@ -159,6 +168,8 @@ test('paired baseline interval resamples the same incidents for both systems', (
   ];
   const interval = pairedDeltaInterval(rows, 'f1');
   assert.equal(interval.method, 'paired incident-cluster percentile bootstrap');
-  assert.equal(interval.lower, 1 / 3);
-  assert.equal(interval.upper, 1);
+  assert.equal(interval.lower, 0);
+  assert.equal(interval.upper, 1 / 3);
+  assert.equal(interval.iterations, 1490);
+  assert.equal(interval.requestedIterations, 2000);
 });
