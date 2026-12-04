@@ -35,6 +35,7 @@ function validateDataset(dataset, expectedCommit) {
   if (meta.adjudication !== 'completed') fail('adjudication must be completed');
   if (!Array.isArray(dataset.incidents) || dataset.incidents.length < 2) fail('at least two incident clusters are required for clustered intervals');
   const incidentIds = new Set();
+  const datasetAnnotatorIds = new Set();
   for (const incident of dataset.incidents) {
     if (!incident || typeof incident.incidentId !== 'string' || !incident.incidentId.trim()) fail('incidentId is required');
     if (incidentIds.has(incident.incidentId)) fail('incidentId values must be unique; group evidence within an incident');
@@ -44,7 +45,7 @@ function validateDataset(dataset, expectedCommit) {
     const expected = incident.expectedLeads;
     uniqueById(expected, 'expectedLeads for ' + incident.incidentId);
     if (typeof incident.annotationRubricVersion !== 'string' || incident.annotationRubricVersion !== meta.rubricVersion) fail('annotation rubric mismatch for ' + incident.incidentId);
-    if (!Array.isArray(incident.annotatorIds) || incident.annotatorIds.length < 2 || new Set(incident.annotatorIds).size < 2) fail('two distinct annotator IDs are required for ' + incident.incidentId);
+    if (!Array.isArray(incident.annotatorIds) || incident.annotatorIds.length < 2 || incident.annotatorIds.some(id => typeof id !== 'string' || !id.trim()) || new Set(incident.annotatorIds).size !== incident.annotatorIds.length) fail('two distinct non-empty annotator IDs are required for ' + incident.incidentId);
     if (!Array.isArray(incident.annotations) || incident.annotations.length < 2) fail('independent annotation records are required for ' + incident.incidentId);
     const annotationIds = new Set();
     let expectedCandidateIds = null;
@@ -64,9 +65,11 @@ function validateDataset(dataset, expectedCommit) {
       if (expectedCandidateIds !== null && expectedCandidateIds !== candidateIds) fail('annotators must label the same candidate IDs for ' + incident.incidentId);
       expectedCandidateIds = candidateIds;
     }
-    if (incident.annotations.length < 2 || [...annotationIds].some(id => !incident.annotatorIds.includes(id))) fail('two independent annotation records are required');
+    if (annotationIds.size !== incident.annotatorIds.length || incident.annotatorIds.some(id => !annotationIds.has(id))) fail('every declared annotator must contribute exactly one annotation for ' + incident.incidentId);
+    for (const id of annotationIds) datasetAnnotatorIds.add(id);
     if (incident.adjudicated !== true) fail('each incident must be adjudicated');
   }
+  if (datasetAnnotatorIds.size !== meta.independentAnnotatorCount) fail('independentAnnotatorCount must equal the number of distinct annotators represented in the dataset');
   return dataset;
 }
 
@@ -164,7 +167,7 @@ function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
   }
   if (!values.length) return null;
   values.sort((a, b) => a - b);
-  return { method: 'paired incident-cluster percentile bootstrap', comparison: 'TraceBack minus recency-only baseline', confidenceLevel: 0.95, lower: values[Math.floor(values.length * 0.025)], upper: values[Math.min(values.length - 1, Math.floor(values.length * 0.975))], iterations: values.length };
+  return { method: 'paired incident-cluster percentile bootstrap', comparison: 'TraceBack minus recency-only baseline', confidenceLevel: 0.95, lower: values[Math.floor(values.length * 0.025)], upper: values[Math.min(values.length - 1, Math.floor(values.length * 0.975))], iterations: values.length, requestedIterations: iterations };
 }
 
 function sourceTimestamp(input, lead) {
