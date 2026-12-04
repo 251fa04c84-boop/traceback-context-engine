@@ -167,3 +167,16 @@ GitHub Actions [run #47345684978](https://github.com/251fa04c84-boop/traceback-c
 - CI is validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
 
 This run validates the exact Rovo response/receipt regression test commit and supersedes the earlier pending-CI note for commit `5903576f604d52fdfad74052f85320e5256bd872`. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph records, live Rovo discovery/action invocation, MCP invocation and two-user permission isolation remain unverified. The project remains **not submission-ready** until those live acceptance and presentation gates are independently completed.
+
+
+## Exact latest branch-head CI — documentation ledger update — 4 December 2026
+GitHub Actions [run #47347340940](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47347340940) completed successfully against exact PR #62 branch head `410964aea7bf209af5105b98801b8c832e1aa26c`, including the release-status ledger and PR evidence update.
+
+- **4,242 tests passed; 0 failed.**
+- All 20 labelled synthetic incident fixtures passed: 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches. Precision/recall/F1 = 1.0 on these synthetic fixtures only; not held-out or real-world accuracy.
+- Lockfile install, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported **0 vulnerabilities**.
+- Syntax lint and frontend lint passed.
+- Forge CLI manifest/source validation completed with **“No issues found.”** The CLI emitted an advisory that the installed version is out of date; this run's validation itself succeeded.
+- CI remains validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+This is the latest exact branch-head CI result. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph evidence, live Rovo discovery/action invocation, MCP invocation and independent two-user permission isolation remain unverified.
