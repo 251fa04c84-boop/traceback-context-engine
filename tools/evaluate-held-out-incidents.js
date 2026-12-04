@@ -178,7 +178,7 @@ function sourceTimestamp(input, lead) {
     for (const field of fields) {
       if (!item[field]) continue;
       const timestamp = Date.parse(item[field]);
-      return Number.isFinite(timestamp) ? timestamp : null;
+      if (Number.isFinite(timestamp)) return timestamp;
     }
     return null;
   };
