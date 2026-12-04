@@ -223,11 +223,31 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   ));
 
   const truncated = events.length > MAX_TIMELINE_EVENTS;
+  // Keep the incident-creation event as the timeline's reference point even
+  // when older context is trimmed. Fill the remaining budget with the newest
+  // events so the displayed chronology stays useful and bounded.
+  const incidentAnchor = events.find((event) => (
+    event.sourceType === 'jiraIssue'
+    && event.eventType === 'created'
+    && event.timestamp === (incidentTime === null ? null : new Date(incidentTime).toISOString())
+  ));
+  const retainedEvents = truncated
+    ? [
+      ...(incidentAnchor ? [incidentAnchor] : []),
+      ...events.filter((event) => event !== incidentAnchor).slice(-(MAX_TIMELINE_EVENTS - (incidentAnchor ? 1 : 0)))
+    ].sort((a, b) => (
+      Date.parse(a.timestamp) - Date.parse(b.timestamp)
+      || compareText(a.sourceType, b.sourceType)
+      || compareText(a.sourceId, b.sourceId)
+      || compareText(a.eventType, b.eventType)
+      || compareText(a.id, b.id)
+    ))
+    : events;
   return {
     source: 'Jira issue fields, Jira change history and Atlassian Teamwork Graph',
     status: graphStatus,
     incidentTimestamp: incidentTime === null ? null : new Date(incidentTime).toISOString(),
-    events: events.slice(-MAX_TIMELINE_EVENTS),
+    events: retainedEvents,
     eventCount: events.length,
     truncated,
     coverage,
