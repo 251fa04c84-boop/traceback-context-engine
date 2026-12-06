@@ -80,8 +80,8 @@ test('does not invent relative timing when the incident timestamp is missing', (
   assert.equal(result.events[0].relativeToIncident, 'relative time unknown');
 });
 
-test('bounds timeline output and reports truncation', () => {
-  const deployments = Array.from({ length: MAX_TIMELINE_EVENTS + 1 }, (_, index) => ({
+test('bounds timeline output while retaining the incident anchor and sampling the full history span', () => {
+  const deployments = Array.from({ length: MAX_TIMELINE_EVENTS * 3 }, (_, index) => ({
     id: `dep-${index}`,
     title: `Deployment ${index}`,
     createdAt: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString()
@@ -91,13 +91,11 @@ test('bounds timeline output and reports truncation', () => {
     teamworkGraph: { status: 'partial', deployments, pullRequests: [], goals: [] }
   });
   assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
-  assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 2);
-  assert.equal(result.events[0].sourceType, 'jiraIssue');
-  assert.equal(result.events[0].eventType, 'created');
-  assert.equal(result.events[0].sourceId, 'PAY-4');
-  assert.equal(result.events.at(-1).sourceId, `dep-${MAX_TIMELINE_EVENTS}`);
-  assert.equal(result.events.some((event) => event.sourceType === 'jiraIssue' && event.eventType === 'created'), true);
-  assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
+  assert.equal(result.eventCount, MAX_TIMELINE_EVENTS * 3 + 1);
+  assert.equal(result.events.some((event) => event.sourceType === 'jiraIssue' && event.eventType === 'created' && event.sourceId === 'PAY-4'), true);
+  assert.equal(result.events.some((event) => event.sourceId === 'dep-0'), true);
+  assert.equal(result.events.some((event) => event.sourceId === 'dep-600'), true);
+  assert.equal(result.events.at(-1).sourceId, `dep-${MAX_TIMELINE_EVENTS * 3 - 1}`);
   assert.equal(result.truncated, true);
 });
 
