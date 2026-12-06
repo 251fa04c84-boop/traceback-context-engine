@@ -180,3 +180,8 @@ GitHub Actions [run #47347340940](https://github.com/251fa04c84-boop/traceback-c
 - CI remains validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
 
 This is the latest exact branch-head CI result. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph evidence, live Rovo discovery/action invocation, MCP invocation and independent two-user permission isolation remain unverified.
+
+
+## Changelog coverage accounting correction — 6 December 2026
+
+A source audit found that timeline coverage counted malformed changelog entries filtered by the service as unobserved records. The timeline now reports `malformedRecords` separately and calculates `unobservedRecords` as the reported total minus normalized histories and explicitly counted malformed entries. This preserves the distinction between records omitted by bounded pagination and records returned but rejected as malformed. Regression coverage includes a paginated newest-page case with both older unobserved records and malformed records. Commits: `bc7dd5abbdd0cbdc244b4d019f064e871e7a938f` and `f36e61583f7c89ea3f0f92bf0b2a7789ade2aab2`. **Exact-head CI is pending**; do not claim this change validated until a run passes against the latest branch head. No application scopes, dependencies, deployment workflows, tenant data or deployment state changed. PR #62 remains draft, open and unmerged.
