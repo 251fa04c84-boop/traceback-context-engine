@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Badge,
   Button,
+  FileCard,
   Heading,
   Inline,
   Link,
@@ -257,6 +258,19 @@ function App() {
             <Text>Receipt metadata SHA-256: {displayedIncident.evidenceReceipt.metadataDigest || 'Unavailable'}</Text>
             <Text>Records: {Object.entries(displayedIncident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
             <Text>{displayedIncident.evidenceReceipt.integrityNote}</Text>
+            {!sampleCase ? (
+              <>
+                <Text>Download the complete normalized investigation response to verify this receipt offline. The export contains Jira issue details and linked evidence visible to your account; store it securely.</Text>
+                <FileCard
+                  fileName={`${displayedIssueKey}-traceback-evidence.json`}
+                  fileType="application/json"
+                  onDownload={() => Promise.resolve(new Blob(
+                    [JSON.stringify(displayedIncident, null, 2)],
+                    { type: 'application/json' }
+                  ))}
+                />
+              </>
+            ) : null}
           </>
         ) : <Text>Evidence fingerprint unavailable for this response.</Text>}
       </Stack>
