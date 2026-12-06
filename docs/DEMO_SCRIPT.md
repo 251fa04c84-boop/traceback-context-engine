@@ -4,11 +4,12 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate:** Current PR #62 candidate head `c953f934251c0538c9c7174fef59c0c31505f440` passed exact-head CI run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367): 4,271 tests, 20 synthetic regression scenarios, dependency audit, syntax/frontend lint and Forge CLI 15.1.0 validation passed. This is automated validation only. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
+> **Recording gate:** Current PR #62 candidate head `86e6348a61880c23d7b62af4089d2e056b559e9d` passed exact-head CI run [#47658507594](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47658507594): 4,271 tests, 20 synthetic regression scenarios, dependency audit, syntax/frontend lint and Forge CLI 15.1.0 validation passed. This is automated validation only. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. No staging deployment or tenant installation is currently authorized. Do not dispatch the staging workflow, install, upgrade or register the app without explicit authorization. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
 
 ## Pre-recording checklist
 
-- [ ] Current PR #60 candidate has been explicitly approved for staging and deployed to a separate developer/test site.
+- [ ] A separate disposable non-production Atlassian site has been explicitly authorized for this test; no production tenant is used.
+- [ ] The exact PR #62 candidate head has been explicitly approved for staging and deployed to that authorized test site. Do not deploy or install without that explicit approval.
 - [ ] Jira panel is browser-accepted on a real test issue.
 - [ ] Administrator has approved required read-only Teamwork Graph scopes.
 - [ ] At least one real linked Jira work item is visible, if available.
