@@ -85,7 +85,7 @@ function stableTimelineEvents(value) {
 
 const COVERAGE_FIELDS = [
   'status', 'records', 'timestampedEvents', 'timestampedRecords',
-  'untimedRecords', 'unobservedRecords', 'timestampsNotRequested', 'truncated'
+  'untimedRecords', 'unobservedRecords', 'malformedRecords', 'timestampsNotRequested', 'truncated'
 ];
 const COVERAGE_SOURCES = [
   'jiraIssue', 'jiraChangelog', 'relatedJiraIssues', 'deployments', 'pullRequests', 'goals'
@@ -188,6 +188,9 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
         ? changelog.maxResults
         : 0,
       truncated: changelog.truncated === true,
+      malformedRecords: Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
+        ? changelog.malformedRecords
+        : 0,
       histories: changelogHistories
     },
     teamworkGraph: {
