@@ -99,6 +99,24 @@ test('bounds timeline output while retaining the incident anchor and sampling th
   assert.equal(result.truncated, true);
 });
 
+test('samples the full history span when the incident creation timestamp is unavailable', () => {
+  const deployments = Array.from({ length: MAX_TIMELINE_EVENTS + 100 }, (_, index) => ({
+    id: `untimed-incident-dep-${index}`,
+    title: `Deployment ${index}`,
+    createdAt: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString()
+  }));
+  const result = buildEvidenceTimeline({
+    issue: { key: 'PAY-UNTIMED', created: 'not-a-timestamp' },
+    teamworkGraph: { status: 'partial', deployments, pullRequests: [], goals: [] }
+  });
+  assert.equal(result.incidentTimestamp, null);
+  assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
+  assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 100);
+  assert.equal(result.events.some(event => event.sourceId === 'untimed-incident-dep-0'), true);
+  assert.equal(result.events.some(event => event.sourceId === 'untimed-incident-dep-599'), true);
+  assert.equal(result.truncated, true);
+});
+
 test('formats relative time without implying causation', () => {
   assert.equal(formatRelativeTime(-3600000), '1h before issue creation');
   assert.equal(formatRelativeTime(0), 'at issue creation');
