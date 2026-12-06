@@ -126,11 +126,11 @@ test('related past work retrieval is wired into both user-scoped surfaces', () =
 
 test('live Jira panel offers a complete JSON export for offline receipt verification', () => {
   const frontend = read('src/frontend/index.jsx');
-  assert.match(frontend, /FileCard/);
-  assert.match(frontend, /fileType="application\\/json"/);
-  assert.match(frontend, /JSON\\.stringify\\(displayedIncident, null, 2\\)/);
-  assert.match(frontend, /new Blob/);
-  assert.match(frontend, /!sampleCase \\?/);
+  assert.ok(frontend.includes('FileCard'));
+  assert.ok(frontend.includes('fileType="application/json"'));
+  assert.ok(frontend.includes('JSON.stringify(displayedIncident, null, 2)'));
+  assert.ok(frontend.includes('new Blob'));
+  assert.ok(frontend.includes('{!sampleCase ?'));
 });
 
 test('Jira panel exposes distinct untimed, unobserved and truncated source coverage', () => {
