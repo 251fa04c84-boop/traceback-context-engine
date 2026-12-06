@@ -188,9 +188,9 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
         ? changelog.maxResults
         : 0,
       truncated: changelog.truncated === true,
-      malformedRecords: Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
-        ? changelog.malformedRecords
-        : 0,
+      ...(Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
+        ? { malformedRecords: changelog.malformedRecords }
+        : {}),
       histories: changelogHistories
     },
     teamworkGraph: {
