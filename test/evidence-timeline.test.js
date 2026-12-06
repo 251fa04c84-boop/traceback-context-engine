@@ -164,6 +164,7 @@ test('counts malformed changelog entries omitted by the service in timeline cove
         status: 'partial',
         total: 3,
         histories: [{ id: 'valid-1', created: '2026-12-01T09:00:00Z', items: [] }],
+        malformedRecords: 2,
         truncated: true
       }
     },
@@ -173,8 +174,35 @@ test('counts malformed changelog entries omitted by the service in timeline cove
   assert.equal(result.coverage.jiraChangelog.records, 3);
   assert.equal(result.coverage.jiraChangelog.timestampedEvents, 1);
   assert.equal(result.coverage.jiraChangelog.untimedRecords, 0);
-  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 2);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 0);
+  assert.equal(result.coverage.jiraChangelog.malformedRecords, 2);
   assert.equal(result.coverage.jiraChangelog.status, 'partial');
+});
+
+test('reports older changelog records omitted by newest-page selection separately from malformed records', () => {
+  const result = buildEvidenceTimeline({
+    issue: {
+      key: 'PAY-14',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'partial',
+        total: 100,
+        startAt: 50,
+        histories: Array.from({ length: 48 }, (_, index) => ({
+          id: `history-${index}`,
+          created: '2026-12-01T09:00:00Z',
+          items: []
+        })),
+        malformedRecords: 2,
+        truncated: true
+      }
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  });
+  assert.equal(result.coverage.jiraChangelog.records, 100);
+  assert.equal(result.coverage.jiraChangelog.unobservedRecords, 50);
+  assert.equal(result.coverage.jiraChangelog.malformedRecords, 2);
+  assert.equal(result.coverage.jiraChangelog.timestampedEvents, 48);
 });
 
 test('counts returned changelog records without timestamps as untimed, not unobserved', () => {
