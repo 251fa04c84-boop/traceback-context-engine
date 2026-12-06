@@ -1,6 +1,6 @@
 # Codegeist 2026 submission and release checklist
 
-**Current release candidate:** PR #60, branch release/codegeist-clean-mainline-2026-12-02.  
+**Current feature/release candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, targeting the protected release candidate branch. PR #62 remains open, draft and unmerged.  
 **Release decision:** NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.  
 **Safety:** no production deployment, install, upgrade, registration, scope consent, PR merge, or Devpost submission is authorized by this checklist.
 
@@ -8,15 +8,15 @@
 
 | Gate | Required evidence | Current state |
 |---|---|---|
-| Exact-head unit tests | GitHub Actions run on exact PR #60 head; report passed/failed/skipped counts | Pending after latest feature commits |
-| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Added to CI; pending exact-head run |
-| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Pending after latest feature commits |
-| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Pending after latest manifest changes |
-| Dependency audit | Exact-head npm audit and dependency tree report | Pending after latest feature commits |
-| Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Added; pending exact-head run |
-| Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Added; pending exact-head run |
-| Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Added; pending exact-head run |
-| Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Added; pending exact-head run |
+| Exact-head unit tests | GitHub Actions run on exact PR #62 head; report passed/failed/skipped counts | Last completed source-validation head `c953f934251c0538c9c7174fef59c0c31505f440` passed run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367): 4,271 passed, 0 failed, 0 skipped; subsequent documentation-only head is under CI run [#47657393240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657393240) |
+| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed on c953 source head: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
+| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed on c953 source head; documentation-only head revalidation pending |
+| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed on c953 source head: “No issues found”; documentation-only head revalidation pending |
+| Dependency audit | Exact-head npm audit and dependency tree report | Passed on c953 source head: 0 vulnerabilities; documentation-only head revalidation pending |
+| Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Automated contract tests passed on c953 source head; live invocation remains unverified |
+| Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Automated sample-mode tests passed on c953 source head; live permission behavior remains unverified |
+| Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Automated service tests passed on c953 source head; two-user live isolation remains unverified |
+| Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Automated receipt and CLI tests passed on c953 source head; run the demo locally before recording |
 
 Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. If GitHub does not automatically start CI for a bot-authored commit, manually trigger the CI workflow on the release branch with: `gh workflow run ci.yml --ref release/codegeist-clean-mainline-2026-12-02` and then watch it with `gh run watch --exit-status`.
 
@@ -32,7 +32,7 @@ Do not copy a result from an earlier commit into the current-head status. A gree
 - [ ] No --confirm-scopes, no app registration/re-registration, no production environment, and no automatic installation to the production tenant.
 - [ ] Manual dispatch has been reviewed by the entrant and explicitly authorized.
 
-**This project work does not dispatch the staging workflow.** The current PR #60 workflow change is being prepared only; no deployment or installation is performed.
+**This project work does not dispatch the staging workflow.** No staging workflow dispatch is authorized; no deployment or installation is performed.
 
 ## 3. Human-run live acceptance evidence
 
