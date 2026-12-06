@@ -213,3 +213,18 @@ CI remains validation-only. No deployment, installation, upgrade, registration, 
 - Accepted-build screenshot, verified installation link and public demo video. These remain TODO until the current candidate is authorized, installed and accepted.
 
 The current automated code checks are green, but these external proof gates remain unverified. Do not describe the project as fully accepted or submission-ready until the required human/site evidence is complete.
+
+
+
+## Exact-head validation — 6 December 2026 (timeline and evaluator hardening)
+
+GitHub Actions [run #47656959815](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47656959815) passed against exact PR #62 head `1a5494569c502d12299b5a2a47ab2babb4cce237`.
+
+- **4,271 tests passed; 0 failed; 0 skipped.**
+- All 20 synthetic incident regression scenarios passed: 17 TP, 0 FP, 0 FN, 0 priority mismatches. P/R/F1 = 1.0 on hand-authored fixtures only; this is not held-out or real-world accuracy.
+- Dependency audit: 0 vulnerabilities. Lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (“No issues found”).
+- The 400-event timeline cap samples across the ordered history while preserving the incident-creation anchor. Regression coverage checks long histories with and without a valid incident timestamp.
+- The held-out evaluator requires a separate adjudication record, a complete adjudicated label set and exact agreement between adjudicated relevant labels and scored expected leads. This strengthens dataset validation; no qualifying real held-out dataset has yet been evaluated.
+- Public postmortem/RCA resources are documented as methodology and discovery references only. No external benchmark code, dataset or runtime dependency was added.
+
+CI is validation-only. No deployment, installation, upgrade, registration, scope change or tenant mutation occurred. PR #62 remains open, draft and unmerged. Live Jira/Teamwork Graph/Rovo/MCP acceptance and two-user permission isolation remain unverified.
