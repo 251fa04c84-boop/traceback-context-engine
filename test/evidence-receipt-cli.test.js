@@ -10,6 +10,7 @@ const {
   buildEvidenceSnapshot,
   canonicalJSON
 } = require('../src/domain/evidence-receipt');
+const { buildInvestigationResult } = require('../src/domain/investigation-result');
 
 const verifierPath = path.join(__dirname, '..', 'tools', 'verify-evidence-receipt.js');
 
@@ -79,6 +80,71 @@ test('offline receipt verifier accepts a full Jira/Rovo investigation result sha
   });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /PASS: receipt is internally consistent/);
+});
+
+test('offline verifier accepts the exact shared investigation result returned to the Jira panel', () => {
+  const { buildInvestigationResult } = require('../src/domain/investigation-result');
+  const result = buildInvestigationResult({
+    issue: {
+      key: 'PAY-42',
+      summary: 'Payment retry queue incident',
+      description: 'Synthetic regression fixture',
+      issueType: 'Bug',
+      status: 'In Progress',
+      priority: 'High',
+      created: '2026-12-01T10:00:00.000Z',
+      updated: '2026-12-01T11:00:00.000Z',
+      projectKey: 'PAY',
+      labels: ['payments'],
+      components: ['Retry Engine'],
+      relatedWorkItems: [{ key: 'PAY-41', summary: 'Earlier retry issue', status: 'Done', issueType: 'Bug', priority: 'Medium', relationship: 'relates to', url: '/browse/PAY-41' }]
+    },
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'partial',
+      warning: 'One category is unavailable.',
+      truncatedCategories: [],
+      goals: [],
+      deployments: [{ id: 'deployment-1', title: 'Retry worker rollout', state: 'SUCCESSFUL', environment: 'Production', provider: 'Example', url: 'https://example.test/deployment/1', createdAt: '2026-12-01T09:30:00.000Z' }],
+      pullRequests: []
+    },
+    changelog: {
+      status: 'available',
+      histories: [{ id: 'history-1', created: '2026-12-01T10:30:00.000Z', items: [{ field: 'status', from: 'Open', to: 'In Progress' }] }],
+      total: 1,
+      startAt: 0,
+      maxResults: 50,
+      truncated: false
+    },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'available',
+      items: [{
+        key: 'PAY-40',
+        summary: 'Payment retry handling',
+        status: 'Done',
+        issueType: 'Bug',
+        priority: 'High',
+        url: '/browse/PAY-40',
+        relationship: 'related past work',
+        factors: {
+          textOverlap: { matchedTerms: ['payment', 'retry'], count: 2, issueTermCount: 2 },
+          sharedLabels: ['payments'],
+          sharedComponents: ['Retry Engine'],
+          recency: { updatedAt: '2026-11-30T10:00:00.000Z', distanceMs: 86400000, description: 'Updated 1 day(s) before Jira issue creation' }
+        }
+      }],
+      total: 1,
+      truncated: false,
+      warning: ''
+    },
+    capturedAt: '2026-12-02T08:00:00.000Z'
+  });
+
+  const verified = runVerifier(result);
+  assert.equal(verified.status, 0);
+  assert.match(verified.stdout, /PASS: receipt is internally consistent/);
+  assert.match(verified.stdout, /does not authenticate the source/);
 });
 
 test('offline receipt verifier accepts a legacy full investigation result with a v3 receipt', () => {
