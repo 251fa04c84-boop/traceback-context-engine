@@ -148,6 +148,46 @@ test('invalid capture timestamps are represented as unknown, not fabricated', ()
 });
 
 
+
+test('receipt snapshot preserves malformed Jira changelog counts and timeline coverage', () => {
+  const input = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        status: 'partial',
+        total: 10,
+        startAt: 5,
+        maxResults: 5,
+        truncated: true,
+        malformedRecords: 2,
+        histories: [{ id: 'history-1', created: '2026-12-01T09:00:00Z', items: [] }]
+      }
+    },
+    evidenceTimeline: {
+      ...fixture().evidenceTimeline,
+      coverage: {
+        jiraChangelog: {
+          status: 'partial',
+          records: 10,
+          timestampedEvents: 1,
+          unobservedRecords: 3,
+          malformedRecords: 2,
+          truncated: true
+        }
+      }
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  assert.equal(snapshot.jiraChangelog.malformedRecords, 2);
+  assert.equal(snapshot.timeline.coverage.jiraChangelog.malformedRecords, 2);
+  assert.equal(verifyEvidenceReceipt(snapshot, buildEvidenceReceipt(input)), true);
+  const changed = fixture({
+    ...input,
+    issue: { ...input.issue, changelog: { ...input.issue.changelog, malformedRecords: 1 } }
+  });
+  assert.notEqual(buildEvidenceReceipt(input).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
+
 test('fingerprint is independent of event order and duplicate-identity record order', () => {
   const original = fixture();
   const duplicateRecords = [
@@ -179,6 +219,7 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
           timestampedRecords: 2,
           untimedRecords: 0,
           unobservedRecords: 1,
+          malformedRecords: 2,
           secret: 'must-not-enter-digest',
           nested: { accessToken: 'must-not-enter-digest' }
         },
@@ -192,7 +233,7 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
   assert.equal(serialized.includes('must-not-enter-digest'), false);
   assert.equal(serialized.includes('arbitrarySource'), false);
   assert.deepEqual(snapshot.timeline.coverage, {
-    deployments: { status: 'partial', records: 3, timestampedRecords: 2, untimedRecords: 0, unobservedRecords: 1 },
+    deployments: { status: 'partial', records: 3, timestampedRecords: 2, untimedRecords: 0, unobservedRecords: 1, malformedRecords: 2 },
     goals: {}
   });
 });
