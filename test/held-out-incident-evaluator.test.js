@@ -175,6 +175,17 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
 });
 
+test('accepts documented consensus when all annotators are identified', () => {
+  const value = dataset();
+  value.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-a', 'ann-b'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.doesNotThrow(() => validateDataset(value, COMMIT));
+});
+
 test('rejects expected leads that do not match adjudicated labels', () => {
   const value = dataset();
   value.incidents[0].expectedLeads = [];
