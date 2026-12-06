@@ -95,8 +95,11 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   let changelogTimestamped = 0;
   // Records outside the selected page or filtered as malformed were not
   // observed here; do not mislabel them as records with missing timestamps.
-  let changelogUnobservedRecords = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length
-    ? changelog.total - histories.length
+  const changelogMalformedRecords = Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
+    ? changelog.malformedRecords
+    : 0;
+  const changelogUnobservedRecords = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length + changelogMalformedRecords
+    ? changelog.total - histories.length - changelogMalformedRecords
     : 0;
   let changelogUntimed = 0;
   for (const [index, history] of histories.entries()) {
@@ -135,6 +138,7 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     timestampedEvents: changelogTimestamped,
     untimedRecords: changelogUntimed,
     unobservedRecords: changelogUnobservedRecords,
+    malformedRecords: changelogMalformedRecords,
     truncated: changelog.truncated === true
   };
 
