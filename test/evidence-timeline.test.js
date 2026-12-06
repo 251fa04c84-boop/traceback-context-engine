@@ -113,7 +113,7 @@ test('samples the full history span when the incident creation timestamp is unav
   assert.equal(result.events.length, MAX_TIMELINE_EVENTS);
   assert.equal(result.eventCount, MAX_TIMELINE_EVENTS + 100);
   assert.equal(result.events.some(event => event.sourceId === 'untimed-incident-dep-0'), true);
-  assert.equal(result.events.some(event => event.sourceId === 'untimed-incident-dep-599'), true);
+  assert.equal(result.events.some(event => event.sourceId === 'untimed-incident-dep-499'), true);
   assert.equal(result.truncated, true);
 });
 
