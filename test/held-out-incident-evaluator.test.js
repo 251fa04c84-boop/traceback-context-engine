@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { evaluate, validateDataset, countsFor, intervalByIncident, recencyRank, annotatorAgreement, pairedDeltaInterval } = require('../tools/evaluate-held-out-incidents');
+const { buildInvestigationLeads } = require('../src/domain/investigation');
 
 const COMMIT = 'a'.repeat(40);
 const DIGEST = 'b'.repeat(64);
@@ -108,10 +109,17 @@ test('reports recency-only ranking separately from the model ranking', () => {
     { id: 'z-new', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T11:00:00Z' }
   ];
   value.incidents[0].expectedLeads = [{ id: 'deployment:z-new', priority: 'medium' }];
-  value.incidents[0].adjudicatedLabels = [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'medium' }];
+  const candidateIds = buildInvestigationLeads(value.incidents[0].input).map(lead => lead.id);
+  value.incidents[0].adjudicatedLabels = candidateIds.map(id => id === 'deployment:z-new'
+    ? { id, relevance: 'relevant', priority: 'medium' }
+    : { id, relevance: 'not_relevant', priority: 'none' });
   value.incidents[0].annotations = [
-    { annotatorId: 'ann-a', labels: [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'high' }] },
-    { annotatorId: 'ann-b', labels: [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'medium' }] }
+    { annotatorId: 'ann-a', labels: candidateIds.map(id => id === 'deployment:z-new'
+      ? { id, relevance: 'relevant', priority: 'high' }
+      : { id, relevance: 'not_relevant', priority: 'none' }) },
+    { annotatorId: 'ann-b', labels: candidateIds.map(id => id === 'deployment:z-new'
+      ? { id, relevance: 'relevant', priority: 'medium' }
+      : { id, relevance: 'not_relevant', priority: 'none' }) }
   ];
   const report = evaluate(value, COMMIT);
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
@@ -184,6 +192,17 @@ test('accepts documented consensus when all annotators are identified', () => {
     notes: 'Consensus reached after reviewing the frozen rubric.'
   };
   assert.doesNotThrow(() => validateDataset(value, COMMIT));
+});
+
+test('rejects held-out predictions that annotators did not label', () => {
+  const value = dataset();
+  value.incidents[0].expectedLeads = [];
+  value.incidents[0].adjudicatedLabels = [];
+  value.incidents[0].annotations = [
+    { annotatorId: 'ann-a', labels: [] },
+    { annotatorId: 'ann-b', labels: [] }
+  ];
+  assert.throws(() => evaluate(value, COMMIT), /every predicted candidate must have independent and adjudicated labels/);
 });
 
 test('rejects expected leads that do not match adjudicated labels', () => {
