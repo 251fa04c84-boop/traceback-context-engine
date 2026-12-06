@@ -157,7 +157,19 @@ function App() {
     relatedWorkItems: displayedIncident.relatedWorkItems,
     teamworkGraph: graph
   });
-  const visibleTimelineEvents = evidenceTimeline.events.slice(-30);
+  const latestTimelineEvents = evidenceTimeline.events.slice(-30);
+  const incidentCreationEvent = evidenceTimeline.events.find((event) => (
+    event.sourceType === 'jiraIssue'
+    && event.eventType === 'created'
+    && event.timestamp === evidenceTimeline.incidentTimestamp
+  ));
+  const visibleTimelineEvents = incidentCreationEvent
+    && !latestTimelineEvents.some((event) => event.id === incidentCreationEvent.id)
+    ? [...latestTimelineEvents.slice(-29), incidentCreationEvent].sort((a, b) => (
+      Date.parse(a.timestamp) - Date.parse(b.timestamp)
+      || String(a.id).localeCompare(String(b.id))
+    ))
+    : latestTimelineEvents;
   const investigationLeads = buildInvestigationLeads({
     issue: displayedIncident,
     relatedWorkItems: displayedIncident.relatedWorkItems,
@@ -221,9 +233,11 @@ function App() {
           </Stack>
         )) : <Text>No usable source timestamps were returned. See coverage counts below.</Text>}
         {evidenceTimeline.eventCount > visibleTimelineEvents.length ? (
-          <Text>Showing the {visibleTimelineEvents.length} most recent of {evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.</Text>
+          <Text>{incidentCreationEvent && !latestTimelineEvents.some((event) => event.id === incidentCreationEvent.id)
+            ? `Showing incident creation and the ${Math.max(0, visibleTimelineEvents.length - 1)} most recent other events of ${evidenceTimeline.eventCount}. Earlier events are not displayed in this panel.`
+            : `Showing the ${visibleTimelineEvents.length} most recent of ${evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.`}</Text>
         ) : null}
-        <Text>Source coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records${value.timestampsNotRequested ? `, ${value.timestampsNotRequested} timestamps not requested` : `, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.untimedRecords ? `, ${value.untimedRecords} untimed` : ''}${value.unobservedRecords ? `, ${value.unobservedRecords} unobserved` : ''}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
+        <Text>Source coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records${value.timestampsNotRequested ? `, ${value.timestampsNotRequested} timestamps not requested` : `, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.untimedRecords ? `, ${value.untimedRecords} untimed` : ''}${value.unobservedRecords ? `, ${value.unobservedRecords} unobserved` : ''}${value.malformedRecords ? `, ${value.malformedRecords} malformed` : ''}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
         {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !displayedIncident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
         {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !displayedIncident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
         {displayedIncident.changelog?.warning ? <Text>{displayedIncident.changelog.warning}</Text> : null}
