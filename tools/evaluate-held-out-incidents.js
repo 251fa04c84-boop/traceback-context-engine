@@ -67,7 +67,35 @@ function validateDataset(dataset, expectedCommit) {
     }
     if (annotationIds.size !== incident.annotatorIds.length || incident.annotatorIds.some(id => !annotationIds.has(id))) fail('every declared annotator must contribute exactly one annotation for ' + incident.incidentId);
     for (const id of annotationIds) datasetAnnotatorIds.add(id);
-    if (incident.adjudicated !== true) fail('each incident must be adjudicated');
+
+    const adjudication = incident.adjudicationRecord;
+    if (!adjudication || !['third_adjudicator', 'documented_consensus'].includes(adjudication.method)) fail('an explicit third-adjudicator or documented-consensus record is required for ' + incident.incidentId);
+    if (typeof adjudication.completedAt !== 'string' || !Number.isFinite(Date.parse(adjudication.completedAt))) fail('adjudication completedAt must be a valid timestamp for ' + incident.incidentId);
+    if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
+    if (adjudication.method === 'third_adjudicator') {
+      if (typeof adjudication.adjudicatorId !== 'string' || !adjudication.adjudicatorId.trim() || annotationIds.has(adjudication.adjudicatorId)) fail('third adjudicator must be identified separately from the annotators for ' + incident.incidentId);
+    } else if (!Array.isArray(adjudication.participants) || incident.annotatorIds.some(id => !adjudication.participants.includes(id))) {
+      fail('documented consensus must identify all annotators who participated for ' + incident.incidentId);
+    }
+
+    const adjudicatedLabels = incident.adjudicatedLabels;
+    if (!Array.isArray(adjudicatedLabels)) fail('adjudicatedLabels are required for ' + incident.incidentId);
+    const adjudicatedIds = new Set();
+    for (const label of adjudicatedLabels) {
+      if (!label || typeof label.id !== 'string' || !label.id.trim() || adjudicatedIds.has(label.id)) fail('adjudicated labels contain an invalid or duplicate id for ' + incident.incidentId);
+      adjudicatedIds.add(label.id);
+      if (!['relevant', 'not_relevant'].includes(label.relevance)) fail('adjudicated relevance must be relevant or not_relevant for ' + incident.incidentId);
+      if (label.relevance === 'not_relevant' && label.priority !== 'none') fail('not_relevant adjudicated labels must use priority none for ' + incident.incidentId);
+      if (label.relevance === 'relevant' && !PRIORITIES.includes(label.priority)) fail('relevant adjudicated labels require high, medium, or low priority for ' + incident.incidentId);
+    }
+    if (expectedCandidateIds !== [...adjudicatedIds].sort().join('|')) fail('adjudicated labels must cover the same candidate IDs as both annotators for ' + incident.incidentId);
+    const derivedExpected = adjudicatedLabels
+      .filter(label => label.relevance === 'relevant')
+      .map(({ id, priority }) => ({ id, priority }))
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const suppliedExpected = expected.slice().sort((a, b) => a.id.localeCompare(b.id));
+    if (JSON.stringify(derivedExpected) !== JSON.stringify(suppliedExpected)) fail('expectedLeads must exactly match relevant adjudicated labels for ' + incident.incidentId);
+    if (incident.adjudicated !== true) fail('each incident must be marked adjudicated');
   }
   if (datasetAnnotatorIds.size !== meta.independentAnnotatorCount) fail('independentAnnotatorCount must equal the number of distinct annotators represented in the dataset');
   return dataset;
