@@ -61,7 +61,7 @@ function validateDataset(dataset, expectedCommit) {
         if (label.relevance === 'not_relevant' && label.priority !== 'none') fail('not_relevant annotation priority must be none');
         if (label.relevance === 'relevant' && !PRIORITIES.includes(label.priority)) fail('relevant annotation requires high, medium, or low priority');
       }
-      const candidateIds = [...labelIds].sort().join('|');
+      const candidateIds = JSON.stringify([...labelIds].sort());
       if (expectedCandidateIds !== null && expectedCandidateIds !== candidateIds) fail('annotators must label the same candidate IDs for ' + incident.incidentId);
       expectedCandidateIds = candidateIds;
     }
@@ -88,7 +88,7 @@ function validateDataset(dataset, expectedCommit) {
       if (label.relevance === 'not_relevant' && label.priority !== 'none') fail('not_relevant adjudicated labels must use priority none for ' + incident.incidentId);
       if (label.relevance === 'relevant' && !PRIORITIES.includes(label.priority)) fail('relevant adjudicated labels require high, medium, or low priority for ' + incident.incidentId);
     }
-    if (expectedCandidateIds !== [...adjudicatedIds].sort().join('|')) fail('adjudicated labels must cover the same candidate IDs as both annotators for ' + incident.incidentId);
+    if (expectedCandidateIds !== JSON.stringify([...adjudicatedIds].sort())) fail('adjudicated labels must cover the same candidate IDs as both annotators for ' + incident.incidentId);
     const derivedExpected = adjudicatedLabels
       .filter(label => label.relevance === 'relevant')
       .map(({ id, priority }) => ({ id, priority }))
