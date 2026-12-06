@@ -185,3 +185,31 @@ This is the latest exact branch-head CI result. PR #62 remains open, draft and u
 ## Changelog coverage accounting correction — 6 December 2026
 
 A source audit found that timeline coverage counted malformed changelog entries filtered by the service as unobserved records. The timeline now reports `malformedRecords` separately and calculates `unobservedRecords` as the reported total minus normalized histories and explicitly counted malformed entries. This preserves the distinction between records omitted by bounded pagination and records returned but rejected as malformed. Regression coverage includes a paginated newest-page case with both older unobserved records and malformed records. Commits: `bc7dd5abbdd0cbdc244b4d019f064e871e7a938f` and `f36e61583f7c89ea3f0f92bf0b2a7789ade2aab2`. **Exact-head CI is pending**; do not claim this change validated until a run passes against the latest branch head. No application scopes, dependencies, deployment workflows, tenant data or deployment state changed. PR #62 remains draft, open and unmerged.
+
+
+## Exact-head CI and investigation-quality hardening — 6 December 2026
+
+PR [#62](https://github.com/251fa04c84-boop/traceback-context-engine/pull/62) remains open, draft and unmerged. Latest branch head: `0ba4a676b2bfb914b9abb4a2f3d85efd099d3903`. GitHub Actions [run #47656525278](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47656525278) passed against this exact head.
+
+- **4,270 tests passed; 0 failed; 0 skipped.**
+- All 20 labelled synthetic incident scenarios passed: 17 TP, 0 FP, 0 FN and 0 priority mismatches. Precision/recall/F1 = 1.0 on hand-authored synthetic fixtures only; this is not held-out or real-world accuracy.
+- Dependency audit reported **0 vulnerabilities**. Lockfile installation, full dependency-tree inspection, patched ProseMirror validation, syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source lint completed with **“No issues found.”**
+
+### Changes validated in this run
+
+- Timeline output remains capped at 400 events but now samples deterministically across the full chronological event history rather than discarding all older context. The Jira incident-creation anchor is retained independently. Regression tests cover histories three times the cap and histories without a valid incident timestamp.
+- The held-out evaluator now requires an explicit per-incident third-adjudicator or documented-consensus record, a timestamp and decision notes, a complete adjudicated label set, and exact agreement between relevant adjudicated labels and scored `expectedLeads`. It also uses collision-safe candidate-ID set comparisons. Tests cover missing/self-adjudication, label mismatch, and documented consensus.
+- The competitive benchmark document now records the eight public incident/RCA resources reviewed on 6 December, their appropriate use, data-shape mismatches, overlap and licensing/hindsight safeguards. None is an app dependency.
+
+CI remains validation-only. No deployment, installation, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+### Remaining external acceptance gates
+
+- Authorized disposable Atlassian test-site access and real linked Jira/Teamwork Graph evidence.
+- Two separate test-user accounts with different access for independent permission-isolation verification.
+- Live Jira panel/browser acceptance, Rovo discovery/action invocation and MCP client invocation.
+- A genuinely held-out, authorized Jira-shaped incident dataset, independently annotated and adjudicated. Public postmortems can support separate public case studies but cannot be relabelled as authentic Jira evidence.
+- Accepted-build screenshot, verified installation link and public demo video. These remain TODO until the current candidate is authorized, installed and accepted.
+
+The current automated code checks are green, but these external proof gates remain unverified. Do not describe the project as fully accepted or submission-ready until the required human/site evidence is complete.
