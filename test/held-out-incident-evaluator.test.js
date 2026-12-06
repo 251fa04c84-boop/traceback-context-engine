@@ -16,8 +16,8 @@ function dataset() {
       independentAnnotatorCount: 3, adjudication: 'completed'
     },
     incidents: [
-      { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'high' }] }, { annotatorId: 'ann-b', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'medium' }] }], adjudicated: true },
-      { incidentId: 'inc-2', sourceAvailability: 'partial', input: { issue: { created: '2026-12-02T10:00:00Z' }, teamworkGraph: { status: 'unavailable', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-c'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'low' }] }, { annotatorId: 'ann-c', labels: [{ id: 'availability:teamwork-graph', relevance: 'not_relevant', priority: 'none' }] }], adjudicated: true }
+      { incidentId: 'inc-1', sourceAvailability: 'available', input: { issue: { created: '2026-12-01T10:00:00Z' }, teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], adjudicatedLabels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'low' }], adjudicationRecord: { method: 'third_adjudicator', adjudicatorId: 'adjudicator-x', completedAt: '2026-12-06T10:00:00Z', notes: 'Resolved priority disagreement using the frozen rubric.' }, annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-b'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'high' }] }, { annotatorId: 'ann-b', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'medium' }] }], adjudicated: true },
+      { incidentId: 'inc-2', sourceAvailability: 'partial', input: { issue: { created: '2026-12-02T10:00:00Z' }, teamworkGraph: { status: 'unavailable', deployments: [], pullRequests: [], goals: [] } }, expectedLeads: [{ id: 'availability:teamwork-graph', priority: 'low' }], adjudicatedLabels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'low' }], adjudicationRecord: { method: 'third_adjudicator', adjudicatorId: 'adjudicator-x', completedAt: '2026-12-06T10:00:00Z', notes: 'Resolved relevance disagreement using the frozen rubric.' }, annotationRubricVersion: '1.0', annotatorIds: ['ann-a', 'ann-c'], annotations: [{ annotatorId: 'ann-a', labels: [{ id: 'availability:teamwork-graph', relevance: 'relevant', priority: 'low' }] }, { annotatorId: 'ann-c', labels: [{ id: 'availability:teamwork-graph', relevance: 'not_relevant', priority: 'none' }] }], adjudicated: true }
     ]
   };
 }
@@ -108,6 +108,11 @@ test('reports recency-only ranking separately from the model ranking', () => {
     { id: 'z-new', state: 'FAILED', environment: 'production', createdAt: '2026-12-01T11:00:00Z' }
   ];
   value.incidents[0].expectedLeads = [{ id: 'deployment:z-new', priority: 'medium' }];
+  value.incidents[0].adjudicatedLabels = [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'medium' }];
+  value.incidents[0].annotations = [
+    { annotatorId: 'ann-a', labels: [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'high' }] },
+    { annotatorId: 'ann-b', labels: [{ id: 'deployment:z-new', relevance: 'relevant', priority: 'medium' }] }
+  ];
   const report = evaluate(value, COMMIT);
   assert.equal(report.recencyOnlyBaseline.ranking.includes('newest source timestamp first'), true);
   assert.equal(report.recencyOnlyBaseline.metrics.incidents, 2);
@@ -168,6 +173,21 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   const invalid = dataset();
   invalid.incidents[0].annotations[0].labels[0].relevance = 'maybe';
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
+});
+
+test('rejects expected leads that do not match adjudicated labels', () => {
+  const value = dataset();
+  value.incidents[0].expectedLeads = [];
+  assert.throws(() => validateDataset(value, COMMIT), /must exactly match relevant adjudicated labels/);
+});
+
+test('requires an explicit adjudication record separate from independent annotations', () => {
+  const missing = dataset();
+  delete missing.incidents[0].adjudicationRecord;
+  assert.throws(() => validateDataset(missing, COMMIT), /explicit third-adjudicator or documented-consensus record/);
+  const selfAdjudicated = dataset();
+  selfAdjudicated.incidents[0].adjudicationRecord.adjudicatorId = 'ann-a';
+  assert.throws(() => validateDataset(selfAdjudicated, COMMIT), /identified separately from the annotators/);
 });
 
 test('does not turn undefined denominators into zero or perfect overall metrics', () => {
