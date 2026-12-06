@@ -101,3 +101,19 @@ See docs/SUBMISSION_CHECKLIST.md for release gates and human acceptance steps, d
 ## Exact-head validation update — 4 December 2026
 
 The latest PR #62 commit `f55d073bd8290051b0827571768d465eda90abcf` passed GitHub Actions [run #47344122162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47344122162): **4,241 tests passed, 0 failed**; all 20 labelled synthetic incident regression scenarios passed (17 TP, 0 FP, 0 FN, 0 priority mismatches; precision/recall/F1 = 1.0 on these fixtures only); dependency audit reported 0 vulnerabilities; lockfile/dependency-tree and patched ProseMirror checks, syntax lint, frontend lint and Forge CLI 15.1.0 validation passed (“No issues found”). This exact-head run includes the UI correction that distinguishes unavailable and partial related-past-work search from a genuine no-match result. These are synthetic regression results, not held-out or real-world accuracy. PR #62 remains open, draft and unmerged. Live Jira/Teamwork Graph/Rovo/MCP acceptance and independent two-user permission isolation remain unverified. No deployment, install, upgrade, registration, scope change or tenant mutation occurred.
+
+
+## Latest exact-head validation — 6 December 2026
+
+PR #62 branch head `0ba4a676b2bfb914b9abb4a2f3d85efd099d3903` passed GitHub Actions [run #47656525278](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47656525278).
+
+- **4,270 tests passed; 0 failed; 0 skipped.**
+- All 20 synthetic incident regression scenarios passed: 17 TP, 0 FP, 0 FN and 0 priority mismatches. Precision/recall/F1 = 1.0 on hand-authored fixtures only, not held-out or real-world accuracy.
+- Dependency audit reported 0 vulnerabilities; lockfile/tree checks, patched ProseMirror validation, syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source lint reported “No issues found.”
+- The 400-event timeline cap now samples across the full chronology and preserves the incident-creation anchor; regression tests cover long histories and missing incident timestamps.
+- The held-out evaluator requires explicit adjudication evidence and verifies that scored expected leads match the adjudicated labels.
+
+This CI run is validation-only; it did not deploy, install, upgrade, register or mutate any Atlassian tenant. It does not establish live acceptance or real-world accuracy.
+
+**Still unproven:** authorized live Jira/Teamwork Graph evidence, two-user permission isolation, live Rovo and MCP invocation, a qualifying Jira-shaped held-out dataset, accepted-build screenshot, verified installation link and public demo video. The current candidate has not been represented as live-accepted.
