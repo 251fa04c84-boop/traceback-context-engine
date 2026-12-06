@@ -97,3 +97,32 @@ These remain transparent synthetic regression fixtures, not a genuinely held-out
 - Keep all Jira and Teamwork Graph reads user-scoped and the app read-only.
 - No production tenant access, deployment, installation, upgrade, scope expansion, or tenant mutation is authorized by this research.
 - No claim that TraceBack is "better" or "wins" is justified until the live proof and independent evaluation gaps above are closed.
+
+
+## External incident and RCA evaluation resources — reviewed 6 December 2026
+
+These repositories were reviewed as public research inputs. They were not cloned, executed, independently reproduced, or added as application dependencies.
+
+### Incident discovery sources
+
+- [danluu/post-mortems](https://github.com/danluu/post-mortems): curated links to public production postmortems; useful for discovering diverse incident narratives and failure categories.
+- [icco/postmortems](https://github.com/icco/postmortems): structured incident metadata and source links built on the danluu collection. Treat it as an index/enrichment of overlapping incidents, not an independent dataset to double-count.
+- [upgundecha/howtheysre](https://github.com/upgundecha/howtheysre): broad SRE resource collection useful for discovering incident-response and reliability references; it is not a clean labelled incident corpus.
+
+### RCA and agent-evaluation methodology
+
+- [Microsoft OpenRCA](https://github.com/microsoft/OpenRCA): multi-modal RCA methodology over metrics, traces, logs and dependency context. Its telemetry-oriented data is not Jira-shaped.
+- [RCAEval](https://github.com/phamquiluan/RCAEval): blind evaluation, separated labels/predictions and reproducible scoring are the strongest methodological references for TraceBack's held-out evaluator. Its cases are microservice failures, not Jira investigations.
+- [Microsoft AIOpsLab](https://github.com/microsoft/AIOpsLab): controlled fault scenarios and repeatable agent evaluation can inform adversarial synthetic regression design; its Kubernetes environment is not required by this app.
+- [ITBench](https://github.com/itbench-hub/ITBench): realistic SRE/IT task structure and interpretable benchmark reporting can inform judge-facing scenario design; its task environments are not Jira evidence.
+- [ranx](https://github.com/AmenRa/ranx): an offline information-retrieval metric cross-check for ranking metrics such as P@k and recall. It is a Python evaluation toolkit, not an RCA dataset or an application dependency.
+
+### Adoption decision and safeguards
+
+1. Use the public postmortem repositories only to discover and index candidate cases. Keep the original source URL and metadata; do not copy third-party postmortem text into the public repository. Check the license of each repository and each linked article independently.
+2. Treat public postmortems as hindsight narratives. A case may be scored only against evidence demonstrably available at a declared incident-time cutoff. If the underlying Jira/Graph records do not exist, label the case as a public case study or reconstructed/synthetic case—not as a real Jira incident.
+3. Borrow RCAEval's blind split and label-separation discipline, OpenRCA's multi-source evidence reasoning, and AIOpsLab/ITBench's adversarial scenario design. Do not import their telemetry datasets and claim they validate Jira retrieval.
+4. Use ranx only as a separate offline cross-check against the native Node evaluator. Do not add Python, ranx, or any of these repositories to the Forge app runtime.
+5. Keep the frozen held-out set unseen while changing ranking rules. Public-source convenience samples are not representative evidence of production accuracy; report incident counts, source coverage, denominators and uncertainty.
+
+**Result:** these resources improve case discovery and evaluation methodology, but they do not close the genuine Jira held-out evaluation, two-user permission-isolation, live Teamwork Graph, or Rovo/MCP acceptance gates.
