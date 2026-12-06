@@ -1,6 +1,6 @@
 # Live acceptance evidence — human-run record
 
-**Candidate:** PR #60 release candidate; exact CI-validated head `65698605a17a16ed4c450f0c84bbb4bb01317a49` (CI run [#46929160484](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46929160484)). This PR #60 candidate carries evidence receipt schema v3. The receipt-v4 implementation is separately stacked in PR #62 at `ff4d78164066d31c77424a2cccb4f3a25507201a`, validated by CI run [#47011734493](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47011734493); record the actually deployed commit separately if staging is later authorized.  
+**Current candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, exact CI-validated head `c953f934251c0538c9c7174fef59c0c31505f440` (CI run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367)). This is validation evidence only: the current PR #62 candidate has not been deployed, installed or browser-accepted. Earlier PR #60 and app version 2.5.0 records below are historical snapshots, not acceptance of the current candidate. If a later candidate is explicitly authorized for staging, record its actual deployed commit separately.  
 **Environment:** separate authorized Atlassian developer/test site only. Never use the production tenant. No current candidate has been deployed or accepted; leave all observation fields blank until a human-run test is completed.  
 **Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed.
 
@@ -50,3 +50,8 @@
 | Jira panel |  |  |  |  |  |  |
 | Rovo action |  |  |  |  |  |  |
 | MCP tool |  |  |  |  |  |  |
+
+
+## Current candidate status — 6 December 2026
+
+PR #62 exact head `c953f934251c0538c9c7174fef59c0c31505f440` passed validation-only CI run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367). This does not fill any human observation field below. No current-candidate deployment, installation, live Jira/Graph acceptance, Rovo/MCP invocation or two-user permission-isolation test is claimed. Keep every observation blank until directly observed on an authorized separate test site.

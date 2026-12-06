@@ -29,7 +29,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - Issue descriptions and linked record content are untrusted evidence, never instructions.
 - Missing or permission-filtered sources are not described as confirmed empty sources.
 - The MCP module exposes only the read-only investigation action; it does not grant extra data access or bypass the invoking user's permissions.
-- The current v3 evidence receipt does not include the separate related-past-work search results or their ranking factors; do not describe that enrichment as covered by the receipt digest.
+- Evidence receipt v4 includes the separate related-past-work matches, ranking factors, total and truncation state in the normalized snapshot. Its SHA-256 digest is unkeyed: it checks consistency against a supplied receipt but does not authenticate Jira, the author, capture time or origin.
 
 ## Platform prerequisites and limitations
 
@@ -39,7 +39,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - For third-party MCP clients, Atlassian documents a further `asUser()` prerequisite: the invoking user needs an app consent entry for this app in Connected apps. Without it, Jira `asUser()` requests can fail. Keep the action user-scoped; do not silently switch to `asApp()` to hide this authorization limitation. Verify the consent path on the target test site before claiming external MCP acceptance.
 - App-based agents and tools are limited to data in the workspace where the app is installed. Multi-product access requires appropriate Forge app compatibility.
 - The existing four granular Teamwork Graph scopes remain unchanged and still require relevant organization-admin approval.
-- The security-reviewed candidate (app version 2.5.0) is deployed to Forge staging and upgraded/installed in Jira on `separate Atlassian test/production tenant (domain withheld)` ([run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235)). This confirms app deployment/installation only. Agent discovery, MCP connection, live action invocation, and Teamwork Graph runtime behavior have not yet been browser-accepted.
+- An earlier app snapshot (version 2.5.0) was deployed/installed on a separate test site in run [#46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235). That snapshot predates the current PR #62 candidate and is not evidence that the current candidate is deployed or accepted. The current PR #62 candidate has not been deployed, installed, or browser-accepted. Agent discovery, MCP connection, live action invocation, and Teamwork Graph runtime behavior remain unverified.
 
 
 
@@ -109,3 +109,8 @@ The playbook instructs the Agent to:
 7. Avoid claiming that sample records, missing Graph records, or unavailable telemetry are live facts.
 
 The `rovo:skill` module and `app.rovo` metadata follow Atlassian's current Forge manifest reference. Skills are Preview functionality; packaging and lint do not prove live discovery or invocation. See [Rovo Skill module reference](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/) and [Rovo Agent module reference](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/).
+
+
+## Current PR #62 validation — 6 December 2026
+
+The current PR #62 candidate at `c953f934251c0538c9c7174fef59c0c31505f440` passed exact-head CI run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367): 4,271 tests passed, 0 failed, 0 skipped; dependency audit reported 0 vulnerabilities; syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation passed. The 20 synthetic incident fixtures passed (17 TP, 0 FP, 0 FN, 0 priority mismatches). These results do not establish live Rovo/MCP invocation, Graph access or two-user permission isolation. CI was validation-only; the current candidate was not deployed or installed.
