@@ -8,7 +8,7 @@
 
 | Gate | Required evidence | Current state |
 |---|---|---|
-| Exact-head unit tests | GitHub Actions run on exact PR #62 head; report passed/failed/skipped counts | Last completed source-validation head `c953f934251c0538c9c7174fef59c0c31505f440` passed run [#47657185367](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657185367): 4,271 passed, 0 failed, 0 skipped; subsequent documentation-only head is under CI run [#47657393240](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657393240) |
+| Exact-head unit tests | GitHub Actions run on exact PR #62 head; report passed/failed/skipped counts | Most recent completed exact-head run before this checklist update: head `879571a5fc3cf8f991ae047071721c6998f8838e`, run [#47657564516](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657564516): 4,271 passed, 0 failed, 0 skipped; dependency audit 0 vulnerabilities; syntax/frontend lint and Forge CLI 15.1.0 validation passed. This checklist-only commit requires its own exact-head CI. |
 | Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed on c953 source head: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
 | Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed on c953 source head; documentation-only head revalidation pending |
 | Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed on c953 source head: “No issues found”; documentation-only head revalidation pending |
