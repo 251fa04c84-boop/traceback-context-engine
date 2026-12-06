@@ -287,13 +287,19 @@ function annotatorAgreement(incidents) {
 
 function evaluate(dataset, commit) {
   validateDataset(dataset, commit);
-  const rows = dataset.incidents.map(incident => ({
-    incidentId: incident.incidentId,
-    sourceAvailability: incident.sourceAvailability,
-    expected: incident.expectedLeads,
-    predicted: buildInvestigationLeads(incident.input).map(({ id, sourceType, sourceId, priority }) => ({ id, sourceType, sourceId, priority })),
-    recencyPredicted: null
-  }));
+  const rows = dataset.incidents.map(incident => {
+    const predicted = buildInvestigationLeads(incident.input).map(({ id, sourceType, sourceId, priority }) => ({ id, sourceType, sourceId, priority }));
+    const annotatedIds = new Set(incident.annotations[0].labels.map(label => label.id));
+    const unannotatedPredictions = predicted.filter(lead => !annotatedIds.has(lead.id)).map(lead => lead.id);
+    if (unannotatedPredictions.length) fail('every predicted candidate must have independent and adjudicated labels for ' + incident.incidentId + ': ' + unannotatedPredictions.join(', '));
+    return {
+      incidentId: incident.incidentId,
+      sourceAvailability: incident.sourceAvailability,
+      expected: incident.expectedLeads,
+      predicted,
+      recencyPredicted: null
+    };
+  });
   rows.forEach((row, index) => { row.recencyPredicted = recencyRank(dataset.incidents[index].input, row.predicted); });
   const overall = countsFor(rows);
   const recencyBaseline = countsFor(rows.map(row => ({ ...row, predicted: row.recencyPredicted })));
