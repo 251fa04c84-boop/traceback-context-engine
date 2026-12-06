@@ -227,19 +227,27 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   ));
 
   const truncated = events.length > MAX_TIMELINE_EVENTS;
-  // Keep the incident-creation event as the timeline's reference point even
-  // when older context is trimmed. Fill the remaining budget with the newest
-  // events so the displayed chronology stays useful and bounded.
   const incidentAnchor = events.find((event) => (
     event.sourceType === 'jiraIssue'
     && event.eventType === 'created'
     && event.timestamp === (incidentTime === null ? null : new Date(incidentTime).toISOString())
   ));
+  // When the cap is exceeded, sample evenly across the full ordered history
+  // instead of silently discarding all older context. Keep the incident anchor
+  // independently, then use the remaining slots to preserve the timeline span.
+  const candidates = events.filter((event) => event !== incidentAnchor);
+  const slots = MAX_TIMELINE_EVENTS - (incidentAnchor ? 1 : 0);
+  const sampledEvents = !truncated
+    ? events
+    : slots <= 0
+      ? []
+      : slots === 1
+        ? [candidates[Math.floor((candidates.length - 1) / 2)]]
+        : Array.from({ length: slots }, (_, index) => (
+          candidates[Math.round(index * (candidates.length - 1) / (slots - 1))]
+        ));
   const retainedEvents = truncated
-    ? [
-      ...(incidentAnchor ? [incidentAnchor] : []),
-      ...events.filter((event) => event !== incidentAnchor).slice(-(MAX_TIMELINE_EVENTS - (incidentAnchor ? 1 : 0)))
-    ].sort((a, b) => (
+    ? [...(incidentAnchor ? [incidentAnchor] : []), ...sampledEvents].sort((a, b) => (
       Date.parse(a.timestamp) - Date.parse(b.timestamp)
       || compareText(a.sourceType, b.sourceType)
       || compareText(a.sourceId, b.sourceId)
