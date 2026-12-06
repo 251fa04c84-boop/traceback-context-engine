@@ -18,11 +18,11 @@
 | Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Automated service tests passed on c953 source head; two-user live isolation remains unverified |
 | Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Automated receipt and CLI tests passed on c953 source head; run the demo locally before recording |
 
-Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. If GitHub does not automatically start CI for a bot-authored commit, manually trigger the CI workflow on the release branch with: `gh workflow run ci.yml --ref release/codegeist-clean-mainline-2026-12-02` and then watch it with `gh run watch --exit-status`.
+Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. PR #62 changes automatically trigger validation CI. Do not dispatch the separate staging/deployment workflow; no deployment is authorized.
 
 ## 2. Forge staging workflow readiness (not a deployment authorization)
 
-- [ ] The workflow source pin names the exact CI-validated PR #60 application/test/dependency snapshot.
+- [ ] Any future explicitly authorized staging workflow must pin the exact CI-validated PR #62 application/test/dependency snapshot and verify that its target is a separate non-production test site.
 - [ ] FORGE_EMAIL and FORGE_API_TOKEN exist as GitHub Actions secrets.
 - [ ] FORGE_PRODUCTION_SITE_DOMAIN and FORGE_TEST_SITE_DOMAIN both exist as GitHub Actions secrets.
 - [ ] The configured test-site domain is independently verified as a separate non-production developer site.
