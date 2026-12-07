@@ -88,3 +88,8 @@ PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [ru
 - Read-only Jira `listJiraIssueRemoteIssueLinks` checks returned an empty link list (`data: []`) for each synthetic issue `KAN-1`, `KAN-2`, and `KAN-3`. This independently confirms that these issues have no native Web links in Jira's issue Web links section; it does not establish that external deployment/PR integrations are unavailable site-wide.
 - Atlassian operation discovery for Rovo agent listing and invocation did not surface a dedicated Rovo agent discovery/invocation operation in the connected operation catalogue. Rovo search remains a separate capability; a zero-result search is not an invocation test. Record agent discovery/invocation as unverified rather than unavailable universally.
 - No remote links or Graph relationships were created to manufacture demo evidence. All checks in this section were read-only.
+
+
+## PR scope/dependency diff audit — 7 December 2026
+
+Compared PR #62's current branch `package.json` with base branch `release/codegeist-clean-mainline-2026-12-02`: runtime dependencies are unchanged, and devDependencies are unchanged. The package diff adds the `evaluate:held-out` script and extends syntax lint to cover the held-out evaluator; no dependency was added or upgraded. The PR changed-file list does not include `manifest.yml`, so this PR introduces no manifest or Forge scope diff. This is a source-diff observation, not a substitute for administrator consent or a live permission test.
