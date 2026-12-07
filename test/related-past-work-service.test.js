@@ -64,7 +64,8 @@ test('fails soft when Jira denies or cannot complete the optional search', async
 test('does not issue a Jira search without safe project context and query terms', async () => {
   const { api, calls } = fixture();
   const result = await fetchRelatedPastWork(api, route, { key: 'PAY-100', projectKey: 'bad', summary: 'retry', labels: [], components: [] });
-  assert.equal(result.status, 'empty');
+  assert.equal(result.status, 'not_searched');
+  assert.match(result.warning, /not searched/i);
   assert.equal(calls.asUser, 0);
 });
 
@@ -94,4 +95,23 @@ test('marks bounded Jira search results partial when more than 25 matches exist'
   assert.equal(result.total, 30);
   assert.equal(result.truncated, true);
   assert.match(result.warning, /capped at 25/);
+});
+
+test('applies the Jira search deadline to response body parsing as well as request headers', async () => {
+  const { api } = fixture();
+  api.asUser = () => ({
+    requestJira: async () => ({
+      ok: true,
+      status: 200,
+      json: () => new Promise(() => {})
+    })
+  });
+  const result = await fetchRelatedPastWork(api, route, {
+    key: 'PAY-100', projectKey: 'PAY', summary: 'payment retry',
+    created: '2026-12-01T10:00:00Z'
+  }, { timeoutMs: 10 });
+
+  assert.equal(result.status, 'unavailable');
+  assert.deepEqual(result.items, []);
+  assert.match(result.warning, /current user/);
 });

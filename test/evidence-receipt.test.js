@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON, verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 function fixture(overrides = {}) {
@@ -25,6 +26,30 @@ function fixture(overrides = {}) {
       deployments: [{ id: 'dep-1', title: 'Production rollout', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' }],
       pullRequests: [{ id: 'pr-1', title: 'Retry payment', status: 'MERGED', createdAt: '2026-12-01T09:30:00Z' }]
     },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'partial',
+      total: 30,
+      truncated: true,
+      warning: 'Jira search results were capped at 25 issues.',
+      items: [{
+        key: 'PAY-126',
+        summary: 'Retry queue investigation',
+        status: 'Open',
+        issueType: 'Bug',
+        priority: 'High',
+        createdAt: '2026-11-29T09:00:00Z',
+        updatedAt: '2026-12-01T09:00:00Z',
+        url: '/browse/PAY-126',
+        relationship: 'related past work',
+        factors: {
+          textOverlap: { matchedTerms: ['checkout', 'retry'], count: 2, issueTermCount: 3 },
+          sharedLabels: ['payments'],
+          sharedComponents: ['checkout'],
+          recency: { updatedAt: '2026-12-01T09:00:00.000Z', distanceMs: 3600000, description: 'Updated 0 day(s) before Jira issue creation' }
+        }
+      }]
+    },
     evidenceTimeline: {
       status: 'partial',
       incidentTimestamp: '2026-12-01T10:00:00.000Z',
@@ -45,8 +70,12 @@ test('creates a 64-character SHA-256 fingerprint with source states and record c
   assert.equal(result.sourceStates.jiraIssue, 'available');
   assert.equal(result.sourceStates.jiraChangelog, 'unavailable');
   assert.equal(result.sourceStates.teamworkGraph, 'partial');
+  assert.equal(result.sourceStates.relatedPastWork, 'partial');
+  assert.equal(result.schemaVersion, 4);
   assert.deepEqual(result.recordCounts, {
     relatedJiraIssues: 2,
+    relatedPastWorkMatches: 1,
+    relatedPastWorkTotal: 30,
     goals: 1,
     deployments: 1,
     pullRequests: 1,
@@ -119,6 +148,46 @@ test('invalid capture timestamps are represented as unknown, not fabricated', ()
 });
 
 
+
+test('receipt snapshot preserves malformed Jira changelog counts and timeline coverage', () => {
+  const input = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        status: 'partial',
+        total: 10,
+        startAt: 5,
+        maxResults: 5,
+        truncated: true,
+        malformedRecords: 2,
+        histories: [{ id: 'history-1', created: '2026-12-01T09:00:00Z', items: [] }]
+      }
+    },
+    evidenceTimeline: {
+      ...fixture().evidenceTimeline,
+      coverage: {
+        jiraChangelog: {
+          status: 'partial',
+          records: 10,
+          timestampedEvents: 1,
+          unobservedRecords: 3,
+          malformedRecords: 2,
+          truncated: true
+        }
+      }
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  assert.equal(snapshot.jiraChangelog.malformedRecords, 2);
+  assert.equal(snapshot.timeline.coverage.jiraChangelog.malformedRecords, 2);
+  assert.equal(verifyEvidenceReceipt(snapshot, buildEvidenceReceipt(input)), true);
+  const changed = fixture({
+    ...input,
+    issue: { ...input.issue, changelog: { ...input.issue.changelog, malformedRecords: 1 } }
+  });
+  assert.notEqual(buildEvidenceReceipt(input).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
+
 test('fingerprint is independent of event order and duplicate-identity record order', () => {
   const original = fixture();
   const duplicateRecords = [
@@ -148,6 +217,9 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
           status: 'partial',
           records: 3,
           timestampedRecords: 2,
+          untimedRecords: 0,
+          unobservedRecords: 1,
+          malformedRecords: 2,
           secret: 'must-not-enter-digest',
           nested: { accessToken: 'must-not-enter-digest' }
         },
@@ -161,7 +233,7 @@ test('coverage fingerprint allowlist excludes arbitrary nested metadata and inva
   assert.equal(serialized.includes('must-not-enter-digest'), false);
   assert.equal(serialized.includes('arbitrarySource'), false);
   assert.deepEqual(snapshot.timeline.coverage, {
-    deployments: { status: 'partial', records: 3, timestampedRecords: 2 },
+    deployments: { status: 'partial', records: 3, timestampedRecords: 2, untimedRecords: 0, unobservedRecords: 1, malformedRecords: 2 },
     goals: {}
   });
 });
@@ -188,7 +260,7 @@ test('fingerprints only normalized Jira changelog fields and records its coverag
   };
   const snapshot = buildEvidenceSnapshot({ ...fixture(), issue });
   const serialized = canonicalJSON(snapshot);
-  assert.equal(snapshot.schemaVersion, 2);
+  assert.equal(snapshot.schemaVersion, 3);
   assert.equal(snapshot.jiraChangelog.status, 'partial');
   assert.equal(snapshot.jiraChangelog.histories[0].items[0].field, 'status');
   assert.equal(serialized.includes('Private name'), false);
@@ -251,6 +323,138 @@ test('canonicalizes Jira changelog history and field-item order while preserving
   assert.notEqual(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
 });
 
+
+test('related-past-work content, ranking factors and partial status are fingerprinted', () => {
+  const original = fixture();
+  const digest = buildEvidenceReceipt(original).evidenceDigest;
+  const changedFactor = fixture({
+    relatedPastWork: {
+      ...original.relatedPastWork,
+      items: original.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: { ...item.factors, sharedLabels: ['payments', 'retry'] }
+      }))
+    }
+  });
+  const changedCoverage = fixture({
+    relatedPastWork: { ...original.relatedPastWork, status: 'unavailable', items: [], total: 0, truncated: false }
+  });
+  assert.notEqual(digest, buildEvidenceReceipt(changedFactor).evidenceDigest);
+  assert.notEqual(digest, buildEvidenceReceipt(changedCoverage).evidenceDigest);
+});
+
+test('related-past-work ordering does not alter the evidence fingerprint', () => {
+  const one = fixture();
+  const two = fixture({
+    relatedPastWork: {
+      ...one.relatedPastWork,
+      items: [...one.relatedPastWork.items].reverse()
+    }
+  });
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+});
+
+test('related-past-work factor arrays are canonicalized before the five-value cap', () => {
+  const one = fixture();
+  const item = one.relatedPastWork.items[0];
+  item.factors.textOverlap.matchedTerms = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+  item.factors.sharedLabels = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+  item.factors.sharedComponents = ['zeta', 'alpha', 'theta', 'beta', 'eta', 'gamma'];
+
+  const two = fixture();
+  const reordered = two.relatedPastWork.items[0];
+  reordered.factors.textOverlap.matchedTerms = [...item.factors.textOverlap.matchedTerms].reverse();
+  reordered.factors.sharedLabels = [...item.factors.sharedLabels].reverse();
+  reordered.factors.sharedComponents = [...item.factors.sharedComponents].reverse();
+
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+});
+
+test('related-past-work snapshot allowlist excludes unknown fields', () => {
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      apiToken: 'must-not-enter-snapshot',
+      items: [{
+        ...fixture().relatedPastWork.items[0],
+        privateAccountId: 'must-not-enter-snapshot',
+        factors: {
+          ...fixture().relatedPastWork.items[0].factors,
+          hidden: 'must-not-enter-snapshot'
+        }
+      }]
+    }
+  });
+  const serialized = canonicalJSON(buildEvidenceSnapshot(input));
+  assert.equal(serialized.includes('must-not-enter-snapshot'), false);
+  assert.equal(serialized.includes('apiToken'), false);
+  assert.equal(serialized.includes('privateAccountId'), false);
+});
+
+
+test('verifier retains compatibility with schema-v2 snapshots and schema-v3 receipts', () => {
+  const snapshot = buildEvidenceSnapshot({ ...fixture(), schemaVersion: 2 });
+  const integrityNote = 'This SHA-256 fingerprint identifies the normalized evidence snapshot returned in this invocation. It is not a digital signature, immutable audit log, proof of source authenticity, or proof of causation.';
+  const receipt = {
+    schemaVersion: 3,
+    algorithm: 'SHA-256',
+    evidenceDigest: createHash('sha256').update(canonicalJSON(snapshot), 'utf8').digest('hex'),
+    capturedAt: '2026-12-02T07:00:00.000Z',
+    issueKey: 'PAY-123',
+    sourceStates: {
+      jiraIssue: 'available',
+      jiraChangelog: 'unavailable',
+      teamworkGraph: 'partial'
+    },
+    recordCounts: {
+      relatedJiraIssues: 2,
+      jiraChangelogHistories: 0,
+      jiraChangelogTotal: 0,
+      goals: 1,
+      deployments: 1,
+      pullRequests: 1,
+      timelineEvents: 1
+    },
+    truncated: true,
+    integrityNote
+  };
+  const metadata = {
+    schemaVersion: receipt.schemaVersion,
+    algorithm: receipt.algorithm,
+    evidenceDigest: receipt.evidenceDigest,
+    capturedAt: receipt.capturedAt,
+    issueKey: receipt.issueKey,
+    sourceStates: receipt.sourceStates,
+    recordCounts: receipt.recordCounts,
+    truncated: receipt.truncated,
+    integrityNote: receipt.integrityNote
+  };
+  receipt.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
+test('rejects non-normalized snapshots even when an unkeyed digest is recomputed', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const altered = structuredClone(snapshot);
+  altered.issue.unreviewedPrivateField = 'unexpected';
+  receipt.evidenceDigest = createHash('sha256').update(canonicalJSON(altered), 'utf8').digest('hex');
+  const metadata = {
+    schemaVersion: receipt.schemaVersion,
+    algorithm: receipt.algorithm,
+    evidenceDigest: receipt.evidenceDigest,
+    capturedAt: receipt.capturedAt,
+    issueKey: receipt.issueKey,
+    sourceStates: receipt.sourceStates,
+    recordCounts: receipt.recordCounts,
+    truncated: receipt.truncated,
+    integrityNote: receipt.integrityNote
+  };
+  receipt.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(altered, receipt), false);
+});
+
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
   const input = fixture();
   const snapshot = buildEvidenceSnapshot(input);
@@ -279,3 +483,52 @@ test('verifies a receipt against its canonical evidence snapshot and detects tam
   assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
   assert.equal(verifyEvidenceReceipt(null, receipt), false);
 });
+
+test('malformed receipt metadata and non-normalized snapshot sections fail closed without throwing', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const malformedReceipt of [
+    { ...receipt, sourceStates: null },
+    { ...receipt, recordCounts: null },
+    { ...receipt, sourceStates: [] },
+    { ...receipt, recordCounts: [] }
+  ]) {
+    assert.doesNotThrow(() => verifyEvidenceReceipt(snapshot, malformedReceipt));
+    assert.equal(verifyEvidenceReceipt(snapshot, malformedReceipt), false);
+  }
+
+  for (const malformedSnapshot of [
+    { ...snapshot, issue: null },
+    { ...snapshot, teamworkGraph: null },
+    { ...snapshot, jiraChangelog: null },
+    { ...snapshot, timeline: null },
+    { ...snapshot, relatedPastWork: null }
+  ]) {
+    assert.doesNotThrow(() => verifyEvidenceReceipt(malformedSnapshot, receipt));
+    assert.equal(verifyEvidenceReceipt(malformedSnapshot, receipt), false);
+  }
+});
+
+test('preserves not-searched related-past-work state in the canonical snapshot and receipt', () => {
+  const input = fixture({
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'not_searched',
+      total: 0,
+      truncated: false,
+      warning: 'Insufficient safe issue text or project context.',
+      items: []
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  assert.equal(snapshot.relatedPastWork.status, 'not_searched');
+  assert.equal(receipt.sourceStates.relatedPastWork, 'not_searched');
+  assert.equal(receipt.recordCounts.relatedPastWorkMatches, 0);
+  assert.equal(receipt.recordCounts.relatedPastWorkTotal, 0);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+

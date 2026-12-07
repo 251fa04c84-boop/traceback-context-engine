@@ -133,5 +133,98 @@ The 18-case benchmark is synthetic regression consistency only, not measured rea
 - Updated both staging workflow pin occurrences to the exact PR #60 source/test snapshot `65698605a17a16ed4c450f0c84bbb4bb01317a49`, which passed exact-head CI run [#46929160484](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46929160484). The release branch currently has only documentation/workflow/test follow-up commits after that snapshot; the workflow's guarded source-path diff remains in place.
 - The workflow's validation-only self-check and deployment gate now carry the same exact source pin. The existing source-path diff guard remains unchanged; no test or application file was changed after the pinned snapshot. The workflow edit itself has **not yet received CI validation**; dispatch CI before treating the updated guard as verified.
 - This was a repository-only change. The staging workflow was not dispatched; no Forge deploy/install/upgrade, scope consent, tenant mutation or production access occurred.
-- PR #62 is now behind the updated PR #60 base and must be synchronized and revalidated before it is considered current. PR #60 and PR #62 remain draft and unmerged.
+- PR #62 has since been synchronized onto the updated PR #60 base at merge head `846db94f2388e82749e62446996372595208ec36`; GitHub comparison reports 25 commits ahead and zero behind. The synchronized receipt-v4 head still requires its own exact-head CI run. PR #60 and PR #62 remain draft and unmerged.
 - The exact staging site remains unauthorized through the Atlassian connector. Do not bypass that authorization. Live panel, Graph, Rovo/MCP and two-user acceptance remain unproven.
+
+
+## Exact-head verification addendum — 4 December 2026
+
+This addendum supersedes the older PR #62 pending-validation statements above. It does not close live acceptance gates.
+
+### PR #62 — receipt-v4 feature branch
+
+- Branch: `codex/receipt-related-past-work-v4-2026-12-02`; PR [#62](https://github.com/251fa04c84-boop/traceback-context-engine/pull/62) targets `release/codegeist-clean-mainline-2026-12-02`.
+- Exact validated head: `f55d073bd8290051b0827571768d465eda90abcf`.
+- GitHub Actions [run #47344122162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47344122162) completed successfully on that exact head.
+- **4,241 tests passed; 0 failed.** All 20 labelled synthetic incident scenarios passed: 17 TP, 0 FP, 0 FN and 0 priority mismatches; P/R/F1 = 1.0 on these fixtures only. This is not held-out or real-world accuracy.
+- Lockfile installation, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported 0 vulnerabilities. Syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (“No issues found”).
+- The tested head includes the frontend empty-state correction: unavailable and partial related-past-work retrieval are not presented as a true no-match result.
+- PR #62 remains open, draft and unmerged. CI was validation-only; no deployment, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+### Remaining acceptance blockers
+
+Live Jira panel/browser acceptance, genuine Teamwork Graph linked-record validation, live Rovo discovery/action invocation, MCP client invocation, and independent two-user permission-isolation proof remain unverified. The separate staging site remains unauthorized through the Atlassian connector; do not bypass that boundary. No current-candidate staging or production deployment is authorized. The 20-case benchmark remains synthetic regression consistency only. Project status remains **not submission-ready** until live acceptance and presentation gates are independently completed.
+
+
+## Exact-head CI result — Rovo response and receipt regression — 4 December 2026
+
+GitHub Actions [run #47345684978](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47345684978) completed successfully against exact PR #62 head `5903576f604d52fdfad74052f85320e5256bd872` (workflow_dispatch).
+
+- **4,242 tests passed; 0 failed.** The new Rovo integration regression passed: related past work is included in the Rovo action response and the evidence receipt, with the invoking user's Jira API context and no app-level authorization call.
+- All 20 labelled synthetic incident scenarios passed: 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches. Precision/recall/F1 = 1.0 on these hand-authored fixtures only; this is not held-out or real-world root-cause accuracy.
+- Lockfile installation, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported **0 vulnerabilities**.
+- Syntax lint and frontend lint passed. Forge CLI manifest/source validation passed with **“No issues found.”**
+- CI is validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+This run validates the exact Rovo response/receipt regression test commit and supersedes the earlier pending-CI note for commit `5903576f604d52fdfad74052f85320e5256bd872`. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph records, live Rovo discovery/action invocation, MCP invocation and two-user permission isolation remain unverified. The project remains **not submission-ready** until those live acceptance and presentation gates are independently completed.
+
+
+## Exact latest branch-head CI — documentation ledger update — 4 December 2026
+GitHub Actions [run #47347340940](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47347340940) completed successfully against exact PR #62 branch head `410964aea7bf209af5105b98801b8c832e1aa26c`, including the release-status ledger and PR evidence update.
+
+- **4,242 tests passed; 0 failed.**
+- All 20 labelled synthetic incident fixtures passed: 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches. Precision/recall/F1 = 1.0 on these synthetic fixtures only; not held-out or real-world accuracy.
+- Lockfile install, complete dependency-tree inspection, patched ProseMirror validation and npm audit passed; audit reported **0 vulnerabilities**.
+- Syntax lint and frontend lint passed.
+- Forge CLI manifest/source validation completed with **“No issues found.”** The CLI emitted an advisory that the installed version is out of date; this run's validation itself succeeded.
+- CI remains validation-only. No deploy, install, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+This is the latest exact branch-head CI result. PR #62 remains open, draft and unmerged. Live Jira panel/browser acceptance, genuine Teamwork Graph evidence, live Rovo discovery/action invocation, MCP invocation and independent two-user permission isolation remain unverified.
+
+
+## Changelog coverage accounting correction — 6 December 2026
+
+A source audit found that timeline coverage counted malformed changelog entries filtered by the service as unobserved records. The timeline now reports `malformedRecords` separately and calculates `unobservedRecords` as the reported total minus normalized histories and explicitly counted malformed entries. This preserves the distinction between records omitted by bounded pagination and records returned but rejected as malformed. Regression coverage includes a paginated newest-page case with both older unobserved records and malformed records. Commits: `bc7dd5abbdd0cbdc244b4d019f064e871e7a938f` and `f36e61583f7c89ea3f0f92bf0b2a7789ade2aab2`. **Exact-head CI is pending**; do not claim this change validated until a run passes against the latest branch head. No application scopes, dependencies, deployment workflows, tenant data or deployment state changed. PR #62 remains draft, open and unmerged.
+
+
+## Exact-head CI and investigation-quality hardening — 6 December 2026
+
+PR [#62](https://github.com/251fa04c84-boop/traceback-context-engine/pull/62) remains open, draft and unmerged. Latest branch head: `0ba4a676b2bfb914b9abb4a2f3d85efd099d3903`. GitHub Actions [run #47656525278](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47656525278) passed against this exact head.
+
+- **4,270 tests passed; 0 failed; 0 skipped.**
+- All 20 labelled synthetic incident scenarios passed: 17 TP, 0 FP, 0 FN and 0 priority mismatches. Precision/recall/F1 = 1.0 on hand-authored synthetic fixtures only; this is not held-out or real-world accuracy.
+- Dependency audit reported **0 vulnerabilities**. Lockfile installation, full dependency-tree inspection, patched ProseMirror validation, syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source lint completed with **“No issues found.”**
+
+### Changes validated in this run
+
+- Timeline output remains capped at 400 events but now samples deterministically across the full chronological event history rather than discarding all older context. The Jira incident-creation anchor is retained independently. Regression tests cover histories three times the cap and histories without a valid incident timestamp.
+- The held-out evaluator now requires an explicit per-incident third-adjudicator or documented-consensus record, a timestamp and decision notes, a complete adjudicated label set, and exact agreement between relevant adjudicated labels and scored `expectedLeads`. It also uses collision-safe candidate-ID set comparisons. Tests cover missing/self-adjudication, label mismatch, and documented consensus.
+- The competitive benchmark document now records the eight public incident/RCA resources reviewed on 6 December, their appropriate use, data-shape mismatches, overlap and licensing/hindsight safeguards. None is an app dependency.
+
+CI remains validation-only. No deployment, installation, upgrade, registration, scope change, production access or tenant mutation occurred.
+
+### Remaining external acceptance gates
+
+- Authorized disposable Atlassian test-site access and real linked Jira/Teamwork Graph evidence.
+- Two separate test-user accounts with different access for independent permission-isolation verification.
+- Live Jira panel/browser acceptance, Rovo discovery/action invocation and MCP client invocation.
+- A genuinely held-out, authorized Jira-shaped incident dataset, independently annotated and adjudicated. Public postmortems can support separate public case studies but cannot be relabelled as authentic Jira evidence.
+- Accepted-build screenshot, verified installation link and public demo video. These remain TODO until the current candidate is authorized, installed and accepted.
+
+The current automated code checks are green, but these external proof gates remain unverified. Do not describe the project as fully accepted or submission-ready until the required human/site evidence is complete.
+
+
+
+## Exact-head validation — 6 December 2026 (timeline and evaluator hardening)
+
+GitHub Actions [run #47656959815](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47656959815) passed against exact PR #62 head `1a5494569c502d12299b5a2a47ab2babb4cce237`.
+
+- **4,271 tests passed; 0 failed; 0 skipped.**
+- All 20 synthetic incident regression scenarios passed: 17 TP, 0 FP, 0 FN, 0 priority mismatches. P/R/F1 = 1.0 on hand-authored fixtures only; this is not held-out or real-world accuracy.
+- Dependency audit: 0 vulnerabilities. Lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (“No issues found”).
+- The 400-event timeline cap samples across the ordered history while preserving the incident-creation anchor. Regression coverage checks long histories with and without a valid incident timestamp.
+- The held-out evaluator requires a separate adjudication record, a complete adjudicated label set and exact agreement between adjudicated relevant labels and scored expected leads. This strengthens dataset validation; no qualifying real held-out dataset has yet been evaluated.
+- Public postmortem/RCA resources are documented as methodology and discovery references only. No external benchmark code, dataset or runtime dependency was added.
+
+CI is validation-only. No deployment, installation, upgrade, registration, scope change or tenant mutation occurred. PR #62 remains open, draft and unmerged. Live Jira/Teamwork Graph/Rovo/MCP acceptance and two-user permission isolation remain unverified.

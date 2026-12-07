@@ -12,18 +12,26 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     : DEFAULT_RELATED_PAST_WORK_TIMEOUT_MS;
   const jql = buildRelatedPastWorkJql(issue);
   if (!jql) {
-    return { source: 'Jira related past work', status: 'empty', items: [], warning: 'Not enough safe issue text or project context to search related past work.' };
+    return { source: 'Jira related past work', status: 'not_searched', items: [], total: 0, truncated: false, warning: 'Related past work was not searched because safe issue text or project context was insufficient.' };
   }
 
   try {
-    const response = await withTimeout(
-      () => apiClient.asUser().requestJira(
+    // Keep the deadline active through body parsing: requestJira may resolve
+    // once headers arrive while response.json() is still waiting on the body.
+    const { response, body } = await withTimeout(async () => {
+      const response = await apiClient.asUser().requestJira(
         route`/rest/api/3/search?jql=${jql}&fields=summary,description,status,issuetype,priority,created,updated,labels,components&maxResults=${MAX_RESULTS}`,
         { headers: { Accept: 'application/json' } }
-      ),
-      timeoutMs,
-      'Related past work search timed out.'
-    );
+      );
+      const statusCode = Number(response?.status);
+      const hasStatus = Number.isFinite(statusCode) && statusCode >= 100 && statusCode <= 599;
+      if (!response || response.ok !== true || (hasStatus && (statusCode < 200 || statusCode >= 300))) {
+        return { response, body: null };
+      }
+      if (typeof response.json !== 'function') return { response, body: null };
+      return { response, body: await response.json() };
+    }, timeoutMs, 'Related past work search timed out.');
+
     const statusCode = Number(response?.status);
     const hasStatus = Number.isFinite(statusCode) && statusCode >= 100 && statusCode <= 599;
     if (!response || response.ok !== true || (hasStatus && (statusCode < 200 || statusCode >= 300))) {
@@ -32,7 +40,6 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     if (typeof response.json !== 'function') {
       return { source: 'Jira related past work', status: 'unavailable', items: [], warning: 'Jira returned an unreadable related past work response.' };
     }
-    const body = await response.json();
     const candidates = Array.isArray(body?.issues) ? body.issues : [];
     const items = rankRelatedPastWork(issue, candidates);
     const total = Number.isSafeInteger(body?.total) && body.total >= 0 ? body.total : candidates.length;

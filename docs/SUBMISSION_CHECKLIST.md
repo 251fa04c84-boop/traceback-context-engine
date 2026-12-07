@@ -1,6 +1,6 @@
 # Codegeist 2026 submission and release checklist
 
-**Current release candidate:** PR #60, branch release/codegeist-clean-mainline-2026-12-02.  
+**Current feature/release candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, targeting the protected release candidate branch. PR #62 remains open, draft and unmerged.  
 **Release decision:** NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.  
 **Safety:** no production deployment, install, upgrade, registration, scope consent, PR merge, or Devpost submission is authorized by this checklist.
 
@@ -8,21 +8,21 @@
 
 | Gate | Required evidence | Current state |
 |---|---|---|
-| Exact-head unit tests | GitHub Actions run on exact PR #60 head; report passed/failed/skipped counts | Pending after latest feature commits |
-| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Added to CI; pending exact-head run |
-| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Pending after latest feature commits |
-| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Pending after latest manifest changes |
-| Dependency audit | Exact-head npm audit and dependency tree report | Pending after latest feature commits |
-| Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Added; pending exact-head run |
-| Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Added; pending exact-head run |
-| Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Added; pending exact-head run |
-| Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Added; pending exact-head run |
+| Exact-head unit tests | GitHub Actions run on the exact current PR head | PR #62 head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490). Local Termux validation on this same commit: 4,274 tests passed, 0 failed, 0 skipped; incident benchmark, syntax lint, frontend lint and receipt demo all exited successfully. CI completed all workflow steps successfully. Synthetic regression is fixture consistency only, not real-world RCA accuracy. |
+| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed in PR merge-ref validation #47792828942 for candidate `b7c0180`: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
+| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed in PR merge-ref validation #47792828942 for candidate `b7c0180` |
+| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed in PR merge-ref validation #47792828942 for candidate `b7c0180`: “No issues found” |
+| Dependency audit | Exact-head npm audit and dependency tree report | Passed in PR merge-ref validation #47792828942 for candidate `b7c0180`: 0 vulnerabilities |
+| Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Automated contract tests passed on current PR #62 application/test candidate parent `75ab1659844f8512d62f074b46305074d874d4bd`; live invocation remains unverified |
+| Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Automated sample-mode tests passed on current PR #62 application/test candidate parent `75ab1659844f8512d62f074b46305074d874d4bd`; live permission behavior remains unverified |
+| Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Automated service tests passed on current PR #62 application/test candidate parent `75ab1659844f8512d62f074b46305074d874d4bd`; two-user live isolation remains unverified |
+| Receipt demo | Export → verify pass → mutate evidence → verify fail closed | Automated receipt and CLI tests passed on current PR #62 application/test candidate parent `75ab1659844f8512d62f074b46305074d874d4bd`; run the demo locally before recording |
 
-Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. If GitHub does not automatically start CI for a bot-authored commit, manually trigger the CI workflow on the release branch with: `gh workflow run ci.yml --ref release/codegeist-clean-mainline-2026-12-02` and then watch it with `gh run watch --exit-status`.
+Do not copy a result from an earlier commit into the current-head status. A green CI run validates only the commit it checked out. PR #62 changes automatically trigger validation CI. Do not dispatch the separate staging/deployment workflow; no deployment is authorized.
 
 ## 2. Forge staging workflow readiness (not a deployment authorization)
 
-- [ ] The workflow source pin names the exact CI-validated PR #60 application/test/dependency snapshot.
+- [ ] Any future explicitly authorized staging workflow must pin the exact CI-validated PR #62 application/test/dependency snapshot and verify that its target is a separate non-production test site.
 - [ ] FORGE_EMAIL and FORGE_API_TOKEN exist as GitHub Actions secrets.
 - [ ] FORGE_PRODUCTION_SITE_DOMAIN and FORGE_TEST_SITE_DOMAIN both exist as GitHub Actions secrets.
 - [ ] The configured test-site domain is independently verified as a separate non-production developer site.
@@ -32,7 +32,7 @@ Do not copy a result from an earlier commit into the current-head status. A gree
 - [ ] No --confirm-scopes, no app registration/re-registration, no production environment, and no automatic installation to the production tenant.
 - [ ] Manual dispatch has been reviewed by the entrant and explicitly authorized.
 
-**This project work does not dispatch the staging workflow.** The current PR #60 workflow change is being prepared only; no deployment or installation is performed.
+**This project work does not dispatch the staging workflow.** No staging workflow dispatch is authorized; no deployment or installation is performed.
 
 ## 3. Human-run live acceptance evidence
 
@@ -98,3 +98,79 @@ No registration, eligibility declaration, acceptance of terms, public distributi
 - react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range; this warning remains documented.
 - The declared package license metadata scan is not a complete legal clearance.
 - Atlassian Developer Terms Section 6(f) requires entrant review; no legal determination is made here.
+
+
+## Exact latest branch-head validation — 7 December 2026
+
+PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed GitHub Actions [run #47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769); the `unit-tests` job conclusion was success.
+
+- 4,273 tests passed; 0 failed; 0 skipped.
+- 20 synthetic incident fixtures: 17 TP, 0 FP, 0 FN, 0 priority mismatches.
+- npm audit: 0 vulnerabilities; lockfile/dependency-tree checks and patched ProseMirror validation passed.
+- Syntax lint and frontend bundle lint passed.
+- Forge CLI 15.1.0 manifest/source validation reported “No issues found.”
+- This validates automated checks only. It does not establish browser acceptance, live Graph admin consent/linked delivery records, Rovo/MCP invocation, two-user permission isolation or real-world RCA accuracy.
+
+### Reference-driven adoption status
+
+- Jira Social Repository: research candidate only. It is a historical Jira dataset, not ground-truth incident causality; license/provenance/schema and incident-time evidence suitability must be reviewed before any dataset use.
+- danluu/post-mortems and OpenRCA: methodology/case-discovery only; not Jira-shaped held-out evidence.
+- Playwright: browser acceptance test design reference; not installed or added to runtime dependencies. A real browser run remains outstanding.
+- FSRT: Forge static analyzer reference; no FSRT scan has been executed or claimed. Forge CLI lint is not equivalent to FSRT.
+- ranx: optional independent offline ranking-metric cross-check; no dependency added and no ranx comparison claimed.
+
+No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed. PR #62 remains draft and unmerged.
+
+
+## Exact current-head validation — 7 December 2026 (run #47790670196)
+
+PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `fd15450437cc0595a629756bc970fb952ad7e9dc` passed GitHub Actions [run #47790670196](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47790670196).
+
+- Unit tests and labelled synthetic incident regression fixtures passed.
+- npm audit reported 0 vulnerabilities.
+- Syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source validation reported “No issues found.”
+- Regression coverage verifies preservation of the `not_searched` related-past-work state through snapshot normalization, receipt creation and offline verification.
+
+The PR remains draft and unmerged. Live Forge browser acceptance, export round-trip in the installed app, Rovo/MCP invocation, Graph admin consent/linked records, two-user permission isolation and held-out real-incident evaluation remain outstanding. No deployment, installation, upgrade, registration, scope change or tenant mutation was performed.
+
+## Exact current-head status update — 7 December 2026
+
+PR #62 head `0ebd7fedb073e3a933de5c95c8d4c98a06e619a1` passed exact-head GitHub Actions run [#47837382570](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47837382570). All 16 steps in the `unit-tests` job succeeded, including lockfile/dependency-tree checks, patched ProseMirror validation, npm audit, unit tests, synthetic incident evaluation, syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation.
+
+Local Termux validation on this same commit also passed: 4,274 tests, 0 failures, 0 skipped; syntax lint, synthetic incident evaluation and frontend bundle lint exited successfully. This is automated engineering evidence only. It does not close any human-run live acceptance or submission gate below.
+
+**Current decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** PR #62 remains draft and unmerged. No staging workflow was dispatched, and no installation, deployment, upgrade, registration, scope consent, tenant mutation or PR merge occurred. All human-run acceptance, judge-facing presentation and entrant-only declaration checkboxes remain open until the specified evidence is independently produced.
+
+## Local receipt demonstration — 7 December 2026
+
+- [x] Synthetic export generated and unchanged receipt verified locally in Termux.
+- [x] Mutated deployment evidence was rejected by the offline verifier.
+- [x] Demo script exited 0; repository working tree was clean.
+- [ ] Live installed Jira panel export and receipt round-trip acceptance remains outstanding.
+
+The demonstration uses synthetic fixture data and unkeyed SHA-256. It does not authenticate evidence sources or creators and is not a substitute for live app acceptance.
+
+
+
+## Latest documentation-head CI — 7 December 2026
+
+The current PR #62 documentation head `100f57f9f6cc611978d1d285bde68e478296b3ba` passed GitHub Actions [run #47848037994](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47848037994) (run number 1517). All steps in the `unit-tests` job completed successfully: lockfile installation, dependency-tree inspection, patched ProseMirror validation, dependency audit, unit tests, labelled incident regression evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation.
+
+This run validates the latest documentation-only PR head and inherited source; it does not add a new numerical test-count or audit-count claim. The recorded local Termux result of 4,274 passed tests applies to application/test candidate `f1d80b5`, not this later docs-only head. Do not conflate those commits.
+
+**Release decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** Live Forge installation/browser acceptance, genuine linked Graph delivery evidence and administrator-consent verification, Rovo/MCP invocation, two-user permission isolation, independently adjudicated held-out evaluation, accepted-build demo and entrant-only submission declarations remain outstanding. PR #62 remains open, draft and unmerged. No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed.
+
+## Latest exact documentation-head CI — 7 December 2026 (run #1521)
+
+PR #62 head `fdbde789dd0eab197716e2840c84bee31a81631c` passed exact-head GitHub Actions [run #47850086219](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47850086219). All 13 substantive `unit-tests` job steps succeeded, including locked dependency installation, dependency-tree inspection, patched ProseMirror validation, dependency audit step, automated tests, labelled incident regression evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation. The job summary does not expose numeric test or audit counts; none are asserted for this run.
+
+This is a documentation-only follow-up. The separately recorded local result of 4,274 tests applies to application/test candidate `f1d80b5`, not this documentation commit. No live Forge, Rovo, MCP, Graph-consent, two-user or held-out-data acceptance is implied. PR #62 remains draft and unmerged.
+
+## Exact latest PR-head status — 7 December 2026 (run #1524)
+
+PR #62 head `43bf037319ef4515626065c89ad63d720bac46fb` passed exact-head GitHub Actions [run #47852568204](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47852568204). All 13 substantive `unit-tests` job steps succeeded, including locked dependency installation, dependency-tree inspection, patched ProseMirror validation, dependency audit step, automated tests, labelled incident regression evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation.
+
+The latest code change makes annotator-pair orientation deterministic independent of input annotation order and uses a locale-independent identifier comparator. Its regression test verifies the deliberately reversed annotation order yields observed agreement 0 and Cohen's kappa -1 for the two-rater fixture. This is evaluator correctness coverage, not a held-out incident result or real-world RCA accuracy claim.
+
+PR #62 remains open, draft and unmerged. No exact-head live installation, deployment, upgrade, registration, scope consent, tenant mutation or staging workflow dispatch occurred. Human-run live acceptance, Rovo/MCP invocation, two-user isolation and judge-facing submission evidence remain outstanding.

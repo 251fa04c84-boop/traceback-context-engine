@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Badge,
   Button,
+  FileCard,
   Heading,
   Inline,
   Link,
@@ -157,7 +158,19 @@ function App() {
     relatedWorkItems: displayedIncident.relatedWorkItems,
     teamworkGraph: graph
   });
-  const visibleTimelineEvents = evidenceTimeline.events.slice(-30);
+  const latestTimelineEvents = evidenceTimeline.events.slice(-30);
+  const incidentCreationEvent = evidenceTimeline.events.find((event) => (
+    event.sourceType === 'jiraIssue'
+    && event.eventType === 'created'
+    && event.timestamp === evidenceTimeline.incidentTimestamp
+  ));
+  const visibleTimelineEvents = incidentCreationEvent
+    && !latestTimelineEvents.some((event) => event.id === incidentCreationEvent.id)
+    ? [...latestTimelineEvents.slice(-29), incidentCreationEvent].sort((a, b) => (
+      Date.parse(a.timestamp) - Date.parse(b.timestamp)
+      || String(a.id).localeCompare(String(b.id))
+    ))
+    : latestTimelineEvents;
   const investigationLeads = buildInvestigationLeads({
     issue: displayedIncident,
     relatedWorkItems: displayedIncident.relatedWorkItems,
@@ -221,9 +234,11 @@ function App() {
           </Stack>
         )) : <Text>No usable source timestamps were returned. See coverage counts below.</Text>}
         {evidenceTimeline.eventCount > visibleTimelineEvents.length ? (
-          <Text>Showing the {visibleTimelineEvents.length} most recent of {evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.</Text>
+          <Text>{incidentCreationEvent && !latestTimelineEvents.some((event) => event.id === incidentCreationEvent.id)
+            ? `Showing incident creation and the ${Math.max(0, visibleTimelineEvents.length - 1)} most recent other events of ${evidenceTimeline.eventCount}. Earlier events are not displayed in this panel.`
+            : `Showing the ${visibleTimelineEvents.length} most recent of ${evidenceTimeline.eventCount} timeline events. Earlier events are not displayed in this panel.`}</Text>
         ) : null}
-        <Text>Timestamp coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records, ${value.timestampsNotRequested ? 'timestamps not requested' : `${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
+        <Text>Source coverage: {Object.entries(evidenceTimeline.coverage).map(([source, value]) => `${source}: ${value.status || 'unknown'}, ${value.records} records${value.timestampsNotRequested ? `, ${value.timestampsNotRequested} timestamps not requested` : `, ${value.timestampedEvents ?? value.timestampedRecords ?? 0} timestamped`}${value.untimedRecords ? `, ${value.untimedRecords} untimed` : ''}${value.unobservedRecords ? `, ${value.unobservedRecords} unobserved` : ''}${value.malformedRecords ? `, ${value.malformedRecords} malformed` : ''}${value.truncated ? ', truncated' : ''}`).join(' · ')}</Text>
         {evidenceTimeline.coverage.jiraChangelog?.status === 'partial' && !displayedIncident.changelog?.warning ? <Text>Jira change history is partial; some records may be omitted.</Text> : null}
         {evidenceTimeline.coverage.jiraChangelog?.status === 'unavailable' && !displayedIncident.changelog?.warning ? <Text>Jira change history could not be loaded. The remaining investigation evidence is still shown.</Text> : null}
         {displayedIncident.changelog?.warning ? <Text>{displayedIncident.changelog.warning}</Text> : null}
@@ -243,6 +258,19 @@ function App() {
             <Text>Receipt metadata SHA-256: {displayedIncident.evidenceReceipt.metadataDigest || 'Unavailable'}</Text>
             <Text>Records: {Object.entries(displayedIncident.evidenceReceipt.recordCounts || {}).map(([source, count]) => `${source}: ${count}`).join(' · ')}</Text>
             <Text>{displayedIncident.evidenceReceipt.integrityNote}</Text>
+            {!sampleCase ? (
+              <>
+                <Text>Download the complete normalized investigation response to verify this receipt offline. The export contains Jira issue details and linked evidence visible to your account; store it securely.</Text>
+                <FileCard
+                  fileName={`${displayedIssueKey}-traceback-evidence.json`}
+                  fileType="application/json"
+                  onDownload={() => Promise.resolve(new Blob(
+                    [JSON.stringify(displayedIncident, null, 2)],
+                    { type: 'application/json' }
+                  ))}
+                />
+              </>
+            ) : null}
           </>
         ) : <Text>Evidence fingerprint unavailable for this response.</Text>}
       </Stack>
@@ -303,7 +331,15 @@ function App() {
             <Text>Recency: {item.factors.recency.description}</Text>
             <Link href={item.url}>Open related past work</Link>
           </Stack>
-        )) : <Text>No related past work matched the current Jira issue text, labels or components.</Text>}
+        )) : displayedIncident.relatedPastWork?.status === 'unavailable' ? (
+          <Text>Related past work is unavailable with the current user's Jira access. No conclusion can be drawn about whether matching issues exist.</Text>
+        ) : displayedIncident.relatedPastWork?.status === 'partial' ? (
+          <Text>No matches were found in the results currently available. Coverage is partial, so additional matching issues may be missing.</Text>
+        ) : displayedIncident.relatedPastWork?.status === 'not_searched' ? (
+          <Text>Related past work was not searched because the issue did not provide enough safe text or project context. This is not a no-match result.</Text>
+        ) : (
+          <Text>No related past work matched the current Jira issue text, labels or components.</Text>
+        )}
       </Stack>
 
       <Stack space="space.200">

@@ -4,11 +4,12 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate:** The current PR #60 candidate `90efcdd08f6e97f75846c526e6a8ed55549c77d9` passed exact-head CI run [#46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026): 4,234 tests, the 18-case synthetic regression evaluation, syntax/frontend lint and Forge CLI lint passed. This is automated validation only. Forge app version 2.5.0 was previously installed using older source snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36`; it is not the current candidate. The current candidate has not been redeployed or browser-accepted. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
+> **Recording gate:** Current PR #62 branch head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit passed: 4,274 tests (0 failed, 0 skipped), incident benchmark, syntax lint, frontend lint and the synthetic receipt demo. The unchanged receipt verified and deliberately mutated evidence was rejected. Synthetic evaluation is fixture regression only, not held-out or real-world RCA accuracy. This is automated validation only; it does not establish live acceptance. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. No staging deployment or tenant installation is currently authorized. Do not dispatch the staging workflow, install, upgrade or register the app without explicit authorization. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
 
 ## Pre-recording checklist
 
-- [ ] Current PR #60 candidate has been explicitly approved for staging and deployed to a separate developer/test site.
+- [ ] A separate disposable non-production Atlassian site has been explicitly authorized for this test; no production tenant is used.
+- [ ] The exact PR #62 candidate head has been explicitly approved for staging and deployed to that authorized test site. Do not deploy or install without that explicit approval.
 - [ ] Jira panel is browser-accepted on a real test issue.
 - [ ] Administrator has approved required read-only Teamwork Graph scopes.
 - [ ] At least one real linked Jira work item is visible, if available.
@@ -137,3 +138,27 @@ The second command is expected to fail closed with exit code 1. These records us
 - [ ] No secrets, private customer data or unauthorized copyrighted material.
 - [ ] YouTube visibility is **Public** and the URL opens without sign-in.
 - [ ] Copy the final YouTube URL into the Devpost submission and `docs/SUBMISSION_CHECKLIST.md`.
+
+
+## Reference-driven browser acceptance design — 7 December 2026
+
+Playwright is a design reference for the future live browser run, not a dependency in the Forge app. Its isolated browser contexts, role/label-based locators and retrying assertions are appropriate for reliable acceptance. Do not claim Playwright execution until a browser suite is actually installed, run and recorded.
+
+Minimum browser scenarios when the current candidate is explicitly authorized for a disposable test site:
+
+1. Open the Jira issue panel from issue A; assert the displayed key and summary match the active issue.
+2. Trigger a delayed load, then switch to issue B; assert the late response for A cannot overwrite B (the frontend uses a request sequence guard).
+3. Verify available, empty, partial and unavailable source states have distinct, accurate copy; permission-denied sample remains visibly synthetic.
+4. Confirm related past work shows its Jira-only similarity factors and safe same-site issue links, and does not label similarity as causation.
+5. Download the full investigation export; verify unchanged receipt passes and a changed evidence field fails offline.
+6. Use two separate authorized test accounts with different Jira visibility; confirm no restricted issue or Graph evidence crosses account contexts.
+7. If enabled, discover and invoke Rovo and MCP separately; compare their evidence classes, source states, links, caveats and receipt to the panel.
+
+Capture screenshots/traces only after removing secrets, private account data and customer content. The browser suite must use separate clean contexts per user; a single shared context cannot prove tenant/user isolation.
+
+## Local synthetic receipt-demo result — 7 December 2026
+
+The user ran the documented command successfully from Termux on the synchronized application/test candidate. The synthetic export passed offline verification; after changing the deployment state in the tampered copy, verification failed closed as expected. The script exited 0 and the repository working tree remained clean.
+
+This confirms the offline demonstration path only. It does not prove that an installed Jira panel export works, and it does not authenticate source systems, creators or receipt origins. Keep the live export/browser acceptance gate open.
+
