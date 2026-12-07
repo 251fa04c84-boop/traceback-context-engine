@@ -155,3 +155,10 @@ Minimum browser scenarios when the current candidate is explicitly authorized fo
 7. If enabled, discover and invoke Rovo and MCP separately; compare their evidence classes, source states, links, caveats and receipt to the panel.
 
 Capture screenshots/traces only after removing secrets, private account data and customer content. The browser suite must use separate clean contexts per user; a single shared context cannot prove tenant/user isolation.
+
+## Local synthetic receipt-demo result — 7 December 2026
+
+The user ran the documented command successfully from Termux on the synchronized application/test candidate. The synthetic export passed offline verification; after changing the deployment state in the tampered copy, verification failed closed as expected. The script exited 0 and the repository working tree remained clean.
+
+This confirms the offline demonstration path only. It does not prove that an installed Jira panel export works, and it does not authenticate source systems, creators or receipt origins. Keep the live export/browser acceptance gate open.
+
