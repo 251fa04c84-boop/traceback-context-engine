@@ -133,3 +133,11 @@ PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `fd15450437cc05
 - Regression coverage verifies preservation of the `not_searched` related-past-work state through snapshot normalization, receipt creation and offline verification.
 
 The PR remains draft and unmerged. Live Forge browser acceptance, export round-trip in the installed app, Rovo/MCP invocation, Graph admin consent/linked records, two-user permission isolation and held-out real-incident evaluation remain outstanding. No deployment, installation, upgrade, registration, scope change or tenant mutation was performed.
+
+## Exact current-head status update — 7 December 2026
+
+PR #62 head `0ebd7fedb073e3a933de5c95c8d4c98a06e619a1` passed exact-head GitHub Actions run [#47837382570](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47837382570). All 16 steps in the `unit-tests` job succeeded, including lockfile/dependency-tree checks, patched ProseMirror validation, npm audit, unit tests, synthetic incident evaluation, syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation.
+
+Local Termux validation on this same commit also passed: 4,274 tests, 0 failures, 0 skipped; syntax lint, synthetic incident evaluation and frontend bundle lint exited successfully. This is automated engineering evidence only. It does not close any human-run live acceptance or submission gate below.
+
+**Current decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** PR #62 remains draft and unmerged. No staging workflow was dispatched, and no installation, deployment, upgrade, registration, scope consent, tenant mutation or PR merge occurred. All human-run acceptance, judge-facing presentation and entrant-only declaration checkboxes remain open until the specified evidence is independently produced.
