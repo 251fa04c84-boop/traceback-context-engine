@@ -174,6 +174,24 @@ test('computes pairwise annotator agreement and distinguishes relevance from pri
   assert.equal(result.method.includes('stable annotator pair'), true);
 });
 
+test('keeps Cohen kappa rater orientation stable when annotation order changes between incidents', () => {
+  const incidents = [
+    { annotations: [
+      { annotatorId: 'ann-a', labels: [{ id: 'candidate-1', relevance: 'relevant', priority: 'high' }] },
+      { annotatorId: 'ann-b', labels: [{ id: 'candidate-1', relevance: 'not_relevant', priority: 'none' }] }
+    ] },
+    { annotations: [
+      { annotatorId: 'ann-b', labels: [{ id: 'candidate-2', relevance: 'relevant', priority: 'high' }] },
+      { annotatorId: 'ann-a', labels: [{ id: 'candidate-2', relevance: 'not_relevant', priority: 'none' }] }
+    ] }
+  ];
+  const result = annotatorAgreement(incidents);
+  assert.equal(result.annotatorPairCount, 1);
+  assert.equal(result.byAnnotatorPair[0].relevance.decisions, 2);
+  assert.equal(result.byAnnotatorPair[0].relevance.observedAgreement, 0);
+  assert.equal(result.byAnnotatorPair[0].relevance.cohensKappa, -1);
+});
+
 test('rejects annotators who omit candidate labels or use invalid relevance classes', () => {
   const value = dataset();
   value.incidents[0].annotations[1].labels.pop();
