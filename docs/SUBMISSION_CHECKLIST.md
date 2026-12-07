@@ -8,11 +8,11 @@
 
 | Gate | Required evidence | Current state |
 |---|---|---|
-| Exact-head unit tests | GitHub Actions run on the exact current PR head | Latest exact documentation head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769): 4,273 passed, 0 failed, 0 skipped. See the exact-head evidence addendum below. |
-| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed on c953 source head: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
-| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed on c953 source head; documentation-only head revalidation pending |
-| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed on c953 source head: “No issues found”; documentation-only head revalidation pending |
-| Dependency audit | Exact-head npm audit and dependency tree report | Passed on c953 source head: 0 vulnerabilities; documentation-only head revalidation pending |
+| Exact-head unit tests | GitHub Actions run on the exact current PR head | Latest PR merge-ref validation for candidate head `b7c01802a5a659813975ecbf042da532c4014727` passed run [#47791811019](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47791811019): 4,274 passed, 0 failed, 0 skipped. Synthetic evaluation: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches. npm audit: 0 vulnerabilities. Forge CLI 15.1.0 manifest/source lint: “No issues found.” |
+| Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed in PR merge-ref validation #47791811019 for candidate `b7c0180`: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
+| Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed in PR merge-ref validation #47791811019 for candidate `b7c0180` |
+| Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed in PR merge-ref validation #47791811019 for candidate `b7c0180`: “No issues found” |
+| Dependency audit | Exact-head npm audit and dependency tree report | Passed in PR merge-ref validation #47791811019 for candidate `b7c0180`: 0 vulnerabilities |
 | Surface contract | Panel and Rovo use shared result builder; every MCP tool maps to GET; every manifest handler export exists | Automated contract tests passed on c953 source head; live invocation remains unverified |
 | Sample mode | Same normalization/result shape as live pipeline; persistent banner; isolated partial and permission-denied fixtures | Automated sample-mode tests passed on c953 source head; live permission behavior remains unverified |
 | Related past work | Jira-only JQL, escaped user-derived values, deterministic factors/ranking, current-user read test | Automated service tests passed on c953 source head; two-user live isolation remains unverified |
