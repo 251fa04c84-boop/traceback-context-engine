@@ -55,7 +55,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 
 ## Honest limits — not yet proven
 
-- **Live acceptance is unproven.** The current PR #60 application source passed exact-head CI at `90efcdd08f6e97f75846c526e6a8ed55549c77d9`, but that source has not been redeployed and browser-accepted. The current PR head includes subsequent documentation-only commits.
+- **Live acceptance is unproven.** Current candidate is PR #62 head `a2b9d3333af181fbba119b0f81b78b2e01880d90`. It passed validation-only CI run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769), but has not been deployed, installed or browser-accepted. An earlier app version 2.5.0 was installed from an older source snapshot; that is not acceptance of this candidate.
 - **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
@@ -67,9 +67,9 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
 - **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
 
-## Latest automated validation — 3 December 2026
+## Latest automated validation — 7 December 2026
 
-The current receipt-v4 feature branch passed exact-head CI run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808) at `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`: **4,241 tests passed, 0 failed, 0 skipped**. The 20-scenario synthetic incident evaluator reported zero false positives, zero false negatives and zero priority mismatches. Dependency checks, syntax lint, frontend lint and Forge CLI 15.1.0 validation passed. This is synthetic regression consistency, not held-out or live-tenant accuracy.
+The latest PR #62 documentation head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed exact-head GitHub Actions run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769). The `unit-tests` job completed successfully: **4,273 tests passed, 0 failed, 0 skipped**; 20 synthetic incident scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). These are synthetic regression and static-validation results, not held-out or real-world RCA accuracy and not live app acceptance. The latest head contains documentation-only updates after the application/test candidate.
 
 GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
 
@@ -137,3 +137,14 @@ CI is validation-only. No deployment, installation, upgrade, registration, scope
 ## Latest exact-head validation — 7 December 2026
 
 PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [run #47786554991](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47786554991): **4,273 tests passed, 0 failed, 0 skipped**; all 20 synthetic incident regression scenarios passed (17 TP, 0 FP, 0 FN, 0 priority mismatches); dependency audit reported 0 vulnerabilities; syntax lint, frontend bundle lint and Forge CLI 15.1.0 validation passed. These are automated regression and static validation results, not held-out or real-world RCA accuracy, nor live Forge app acceptance. PR #62 remains draft and unmerged; no deployment, installation, upgrade, registration or tenant mutation occurred.
+
+
+## Research references and adoption boundaries
+
+- [Jira social repository](https://github.com/marcoortu/jira-social-repository): a historical issue/comment dataset useful for research into issue-tracker text and metadata. It is not a verified incident-cause dataset and is not bundled with TraceBack.
+- [Public postmortems](https://github.com/danluu/post-mortems) and [OpenRCA](https://github.com/microsoft/OpenRCA): incident-discovery and multi-source RCA methodology references. They are not substitutes for authorized Jira/Teamwork Graph records or a Jira-shaped held-out set.
+- [Playwright](https://github.com/microsoft/playwright): browser-test design reference for isolated sessions, accessible locators and retrying assertions. It is not installed as a runtime dependency; browser acceptance remains a release gate.
+- [FSRT](https://github.com/atlassian-labs/FSRT): Forge static-analysis reference. Forge CLI lint and code review are not an FSRT scan; no FSRT scan is claimed.
+- [ranx](https://github.com/AmenRa/ranx): optional offline information-retrieval metric cross-check, not an app dependency. Confirm metric definitions and denominators before comparing outputs.
+
+The references and adoption decisions are documented in `docs/CODEGEIST_COMPETITIVE_BENCHMARK_2026-12-03.md`. No third-party source or dataset is copied into the app.
