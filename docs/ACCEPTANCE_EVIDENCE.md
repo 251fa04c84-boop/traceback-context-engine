@@ -55,3 +55,21 @@
 ## Current candidate status — 6 December 2026
 
 PR #62 exact head `423996849013419bc32863c669d78a19d1d4a0a0` passed validation-only CI run [#47657694532](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47657694532). This does not fill any human observation field below. No current-candidate deployment, installation, live Jira/Graph acceptance, Rovo/MCP invocation or two-user permission-isolation test is claimed. Keep every observation blank until directly observed on an authorized separate test site.
+
+
+## Connected Atlassian read checks — 7 December 2026
+
+These observations were made through the connected Atlassian integration against the disposable site `traceback-testing.atlassian.net`. They are connector/API observations, **not** acceptance of the current Forge app build or browser panel.
+
+| Check | Observed result | Interpretation |
+|---|---|---|
+| Jira project discovery | Project `KAN` (`My Kanban Space`) returned | Jira project read works for the connected account |
+| Synthetic issue discovery | `KAN-1`, `KAN-2`, `KAN-3` returned | Three labelled test issues are visible |
+| Issue/comment reads | `KAN-1` and `KAN-2` issue/comment context returned | Issue and comment retrieval works through the connector |
+| Teamwork Graph issue/comment context | Context/object hydration returned for `KAN-1` and `KAN-2` | Jira work item/comment Graph path is observable |
+| External Graph categories | Targeted `ExternalDeployment`, `ExternalPullRequest`, `ExternalRepository`, and `ExternalService` queries returned no relationships for `KAN-1` or `KAN-2` | No external delivery evidence is available in this test data; integration failure is not established |
+| Rovo search | Query for `"KAN-1" API service outage` returned zero results | Rovo discovery/action invocation remains unverified |
+
+The issue descriptions/comments explicitly preserve uncertainty: deployment is a hypothesis only, and no root cause is confirmed. Do not infer causation from temporal proximity.
+
+The human-run acceptance tables above remain blank. No current-candidate installation, deployment, browser-panel check, MCP client invocation, or second-user permission-isolation observation is claimed.
