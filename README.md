@@ -55,7 +55,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 
 ## Honest limits — not yet proven
 
-- **Live acceptance is unproven.** Current candidate is PR #62 head `a2b9d3333af181fbba119b0f81b78b2e01880d90`. It passed validation-only CI run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769), but has not been deployed, installed or browser-accepted. An earlier app version 2.5.0 was installed from an older source snapshot; that is not acceptance of this candidate.
+- **Live acceptance is unproven.** Current candidate is PR #62 head `75ab1659844f8512d62f074b46305074d874d4bd`. It passed validation-only CI run [#47793358283](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47793358283), but has not been deployed, installed or browser-accepted. An earlier app version 2.5.0 was installed from an older source snapshot; that is not acceptance of this candidate.
 - **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
@@ -69,7 +69,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 
 ## Latest automated validation — 7 December 2026
 
-The latest PR #62 documentation head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed exact-head GitHub Actions run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769). The `unit-tests` job completed successfully: **4,273 tests passed, 0 failed, 0 skipped**; 20 synthetic incident scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). These are synthetic regression and static-validation results, not held-out or real-world RCA accuracy and not live app acceptance. The latest head contains documentation-only updates after the application/test candidate.
+The latest PR #62 branch head `75ab1659844f8512d62f074b46305074d874d4bd` passed exact-head GitHub Actions run [#47793358283](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47793358283). The `unit-tests` job completed successfully: **4,274 tests passed, 0 failed, 0 skipped**; 20 synthetic incident scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). These are synthetic regression and static-validation results, not held-out or real-world RCA accuracy and not live app acceptance. The validated head includes the current documentation and application/test source.
 
 GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
 
