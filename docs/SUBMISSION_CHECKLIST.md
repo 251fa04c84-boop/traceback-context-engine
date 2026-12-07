@@ -151,3 +151,12 @@ Local Termux validation on this same commit also passed: 4,274 tests, 0 failures
 
 The demonstration uses synthetic fixture data and unkeyed SHA-256. It does not authenticate evidence sources or creators and is not a substitute for live app acceptance.
 
+
+
+## Latest documentation-head CI — 7 December 2026
+
+The current PR #62 documentation head `100f57f9f6cc611978d1d285bde68e478296b3ba` passed GitHub Actions [run #47848037994](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47848037994) (run number 1517). All steps in the `unit-tests` job completed successfully: lockfile installation, dependency-tree inspection, patched ProseMirror validation, dependency audit, unit tests, labelled incident regression evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation.
+
+This run validates the latest documentation-only PR head and inherited source; it does not add a new numerical test-count or audit-count claim. The recorded local Termux result of 4,274 passed tests applies to application/test candidate `f1d80b5`, not this later docs-only head. Do not conflate those commits.
+
+**Release decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** Live Forge installation/browser acceptance, genuine linked Graph delivery evidence and administrator-consent verification, Rovo/MCP invocation, two-user permission isolation, independently adjudicated held-out evaluation, accepted-build demo and entrant-only submission declarations remain outstanding. PR #62 remains open, draft and unmerged. No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed.
