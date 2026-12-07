@@ -4,7 +4,7 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate:** Current PR #62 candidate head `998e40ea7d9ffae31a6a0a7dc544aeb438741e0c` passed exact-head CI run [#47783501563](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47783501563) on 7 December 2026. Lockfile installation, dependency inspection/audit, `npm test`, synthetic incident regression evaluation, syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation all passed. This is automated validation only; it does not establish live acceptance. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. No staging deployment or tenant installation is currently authorized. Do not dispatch the staging workflow, install, upgrade or register the app without explicit authorization. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
+> **Recording gate:** Current PR #62 candidate head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed exact-head CI run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769) on 7 December 2026. Lockfile installation, dependency inspection/audit, `npm test`, synthetic incident regression evaluation, syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation all passed. This is automated validation only; it does not establish live acceptance. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. No staging deployment or tenant installation is currently authorized. Do not dispatch the staging workflow, install, upgrade or register the app without explicit authorization. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
 
 ## Pre-recording checklist
 
@@ -138,3 +138,20 @@ The second command is expected to fail closed with exit code 1. These records us
 - [ ] No secrets, private customer data or unauthorized copyrighted material.
 - [ ] YouTube visibility is **Public** and the URL opens without sign-in.
 - [ ] Copy the final YouTube URL into the Devpost submission and `docs/SUBMISSION_CHECKLIST.md`.
+
+
+## Reference-driven browser acceptance design — 7 December 2026
+
+Playwright is a design reference for the future live browser run, not a dependency in the Forge app. Its isolated browser contexts, role/label-based locators and retrying assertions are appropriate for reliable acceptance. Do not claim Playwright execution until a browser suite is actually installed, run and recorded.
+
+Minimum browser scenarios when the current candidate is explicitly authorized for a disposable test site:
+
+1. Open the Jira issue panel from issue A; assert the displayed key and summary match the active issue.
+2. Trigger a delayed load, then switch to issue B; assert the late response for A cannot overwrite B (the frontend uses a request sequence guard).
+3. Verify available, empty, partial and unavailable source states have distinct, accurate copy; permission-denied sample remains visibly synthetic.
+4. Confirm related past work shows its Jira-only similarity factors and safe same-site issue links, and does not label similarity as causation.
+5. Download the full investigation export; verify unchanged receipt passes and a changed evidence field fails offline.
+6. Use two separate authorized test accounts with different Jira visibility; confirm no restricted issue or Graph evidence crosses account contexts.
+7. If enabled, discover and invoke Rovo and MCP separately; compare their evidence classes, source states, links, caveats and receipt to the panel.
+
+Capture screenshots/traces only after removing secrets, private account data and customer content. The browser suite must use separate clean contexts per user; a single shared context cannot prove tenant/user isolation.
