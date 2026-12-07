@@ -160,3 +160,9 @@ The current PR #62 documentation head `100f57f9f6cc611978d1d285bde68e478296b3ba`
 This run validates the latest documentation-only PR head and inherited source; it does not add a new numerical test-count or audit-count claim. The recorded local Termux result of 4,274 passed tests applies to application/test candidate `f1d80b5`, not this later docs-only head. Do not conflate those commits.
 
 **Release decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** Live Forge installation/browser acceptance, genuine linked Graph delivery evidence and administrator-consent verification, Rovo/MCP invocation, two-user permission isolation, independently adjudicated held-out evaluation, accepted-build demo and entrant-only submission declarations remain outstanding. PR #62 remains open, draft and unmerged. No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed.
+
+## Latest exact documentation-head CI — 7 December 2026 (run #1521)
+
+PR #62 head `fdbde789dd0eab197716e2840c84bee31a81631c` passed exact-head GitHub Actions [run #47850086219](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47850086219). All 13 substantive `unit-tests` job steps succeeded, including locked dependency installation, dependency-tree inspection, patched ProseMirror validation, dependency audit step, automated tests, labelled incident regression evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation. The job summary does not expose numeric test or audit counts; none are asserted for this run.
+
+This is a documentation-only follow-up. The separately recorded local result of 4,274 tests applies to application/test candidate `f1d80b5`, not this documentation commit. No live Forge, Rovo, MCP, Graph-consent, two-user or held-out-data acceptance is implied. PR #62 remains draft and unmerged.
