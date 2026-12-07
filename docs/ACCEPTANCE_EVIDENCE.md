@@ -81,3 +81,10 @@ The human-run acceptance tables above remain blank. No current-candidate install
 ## Latest exact-head CI validation — 7 December 2026
 
 PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [run #47786554991](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47786554991). The `unit-tests` job completed successfully: 4,273 tests passed, 0 failed, 0 skipped; 20 synthetic incident regression scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; dependency audit reported 0 vulnerabilities; syntax lint, frontend bundle lint and Forge CLI 15.1.0 validation passed. This is automated validation only, not live Forge app acceptance or real-world RCA accuracy. The candidate remains undeployed, uninstalled, draft and unmerged.
+
+
+## Additional native Jira link and Rovo capability checks — 7 December 2026
+
+- Read-only Jira `listJiraIssueRemoteIssueLinks` checks returned an empty link list (`data: []`) for each synthetic issue `KAN-1`, `KAN-2`, and `KAN-3`. This independently confirms that these issues have no native Web links in Jira's issue Web links section; it does not establish that external deployment/PR integrations are unavailable site-wide.
+- Atlassian operation discovery for Rovo agent listing and invocation did not surface a dedicated Rovo agent discovery/invocation operation in the connected operation catalogue. Rovo search remains a separate capability; a zero-result search is not an invocation test. Record agent discovery/invocation as unverified rather than unavailable universally.
+- No remote links or Graph relationships were created to manufacture demo evidence. All checks in this section were read-only.
