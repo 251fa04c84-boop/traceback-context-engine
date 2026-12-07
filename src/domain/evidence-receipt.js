@@ -117,7 +117,7 @@ function normalizeCoverage(value) {
 
 function normalizeRelatedPastWork(value) {
   const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-  const status = ['available', 'empty', 'partial', 'unavailable'].includes(input.status) ? input.status : 'unavailable';
+  const status = ['available', 'empty', 'partial', 'unavailable', 'not_searched'].includes(input.status) ? input.status : 'unavailable';
   const items = (Array.isArray(input.items) ? input.items : []).map((item) => {
     const normalized = pickFields(item, ['key', 'summary', 'status', 'issueType', 'priority', 'createdAt', 'updatedAt', 'url', 'relationship']);
     const factors = item?.factors && typeof item.factors === 'object' ? item.factors : {};
