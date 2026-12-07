@@ -114,3 +114,8 @@ Atlassian's Forge `requestTeamworkGraph` documentation confirms calls execute as
 ## Additional current-user PR index query — 7 December 2026
 
 The connected Atlassian `getPullRequests` read was queried with text terms for `KAN-1` / `API service outage` and `KAN-2` / `suspected deployment regression`. Both returned zero hydrated PRs (`scope: graph_candidates`, `postHydrationFilters: queryText`). This is an additional negative observation in the current user's graph-indexed PR candidate scope only. It does not establish that no PR exists elsewhere in the organization, outside the connector's indexed data, or outside the current user's visibility. No PR was created or linked as part of this check.
+
+
+## Latest documentation-head CI — 7 December 2026
+
+The current PR #62 documentation head `fd3854d1b0237b7bf9710281cbcbcc0ae7badcdd` passed GitHub Actions run [#47788018151](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788018151). The `unit-tests` job completed successfully: 4,273 tests passed, 0 failed, 0 skipped; 20 synthetic incident scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). The reviewed upstream React peer-range mismatch (`react-scrolllock@5.0.1` declares React 16 while the app uses React 18.3.1) remains as a non-blocking warning and is documented in `docs/DEPENDENCY_AUDIT.md`. This is validation-only and does not establish live Forge, Graph, Rovo/MCP or two-user acceptance, nor real-world RCA accuracy.
