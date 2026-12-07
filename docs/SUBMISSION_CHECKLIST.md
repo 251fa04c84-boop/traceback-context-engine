@@ -8,7 +8,7 @@
 
 | Gate | Required evidence | Current state |
 |---|---|---|
-| Exact-head unit tests | GitHub Actions run on the exact current PR head | Application/test candidate `bdb96efe971dfc6d9cd699f97d14bf0856f8e0b9` passed CI run [#47783799763](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47783799763). Documentation-only head `77cfe1ae7b352128fafcf4ac75a54b1f6897deaf` passed run [#47784287415](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47784287415); head `f62102e2ee962d6f21f42da422a7fa02864bc717` passed run [#47784987883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47784987883); and current head `2dfe4d8ab56cd8a70ead7b7941989faec21ca5e5` passed run [#47785866315](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47785866315), with the `unit-tests` job completed successfully. Run metadata does not expose test pass/fail/skip totals; do not infer counts or copy results across commits. |
+| Exact-head unit tests | GitHub Actions run on the exact current PR head | Latest exact documentation head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769): 4,273 passed, 0 failed, 0 skipped. See the exact-head evidence addendum below. |
 | Incident benchmark | npm run evaluate:incidents on exact head; report synthetic regression output and limitations | Passed on c953 source head: 20 synthetic scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; not real-world accuracy |
 | Syntax and frontend | npm run lint:syntax and npm run lint:frontend on exact head | Passed on c953 source head; documentation-only head revalidation pending |
 | Forge manifest/source lint | Forge CLI 15.1.0 lint on exact head | Passed on c953 source head: “No issues found”; documentation-only head revalidation pending |
@@ -98,3 +98,25 @@ No registration, eligibility declaration, acceptance of terms, public distributi
 - react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range; this warning remains documented.
 - The declared package license metadata scan is not a complete legal clearance.
 - Atlassian Developer Terms Section 6(f) requires entrant review; no legal determination is made here.
+
+
+## Exact latest branch-head validation — 7 December 2026
+
+PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed GitHub Actions [run #47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769); the `unit-tests` job conclusion was success.
+
+- 4,273 tests passed; 0 failed; 0 skipped.
+- 20 synthetic incident fixtures: 17 TP, 0 FP, 0 FN, 0 priority mismatches.
+- npm audit: 0 vulnerabilities; lockfile/dependency-tree checks and patched ProseMirror validation passed.
+- Syntax lint and frontend bundle lint passed.
+- Forge CLI 15.1.0 manifest/source validation reported “No issues found.”
+- This validates automated checks only. It does not establish browser acceptance, live Graph admin consent/linked delivery records, Rovo/MCP invocation, two-user permission isolation or real-world RCA accuracy.
+
+### Reference-driven adoption status
+
+- Jira Social Repository: research candidate only. It is a historical Jira dataset, not ground-truth incident causality; license/provenance/schema and incident-time evidence suitability must be reviewed before any dataset use.
+- danluu/post-mortems and OpenRCA: methodology/case-discovery only; not Jira-shaped held-out evidence.
+- Playwright: browser acceptance test design reference; not installed or added to runtime dependencies. A real browser run remains outstanding.
+- FSRT: Forge static analyzer reference; no FSRT scan has been executed or claimed. Forge CLI lint is not equivalent to FSRT.
+- ranx: optional independent offline ranking-metric cross-check; no dependency added and no ranx comparison claimed.
+
+No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed. PR #62 remains draft and unmerged.
