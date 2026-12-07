@@ -119,3 +119,16 @@ The connected Atlassian `getPullRequests` read was queried with text terms for `
 ## Latest documentation-head CI — 7 December 2026
 
 The current PR #62 documentation head `fd3854d1b0237b7bf9710281cbcbcc0ae7badcdd` passed GitHub Actions run [#47788018151](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788018151). The `unit-tests` job completed successfully: 4,273 tests passed, 0 failed, 0 skipped; 20 synthetic incident scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). The reviewed upstream React peer-range mismatch (`react-scrolllock@5.0.1` declares React 16 while the app uses React 18.3.1) remains as a non-blocking warning and is documented in `docs/DEPENDENCY_AUDIT.md`. This is validation-only and does not establish live Forge, Graph, Rovo/MCP or two-user acceptance, nor real-world RCA accuracy.
+
+
+## Latest exact-head CI — 7 December 2026 (run #47788281023)
+
+PR #62 head `179023ce8faf9a98e4a6b730eaf0a777e6c9766b` passed validation-only GitHub Actions run [#47788281023](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788281023). The `unit-tests` job completed successfully:
+
+- **4,273 tests passed; 0 failed; 0 skipped.**
+- The 20-scenario synthetic incident evaluator reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches.
+- Dependency audit reported 0 vulnerabilities.
+- Lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint and frontend bundle lint passed.
+- Forge CLI 15.1.0 validation reported “No issues found.” The CLI warned that 16.1.0 is newer; no upgrade was applied.
+
+This is exact-head automated validation only. It does not establish live Forge panel acceptance, Graph admin consent/linked external evidence, Rovo/MCP invocation, two-user permission isolation, or real-world RCA accuracy. PR #62 remains draft and unmerged; no deployment, installation, upgrade, registration, scope change or tenant mutation occurred.
