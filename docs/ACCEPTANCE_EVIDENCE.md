@@ -137,3 +137,16 @@ This is exact-head automated validation only. It does not establish live Forge p
 ## Latest exact branch-head CI — 7 December 2026 (run #47788999769)
 
 PR #62 head `a2b9d3333af181fbba119b0f81b78b2e01880d90` passed validation-only GitHub Actions run [#47788999769](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47788999769). The `unit-tests` job completed successfully: **4,273 tests passed, 0 failed, 0 skipped**; 20 synthetic incident scenarios reported 17 TP, 0 FP, 0 FN and 0 priority mismatches; npm audit reported 0 vulnerabilities; lockfile/dependency-tree checks, patched ProseMirror validation, syntax lint, frontend lint and Forge CLI 15.1.0 manifest/source validation passed (“No issues found”). This exact-head CI result validates automated checks only. It does not establish browser acceptance, live Graph admin consent or linked external evidence, Rovo/MCP invocation, two-user permission isolation, or real-world RCA accuracy. The head is a documentation-only update after the application/test candidate. PR #62 remains draft and unmerged; no deploy, install, upgrade, registration, scope change or tenant mutation occurred.
+
+
+## Exact-head validation — 7 December 2026 (related-past-work receipt integrity)
+
+PR #62 head `fd15450437cc0595a629756bc970fb952ad7e9dc` passed GitHub Actions [run #47790670196](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47790670196). The run completed successfully on the exact current branch head.
+
+- Unit tests, labelled incident regression fixtures, dependency-tree checks, patched ProseMirror validation, syntax lint and frontend lint passed.
+- npm audit reported 0 vulnerabilities.
+- Forge CLI 15.1.0 manifest/source validation completed with “No issues found.”
+- Regression coverage confirms a related-past-work search skipped for insufficient safe issue/project context remains `not_searched` in the canonical snapshot, receipt source states and offline receipt verification. It is not collapsed into `unavailable` or misrepresented as an empty search.
+- PR head and branch head both resolve to the validated SHA above. PR #62 remains open, draft and unmerged.
+
+This is automated validation only. It does not establish live Forge panel/export acceptance, Rovo or MCP invocation, Graph admin consent or linked external delivery records, two-user permission isolation, or real-world RCA accuracy. No install, deploy, upgrade, registration, scope change or tenant mutation occurred.
