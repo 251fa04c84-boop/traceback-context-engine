@@ -150,3 +150,16 @@ PR #62 head `fd15450437cc0595a629756bc970fb952ad7e9dc` passed GitHub Actions [ru
 - PR head and branch head both resolve to the validated SHA above. PR #62 remains open, draft and unmerged.
 
 This is automated validation only. It does not establish live Forge panel/export acceptance, Rovo or MCP invocation, Graph admin consent or linked external delivery records, two-user permission isolation, or real-world RCA accuracy. No install, deploy, upgrade, registration, scope change or tenant mutation occurred.
+
+
+## Fresh read-only Jira and Teamwork Graph probe — 7 December 2026
+
+A fresh connected-Atlassian read-only check was performed against the disposable synthetic Jira fixture KAN-1:
+
+- Jira issue read returned `[SYNTHETIC] API service outage`, status `In Progress`, priority `High`, and the `synthetic` / `traceback-test` labels. Its description explicitly says this is fabricated test data and the cause is unknown.
+- The Jira changelog returned one status transition, `To Do → In Progress`. This is a status-change observation, not proof of a deployment or cause.
+- Teamwork Graph summary and full traversal returned the issue, its synthetic investigation comment and user relationships. No linked ExternalDeployment, ExternalPullRequest, ExternalRepository, ExternalService or Goal target appeared in this traversal.
+- The Graph response explicitly warns that some relationship families are TTL-limited to a 90-day retention window. Therefore this result is scoped to the connected caller, this issue, this traversal and the available retention window; it is not evidence that no such records exist elsewhere in the site or outside that window.
+- All calls were read-only. No issue, comment, relationship, permission or tenant setting was changed.
+
+This probe confirms that the connected test tenant currently supplies Jira issue/changelog data and a limited Graph context, but it does not satisfy the external-delivery-evidence acceptance case. The synthetic comment remains a lead for investigation only; no causal conclusion is supported.
