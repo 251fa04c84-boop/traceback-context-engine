@@ -120,3 +120,16 @@ PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `a2b9d3333af181
 - ranx: optional independent offline ranking-metric cross-check; no dependency added and no ranx comparison claimed.
 
 No deployment, installation, upgrade, registration, scope change, merge or tenant mutation was performed. PR #62 remains draft and unmerged.
+
+
+## Exact current-head validation — 7 December 2026 (run #47790670196)
+
+PR #62 branch `codex/receipt-related-past-work-v4-2026-12-02` at `fd15450437cc0595a629756bc970fb952ad7e9dc` passed GitHub Actions [run #47790670196](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47790670196).
+
+- Unit tests and labelled synthetic incident regression fixtures passed.
+- npm audit reported 0 vulnerabilities.
+- Syntax lint and frontend lint passed.
+- Forge CLI 15.1.0 manifest/source validation reported “No issues found.”
+- Regression coverage verifies preservation of the `not_searched` related-past-work state through snapshot normalization, receipt creation and offline verification.
+
+The PR remains draft and unmerged. Live Forge browser acceptance, export round-trip in the installed app, Rovo/MCP invocation, Graph admin consent/linked records, two-user permission isolation and held-out real-incident evaluation remain outstanding. No deployment, installation, upgrade, registration, scope change or tenant mutation was performed.
