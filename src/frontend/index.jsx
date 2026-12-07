@@ -335,6 +335,8 @@ function App() {
           <Text>Related past work is unavailable with the current user's Jira access. No conclusion can be drawn about whether matching issues exist.</Text>
         ) : displayedIncident.relatedPastWork?.status === 'partial' ? (
           <Text>No matches were found in the results currently available. Coverage is partial, so additional matching issues may be missing.</Text>
+        ) : displayedIncident.relatedPastWork?.status === 'not_searched' ? (
+          <Text>Related past work was not searched because the issue did not provide enough safe text or project context. This is not a no-match result.</Text>
         ) : (
           <Text>No related past work matched the current Jira issue text, labels or components.</Text>
         )}
