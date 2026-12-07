@@ -141,3 +141,13 @@ PR #62 head `0ebd7fedb073e3a933de5c95c8d4c98a06e619a1` passed exact-head GitHub 
 Local Termux validation on this same commit also passed: 4,274 tests, 0 failures, 0 skipped; syntax lint, synthetic incident evaluation and frontend bundle lint exited successfully. This is automated engineering evidence only. It does not close any human-run live acceptance or submission gate below.
 
 **Current decision remains NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** PR #62 remains draft and unmerged. No staging workflow was dispatched, and no installation, deployment, upgrade, registration, scope consent, tenant mutation or PR merge occurred. All human-run acceptance, judge-facing presentation and entrant-only declaration checkboxes remain open until the specified evidence is independently produced.
+
+## Local receipt demonstration — 7 December 2026
+
+- [x] Synthetic export generated and unchanged receipt verified locally in Termux.
+- [x] Mutated deployment evidence was rejected by the offline verifier.
+- [x] Demo script exited 0; repository working tree was clean.
+- [ ] Live installed Jira panel export and receipt round-trip acceptance remains outstanding.
+
+The demonstration uses synthetic fixture data and unkeyed SHA-256. It does not authenticate evidence sources or creators and is not a substitute for live app acceptance.
+
