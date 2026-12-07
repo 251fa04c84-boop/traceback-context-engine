@@ -148,3 +148,8 @@ PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [ru
 - [ranx](https://github.com/AmenRa/ranx): optional offline information-retrieval metric cross-check, not an app dependency. Confirm metric definitions and denominators before comparing outputs.
 
 The references and adoption decisions are documented in `docs/CODEGEIST_COMPETITIVE_BENCHMARK_2026-12-03.md`. No third-party source or dataset is copied into the app.
+
+
+## Latest validation — 7 December 2026
+
+PR #62 candidate head `741cf21e352c75623c5e6ecc287599c61db0c8df` passed GitHub Actions [run #47792828942](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47792828942): 4,274 tests passed, 0 failed; 20 synthetic scenarios produced 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; npm audit reported 0 vulnerabilities; syntax/frontend lint and Forge CLI 15.1.0 validation passed. These results validate automated regressions and static checks only, not live acceptance or real-world RCA accuracy. PR #62 remains draft and unmerged. The current candidate has not been installed, deployed or browser-accepted. See `docs/ACCEPTANCE_EVIDENCE.md` for the live acceptance record and `docs/SUBMISSION_CHECKLIST.md` for remaining gates.
