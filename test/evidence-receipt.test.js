@@ -510,3 +510,25 @@ test('malformed receipt metadata and non-normalized snapshot sections fail close
     assert.equal(verifyEvidenceReceipt(malformedSnapshot, receipt), false);
   }
 });
+
+test('preserves not-searched related-past-work state in the canonical snapshot and receipt', () => {
+  const input = fixture({
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'not_searched',
+      total: 0,
+      truncated: false,
+      warning: 'Insufficient safe issue text or project context.',
+      items: []
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  assert.equal(snapshot.relatedPastWork.status, 'not_searched');
+  assert.equal(receipt.sourceStates.relatedPastWork, 'not_searched');
+  assert.equal(receipt.recordCounts.relatedPastWorkMatches, 0);
+  assert.equal(receipt.recordCounts.relatedPastWorkTotal, 0);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
