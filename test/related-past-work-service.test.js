@@ -64,7 +64,8 @@ test('fails soft when Jira denies or cannot complete the optional search', async
 test('does not issue a Jira search without safe project context and query terms', async () => {
   const { api, calls } = fixture();
   const result = await fetchRelatedPastWork(api, route, { key: 'PAY-100', projectKey: 'bad', summary: 'retry', labels: [], components: [] });
-  assert.equal(result.status, 'empty');
+  assert.equal(result.status, 'not_searched');
+  assert.match(result.warning, /not searched/i);
   assert.equal(calls.asUser, 0);
 });
 
