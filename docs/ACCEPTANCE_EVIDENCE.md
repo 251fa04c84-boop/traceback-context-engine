@@ -185,3 +185,15 @@ PR #62 head `0ebd7fedb073e3a933de5c95c8d4c98a06e619a1` passed GitHub Actions run
 A separate local validation on the same checked-out commit in Termux (Node v24.22.3, npm 12.2.3) also completed successfully: `npm test` reported 4,274 passed, 0 failed, 0 skipped; `npm run lint:syntax`, `npm run evaluate:incidents` and `npm run lint:frontend` all exited 0. The frontend bundle was 78.8 KB. These local results are environment-specific corroboration, not a substitute for CI or live acceptance.
 
 PR #62 remains open, draft and unmerged. No deployment, installation, upgrade, registration, scope change or tenant mutation occurred. Remaining live acceptance gates are unchanged: authorized current-candidate installation and browser-panel/export acceptance; genuine linked Graph records and admin-consent behavior; live Rovo and MCP invocation; two-user permission isolation; independently adjudicated held-out evaluation; and accepted-build demo/submission artifacts.
+
+## Local synthetic evidence-receipt demonstration — 7 December 2026
+
+The user ran `npm run demo:receipt -- ./artifacts/evidence-export.json` from the Termux checkout after syncing the application/test candidate to `67b02e24e2e9d401698841f5f5ffc3f5d1c407e9`.
+
+- Step 1 exported a synthetic investigation fixture and the offline verifier returned exit code 0: the receipt was internally consistent with the supplied normalized snapshot.
+- Step 2 changed the synthetic deployment state in a separate tampered export; the verifier returned the expected failure (“receipt does not match the supplied normalized snapshot and metadata”).
+- The demo script itself exited 0, confirming both expected outcomes. The repository working tree was clean after the run.
+- The verifier explicitly states that unkeyed SHA-256 does not authenticate the source, creator or receipt origin.
+
+This is a reproducible synthetic tamper-detection demonstration only. It is not a live Jira export, digital signature, authenticated audit trail or proof of source authenticity. Live installed-app export acceptance remains outstanding.
+
