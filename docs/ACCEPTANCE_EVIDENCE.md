@@ -1,6 +1,6 @@
 # Live acceptance evidence — human-run record
 
-**Current candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, exact current head `2dfe4d8ab56cd8a70ead7b7941989faec21ca5e5` passed validation-only GitHub Actions run [#47785866315](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47785866315) on 7 December 2026 (`unit-tests` job conclusion: success). This is validation evidence only: the current PR #62 candidate has not been deployed, installed or browser-accepted. Earlier PR #60 and app version 2.5.0 records below are historical snapshots, not acceptance of the current candidate. If a later candidate is explicitly authorized for staging, record its actual deployed commit separately.
+**Current candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, exact current head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed validation-only GitHub Actions run [#47786554991](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47786554991) on 7 December 2026 (`unit-tests` job conclusion: success; 4,273 tests passed, 0 failed, 0 skipped). This is validation evidence only: the current PR #62 candidate has not been deployed, installed or browser-accepted. Earlier PR #60 and app version 2.5.0 records below are historical snapshots, not acceptance of the current candidate. If a later candidate is explicitly authorized for staging, record its actual deployed commit separately.
 **Environment:** separate authorized Atlassian developer/test site only. Never use the production tenant. No current candidate has been deployed or accepted; leave all observation fields blank until a human-run test is completed.  
 **Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed.
 
@@ -76,3 +76,8 @@ These observations were made through the connected Atlassian integration against
 The issue descriptions/comments explicitly preserve uncertainty: deployment is a hypothesis only, and no root cause is confirmed. Do not infer causation from temporal proximity.
 
 The human-run acceptance tables above remain blank. No current-candidate installation, deployment, browser-panel check, MCP client invocation, or second-user permission-isolation observation is claimed.
+
+
+## Latest exact-head CI validation — 7 December 2026
+
+PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [run #47786554991](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47786554991). The `unit-tests` job completed successfully: 4,273 tests passed, 0 failed, 0 skipped; 20 synthetic incident regression scenarios reported 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; dependency audit reported 0 vulnerabilities; syntax lint, frontend bundle lint and Forge CLI 15.1.0 validation passed. This is automated validation only, not live Forge app acceptance or real-world RCA accuracy. The candidate remains undeployed, uninstalled, draft and unmerged.
