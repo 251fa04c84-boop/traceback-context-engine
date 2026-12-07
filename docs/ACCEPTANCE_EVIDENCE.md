@@ -93,3 +93,19 @@ PR #62 head `85bdf57fd89bf5d320c2eac8beeaa862c8be2812` passed GitHub Actions [ru
 ## PR scope/dependency diff audit — 7 December 2026
 
 Compared PR #62's current branch `package.json` with base branch `release/codegeist-clean-mainline-2026-12-02`: runtime dependencies are unchanged, and devDependencies are unchanged. The package diff adds the `evaluate:held-out` script and extends syntax lint to cover the held-out evaluator; no dependency was added or upgraded. The PR changed-file list does not include `manifest.yml`, so this PR introduces no manifest or Forge scope diff. This is a source-diff observation, not a substitute for administrator consent or a live permission test.
+
+
+## Official Teamwork Graph scope semantics audit — 7 December 2026
+
+The current manifest requests exactly the object scopes used by the curated Graph fields in `src/services/teamwork-graph.js`:
+
+| Query/evidence | Required object scopes | Manifest declaration |
+|---|---|---|
+| Jira work item traversal | `read:graph:issue:jira` | Present |
+| Linked goals (`jiraWorkItemGoals`) | `read:graph:goal:atlassian` plus Jira issue scope | Both present |
+| Linked deployments (`jiraWorkItemLinkedExternalDeployments`) | `read:graph:deployment:external` plus Jira issue scope | Both present |
+| Linked pull requests (`jiraWorkItemLinkedExternalPullRequests`) | `read:graph:pull-request:external` plus Jira issue scope | Both present |
+
+Official Atlassian references: [Teamwork Graph scopes](https://developer.atlassian.com/platform/teamwork-graph/scopes/) and [curated queries](https://developer.atlassian.com/platform/teamwork-graph/curated-queries/). Atlassian documents that every object type needs both an app-declared scope and site-admin grant. Critically, an ungranted scope can make a query return successful but empty results; this is not surfaced as a GraphQL error. Admin restrictions and the current user's normal product permissions also filter results. Therefore the observed empty Graph responses for KAN-1/KAN-2 cannot distinguish genuinely unlinked records from missing admin consent, disabled scopes, or user-level visibility. The UI's empty-state caveat is necessary and must remain. Scope declarations in the PR are correct for the current curated query object types, but actual admin consent remains unverified.
+
+Atlassian's Forge `requestTeamworkGraph` documentation confirms calls execute as the current user and require both manifest scopes and current-user Graph permissions: [requestTeamworkGraph reference](https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/requestTeamworkGraph/). No manifest change or scope expansion is proposed by this audit.
