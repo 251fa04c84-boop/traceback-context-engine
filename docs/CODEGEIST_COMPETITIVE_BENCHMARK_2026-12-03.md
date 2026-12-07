@@ -126,3 +126,23 @@ These repositories were reviewed as public research inputs. They were not cloned
 5. Keep the frozen held-out set unseen while changing ranking rules. Public-source convenience samples are not representative evidence of production accuracy; report incident counts, source coverage, denominators and uncertainty.
 
 **Result:** these resources improve case discovery and evaluation methodology, but they do not close the genuine Jira held-out evaluation, two-user permission-isolation, live Teamwork Graph, or Rovo/MCP acceptance gates.
+
+
+## Additional references supplied — 7 December 2026
+
+These references were screened for specific value to TraceBack. No code or dataset was copied, no repository was cloned or executed, and no dependency was added.
+
+### Jira-shaped research data
+
+- [marcoortu/jira-social-repository](https://github.com/marcoortu/jira-social-repository) describes a historical Jira dataset covering more than 1,000 projects, 700,000+ issue reports and 2 million+ comments across Apache, Spring, JBoss and CodeHaus ecosystems. It is potentially useful for research into issue/comment structure and developer communication. It is **not** a live incident benchmark: its age, domain coverage, schema compatibility, licensing, provenance, and whether any records support incident-time evidence reconstruction must be checked before any use. It contains no demonstrated mapping to this app's Teamwork Graph deployment/PR links. Do not import the archive into the repo or treat issue sentiment/emotion labels as root-cause labels.
+
+### Test and security engineering references
+
+- [microsoft/playwright](https://github.com/microsoft/playwright) is a strong reference for browser acceptance testing: isolated contexts, role/label-based locators, auto-waiting, and failure traces. The next useful application is a small end-to-end acceptance suite for the Jira panel, evidence-source state rendering, export, and receipt tamper detection. Do not add Playwright to runtime dependencies. Any new test dependency or CI workflow change should be reviewed separately against the current dependency policy and CI environment; current CI success is not browser acceptance.
+- [atlassian-labs/FSRT](https://github.com/atlassian-labs/FSRT) is relevant as a Forge security-analysis reference. Use it as a checklist/input for static review of manifest permissions, resolver boundaries, user-context execution, and unsafe data handling; it does not prove this app is secure and does not replace Forge CLI lint or live permission-isolation testing.
+- [AmenRa/ranx](https://github.com/AmenRa/ranx) is useful as an independent offline metric cross-check for information-retrieval ranking (for example P@k and recall@k). It is Python-based and should remain an optional research/evaluation tool, not an app dependency. Cross-check metric definitions and denominator conventions before comparing its output to TraceBack's evaluator.
+- [danluu/post-mortems](https://github.com/danluu/post-mortems) and [microsoft/OpenRCA](https://github.com/microsoft/OpenRCA) remain methodology/discovery references. Public postmortems are hindsight narratives; OpenRCA's telemetry-oriented cases are not Jira-shaped. Neither is a qualifying held-out dataset for TraceBack without a documented evidence-time cutoff, authorized source mapping, independent labels and adjudication.
+
+### Adoption decision
+
+Prioritize the live browser acceptance and two-user permission test before adding more synthetic scenarios. The Jira social dataset is a research candidate only; Playwright is a future test-harness option; FSRT is a review aid; ranx is an offline cross-check. None closes the currently open live-acceptance or held-out-evaluation gates by itself.
