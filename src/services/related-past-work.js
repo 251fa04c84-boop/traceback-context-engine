@@ -12,7 +12,7 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     : DEFAULT_RELATED_PAST_WORK_TIMEOUT_MS;
   const jql = buildRelatedPastWorkJql(issue);
   if (!jql) {
-    return { source: 'Jira related past work', status: 'empty', items: [], warning: 'Not enough safe issue text or project context to search related past work.' };
+    return { source: 'Jira related past work', status: 'not_searched', items: [], total: 0, truncated: false, warning: 'Related past work was not searched because safe issue text or project context was insufficient.' };
   }
 
   try {
