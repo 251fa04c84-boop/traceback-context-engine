@@ -258,12 +258,16 @@ function annotatorAgreement(incidents) {
     const annotations = incident.annotations;
     for (let i = 0; i < annotations.length; i++) {
       for (let j = i + 1; j < annotations.length; j++) {
-        const ids = [annotations[i].annotatorId, annotations[j].annotatorId].sort();
+        // Keep each pair's rater orientation stable across incidents. Without this,
+        // input annotation order can flip the left/right marginals and distort Cohen's kappa.
+        const [leftAnnotation, rightAnnotation] = [annotations[i], annotations[j]]
+          .sort((a, b) => a.annotatorId.localeCompare(b.annotatorId));
+        const ids = [leftAnnotation.annotatorId, rightAnnotation.annotatorId];
         const key = ids.join('::');
         if (!groups.has(key)) groups.set(key, { annotators: ids, relevancePairs: [], priorityPairs: [] });
         const group = groups.get(key);
-        const right = new Map(annotations[j].labels.map(label => [label.id, label]));
-        for (const leftLabel of annotations[i].labels) {
+        const right = new Map(rightAnnotation.labels.map(label => [label.id, label]));
+        for (const leftLabel of leftAnnotation.labels) {
           const rightLabel = right.get(leftLabel.id);
           group.relevancePairs.push([leftLabel, rightLabel]);
           if (leftLabel.relevance === 'relevant' && rightLabel.relevance === 'relevant') {
