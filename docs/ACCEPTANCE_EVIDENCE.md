@@ -69,6 +69,9 @@ These observations were made through the connected Atlassian integration against
 | Teamwork Graph issue/comment context | Context/object hydration returned for `KAN-1` and `KAN-2` | Jira work item/comment Graph path is observable |
 | External Graph categories | Targeted `ExternalDeployment`, `ExternalPullRequest`, `ExternalRepository`, and `ExternalService` queries returned no relationships for `KAN-1` or `KAN-2` | No external delivery evidence is available in this test data; integration failure is not established |
 | Rovo search | Query for `"KAN-1" API service outage` returned zero results | Rovo discovery/action invocation remains unverified |
+| Jira changelog depth | `KAN-1` and `KAN-2` each returned one history entry: a single status transition from `To Do` to their current workflow status | The synthetic records verify basic history retrieval only; they do not provide a rich incident timeline or independent deployment/change corroboration |
+| Comment depth | One synthetic comment returned for each of `KAN-1` and `KAN-2` | Comments explicitly preserve uncertainty; no root cause is established |
+| External delivery links | Full Graph context for `KAN-1` and `KAN-2` showed Jira user/comment relationships but no external deployment or pull-request targets in the returned relationship set | These tested issues do not supply linked delivery evidence; this is not proof that the site or Graph integration lacks all such data |
 
 The issue descriptions/comments explicitly preserve uncertainty: deployment is a hypothesis only, and no root cause is confirmed. Do not infer causation from temporal proximity.
 
