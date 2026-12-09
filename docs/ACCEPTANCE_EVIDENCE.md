@@ -1,3 +1,34 @@
+# Current candidate status — 9 December 2026
+
+This section supersedes older candidate-status summaries below when describing the current diagnostic candidate. Historical test counts and prior staging deployments remain historical evidence only.
+
+## Current candidate and automated validation
+
+- **PR #63** is an open, draft, unmerged diagnostic candidate. Head: `6ff06bb857875c211d0e4d9d568c1ada464fdfa7`. Exact-head CI [run #48207437872](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48207437872) passed.
+- PR #63 changes only `manifest.yml` and `src/frontend-custom/index.html`. The Jira issue-context module is configured to load the Custom UI resource. The HTML is a static render diagnostic; it does **not** call the resolver, load Jira issue context, or render the full investigation interface.
+- **PR #64** is an open, draft, unmerged guarded staging-workflow update based on PR #63. Head: `8f5453b11e73fca76e0819ec8ac5e874f5f80297`. Exact-head CI [run #48211163954](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48211163954) passed. The workflow safety validation [run #48211163957](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48211163957) passed; its deployment job was skipped.
+- PR #64 adds a selectable candidate branch and exact source pin while preserving the previous candidate and safety controls. The workflow requires the configured test-site domain, blocks the production domain, and requires explicit confirmation inputs. Passing workflow validation is not a deployment.
+- **No PR #63/#64 candidate deployment, installation, upgrade, production action, or scope grant has occurred.** Prior deployment of older app version 2.5.0 on a separate provisioned developer site does not prove this candidate is installed.
+- The existing full investigation interface remains in `src/frontend/index.jsx` and uses UI Kit components plus `useProductContext()`. A real Custom UI migration must obtain the active Jira issue context through the supported Forge Bridge API and call the existing `getIssueContext` resolver using `invoke()`. The static diagnostic is not the finished interface.
+
+## Current live acceptance boundary
+
+- The repository records read-only connector observations for synthetic issues `KAN-1` and `KAN-2` on `traceback-testing.atlassian.net`. These are connector/API observations, not evidence that the current Forge candidate is installed or that its browser panel renders.
+- No browser acceptance of PR #63 or PR #64 has been recorded.
+- No current-candidate panel screenshot, export/receipt verification from the installed app, two-user permission-isolation observation, Rovo agent discovery/action invocation, or MCP client invocation is claimed.
+- The exact GitHub Actions test-site allowlist is enforced by the workflow at dispatch time. Repository documentation and prior connector access do not prove that a site is currently allowlisted.
+- A staging deployment/install requires explicit entrant authorization and confirmation of the exact non-production target. Do not dispatch on the basis of a generic continuation request. Never use automatic scope consent or target a production tenant.
+
+## Next acceptance sequence
+
+1. Obtain explicit authorization for the exact isolated test site and let the guarded workflow verify its configured allowlist before any deployment/install.
+2. Observe whether the static Custom UI diagnostic renders in the Jira issue context.
+3. If it renders, port the existing investigation UI to Custom UI using Forge Bridge context and the existing resolver; retain all source, permission, partial-data, causality, and receipt disclaimers.
+4. If the diagnostic does not render, capture the failure and evaluate a supported alternate Jira surface before rewriting the interface.
+5. Test genuine source links, export and offline receipt verification, Graph states, and two-user permission isolation.
+6. Verify Rovo and MCP discovery/invocation independently before claiming either bonus category.
+7. Record the accepted build, demo video, judge install link, and final entrant-reviewed submission materials.
+
 # Live acceptance evidence — human-run record
 
 **Current application/test candidate:** PR #62 head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit completed successfully: 4,274 tests passed, 0 failed, 0 skipped; incident benchmark, syntax lint, frontend lint and receipt demo all exited 0. The synthetic receipt demo verified the unchanged export and rejected deliberately mutated evidence. The exact-head CI workflow completed successfully, including dependency checks, tests, incident regression evaluation, both lint checks and Forge CLI manifest/source validation. These checks are automated and synthetic only, not held-out or real-world RCA accuracy, source authentication or live app acceptance. The candidate has not been deployed, installed or browser-accepted. Earlier records below are historical snapshots, not acceptance of this candidate.
