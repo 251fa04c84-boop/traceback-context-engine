@@ -668,7 +668,7 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
     timestamp: new Date(Date.UTC(2026, 11, 1, 10, idx, 0)).toISOString(),
     timestampField: 'created',
     relativeToIncident: idx === 0 ? 'at issue creation' : `${idx}m after issue creation`,
-    url: 'javascript:alert(1)'
+    url: idx === 0 ? 'https://example.test/evidence/1' : 'javascript:alert(1)'
   }));
 
   const customResult = {
@@ -705,7 +705,8 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
     bridge: {
       isAvailable: () => true,
       getContext: async () => ({ extension: { issue: { key: 'OPS-99' } } }),
-      invoke: async () => customResult
+      invoke: async () => customResult,
+      openUrl: async () => { throw new Error('Forge router unavailable'); }
     }
   });
   await c.initialize();
@@ -724,6 +725,13 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
   for (const link of links) {
     assert.doesNotMatch(link.getAttribute('href'), /^javascript:/i);
   }
+  const externalLink = links.find((link) => link.getAttribute('href') === 'https://example.test/evidence/1');
+  assert.ok(externalLink);
+  assert.equal(externalLink.getAttribute('target'), '_blank');
+  assert.equal(externalLink.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(externalLink.click(), true, 'first click is handled by Forge router');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(externalLink.click(), false, 'after router failure, later clicks retain native anchor behavior');
 
   // Switching to sample mode never calls invoke and hides receipt download
   let invokeCalled = false;
