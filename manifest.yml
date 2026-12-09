@@ -68,7 +68,7 @@ resources:
     entry:
       entry: index.jsx
   - key: traceback-custom-ui
-    path: src/frontend-custom
+    path: dist/frontend-custom
 app:
   rovo:
     tag: tracebk

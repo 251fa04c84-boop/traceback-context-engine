@@ -16,7 +16,8 @@ on:
         type: choice
         options:
           - release/codegeist-clean-mainline-2026-12-02
-        default: release/codegeist-clean-mainline-2026-12-02
+          - work/restore-full-ui-2026-12-09
+        default: work/restore-full-ui-2026-12-09
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
@@ -68,6 +69,7 @@ jobs:
           required = [
               "if: github.event_name == 'workflow_dispatch'",
               'expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"',
+              'expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
               'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
@@ -81,7 +83,7 @@ jobs:
           source_selector = workflow.split("      source_branch:", 1)[1].split("      target_site:", 1)[0]
           options_block = source_selector.split("        options:", 1)[1].split("        default:", 1)[0]
           selected = re.findall(r"(?m)^          - ([^\n]+)$", options_block)
-          assert selected == ["release/codegeist-clean-mainline-2026-12-02"], selected
+          assert selected == ["release/codegeist-clean-mainline-2026-12-02", "work/restore-full-ui-2026-12-09"], selected
 
           protected_branches = ("codegeist/" + "rovo-integrated", "codegeist/" + "forge-foundation")
           for forbidden in protected_branches:
@@ -122,7 +124,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify the exact CI-reviewed source and test snapshot
-        if: inputs.source_branch == 'release/codegeist-clean-mainline-2026-12-02'
+        if: inputs.source_branch == 'release/codegeist-clean-mainline-2026-12-02' || inputs.source_branch == 'work/restore-full-ui-2026-12-09'
         shell: bash
         run: |
           set -euo pipefail
@@ -130,8 +132,11 @@ jobs:
             release/codegeist-clean-mainline-2026-12-02)
               expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
               ;;
+            work/restore-full-ui-2026-12-09)
+              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
+              ;;
             *)
-              echo "::error title=Unapproved source branch::Only the exact CI-reviewed PR #60 release branch is selectable."
+              echo "::error title=Unapproved source branch::Only exact CI-reviewed candidate snapshots are selectable."
               exit 1
               ;;
           esac
@@ -161,7 +166,7 @@ jobs:
             echo "::error title=Forge credentials missing::Add FORGE_EMAIL and FORGE_API_TOKEN as repository Actions secrets."
             exit 1
           fi
-          if [[ "$SOURCE_BRANCH" != "release/codegeist-clean-mainline-2026-12-02" ]]; then
+          if [[ "$SOURCE_BRANCH" != "release/codegeist-clean-mainline-2026-12-02" && "$SOURCE_BRANCH" != "work/restore-full-ui-2026-12-09" ]]; then
             echo "::error title=Unapproved source branch::Only a branch with an explicit exact-head CI validation pin may be installed to the isolated staging site."
             exit 1
           fi
