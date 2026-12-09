@@ -748,3 +748,38 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
   assert.match(rootElement.textContent, /SAMPLE, not your site’s data/);
   assert.doesNotMatch(rootElement.textContent, /Download .*traceback-evidence\.json/);
 });
+
+
+test('resolver timeout exits loading state and allows retry to recover', async () => {
+  const { doc, rootElement, walk } = createDomShim();
+  let invokeCount = 0;
+  const c = createAppController({
+    rootElement,
+    doc,
+    resolverTimeoutMs: 5,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => {
+        invokeCount += 1;
+        if (invokeCount === 1) return new Promise(() => {});
+        return makeIssueResult();
+      }
+    }
+  });
+
+  await c.initialize();
+  assert.equal(invokeCount, 1);
+  assert.equal(c.state.loading, false);
+  assert.match(rootElement.textContent, /investigation request timed out/i);
+
+  const retryButton = walk(rootElement, (node) => node.tagName === 'BUTTON')
+    .find((node) => /retry/i.test(node.textContent));
+  assert.ok(retryButton, 'a retry action is available after the timeout');
+  retryButton.click();
+  await new Promise((resolve) => setTimeout(resolve, 15));
+
+  assert.equal(invokeCount, 2);
+  assert.equal(c.state.loading, false);
+  assert.match(rootElement.textContent, /Checkout latency spike/);
+});
