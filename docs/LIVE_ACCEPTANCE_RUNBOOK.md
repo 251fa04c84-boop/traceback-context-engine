@@ -98,7 +98,14 @@ Use Playwright Test or the Playwright library already present in the operator's 
 4. In the approved test environment, observe a normal success and a naturally occurring permission-denied/not-found response if one is available. Do not deliberately alter permissions or issue visibility.
 5. Observe the UI's retry control after a recoverable read failure. Retry only the read. Confirm a later successful response clears the error.
 6. Switch between two already-authorized issues quickly. Confirm a delayed response for the earlier issue cannot replace the newest issue's content.
-7. Review Forge logs for the exact UTC window and correlate by request ID/function. Use the installed Forge CLI's `forge logs --help` first, then its read-only `forge logs` command for the existing app/environment. Do not use any deploy/install/upgrade/register command. Redact issue text and all credentials.
+7. Review Forge logs for the exact UTC window and correlate by request ID/function. On an already-authenticated CLI with access to the approved non-production app environment, use the read-only command below (replace the placeholders; do not run `forge login` or change the selected site/environment as part of this checklist):
+
+   ```sh
+   forge logs --environment <existing-non-production-environment> \
+     --since <UTC-ISO-8601-start-time> --limit 200 --verbose --grouped
+   ```
+
+   If the invocation ID is already known, narrow the read with `--invocation <id>`; if the function key is known, use `--functionKey <function-key>`. The CLI's `--environment`, `--since`, `--limit`, `--verbose`, `--grouped`, `--invocation` and `--functionKey` options are read-only log filters. Do not use any deploy/install/upgrade/register command. Redact issue text and all credentials. See the [Forge CLI logs reference](https://developer.atlassian.com/platform/forge/cli-reference/logs/) for the current option names.
 
 ### Pass criteria
 
@@ -269,11 +276,21 @@ The CLI examples are instructions for a separately authorized future test, not c
 3. On a local checkout with the existing project dependencies already installed, run the verifier against the original JSON:
    `node tools/verify-evidence-receipt.js < receipt.json`.
    Expected exit code: `0`, with an internal-consistency PASS message and the explicit limitation that unkeyed SHA-256 does not authenticate the source/creator/origin.
-4. Make a separate copy of the JSON. Change one evidence field (for example `issue.summary`) without changing the receipt digests. Do not edit the original.
+4. Make a separate copy of the JSON and change one normalized evidence field without changing `evidenceReceipt` (the verifier accepts the full investigation result on stdin). For example, if the downloaded JSON has the expected `issue.summary` shape:
+   ```sh
+   jq '.issue.summary = "TAMPER TEST — MUST FAIL"' receipt.json > tampered-receipt.json
+   sha256sum receipt.json tampered-receipt.json
+   ```
+   Do not edit the original. If `jq` is not already installed, use an existing JSON editor; do not install a dependency.
 5. Run:
-   `node tools/verify-evidence-receipt.js < tampered-receipt.json`.
-   Expected exit code: `1` and a FAIL message that the receipt does not match the supplied normalized snapshot and metadata.
-6. Run the verifier against malformed JSON as a separate negative check only if desired; expected exit code is `2`.
+   ```sh
+   node tools/verify-evidence-receipt.js < receipt.json
+   echo "original_exit=$?"
+   node tools/verify-evidence-receipt.js < tampered-receipt.json
+   echo "tampered_exit=$?"
+   ```
+   Expected original exit code: `0`, with PASS and LIMIT messages. Expected tampered exit code: `1` and `FAIL: receipt does not match the supplied normalized snapshot and metadata.`
+6. Run the verifier against malformed JSON as a separate negative check only if desired; expected exit code is `2` with an `INVALID` message.
 7. Keep original and tampered files private. Publish only redacted output, file hashes, exit codes and test metadata.
 
 ### Pass criteria
