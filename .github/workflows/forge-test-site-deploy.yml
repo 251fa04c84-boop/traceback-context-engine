@@ -74,6 +74,8 @@ jobs:
               'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
               'CONFIRM_NOT_PRODUCTION_SITE" != "true"',
+              "Validate the selected Custom UI diagnostic resource",
+              "src/frontend-custom",
               "deploy --non-interactive -e staging",
               "--product jira --non-interactive --upgrade all -e staging",
           ]
@@ -147,7 +149,7 @@ jobs:
             echo "::error title=Validated source commit missing::The selected candidate does not contain its exact CI-validated source, tests and dependency snapshot."
             exit 1
           fi
-          if ! git diff --quiet "$expected_source" "$actual" -- src test tools package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
+          if ! git diff --quiet "$expected_source" "$actual" -- src src/frontend-custom test tools package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
             echo "::error title=Application source changed::The candidate's source, tests, tools, dependency manifests, Forge manifest, or CI workflow changed after exact-head CI. Run CI and update this validation pin before staging."
             exit 1
           fi
