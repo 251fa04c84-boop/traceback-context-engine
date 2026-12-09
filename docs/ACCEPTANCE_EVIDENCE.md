@@ -1,34 +1,40 @@
-# Current candidate status — 9 December 2026
+# Current candidate status — 9 December 2026 (supersedes earlier summaries)
 
-This section supersedes older candidate-status summaries below when describing the current diagnostic candidate. Historical test counts and prior staging deployments remain historical evidence only.
+This section records the latest verified repository state. Automated checks are not live Jira acceptance.
 
-## Current candidate and automated validation
+## Full Custom UI candidate — PR #65
 
-- **PR #63** is an open, draft, unmerged diagnostic candidate. Head: `6ff06bb857875c211d0e4d9d568c1ada464fdfa7`. Exact-head CI [run #48207437872](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48207437872) passed.
-- PR #63 changes only `manifest.yml` and `src/frontend-custom/index.html`. The Jira issue-context module is configured to load the Custom UI resource. The HTML is a static render diagnostic; it does **not** call the resolver, load Jira issue context, or render the full investigation interface.
-- **PR #64** is an open, draft, unmerged guarded staging-workflow update based on PR #63. Head: `8f5453b11e73fca76e0819ec8ac5e874f5f80297`. Exact-head CI [run #48211163954](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48211163954) passed. The workflow safety validation [run #48211163957](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48211163957) passed; its deployment job was skipped.
-- PR #64 adds a selectable candidate branch and exact source pin while preserving the previous candidate and safety controls. The workflow requires the configured test-site domain, blocks the production domain, and requires explicit confirmation inputs. Passing workflow validation is not a deployment.
-- **PR #68** is an open, draft, unmerged documentation-only Custom UI migration plan. Head: `30cc2e5d0a9cad9062eb732ab4e596f5d47a2884`. Exact-head CI [run #48282339637](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48282339637) passed all 13 substantive `unit-tests` job steps, including locked dependency checks, `npm test`, incident fixtures, syntax/frontend lint, and Forge CLI manifest/source validation. PR #68 adds only `docs/CUSTOM_UI_MIGRATION_PLAN_2026-12-09.md`; it does not implement the Custom UI frontend or prove browser rendering.
-- **No PR #63/#64 candidate deployment, installation, upgrade, production action, or scope grant has occurred.** Prior deployment of older app version 2.5.0 on a separate provisioned developer site does not prove this candidate is installed.
-- The existing full investigation interface remains in `src/frontend/index.jsx` and uses UI Kit components plus `useProductContext()`. A real Custom UI migration must obtain the active Jira issue context through the supported Forge Bridge API and call the existing `getIssueContext` resolver using `invoke()`. The static diagnostic is not the finished interface.
+- PR #65 is open, draft, unmerged and reported mergeable. Branch: `work/restore-full-ui-2026-12-09`.
+- Current PR head: `f9762308eda526f2a13d94bfa3d69c695397214b`.
+- Exact-head CI [run #48304887983](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48304887983) completed successfully.
+- The guarded Forge test-site workflow [run #48304887871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48304887871) completed successfully: workflow safety validation passed and the deployment job was skipped. **This was not a deployment or installation.**
+- The branch contains the bundled Custom UI entry, stylesheet, official Forge bridge adapter, issue-context resolver invocation, evidence timeline, Jira/Graph sections, sample states, receipt display/download, and security-conscious URL/DOM handling.
+- Automated tests cover bridge integration, rendering, sample isolation, missing context, permission errors, Graph unavailable/partial states, refresh failure, safe links, XSS-resistant text rendering and timeline truncation.
+- Source review is not proof that the panel renders in a real Jira host frame. No current-candidate screenshot, live resolver log, installed-app receipt verification or user-permission isolation evidence has been recorded.
 
-## Current live acceptance boundary
+## Related candidate PRs
 
-- The repository records read-only connector observations for synthetic issues `KAN-1` and `KAN-2` on `traceback-testing.atlassian.net`. These are connector/API observations, not evidence that the current Forge candidate is installed or that its browser panel renders.
-- No browser acceptance of PR #63 or PR #64 has been recorded.
-- No current-candidate panel screenshot, export/receipt verification from the installed app, two-user permission-isolation observation, Rovo agent discovery/action invocation, or MCP client invocation is claimed.
-- The exact GitHub Actions test-site allowlist is enforced by the workflow at dispatch time. Repository documentation and prior connector access do not prove that a site is currently allowlisted.
-- A staging deployment/install requires explicit entrant authorization and confirmation of the exact non-production target. Do not dispatch on the basis of a generic continuation request. Never use automatic scope consent or target a production tenant.
+- **PR #63** remains an open draft diagnostic/base branch for the Custom UI manifest migration. Its static diagnostic is superseded as the primary implementation by PR #65; it is not the full interface.
+- **PR #64** remains an open draft guarded staging-workflow change. Its validation-only run passed previously; no deployment was performed.
+- **PR #67** is the documentation/acceptance record branch being updated.
+- **PR #68** remains an open draft migration-plan document; its exact-head CI [run #48282339637](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48282339637) passed. It is now partly superseded by the implementation in PR #65.
+- PRs #60 and #62 remain open draft candidates in the broader dependency chain. Do not merge or close any PR without an explicit integration plan and review.
 
-## Next acceptance sequence
+## Live acceptance boundary and next proof
 
-1. Obtain explicit authorization for the exact isolated test site and let the guarded workflow verify its configured allowlist before any deployment/install.
-2. Observe whether the static Custom UI diagnostic renders in the Jira issue context.
-3. If it renders, port the existing investigation UI to Custom UI using Forge Bridge context and the existing resolver; retain all source, permission, partial-data, causality, and receipt disclaimers.
-4. If the diagnostic does not render, capture the failure and evaluate a supported alternate Jira surface before rewriting the interface.
-5. Test genuine source links, export and offline receipt verification, Graph states, and two-user permission isolation.
-6. Verify Rovo and MCP discovery/invocation independently before claiming either bonus category.
-7. Record the accepted build, demo video, judge install link, and final entrant-reviewed submission materials.
+Still unverified:
+1. Actual PR #65 rendering in Jira issue context on an authorized isolated developer/test tenant.
+2. Live `getIssueContext` resolver execution and current-user Jira permissions.
+3. Teamwork Graph scope approval and real linked goal/deployment/pull-request records.
+4. Rovo agent/skill/action discovery and invocation.
+5. Atlassian MCP visibility and tool invocation.
+6. Two-user permission isolation and cross-user leakage checks.
+7. Live evidence export, offline receipt verification and tamper rejection from the installed candidate.
+8. Desktop/Android screenshots, demo recording and entrant-reviewed submission artifacts.
+
+The repository has read-only connector observations for synthetic KAN issues on `traceback-testing.atlassian.net`; those observations are not evidence of current Forge app installation or browser rendering. That tenant remains excluded as a deployment target. The guarded workflow requires exact allowlisting and explicit confirmations, but those controls do not replace explicit user authorization.
+
+**Safety:** No deployment, installation, upgrade, production action, scope grant, registration, merge or Devpost submission has been performed for this candidate. Do not dispatch the workflow from a generic continuation request. Never use automatic scope consent or target the production tenant.
 
 # Live acceptance evidence — human-run record
 
