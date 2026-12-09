@@ -132,3 +132,14 @@ If only one bonus can be evidenced well, prefer the one with the clearest end-to
 ## Current repository relationship
 
 This plan is maintained on a separate documentation branch based on PR #65 head `91b3a8a86cad6cf9cb759ec32627aa296151494b`. It does not alter runtime code, manifest scopes, dependencies, or any Atlassian tenant. Keep it draft until the submission plan is reviewed.
+
+## Dependency compatibility review (9 December 2026)
+
+A lockfile-level review was completed against PR #65's candidate branch; this is static metadata analysis, not a Forge runtime compatibility certification.
+
+- **Node engine alignment:** the app declares Node `>=24`; the locked top-level `glob@14.0.6` declares Node `18 || 20 || >=22`, and `minimatch@11.0.10` declares Node `20 || >=22`. Those engine ranges include Node 24, so the specific Node-engine concern is not a blocker for the declared Node 24 runtime.
+- **Override blast radius:** the lockfile contains one resolved `glob@14.0.6`, one `minimatch@11.0.10`, and one `prosemirror-view@1.42.9` entry; no nested alternate versions of these packages were found. This confirms the overrides are taking effect in the current lockfile, but does not prove every transitive consumer is behaviorally compatible with the forced major versions. Keep this as a targeted regression risk, not a confirmed defect.
+- **React peer metadata:** the lockfile resolves React `18.3.1`. Of 203 packages declaring a React peer range, two legacy packages advertise React-16-only ranges: `@atlaskit/analytics-next-stable-react-context@1.0.1` (`^16.8.0`) and nested `react-scrolllock@5.0.1` (`^16.3.0`). Several others use broad ranges that include React 18. This explains why a peer warning may appear, but lockfile metadata alone does not establish that either legacy package is loaded by the app or causes a runtime failure. Do not suppress the warning or force-upgrade React on this evidence alone.
+- **Current evidence:** the exact PR #65 head's automated CI passed, including dependency checks, tests, Custom UI build, and Forge manifest/source validation. That is useful regression evidence, not a substitute for testing the UI in an authorized Forge site.
+
+**Decision:** no dependency or lockfile change is justified by this review. Retain the existing versions and overrides for now. If staging becomes authorized, specifically exercise the Custom UI render path and the Forge resolver path, then revisit only a reproducible failure or a confirmed Forge compatibility requirement.
