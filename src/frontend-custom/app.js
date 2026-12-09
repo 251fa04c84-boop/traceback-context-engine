@@ -5,6 +5,8 @@ const helpers = require('./view-helpers');
 const sampleMod = require('./sample-data');
 
   const DEFAULT_CONTEXT_TIMEOUT_MS = 10_000;
+  // Leave headroom beneath Forge's resolver invocation ceiling so the UI can show a retry state.
+  const DEFAULT_RESOLVER_TIMEOUT_MS = 20_000;
 
   const EMPTY_GRAPH = {
     source: 'Atlassian Teamwork Graph',
@@ -34,6 +36,7 @@ const sampleMod = require('./sample-data');
     doc = typeof document !== 'undefined' ? document : null,
     bridge = bridgeMod.createBridgeClient(),
     contextTimeoutMs = DEFAULT_CONTEXT_TIMEOUT_MS,
+    resolverTimeoutMs = DEFAULT_RESOLVER_TIMEOUT_MS,
     onDownloadPayload = null
   }) {
     if (!rootElement || !doc) {
@@ -688,8 +691,16 @@ const sampleMod = require('./sample-data');
       }
       render();
 
+      let invokeTimerId = null;
       try {
-        const result = await bridge.invoke('getIssueContext', { issueKey: key });
+        const result = await Promise.race([
+          bridge.invoke('getIssueContext', { issueKey: key }),
+          new Promise((_, reject) => {
+            invokeTimerId = setTimeout(() => {
+              reject(new Error('Timed out waiting for Jira issue investigation.'));
+            }, resolverTimeoutMs);
+          })
+        ]);
         if (requestId !== state.requestSequence) return;
         if (!result || typeof result !== 'object') {
           throw new Error('No issue investigation data was returned by the resolver.');
@@ -706,6 +717,7 @@ const sampleMod = require('./sample-data');
           state.error = message;
         }
       } finally {
+        if (invokeTimerId !== null) clearTimeout(invokeTimerId);
         if (requestId === state.requestSequence) {
           state.loading = false;
           state.refreshing = false;
