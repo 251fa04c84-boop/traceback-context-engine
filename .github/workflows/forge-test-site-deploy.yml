@@ -69,7 +69,7 @@ jobs:
           required = [
               "if: github.event_name == 'workflow_dispatch'",
               'expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"',
-              'expected_source="49adfdc7fe026d229162c93014eaded9884b8767"',
+              'expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"',
               "b7cbb6a8-de78-4ba8-91fb-48733c1c2157",
               'TARGET_SITE" == "$PRODUCTION_SITE_DOMAIN"',
               'CONFIRM_TEST_SITE_INSTALL" != "true"',
@@ -133,7 +133,7 @@ jobs:
               expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
               ;;
             work/restore-full-ui-2026-12-09)
-              expected_source="49adfdc7fe026d229162c93014eaded9884b8767"
+              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
               ;;
             *)
               echo "::error title=Unapproved source branch::Only exact CI-reviewed candidate snapshots are selectable."
