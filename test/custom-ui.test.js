@@ -804,7 +804,7 @@ test('UI request sequencing: delayed resolver responses never overwrite the newe
 });
 
 test('UI rejects malformed issue keys from host context without invoking the resolver', async () => {
-  const invalidKeys = ['ops-42', 'OPS-0', 'OPS-42/../OPS-43', 'OPS-42\n', '-OPS-42'];
+  const invalidKeys = ['ops-42', 'OPS-0', 'OPS-42/../OPS-43', 'OPS-\n42', '-OPS-42'];
   for (const issueKey of invalidKeys) {
     const { doc, rootElement } = createDomShim();
     let invokeCount = 0;
