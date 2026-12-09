@@ -108,6 +108,7 @@ const sampleMod = require('./sample-data');
       if (!safeUrl) {
         return el('p', { className: 'tb-muted', text: `${label} (source URL unavailable)` });
       }
+      let routerNavigationFailed = false;
       return el('a', {
         className: 'tb-link',
         text: label,
@@ -117,10 +118,12 @@ const sampleMod = require('./sample-data');
           rel: 'noopener noreferrer'
         },
         onClick: (event) => {
+          if (routerNavigationFailed) return;
           if (bridge && typeof bridge.openUrl === 'function' && bridge.isAvailable()) {
             event.preventDefault();
             Promise.resolve(bridge.openUrl(safeUrl)).catch(() => {
-              // Keep standard link behavior fallback silent if host navigation fails.
+              // If host navigation fails, let the next click use the anchor's native behavior.
+              routerNavigationFailed = true;
             });
           }
         }
