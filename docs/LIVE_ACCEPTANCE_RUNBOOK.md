@@ -3,7 +3,7 @@
 **Status:** Prepared for future operator execution. No tenant operation was performed while authoring this document.
 
 **Candidate references**
-- Full Custom UI implementation: PR #65, branch `work/restore-full-ui-2026-12-09`, head `f9762308eda526f2a13d94bfa3d69c695397214b`.
+- Full Custom UI implementation: PR #65, branch `work/restore-full-ui-2026-12-09`, head `10b6eae52fad2e845b62bbdd2ccc8600e6991653`.
 - Acceptance evidence: PR #67, branch `docs/live-acceptance-status-2026-12-09`, head `628cbc4cfcc158128155ee3214b5296bf07887b1`.
 - Forge app ID in the current manifest: `b7cbb6a8-de78-4ba8-91fb-48733c1c2157`.
 - MCP endpoint documented for the app: `https://mcp.atlassian.com/forge/b7cbb6a8-de78-4ba8-91fb-48733c1c2157`.
@@ -23,6 +23,17 @@ This runbook is **not authorization** to deploy, install, upgrade, register, re-
 - Record UTC timestamps, exact candidate SHA, browser/client version, operator identity label (User A/User B, not email), and exact issue key.
 - A blank evidence cell means **not tested**, not passed.
 - Facts, hypotheses, unknowns and falsifiers must remain separate. Timing or linked records do not prove causation.
+
+### Obtaining a genuinely isolated non-production site (operator action; not performed)
+
+If no approved test site is available, Atlassian currently documents two developer-site paths:
+
+1. **Forge demo development site (preferred for seeded test data):** from an already-authenticated Forge CLI, an operator may run `forge site provision`. Atlassian says this provisions a fully featured demo cloud site with seeded Jira, Confluence, Jira Service Management and Rovo data. Only one active demo site is assigned per developer; if one already exists, the command returns it rather than provisioning another. Demo sites are active for 90 days by default. Inspect the returned site URL, status and expiry before considering it for any test.
+2. **Traditional cloud developer site:** an operator may use [Atlassian's cloud developer site signup](https://go.atlassian.com/cloud-dev) in a browser and complete the setup wizard.
+
+Official references: [Provision a demo development site](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/) and [Set up your local Forge development environment](https://community.atlassian.com/learning/lesson/set-up-your-local-forge-development-environment).
+
+**Important boundary:** neither route was executed while preparing this runbook. Site provisioning is a separate operator decision and does not authorize deploying or installing TraceBack. After creation, record the exact URL, owner, site classification, status and expiry. If the returned site is `traceback-testing.atlassian.net`, is production, or its isolation/ownership cannot be established, stop and do not use it. Do not run `forge deploy`, `forge install`, `forge upgrade`, `forge register`, or any scope-consent command. A new site alone does not establish that this app is installed or that its required permissions are approved.
 
 ### Candidate identity and preflight evidence
 
