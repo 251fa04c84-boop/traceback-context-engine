@@ -1,3 +1,74 @@
+# Current candidate status — 9 December 2026 (supersedes earlier summaries)
+
+This section records the latest verified repository state. Automated checks are not live Jira acceptance.
+
+## Full Custom UI candidate — PR #65
+
+- PR #65 is open, draft, unmerged and reported mergeable. Branch: `work/restore-full-ui-2026-12-09`.
+- Current PR head: `f9762308eda526f2a13d94bfa3d69c695397214b`.
+- Exact-head CI [run #48304887983](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48304887983) completed successfully.
+- The guarded Forge test-site workflow [run #48304887871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48304887871) completed successfully: workflow safety validation passed and the deployment job was skipped. **This was not a deployment or installation.**
+- The branch contains the bundled Custom UI entry, stylesheet, official Forge bridge adapter, issue-context resolver invocation, evidence timeline, Jira/Graph sections, sample states, receipt display/download, and security-conscious URL/DOM handling.
+- Automated tests cover bridge integration, rendering, sample isolation, missing context, permission errors, Graph unavailable/partial states, refresh failure, safe links, XSS-resistant text rendering and timeline truncation.
+- Source review is not proof that the panel renders in a real Jira host frame. No current-candidate screenshot, live resolver log, installed-app receipt verification or user-permission isolation evidence has been recorded.
+
+## Latest documentation validation — 9 December 2026
+
+- Current PR #67 documentation head: `7186a4cd10d90a4419e23a0a44d321b034314b1d`.
+- Exact-head GitHub Actions [run #48330003034](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48330003034) completed successfully. The `unit-tests` job passed all substantive steps: lockfile install, dependency-tree and ProseMirror checks, dependency audit, `npm test`, incident fixture evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation.
+- This is repository validation only. It does not prove live Jira panel rendering, Rovo discovery/action execution, MCP client discovery/invocation, Graph access or two-user isolation.
+
+## Rovo and MCP source review — 9 December 2026
+
+A source-level review was completed against PR #65 head `f9762308eda526f2a13d94bfa3d69c695397214b` and Atlassian's current Forge module references. This is static wiring review, not live discovery or invocation evidence.
+
+- **Agent wiring:** `rovo:agent` key `traceback-investigator` references action `get-traceback-investigation` and skill `incident-investigation-playbook`. Its prompt defines read-only behavior, untrusted-evidence handling, non-causal reasoning and explicit unknowns.
+- **Skill packaging:** `skills/incident-investigation-playbook/SKILL.md` exists; its frontmatter name matches the directory, and its `allowed-tools` entry matches the manifest's `dependencies.tools` action key. The procedure requires one action call and forbids retrying a mismatched issue key.
+- **Action wiring:** manifest action `get-traceback-investigation` maps to function `rovo-investigation`, whose handler is `index.getTracebackInvestigation`. The handler consumes the documented `payload.context` shape for Jira issue context, validates issue-key consistency, and the implementation uses `api.asUser()` for Jira reads. Unit tests cover context resolution, mismatched-key rejection before reads, and avoidance of `asApp()`.
+- **MCP wiring:** `rovo:mcp` exposes the same action key. The app's `app.rovo` metadata is already present; the tag, description and keywords satisfy the documented metadata shape.
+- **No code defect identified in this static review.** Exact Forge CLI validation is already recorded in the PR #65 CI run. Runtime discovery, action invocation, and permissions remain unverified.
+
+### Required live MCP enablement and connection steps
+
+Atlassian documents external MCP exposure as **disabled by default**. After an authorized installation on an isolated test site, a site/org admin must enable the selected tools under **Apps → Sites → [test site] → Connected apps → [Forge app] → app details**. This is per app installation/site. The documented endpoint for this app ID is:
+
+`https://mcp.atlassian.com/forge/b7cbb6a8-de78-4ba8-91fb-48733c1c2157`
+
+A third-party MCP-compatible client then performs OAuth 2.1 consent; the user selects an eligible site and reviews the app scopes/tools before approving. Tool calls remain subject to that user's permissions. Do not attempt this before the authorized test-site gate is satisfied.
+
+Rovo Skill and Rovo MCP are documented as Preview modules (supported but still under active development). Atlassian's current references also state that `app.rovo` metadata will be required for apps defining either module from 5 January 2027; this manifest already includes it.
+
+Official references:
+- Rovo Agent: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/
+- Rovo Action payload/context and MCP exposure: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/
+- Rovo Skill packaging/frontmatter: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/
+- Rovo MCP enablement and client connection: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/
+- `app.rovo` metadata: https://developer.atlassian.com/platform/forge/manifest-reference/
+
+## Related candidate PRs
+
+- **PR #63** remains an open draft diagnostic/base branch for the Custom UI manifest migration. Its static diagnostic is superseded as the primary implementation by PR #65; it is not the full interface.
+- **PR #64** remains an open draft guarded staging-workflow change. Its validation-only run passed previously; no deployment was performed.
+- **PR #67** is the documentation/acceptance record branch being updated.
+- **PR #68** remains an open draft migration-plan document; its exact-head CI [run #48282339637](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48282339637) passed. It is now partly superseded by the implementation in PR #65.
+- PRs #60 and #62 remain open draft candidates in the broader dependency chain. Do not merge or close any PR without an explicit integration plan and review.
+
+## Live acceptance boundary and next proof
+
+Still unverified:
+1. Actual PR #65 rendering in Jira issue context on an authorized isolated developer/test tenant.
+2. Live `getIssueContext` resolver execution and current-user Jira permissions.
+3. Teamwork Graph scope approval and real linked goal/deployment/pull-request records.
+4. Rovo agent/skill/action discovery and invocation.
+5. Atlassian MCP visibility and tool invocation.
+6. Two-user permission isolation and cross-user leakage checks.
+7. Live evidence export, offline receipt verification and tamper rejection from the installed candidate.
+8. Desktop/Android screenshots, demo recording and entrant-reviewed submission artifacts.
+
+The repository has read-only connector observations for synthetic KAN issues on `traceback-testing.atlassian.net`; those observations are not evidence of current Forge app installation or browser rendering. That tenant remains excluded as a deployment target. The guarded workflow requires exact allowlisting and explicit confirmations, but those controls do not replace explicit user authorization.
+
+**Safety:** No deployment, installation, upgrade, production action, scope grant, registration, merge or Devpost submission has been performed for this candidate. Do not dispatch the workflow from a generic continuation request. Never use automatic scope consent or target the production tenant.
+
 # Live acceptance evidence — human-run record
 
 **Current application/test candidate:** PR #62 head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit completed successfully: 4,274 tests passed, 0 failed, 0 skipped; incident benchmark, syntax lint, frontend lint and receipt demo all exited 0. The synthetic receipt demo verified the unchanged export and rejected deliberately mutated evidence. The exact-head CI workflow completed successfully, including dependency checks, tests, incident regression evaluation, both lint checks and Forge CLI manifest/source validation. These checks are automated and synthetic only, not held-out or real-world RCA accuracy, source authentication or live app acceptance. The candidate has not been deployed, installed or browser-accepted. Earlier records below are historical snapshots, not acceptance of this candidate.
