@@ -1,62 +1,78 @@
-# Deploy TraceBack to a separate free Atlassian test site from Android
+# Deploy and accept TraceBack on the Atlassian test site
 
-## Why this is the next acceptance step
+## Verified staging baseline
 
-The only Jira site currently connected to this project is a production tenant. The app's core code is deployed there only in Forge development version 2.44.0; a fresh browser acceptance pass is not recorded. Do not use that tenant to approve new Teamwork Graph scopes or test the Rovo/MCP candidate.
+The repository has a historical, independently recorded staging deployment and installation on `brand7.atlassian.net`:
 
-Atlassian provides free cloud developer sites for testing. The traditional developer bundle includes Jira Software (5 users), Jira Service Management (1 agent), and Confluence (5 users). See [Atlassian's developer signup](https://go.atlassian.com/cloud-dev) and [official developer-site guidance](https://community.atlassian.com/learning/lesson/set-up-your-local-forge-development-environment).
+- Workflow: [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973)
+- Source branch at that time: `codegeist/rovo-integrated`
+- Forge environment: `staging`
+- App version reported by the workflow: `2.0.0`
+- Installation: completed on the test site
+- Teamwork Graph scope approval: **not verified**; the workflow did not use `--confirm-scopes`
+- Browser, live Teamwork Graph, Rovo discovery/action invocation, and MCP acceptance: **not verified**
 
-## 1. Create a separate free developer site
+This is historical staging evidence, not proof that the latest repository head is deployed or that the app is ready for judge distribution. The test site contains synthetic issue `KAN-1`, explicitly labelled as a demo fixture. It is not a real customer incident and must not be presented as one.
 
-1. Open [go.atlassian.com/cloud-dev](https://go.atlassian.com/cloud-dev) on your phone.
-2. Sign in with the same Atlassian account that owns the registered TraceBack Forge app.
-3. Create a **new** developer site. Do not select or reuse `251fa04c84.atlassian.net`.
-4. Choose Jira Software as one of the products and complete the setup wizard.
-5. Copy only the new site domain, for example `my-traceback-test.atlassian.net`. Do not send an API token or password.
+Do not target the connected production tenant `251fa04c84.atlassian.net`.
 
-The new developer site is for development/testing only. Keep real customer or personal production data out of it.
+## 1. Select the correct source branch
 
-## 2. Run the isolated staging deployment from GitHub
+The manual workflow is defined on the repository's `main` branch:
 
-The workflow is on the repository's default `main` branch, so it appears under GitHub Actions even though the app code lives on feature branches.
+[GitHub Actions — Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml)
 
-1. Open [GitHub Actions → Forge test-site deploy](https://github.com/251fa04c84-boop/traceback-context-engine/actions/workflows/forge-test-site-deploy.yml).
-2. Tap **Run workflow**.
-3. Select `codegeist/rovo-investigator` as the source branch. This is the candidate with the Rovo Agent and MCP module; use `codegeist/forge-foundation` only if testing the core Jira panel alone.
-4. Enter the new developer site domain exactly, such as `my-traceback-test.atlassian.net`.
-5. Choose `install` for the first install. Choose `upgrade` only if TraceBack is already installed in the Forge **staging** environment on that test site.
-6. Check both confirmations: that the target is a separate developer/test site and that it is not `251fa04c84.atlassian.net`.
-7. Tap **Run workflow**.
+The current workflow on `main` permits these source branches:
 
-This workflow uses the existing `FORGE_EMAIL` and `FORGE_API_TOKEN` repository secrets. It deploys to Forge **staging**, not the development environment already installed on the connected production tenant. It never registers/re-registers the app, never deploys to Forge production, and never uses `--confirm-scopes`.
+- `codegeist/forge-foundation` — core Jira issue-context candidate
+- `codegeist/rovo-integrated` — Rovo Agent and MCP candidate
 
-## 3. Review Teamwork Graph permissions
+Do not select the obsolete `codegeist/rovo-investigator` name from older instructions. Do not select a fix or documentation branch unless the workflow's allowed source list has been reviewed and deliberately updated.
 
-The manifest requests these read-only scopes:
+## 2. Run deployment only with explicit authorization
+
+Deployment/install/upgrade changes a live Atlassian test site. Do not run this workflow unless the app owner explicitly authorizes the exact operation and target site.
+
+When authorized:
+
+1. Open the workflow link above and choose **Run workflow**.
+2. Select the reviewed candidate branch.
+3. Enter the separate test-site domain.
+4. Choose `install` only for a first installation, or `upgrade` only for an existing staging installation.
+5. Confirm both test-site safety checkboxes.
+6. Verify the workflow is not targeting `251fa04c84.atlassian.net`.
+7. Review the complete run output and record the exact source commit and installed app version.
+
+The workflow uses repository Actions secrets for Forge authentication. Never paste API tokens or passwords into chat or commit them to the repository. The workflow does not register or re-register the app and does not use `--confirm-scopes`.
+
+## 3. Teamwork Graph administrator review
+
+The manifest requests read-only scopes:
 
 - `read:graph:issue:jira`
 - `read:graph:goal:atlassian`
 - `read:graph:deployment:external`
 - `read:graph:pull-request:external`
 
-After the test-site installation, an Atlassian organization administrator should review the app in Atlassian Administration / Connected apps and explicitly approve only the scopes needed for the test. Do not grant them on the connected production tenant. If the CLI install reports that administrator approval is required, stop; do not add a scope-confirmation flag or bypass the check.
+An authorized administrator must review and approve them on the separate test organization if the Teamwork Graph functionality is to be tested. No approval is implied by successful installation. Do not grant these scopes on the connected production tenant.
 
-See [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](TEAMWORK_GRAPH_ADMIN_APPROVAL.md) for the full request, data boundaries and current permission status. Allow about one minute after a scope change before repeating the app acceptance checks.
+## 4. Live acceptance checklist
 
-## 4. Live acceptance after installation
+Record each check as pass, fail, blocked, or not tested. Do not treat missing evidence as a pass.
 
-- Open a Jira issue in the **new issue view** and open the **Investigate** panel.
-- Confirm Jira issue fields and linked Jira relationships.
-- Check Teamwork Graph available, empty, partial and unavailable states. Do not invent or fabricate linked deployments, goals or pull requests.
-- Open every source link and confirm it resolves to the actual source record.
-- Confirm every suggested next check cites a real record and never claims that timing or a relationship proves cause.
-- Enable Rovo on the test site, find **TraceBack Investigator**, and run a live investigation. Capture agent discovery, action invocation, evidence links and permission-boundary results.
-- Do not claim the Atlassian MCP bonus unless the site administrator explicitly enables the Preview MCP exposure, OAuth consent is completed, and an external MCP client successfully invokes the tool.
+- [ ] Confirm the installed version corresponds to the intended source commit.
+- [ ] Open a Jira issue in the new issue view and open the **Investigate** panel.
+- [ ] Compare displayed Jira fields and linked Jira relationships with their source issues.
+- [ ] Test available, empty, partial, and unavailable Teamwork Graph states.
+- [ ] Verify source links against the original records.
+- [ ] Confirm investigation leads do not claim causation from links or timestamps.
+- [ ] Discover **TraceBack Investigator** in Rovo and invoke its read-only action.
+- [ ] Confirm the action uses the invoking user's authorization and rejects issue-context mismatch.
+- [ ] Enable external MCP exposure only with explicit administrator approval; complete OAuth consent and invoke the tool from a real external MCP client.
+- [ ] Perform two-user authorization checks using accounts with intentionally different access.
 
-## Important boundaries
+The synthetic issue `KAN-1` may be used only to validate clearly labelled demo plumbing. It does not substitute for genuine linked delivery evidence or authorization tests.
 
-- The staging deployment is separate from the existing Forge development installation.
-- The workflow does not create the Atlassian developer site; you create it once in the browser.
-- The workflow does not approve Teamwork Graph scopes.
-- The workflow does not create a judge installation link or publish the app.
-- The public judge link still requires the separate production distribution process after acceptance. Do not start that process yet.
+## 5. Judge distribution
+
+A successful staging install is not a judge installation link. Complete browser/runtime acceptance, dependency/security review, distribution metadata, and a clean-account install test before publishing any judge link. Record the public demo URL only after a real, source-verified demonstration has been recorded.
