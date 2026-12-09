@@ -699,13 +699,17 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
     evidenceReceipt: null
   };
 
+  let invokeCalled = false;
   const c = createAppController({
     rootElement,
     doc,
     bridge: {
       isAvailable: () => true,
       getContext: async () => ({ extension: { issue: { key: 'OPS-99' } } }),
-      invoke: async () => customResult,
+      invoke: async () => {
+        invokeCalled = true;
+        return customResult;
+      },
       openUrl: async () => { throw new Error('Forge router unavailable'); }
     }
   });
@@ -733,8 +737,9 @@ test('UI renders empty timeline, missing timestamps, truncated timeline (>30), n
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(externalLink.click(), false, 'after router failure, later clicks retain native anchor behavior');
 
-  // Switching to sample mode never calls invoke and hides receipt download
-  let invokeCalled = false;
+  // Switching to sample mode never calls invoke and hides receipt download.
+  // Reset after initial live issue load so this assertion covers only the sample-mode transition.
+  invokeCalled = false;
   c.state.incident = null;
   const sampleBtn = walk(rootElement, (n) => n.tagName === 'BUTTON').find((b) => b.textContent === 'Try sample data');
   assert.ok(sampleBtn);
