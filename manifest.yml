@@ -1,10 +1,9 @@
 modules:
   jira:issueContext:
     - key: traceback-context-panel
-      resource: main-ui-kit/entry
+      resource: traceback-custom-ui
       resolver:
         function: resolver
-      render: native
       title: TraceBack Context Engine
       label: Investigate
   rovo:skill:
