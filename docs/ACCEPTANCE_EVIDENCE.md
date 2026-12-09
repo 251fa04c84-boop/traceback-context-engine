@@ -12,6 +12,12 @@ This section records the latest verified repository state. Automated checks are 
 - Automated tests cover bridge integration, rendering, sample isolation, missing context, permission errors, Graph unavailable/partial states, refresh failure, safe links, XSS-resistant text rendering and timeline truncation.
 - Source review is not proof that the panel renders in a real Jira host frame. No current-candidate screenshot, live resolver log, installed-app receipt verification or user-permission isolation evidence has been recorded.
 
+## Latest documentation validation — 9 December 2026
+
+- Current PR #67 documentation head: `7186a4cd10d90a4419e23a0a44d321b034314b1d`.
+- Exact-head GitHub Actions [run #48330003034](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48330003034) completed successfully. The `unit-tests` job passed all substantive steps: lockfile install, dependency-tree and ProseMirror checks, dependency audit, `npm test`, incident fixture evaluation, syntax lint, frontend lint and Forge CLI manifest/source validation.
+- This is repository validation only. It does not prove live Jira panel rendering, Rovo discovery/action execution, MCP client discovery/invocation, Graph access or two-user isolation.
+
 ## Rovo and MCP source review — 9 December 2026
 
 A source-level review was completed against PR #65 head `f9762308eda526f2a13d94bfa3d69c695397214b` and Atlassian's current Forge module references. This is static wiring review, not live discovery or invocation evidence.
