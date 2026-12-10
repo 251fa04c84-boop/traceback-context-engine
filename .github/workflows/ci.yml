@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "ci/report-all-checks-before-audit-gate-2026-12-10"]
   pull_request:
   workflow_dispatch:
 
@@ -69,6 +69,7 @@ jobs:
       - name: Validate patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
+        continue-on-error: true
         shell: bash
         run: |
           npm audit --json > /tmp/traceback-npm-audit.json || true
@@ -123,3 +124,25 @@ jobs:
           else
             echo "::warning title=Forge registration required::Forge CLI lint is skipped because manifest.yml has no app.id. Register this Forge app once with 'forge register' before deployment and judge installation."
           fi
+      - name: Enforce dependency audit gate after all validations
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f /tmp/traceback-npm-audit.json ]]; then
+            echo "::error title=Dependency audit unavailable::The audit report is missing; the release gate remains closed."
+            exit 1
+          fi
+          node - <<'NODE'
+          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-npm-audit.json', 'utf8'));
+          const summary = report.metadata?.vulnerabilities;
+          if (!summary) {
+            console.error('::error title=Dependency audit incomplete::No vulnerability summary was returned.');
+            process.exit(1);
+          }
+          console.log(JSON.stringify(summary, null, 2));
+          if ((summary.critical || 0) > 0 || (summary.high || 0) > 0 || (summary.moderate || 0) > 0) {
+            console.error('::error title=Dependency release gate blocked::The full test and lint suite has run, but high/moderate/critical advisories remain.');
+            process.exit(1);
+          }
+          NODE
