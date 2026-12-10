@@ -19,7 +19,7 @@ The existing `domhandler@5` and `domutils@3` adapter versions remain unchanged. 
 
 ### Release decision
 
-The current PR #62 / PR #74 application candidate still resolves the vulnerable `css-what@6.2.2` chain until PR #76 is reviewed and integrated. PR #76 is a deliberate, scoped major-version override and is kept draft for review. Its own exact-head PR CI must pass before it can be considered a viable release candidate. Do not merge it automatically or claim the release blocker is closed on `main`.
+The current PR #62 / PR #74 application candidate still resolves the vulnerable `css-what@6.2.2` chain until PR #76 is reviewed and integrated. PR #76 is a deliberate, scoped major-version override and is kept draft for review. Its own exact-head PR CI [#48570649392](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48570649392) has now passed: 0 vulnerabilities, 4,276 tests passed / 0 failed, selector regression, dependency-tree/ProseMirror checks, benchmark, syntax/frontend and Forge CLI validation. This makes PR #76 a validated draft candidate, but the blocker is not closed on `main` or the original PR #62 branch until an authorized maintainer integrates it. Do not merge it automatically.
 
 ## Isolated latest Forge SDK refresh result — 10 December 2026
 
