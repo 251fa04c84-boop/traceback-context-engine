@@ -80,7 +80,7 @@ jobs:
               "needs: validate-workflow",
               "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
               "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
-              "actual" == "expected_source",
+              'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
               "CONFIRM_TEST_SITE_INSTALL",
