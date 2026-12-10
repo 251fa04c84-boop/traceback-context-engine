@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "experiment/css-select6-csswhat8-domutils3-2026-12-10"]
   pull_request:
   workflow_dispatch:
 
@@ -21,6 +21,24 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Prepare isolated css-select 6 / css-what 8.1 experiment
+        if: github.ref_name == 'experiment/css-select6-csswhat8-domutils3-2026-12-10'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.overrides = {
+            ...p.overrides,
+            'cheerio-select': {
+              'css-select': '6.0.0',
+              'css-what': '8.1.0'
+            }
+          };
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit
       - name: Require and install the committed lockfile
         shell: bash
         run: |
@@ -30,6 +48,18 @@ jobs:
             exit 1
           fi
           npm ci
+      - name: Exercise Cheerio CommonJS selector compatibility
+        if: github.ref_name == 'experiment/css-select6-csswhat8-domutils3-2026-12-10'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const cheerio = require('cheerio');
+          const $ = cheerio.load('<ul><li class="item">first</li><li class="item">second</li></ul>');
+          assert.equal($('li.item:first').text(), 'first');
+          assert.equal($('li.item').length, 2);
+          console.log('Cheerio selector runtime smoke test passed.');
+          NODE
       - name: Inspect complete locked dependency tree
         shell: bash
         run: |
