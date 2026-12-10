@@ -5,8 +5,8 @@
 **Do not dispatch a staging deployment yet.** The repaired staging workflow is currently on draft PR #72, not on the default `main` branch. PR #72's workflow-validation CI passed, but its deployment job was skipped. The repository's protected-main/ruleset enforcement and a dedicated developer site have not been verified. Keep all deployment and installation steps below on hold until those prerequisites are independently confirmed and explicitly authorized.
 
 - Draft workflow PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/72
-- Workflow security issue: https://github.com/251fa04c84-boop/traceback-context-engine/issues/71
-- Latest workflow validation run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48479292110
+- Workflow security issue: https://github.com/251fa04c84-boop/traceback-context-engine/issues/73
+- Latest workflow validation run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48540769159
 
 ## Why an isolated site is required
 
@@ -44,10 +44,10 @@ Before dispatch is considered, all of the following must be true:
 - Main-branch protection or an appropriate ruleset is active and verified.
 - GitHub Actions secrets `FORGE_EMAIL`, `FORGE_API_TOKEN`, `FORGE_PRODUCTION_SITE_DOMAIN`, and `FORGE_TEST_SITE_DOMAIN` are configured correctly.
 - The test-site secret exactly matches the separately verified developer site and differs from the production-site secret.
-- The selected source branch still contains the exact pinned, CI-reviewed source snapshot.
+- The selected source branch resolves to the exact pinned, CI-reviewed commit; the workflow rejects descendants and any other commit.
 - The site owner has explicitly authorized the staging deploy/install operation.
 
-The workflow must be dispatched **from `main`**. The application branch is selected only in the `source_branch` input. Do not select a candidate branch as the workflow ref. Never bypass a failed validation or use a production site.
+The workflow must be dispatched **from `main`**. The application branch is selected only in the `source_branch` input, and the workflow checks out the exact pinned commit rather than trusting a moving branch head. Do not select a candidate branch as the workflow ref. Never bypass a failed validation or use a production site. Forge credentials are scoped to the deploy and install steps, not the job-wide environment.
 
 ## 3. Deployment and installation boundary
 
