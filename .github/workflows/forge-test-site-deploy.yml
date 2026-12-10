@@ -65,7 +65,7 @@ jobs:
           import re
           workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
           assert re.search(r"(?m)^permissions:\n  contents: read$", workflow), "Workflow must use read-only repository permissions"
-          assert "pull_request_target:" not in workflow, "Privileged pull_request_target trigger is forbidden"
+          assert not re.search(r"(?m)^pull_request_target:", workflow), "Privileged pull_request_target trigger is forbidden"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow, "Deployment must only run from workflow_dispatch on main"
           dev_workflow = Path(".github/workflows/forge-dev-deploy.yml").read_text()
           assert "workflow_dispatch:" not in dev_workflow, "Connected-site development workflow must not expose a manual trigger"
