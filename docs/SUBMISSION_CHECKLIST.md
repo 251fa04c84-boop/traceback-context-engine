@@ -21,7 +21,7 @@
 
 Exact-head CI evidence: [run #47853355770](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47853355770), commit `4d576da4f4156551818af72d55517af306d57c70`. A green run validates only that exact commit. Do not copy its results to a later code commit without a new exact-head run.
 
-**Current audit decision:** a compatible scoped candidate is now validated in draft PR #76: `css-select@6.0.0` plus `css-what@8.1.0`, with a Cheerio regression test. Its exact-head CI passed with 0 vulnerabilities and 4,276 tests. Do not describe PR #62 or `main` as audit-clean until PR #76 is reviewed and integrated. Do not run `npm audit fix --force`, use the incompatible `css-select@7` override, or weaken CI.
+**Current audit decision:** no release-safe fix has been accepted. The PR #76 experiment passed tests and audit but forces css-what@8.1.0 outside css-select@6.0.0's declared range; do not merge it. Keep PR #62 marked audit-blocked. Wait for an upstream-published compatible cheerio-select release or an Atlassian-supported Manifest/Cheerio update, then regenerate the lockfile and run the complete exact-head suite. Do not run npm audit fix --force, force incompatible transitive overrides, or weaken CI.
 
 ## 2. Forge staging workflow readiness — blocked, not authorization
 
