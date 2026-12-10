@@ -25,6 +25,10 @@
   "overrides": {
     "prosemirror-view": "1.42.9",
     "glob": "14.0.6",
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.10",
+    "cheerio-select": {
+      "css-select": "6.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }
