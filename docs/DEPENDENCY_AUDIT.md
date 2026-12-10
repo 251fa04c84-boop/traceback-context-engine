@@ -1,3 +1,22 @@
+## Isolated latest Forge SDK refresh result — 10 December 2026
+
+A diagnostic-only branch `experiment/forge-sdk-refresh-2026-12-10` tested the latest stable Forge SDK releases that fit the app's existing semver ranges, without committing any package or lockfile change to the application candidate:
+
+- `@forge/api@8.6.0`
+- `@forge/bridge@7.5.0`
+- `@forge/react@12.6.0`
+- Transitive `@forge/manifest@13.10.0`
+
+Exact diagnostic workflow run: [#48568006256](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48568006256) on experiment head `3193ca174dd81f6a83e6b29fcf2a8b8e52353f5d`.
+
+**Result:** the install completed and the selector chain did not move:
+`@forge/manifest@13.10.0 → cheerio@1.2.0 → cheerio-select@2.1.0 → css-select@5.2.2 → css-what@6.2.2`.
+The audit still reports **6 moderate, 0 high, 0 critical**. The same exact diagnostic run passed **4,275 tests**, the synthetic incident benchmark, syntax checks and frontend bundle check; its final status is failure solely because the strict audit gate correctly rejected the six moderate findings. The full dependency tree still surfaces the already-documented React/react-scrolllock peer warning; the selected Forge package tree itself resolves successfully.
+
+This rules out repeating the direct Forge SDK minor refresh as a solution to the CSS selector advisories. It is a useful compatibility baseline, not a release candidate and not evidence of live Forge acceptance. No dependency or lockfile change from this experiment is being promoted to the app branch.
+
+**Next safe remediation:** obtain an Atlassian-supported `@forge/manifest` dependency update that advances the Cheerio/cheerio-select selector stack to the patched `css-what@8.1.0`-compatible family, or written vendor guidance for a supported mitigation. Then regenerate the lockfile in a separate candidate and rerun the full exact-head audit, tree, tests, syntax/frontend and Forge validation gates. Do not apply a one-package major override or weaken CI.
+
 ## Authoritative recheck — 10 December 2026: css-what selector-chain blocker
 
 This section supersedes any earlier statement in this historical audit record that the current PR #62/PR #74 candidate is audit-clean. The current candidate lockfile on PR #62 resolves:
