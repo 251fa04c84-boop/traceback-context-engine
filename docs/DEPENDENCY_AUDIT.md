@@ -1,15 +1,15 @@
-## Candidate remediation validated in isolation — 10 December 2026
+## Diagnostic override experiment — 10 December 2026 (not release-safe)
 
-The CSS selector audit issue now has a compatibility-tested candidate, but it is **not yet merged into the application candidate or main**. Draft dependency PR [#76](https://github.com/251fa04c84-boop/traceback-context-engine/pull/76) is stacked on draft CI PR #75.
+The CSS selector audit issue has a diagnostic experiment, but **no accepted remediation**. PR [#76](https://github.com/251fa04c84-boop/traceback-context-engine/pull/76) is explicitly marked experimental / do-not-merge and is stacked on draft CI PR #75.
 
 ### Exact candidate
 
-Root npm override scoped only to the published `cheerio-select@2.1.0` dependency subtree:
+The experiment applied a root npm override scoped only to the published `cheerio-select@2.1.0` dependency subtree:
 
 - `css-select@6.0.0`
 - `css-what@8.1.0`
 
-The existing `domhandler@5` and `domutils@3` adapter versions remain unchanged. No new dependency was added. A regression test exercises Cheerio's CommonJS entry and jQuery positional selectors (`:first`, `:eq(1)`, `:not(:first)`).
+The existing `domhandler@5` and `domutils@3` adapter versions remain unchanged. No new dependency was added. A regression test exercises Cheerio's CommonJS entry and jQuery positional selectors (`:first`, `:eq(1)`, `:not(:first)`). However, `css-select@6.0.0` declares `css-what@^7.0.0`; forcing `css-what@8.1.0` is an out-of-range major override. The green npm tree check does not establish vendor-supported semver compatibility, and this violates the no-forced-incompatible-override release rule. **Do not merge PR #76.**
 
 ### Evidence
 
@@ -19,7 +19,7 @@ The existing `domhandler@5` and `domutils@3` adapter versions remain unchanged. 
 
 ### Release decision
 
-The current PR #62 / PR #74 application candidate still resolves the vulnerable `css-what@6.2.2` chain until PR #76 is reviewed and integrated. PR #76 is a deliberate, scoped major-version override and is kept draft for review. Its own exact-head PR CI [#48570649392](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48570649392) has now passed: 0 vulnerabilities, 4,276 tests passed / 0 failed, selector regression, dependency-tree/ProseMirror checks, benchmark, syntax/frontend and Forge CLI validation. This makes PR #76 a validated draft candidate, but the blocker is not closed on `main` or the original PR #62 branch until an authorized maintainer integrates it. Do not merge it automatically.
+The current PR #62 / PR #74 application candidate still resolves the vulnerable `css-what@6.2.2` chain until PR #76 is reviewed and integrated. PR #76 is a deliberate, scoped major-version override and is kept draft for review. Its own exact-head PR CI [#48570649392](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48570649392) has now passed: 0 vulnerabilities, 4,276 tests passed / 0 failed, selector regression, dependency-tree/ProseMirror checks, benchmark, syntax/frontend and Forge CLI validation. This is diagnostic evidence only, not a validated release candidate. The out-of-range `css-what` override is not accepted. The blocker remains open on `main` and the original PR #62 branch. Do not merge PR #76.
 
 ## Isolated latest Forge SDK refresh result — 10 December 2026
 
@@ -38,7 +38,7 @@ The audit still reports **6 moderate, 0 high, 0 critical**. The same exact diagn
 
 This rules out repeating the direct Forge SDK minor refresh as a solution to the CSS selector advisories. It is a useful compatibility baseline, not a release candidate and not evidence of live Forge acceptance. No dependency or lockfile change from this experiment is being promoted to the app branch.
 
-**Next safe remediation:** obtain an Atlassian-supported `@forge/manifest` dependency update that advances the Cheerio/cheerio-select selector stack to the patched `css-what@8.1.0`-compatible family, or written vendor guidance for a supported mitigation. Then regenerate the lockfile in a separate candidate and rerun the full exact-head audit, tree, tests, syntax/frontend and Forge validation gates. Do not apply a one-package major override or weaken CI.
+**Next safe remediation:** obtain an upstream-published `cheerio-select` release whose code and declared dependency ranges support the patched selector stack, an Atlassian-supported `@forge/manifest` / Cheerio refresh, or written vendor guidance for a supported mitigation. The upstream current `cheerio-select` source has moved to `_compileUnsafe` and a newer DOM adapter, but that updated code is not in the currently published npm release. Do not force the out-of-range `css-what` override. Then regenerate the lockfile in a separate candidate and rerun the full exact-head audit, tree, tests, syntax/frontend and Forge validation gates. Do not apply a one-package major override or weaken CI.
 
 ## Authoritative recheck — 10 December 2026: css-what selector-chain blocker
 
