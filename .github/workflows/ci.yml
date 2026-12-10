@@ -48,6 +48,18 @@ jobs:
             exit 1
           fi
           npm ci
+      - name: Export generated lockfile for exact candidate review
+        if: github.ref_name == 'experiment/css-select6-csswhat8-domutils3-2026-12-10'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const encoded = Buffer.from(fs.readFileSync('package-lock.json', 'utf8'), 'utf8').toString('base64');
+          const size = 4000;
+          for (let offset = 0, part = 0; offset < encoded.length; offset += size, part++) {
+            console.log('LOCKFILE_B64_' + String(part).padStart(4, '0') + ':' + encoded.slice(offset, offset + size));
+          }
+          NODE
       - name: Exercise Cheerio CommonJS selector compatibility
         if: github.ref_name == 'experiment/css-select6-csswhat8-domutils3-2026-12-10'
         shell: bash
