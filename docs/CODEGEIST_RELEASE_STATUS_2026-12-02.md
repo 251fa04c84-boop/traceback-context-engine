@@ -269,3 +269,10 @@ PR #72 remains a separate open draft against `main`; it is not merged into PR #6
 ### Current release decision
 
 **NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** The four offline workstreams above are documented and their automated evidence is recorded. Remaining blockers are a protected/trusted merge path, a verified isolated non-production site with explicit authorization, live Jira/Teamwork Graph acceptance, Rovo/MCP invocation where claimed, two-user permission isolation, independently adjudicated held-out evaluation, browser/accessibility review, user-impact study and final judge-facing presentation. Do not replace any of these with synthetic tests or green CI.
+
+
+## Latest dependency-audit change — 10 December 2026
+
+The 7 December exact-head run #47853355770 reported zero vulnerabilities at that time. A newer dependency-audit execution on the documentation-only PR #74 head `c26b49f6af80303d16968b08ea84e8a8ca763157`, run [#48542618673](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48542618673), now reports **6 moderate vulnerabilities, 0 high and 0 critical** in the transitive `css-what` / `css-select` / `cheerio-select` dependency chain. The audit step failed and stopped the job before unit tests, benchmark, lint and Forge CLI steps ran on the PR #74 head.
+
+This is a time-sensitive registry advisory change, not an application-code edit. The suggested automatic remediation downgrades `@forge/bridge` to 5.5.0 across a major version; no safe semver-compatible remediation has been established. Do not run `npm audit fix --force`, force an incompatible `css-what` override, or weaken the audit gate. Keep the release blocked until a compatible patched dependency path is verified by full exact-head CI. The 7 December zero-vulnerability result remains a historical result only; it is not the current audit status.
