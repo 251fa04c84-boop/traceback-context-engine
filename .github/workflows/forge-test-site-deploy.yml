@@ -68,6 +68,10 @@ jobs:
           assert not re.search(r"(?m)^pull_request_target:", workflow), "Privileged pull_request_target trigger is forbidden"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow, "Deployment must only run from workflow_dispatch on main"
           dev_workflow = Path(".github/workflows/forge-dev-deploy.yml").read_text()
+          deploy_job = workflow.split("  deploy-to-test-site:", 1)[1]
+          job_header, deploy_steps = deploy_job.split("    steps:", 1)
+          assert "secrets.FORGE_EMAIL" not in job_header and "secrets.FORGE_API_TOKEN" not in job_header, "Forge credentials must not be exposed to every deployment job step"
+          assert deploy_steps.count("secrets.FORGE_EMAIL") == 2 and deploy_steps.count("secrets.FORGE_API_TOKEN") == 2, "Forge credentials must be scoped only to the deploy and install steps"
           assert "workflow_dispatch:" not in dev_workflow, "Connected-site development workflow must not expose a manual trigger"
           assert "secrets." not in dev_workflow, "Validation-only development workflow must not access secrets"
           assert not re.search(r"(?m)^\s*contents:\s*write\s*$", dev_workflow), "Validation-only development workflow must not have write permissions"
