@@ -107,7 +107,6 @@ jobs:
       - name: Disable interactive Forge CLI analytics prompt
         run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Run Forge manifest lint without tenant actions
-        if: contains(github.event.head_commit.message, 'css selector')
         run: npx --yes @forge/cli@15.1.0 lint
       - name: Enforce strict audit gate
         if: always()
