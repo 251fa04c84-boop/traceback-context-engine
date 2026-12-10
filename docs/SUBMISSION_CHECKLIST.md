@@ -179,3 +179,6 @@ PR #62 head `43bf037319ef4515626065c89ad63d720bac46fb` passed exact-head GitHub 
 The latest code change makes annotator-pair orientation deterministic independent of input annotation order and uses a locale-independent identifier comparator. Its regression test verifies the deliberately reversed annotation order yields observed agreement 0 and Cohen's kappa -1 for the two-rater fixture. This is evaluator correctness coverage, not a held-out incident result or real-world RCA accuracy claim.
 
 PR #62 remains open, draft and unmerged. No exact-head live installation, deployment, upgrade, registration, scope consent, tenant mutation or staging workflow dispatch occurred. Human-run live acceptance, Rovo/MCP invocation, two-user isolation and judge-facing submission evidence remain outstanding.
+
+
+The full live Jira/Graph/Rovo/MCP/two-user acceptance prerequisite checklist is tracked in [issue #77](https://github.com/251fa04c84-boop/traceback-context-engine/issues/77). Do not submit until the checklist is evidenced against one accepted build.
