@@ -5,7 +5,7 @@
 **Separate workflow-security track:** PR #72 is still a separate open draft against `main`, not merged into PR #62. Its head `f52e13eb4d296e894df845722336a989d356b7d2` passed workflow validation; its deployment job was skipped. This does not establish application deployment or live acceptance.
 
 **Environment:** separate, verified, explicitly authorized Atlassian developer/test site only. Never use a production tenant. No current PR #62 candidate has been deployed or accepted; leave every observation field blank until a human-run test is completed.
-**Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed. with secrets, personal data and customer details removed.
+**Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed.
 
 ## Jira issue-context panel
 
