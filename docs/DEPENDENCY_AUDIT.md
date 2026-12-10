@@ -1,3 +1,35 @@
+## Authoritative recheck — 10 December 2026: css-what selector-chain blocker
+
+This section supersedes any earlier statement in this historical audit record that the current PR #62/PR #74 candidate is audit-clean. The current candidate lockfile on PR #62 resolves:
+
+- `@forge/api@8.5.1`, `@forge/bridge@7.4.0`, `@forge/react@12.6.0`, `@forge/manifest@13.9.1`.
+- `cheerio@1.2.0` → `cheerio-select@2.1.0` → `css-select@5.2.2` and `css-what@6.2.2`.
+- The current PR #74 exact-head audit runs [#48542618673](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48542618673) and [#48543049304](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48543049304) both report **6 moderate, 0 high, 0 critical**; the latest run failed at the audit gate before downstream tests and lint. The 7 December zero-finding result is historical and does not describe the current audit.
+
+### Advisory and fixed version
+
+On 10 December, GitHub-reviewed advisories were published for `css-what`:
+- [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4): selector scope escape / CSS injection when parsed untrusted selectors are emitted into stylesheets.
+- [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942): deeply nested selectors can exhaust the parser call stack.
+- [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff): deeply nested selector AST serialization can exhaust the call stack.
+
+All three list `css-what@8.1.0` as the fixed release. The current lockfile's `6.2.2` is affected. See the [OSV advisory records](https://osv.dev/list?ecosystem=npm) and the [upstream v8.1.0 release notes](https://github.com/fb55/css-what/releases/tag/v8.1.0).
+
+### Why a direct override is not accepted
+
+The currently published `cheerio-select@2.1.0` metadata declares `css-select@^5.1.0`, `css-what@^6.1.0`, `domhandler@^5.0.3`, and `domutils@^3.0.1`. The fixed selector stack has moved to a different major/module boundary: upstream `css-select@7` and `css-what@8` are ESM-only, and the current upstream `cheerio-select` source metadata has moved together to `css-select@^7`, `css-what@^8.1`, `domhandler@^6`, and `domutils@^4`. The current npm-published `cheerio-select@2.1.0` still declares the older ranges.
+
+Consequently, overriding only `css-what` to 8.1.0, or overriding only `css-select`, would create an out-of-range and potentially module-/DOM-incompatible dependency tree. The fact that the TraceBack root uses Node >=24 does not by itself prove the whole Forge manifest/validator call path is compatible. No such override has been committed or represented as tested.
+
+### Selected remediation path
+
+1. Keep the audit gate strict and preserve the current application candidate.
+2. Ask Atlassian/Forge to publish or confirm a supported `@forge/manifest` / Cheerio dependency path that includes the patched selector stack, or provide written guidance for an accepted mitigation.
+3. When a compatible published dependency path exists, refresh the lockfile in a separate branch; inspect all package ranges and module formats; run `npm ci`, `npm audit`, dependency-tree checks, the full test suite, syntax/frontend checks, pinned Forge CLI lint and manifest validation.
+4. Promote no dependency change unless every exact-head check passes and the resulting dependency graph is supportable. No major downgrade, forced override, audit-gate weakening, tenant action or merge is authorized by this investigation.
+
+**Release decision:** the selector-chain audit blocker is diagnosed, but not resolved. Keep PR #74 draft and issue #6 open. This is an upstream dependency compatibility blocker, not evidence that TraceBack's own code is exploitable; exploitability depends on how the affected selector APIs are used by the consuming package. Do not claim zero vulnerabilities or live acceptance.
+
 ## Exact-head zero-audit dependency validation — 2 December 2026
 
 **Current candidate snapshot:** `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` on PR #59 passed exact-head CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
