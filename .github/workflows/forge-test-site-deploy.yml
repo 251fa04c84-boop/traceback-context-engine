@@ -5,27 +5,30 @@ on:
     branches: [main]
     paths:
       - .github/workflows/forge-test-site-deploy.yml
+  pull_request:
+    paths:
+      - .github/workflows/forge-test-site-deploy.yml
   workflow_dispatch:
     inputs:
       source_branch:
-        description: App branch to deploy to the isolated staging environment
+        description: Exact CI-reviewed app candidate branch (workflow itself must be dispatched from main)
         required: true
         type: choice
         options:
-          - codegeist/forge-foundation
-          - codegeist/rovo-integrated
-        default: codegeist/forge-foundation
+          - release/codegeist-clean-mainline-2026-12-02
+          - work/restore-full-ui-2026-12-09
+        default: work/restore-full-ui-2026-12-09
       target_site:
-        description: Free Atlassian developer-site domain only (example.atlassian.net; no https://)
+        description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
         type: string
       confirm_test_site_install:
-        description: I confirm this is a separate free developer/test site, not a customer or production site
+        description: I confirm this is a separate developer/test site, not a customer or production site
         required: true
         type: boolean
         default: false
       confirm_not_production_site:
-        description: I confirm this is not 251fa04c84.atlassian.net
+        description: I confirm this is not the connected production tenant
         required: true
         type: boolean
         default: false
@@ -46,15 +49,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-workflow-on-push:
-    if: github.event_name == 'push'
+  validate-workflow:
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm GitHub accepted the workflow definition
-        run: echo "Forge test-site deployment workflow syntax was accepted by GitHub."
+      - name: Check out the workflow revision that triggered this run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assert staging workflow trust and safety invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
+          required = [
+              "github.ref == 'refs/heads/main'",
+              "needs: validate-workflow",
+              "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
+              "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
+              "git merge-base --is-ancestor",
+              "git diff --quiet",
+              "FORGE_TEST_SITE_DOMAIN",
+              "FORGE_PRODUCTION_SITE_DOMAIN",
+              "CONFIRM_TEST_SITE_INSTALL",
+              "CONFIRM_NOT_PRODUCTION_SITE",
+              "deploy --non-interactive -e staging",
+              "--product jira --non-interactive --upgrade all -e staging",
+          ]
+          for item in required:
+              assert item in workflow, f"Missing staging safety invariant: {item}"
+          assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
+          assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
+          assert "-e production" not in workflow
+          assert "traceback-testing.atlassian.net" not in workflow
+          print("Workflow safety invariants present. This validation job performs no deployment.")
+          PY
 
   deploy-to-test-site:
-    if: github.event_name == 'workflow_dispatch'
+    needs: validate-workflow
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -62,73 +97,79 @@ jobs:
       FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
       SOURCE_BRANCH: ${{ inputs.source_branch }}
       TARGET_SITE: ${{ inputs.target_site }}
+      PRODUCTION_SITE_DOMAIN: ${{ secrets.FORGE_PRODUCTION_SITE_DOMAIN }}
+      ALLOWED_TEST_SITE_DOMAIN: ${{ secrets.FORGE_TEST_SITE_DOMAIN }}
       CONFIRM_TEST_SITE_INSTALL: ${{ inputs.confirm_test_site_install }}
       CONFIRM_NOT_PRODUCTION_SITE: ${{ inputs.confirm_not_production_site }}
       INSTALL_MODE: ${{ inputs.install_mode }}
     steps:
-      - name: Check out selected candidate branch
+      - name: Check out only the selected application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source_branch }}
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Node.js 24
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-
-      - name: Verify credentials, site safety and explicit confirmations
+      - name: Verify exact CI-reviewed application snapshot
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$FORGE_EMAIL" || -z "$FORGE_API_TOKEN" ]]; then
-            echo "::error title=Forge credentials missing::Add FORGE_EMAIL and FORGE_API_TOKEN as repository Actions secrets."
+          case "$SOURCE_BRANCH" in
+            release/codegeist-clean-mainline-2026-12-02)
+              expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
+              ;;
+            work/restore-full-ui-2026-12-09)
+              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
+              ;;
+            *)
+              echo "::error title=Unapproved source branch::Only explicitly pinned CI-reviewed snapshots are selectable."
+              exit 1
+              ;;
+          esac
+          actual="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$expected_source" "$actual"; then
+            echo "::error title=Validated source commit missing::Selected candidate does not contain the exact CI-reviewed source snapshot."
             exit 1
           fi
-          if [[ "$SOURCE_BRANCH" != "codegeist/forge-foundation" && "$SOURCE_BRANCH" != "codegeist/rovo-integrated" ]]; then
-            echo "::error title=Unapproved source branch::Only the maintained core and reviewed Rovo/MCP candidate branches may be installed to the isolated staging site."
+          if ! git diff --quiet "$expected_source" "$actual" -- src test tools package.json package-lock.json manifest.yml .github/workflows/ci.yml; then
+            echo "::error title=Application source changed::Application code, tests, tools, dependencies, Forge manifest or CI changed after exact-head CI."
             exit 1
           fi
-          if [[ ! "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]]; then
-            echo "::error title=Invalid target site::Enter only a site domain such as example.atlassian.net; do not include https:// or a path."
-            exit 1
-          fi
-          if [[ "$TARGET_SITE" == "251fa04c84.atlassian.net" ]]; then
-            echo "::error title=Production tenant blocked::This workflow cannot install to the connected production Jira tenant."
-            exit 1
-          fi
-          if [[ "$CONFIRM_TEST_SITE_INSTALL" != "true" || "$CONFIRM_NOT_PRODUCTION_SITE" != "true" ]]; then
-            echo "::error title=Explicit test-site confirmation required::Confirm both test-site and non-production-site checkboxes before continuing."
-            exit 1
-          fi
-          if ! grep -Eq '^  id:' manifest.yml; then
-            echo "::error title=Forge app is not registered::The selected branch must contain the existing app.id. This workflow never registers or re-registers an app."
-            exit 1
-          fi
+          echo "Selected application source matches CI-reviewed snapshot $expected_source."
+          echo "The workflow executing this job is loaded from main; the candidate checkout is used only as application input."
 
-      - name: Install locked dependencies
+      - name: Verify credentials, target allowlist and explicit confirmations
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$FORGE_EMAIL" && -n "$FORGE_API_TOKEN" ]] || { echo "::error title=Forge credentials missing::Required Forge Actions secrets are absent."; exit 1; }
+          [[ -n "$PRODUCTION_SITE_DOMAIN" && -n "$ALLOWED_TEST_SITE_DOMAIN" ]] || { echo "::error title=Site allowlist missing::Configure FORGE_PRODUCTION_SITE_DOMAIN and FORGE_TEST_SITE_DOMAIN."; exit 1; }
+          [[ "$ALLOWED_TEST_SITE_DOMAIN" != "$PRODUCTION_SITE_DOMAIN" ]] || { echo "::error title=Unsafe site configuration::Production and test site domains must differ."; exit 1; }
+          [[ "$TARGET_SITE" =~ ^[a-z0-9][a-z0-9-]*\.atlassian\.net$ ]] || { echo "::error title=Invalid target site::Enter only a valid Atlassian site domain."; exit 1; }
+          [[ "$TARGET_SITE" == "$ALLOWED_TEST_SITE_DOMAIN" ]] || { echo "::error title=Target site not allowlisted::Target must exactly match the configured developer/test site."; exit 1; }
+          [[ "$TARGET_SITE" != "$PRODUCTION_SITE_DOMAIN" ]] || { echo "::error title=Production tenant blocked::Production site is forbidden."; exit 1; }
+          [[ "$CONFIRM_TEST_SITE_INSTALL" == "true" && "$CONFIRM_NOT_PRODUCTION_SITE" == "true" ]] || { echo "::error title=Explicit confirmation required::Both non-production confirmations must be checked."; exit 1; }
+          grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157$' manifest.yml || { echo "::error title=Unexpected Forge app ID::Selected source must contain the existing TraceBack app ID."; exit 1; }
+
+      - name: Install committed dependencies
         run: npm ci
-
-      - name: Run core test suite
+      - name: Run test suite
         run: npm test
-
+      - name: Run incident regression fixtures
+        run: npm run evaluate:incidents
       - name: Run syntax checks
         run: npm run lint:syntax
-
-      - name: Compile the frontend bundle
+      - name: Build and lint frontend
         run: npm run lint:frontend
-
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
       - name: Disable interactive Forge CLI analytics prompt
         run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-
       - name: Validate Forge manifest and source
         run: npx --yes @forge/cli@15.1.0 lint
-
-      - name: Deploy selected branch to isolated Forge staging environment
+      - name: Deploy reviewed application to Forge staging
         run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
-
-      - name: Install to the separate developer site without automatic scope consent
+      - name: Install to allowlisted developer site without automatic scope consent
         shell: bash
         run: |
           set -euo pipefail
@@ -137,5 +178,5 @@ jobs:
           else
             npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
           fi
-          echo "Installed the selected branch to $TARGET_SITE in the Forge staging environment."
-          echo "No --confirm-scopes flag was used. Any Teamwork Graph scope approval remains an explicit administrator action."
+          echo "Installed to the separately allowlisted developer/test site."
+          echo "No --confirm-scopes flag was used; administrator scope approval remains separate."
