@@ -12,7 +12,7 @@
 | Incident benchmark | `npm run evaluate:incidents` on exact head | **Passed**: benchmark v1.1.0, 20 hand-authored synthetic scenarios; 17 TP, 0 FP, 0 FN, 0 priority mismatches; P/R/F1 = 1.0 on fixtures only. Not real-world or held-out accuracy. |
 | Syntax and frontend | `npm run lint:syntax` and `npm run lint:frontend` | **Passed** in exact-head run #47853355770. Frontend lint is not browser or accessibility acceptance. |
 | Forge manifest/source lint | Forge CLI 15.1.0 | **Passed** in exact-head run #47853355770: “No issues found.” |
-| Dependency audit | Locked install, dependency tree and npm audit | **Passed** in exact-head run #47853355770; audit reported 0 vulnerabilities and patched ProseMirror validation passed. |
+| Dependency audit | Locked install, dependency tree and current npm audit | **BLOCKED:** PR #62 run #47853355770 reported 0 vulnerabilities on 7 Dec, but newer PR #74 run #48542618673 found 6 moderate, 0 high and 0 critical vulnerabilities in the css-what/css-select/cheerio-select chain; the audit gate failed. |
 | Surface contract | Shared investigation response and read-only Rovo/MCP action contracts | Automated contract tests are included in the exact-head suite; live panel/Rovo/MCP parity remains unverified. |
 | Sample mode | Persistent synthetic-data disclosure and partial/permission-denied fixtures | Automated tests pass; this does not simulate or prove real account permission enforcement. |
 | Related past work | Jira-only search, ranking-factor provenance and receipt coverage | Automated tests pass; two-user live isolation remains unverified. |
@@ -20,6 +20,8 @@
 | Browser/UI acceptance | Real Jira panel, accessibility, loading/race states and export round-trip | **Not yet accepted.** Frontend compilation is not a real browser test; Playwright has not been run for this candidate. |
 
 Exact-head CI evidence: [run #47853355770](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47853355770), commit `4d576da4f4156551818af72d55517af306d57c70`. A green run validates only that exact commit. Do not copy its results to a later code commit without a new exact-head run.
+
+**Current audit decision:** do not describe the dependency tree as vulnerability-free. The earlier 0-vulnerability result is historical only. The newer run failed at the audit step before tests, benchmark and lint ran on the PR #74 documentation head. The suggested automatic `@forge/bridge@5.5.0` change is a major downgrade and is not accepted as a safe fix. Do not run `npm audit fix --force`, force an incompatible transitive override, or weaken CI. A compatible fix must pass the complete exact-head suite before release.
 
 ## 2. Forge staging workflow readiness — blocked, not authorization
 
