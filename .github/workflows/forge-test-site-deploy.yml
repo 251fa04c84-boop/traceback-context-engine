@@ -82,7 +82,19 @@ jobs:
               assert item in workflow, f"Missing staging safety invariant: {item}"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
           assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
-          assert "-e production" not in workflow
+          forge_commands = [
+            line for line in workflow.splitlines()
+            if "@forge/cli@" in line and re.search(r"\b(?:deploy|install)\b", line)
+          ]
+          assert forge_commands, "No Forge deploy/install commands found to validate"
+          assert all(
+              re.search(r"(?:^|\s)-e\s+staging(?:\s|$)", line)
+              for line in forge_commands
+          ), "Every Forge deploy/install command must explicitly target staging"
+          assert not any(
+              re.search(r"(?:^|\s)-e\s+production(?:\s|$)", line)
+              for line in forge_commands
+          ), "Production Forge environment command is forbidden"
           assert "traceback-testing.atlassian.net" not in workflow
           print("Workflow safety invariants present. This validation job performs no deployment.")
           PY
