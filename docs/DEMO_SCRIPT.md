@@ -162,3 +162,6 @@ The user ran the documented command successfully from Termux on the synchronized
 
 This confirms the offline demonstration path only. It does not prove that an installed Jira panel export works, and it does not authenticate source systems, creators or receipt origins. Keep the live export/browser acceptance gate open.
 
+
+
+Live demo prerequisites and explicit tenant-authorization gates are tracked in [issue #77](https://github.com/251fa04c84-boop/traceback-context-engine/issues/77). The demo remains unrecordable until those gates are met.
