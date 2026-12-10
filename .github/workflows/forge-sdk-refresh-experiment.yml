@@ -30,7 +30,7 @@ jobs:
           p.dependencies['@forge/api'] = '^8.6.0';
           p.dependencies['@forge/bridge'] = '^7.5.0';
           p.dependencies['@forge/react'] = '^12.6.0';
-          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\\n');
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit
           npm ci
