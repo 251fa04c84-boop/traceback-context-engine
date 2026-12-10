@@ -59,7 +59,7 @@ All three list `css-what@8.1.0` as the fixed release. The current lockfile's `6.
 
 ### Why a direct override is not accepted
 
-The currently published `cheerio-select@2.1.0` metadata declares `css-select@^5.1.0`, `css-what@^6.1.0`, `domhandler@^5.0.3`, and `domutils@^3.0.1`. The fixed selector stack has moved to a different major/module boundary: upstream `css-select@7` and `css-what@8` are ESM-only, and the current upstream `cheerio-select` source metadata has moved together to `css-select@^7`, `css-what@^8.1`, `domhandler@^6`, and `domutils@^4`. The current npm-published `cheerio-select@2.1.0` still declares the older ranges.
+The currently published `cheerio-select@2.1.0` metadata declares `css-select@^5.1.0`, `css-what@^6.1.0`, `domhandler@^5.0.3`, and `domutils@^3.0.1`. The fixed selector stack has moved to a coordinated major/API boundary: upstream `cheerio-select` main now declares `css-select@^7`, `css-what@^8.1`, `domhandler@^6`, and `domutils@^4`, updates `_compileToken` to `_compileUnsafe`, imports `isTag` from domhandler, and retains both CommonJS and ESM package exports. The merged upstream change is breaking and requires a major release; the current npm-published `cheerio-select@2.1.0` still declares the older ranges and code.
 
 Consequently, overriding only `css-what` to 8.1.0, or overriding only `css-select`, would create an out-of-range and potentially module-/DOM-incompatible dependency tree. The fact that the TraceBack root uses Node >=24 does not by itself prove the whole Forge manifest/validator call path is compatible. No such override has been committed or represented as tested.
 
