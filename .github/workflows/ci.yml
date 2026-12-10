@@ -39,7 +39,7 @@ jobs:
               'dom-serializer': { 'domhandler': '5.0.3' }
             }
           };
-          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\\n');
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit
       - name: Require and install the committed lockfile
