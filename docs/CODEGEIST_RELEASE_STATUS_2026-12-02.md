@@ -228,3 +228,44 @@ GitHub Actions [run #47656959815](https://github.com/251fa04c84-boop/traceback-c
 - Public postmortem/RCA resources are documented as methodology and discovery references only. No external benchmark code, dataset or runtime dependency was added.
 
 CI is validation-only. No deployment, installation, upgrade, registration, scope change or tenant mutation occurred. PR #62 remains open, draft and unmerged. Live Jira/Teamwork Graph/Rovo/MCP acceptance and two-user permission isolation remain unverified.
+
+
+## Four-workstream proof refresh — 10 December 2026
+
+This addendum is the current exact-evidence snapshot for the four offline workstreams completed in this batch. Older dated entries remain as an audit trail and must not override this section.
+
+### 1. Core investigation and evidence-receipt implementation
+
+- PR #62 candidate branch: `codex/receipt-related-past-work-v4-2026-12-02`.
+- Exact validated head: `4d576da4f4156551818af72d55517af306d57c70`.
+- Exact-head GitHub Actions run [#47853355770](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47853355770) completed successfully.
+- This feature stack includes snapshot schema v3 / receipt schema v4, including the related-past-work result state, matches and allowlisted ranking factors in the fingerprinted snapshot while retaining legacy v2/v3 verification.
+- Receipt hashes are unkeyed consistency checks. They do not authenticate the source, creator or time of capture.
+
+### 2. Investigation evaluation and regression quality
+
+- Exact-head automated tests: **4,275 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo**.
+- Synthetic benchmark v1.1.0: **20 labelled scenarios**, 17 true positives, 0 false positives, 0 false negatives and 0 priority mismatches; precision/recall/F1 = 1.0 on this hand-authored fixture set.
+- The benchmark is regression consistency only. It is not a held-out real-incident evaluation, production accuracy estimate, causal validation or evidence of reduced MTTR.
+- The held-out evaluation path requires a separate adjudication record and complete adjudicated labels. No qualifying real held-out dataset has been evaluated.
+
+### 3. UI and shared-surface engineering readiness
+
+- Exact-head frontend lint/bundle compilation passed in run #47853355770.
+- Automated tests cover shared investigation contracts, sample-mode disclosure, evidence-state handling, request orchestration and receipt behavior.
+- This is not browser acceptance. No current-candidate Jira panel screenshot, accessibility audit, browser interaction run, Rovo invocation, MCP invocation or panel/Rovo/MCP live parity result is claimed.
+- Playwright remains a proposed browser-acceptance tool, not a runtime dependency or an executed test in this evidence snapshot.
+
+### 4. Submission package and presentation readiness
+
+- The current evidence ledger, human acceptance record, submission checklist and demo script are being synchronized to the exact PR #62 candidate and current CI evidence in this documentation branch.
+- The final demo remains blocked until the exact candidate is installed only on an authorized isolated test site and passes live Jira, Graph, permission, Rovo/MCP (where claimed) and two-user acceptance.
+- No judge installation URL, public accepted-build video, measured user-impact result or final Devpost submission is claimed.
+
+### Separate workflow-security track
+
+PR #72 remains a separate open draft against `main`; it is not merged into PR #62 or the application candidate. Its latest head `f52e13eb4d296e894df845722336a989d356b7d2` passed `validate-workflow` and `validate-disabled-workflow`; `deploy-to-test-site` was skipped (run [#48541200891](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48541200891)). These checks validate workflow safeguards only, not an application deployment. The repository's `main` branch was last verified as unprotected with no active rulesets. No deployment, registration, installation, upgrade, scope consent, tenant mutation or merge occurred.
+
+### Current release decision
+
+**NOT READY FOR LIVE ACCEPTANCE OR SUBMISSION.** The four offline workstreams above are documented and their automated evidence is recorded. Remaining blockers are a protected/trusted merge path, a verified isolated non-production site with explicit authorization, live Jira/Teamwork Graph acceptance, Rovo/MCP invocation where claimed, two-user permission isolation, independently adjudicated held-out evaluation, browser/accessibility review, user-impact study and final judge-facing presentation. Do not replace any of these with synthetic tests or green CI.
