@@ -1,0 +1,129 @@
+name: Isolated css-select 6 plus css-what 8.1 experiment
+
+on:
+  push:
+    branches:
+      - experiment/css-select6-csswhat8-compat-2026-12-10
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Apply selector-stack overrides in disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.overrides = {
+            ...p.overrides,
+            'cheerio-select': {
+              'css-select': '6.0.0',
+              'css-what': '8.1.0',
+              'domhandler': '6.0.1',
+              'domutils': '4.1.2',
+              'dom-serializer': {
+                'domhandler': '5.0.3'
+              }
+            }
+          };
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm ci
+      - name: Exercise Cheerio CommonJS selector path
+        shell: bash
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const cheerio = require('cheerio');
+          const $ = cheerio.load('<ul><li class="item">first</li><li class="item">second</li></ul>');
+          assert.equal($('li.item:first').text(), 'first');
+          assert.equal($('li.item').length, 2);
+          console.log('Cheerio selector runtime smoke test passed.');
+          NODE
+      - name: Verify dependency tree
+        shell: bash
+        run: |
+          npm ls --all --json > /tmp/selector-tree.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const t = JSON.parse(fs.readFileSync('/tmp/selector-tree.json', 'utf8'));
+          const problems = t.problems || [];
+          const unexpected = problems.filter((p) =>
+            !/^invalid: react@18\.3\.1 .*node_modules\/react$/.test(p)
+          );
+          const walk = (deps, path = '') => {
+            for (const [name, item] of Object.entries(deps || {})) {
+              const next = path ? path + ' > ' + name : name;
+              if (['@forge/manifest','cheerio','cheerio-select','css-select','css-what','domhandler','domutils','dom-serializer'].includes(name)) {
+                console.log(next + '@' + (item.version || 'missing'));
+              }
+              walk(item.dependencies, next);
+            }
+          };
+          walk(t.dependencies);
+          console.log('dependencyTreeProblems=' + JSON.stringify(problems));
+          if (!t.dependencies || unexpected.length) {
+            console.error('Unexpected dependency tree problems: ' + JSON.stringify(unexpected));
+            process.exit(1);
+          }
+          NODE
+      - name: Capture npm audit report
+        shell: bash
+        run: |
+          npm audit --json > /tmp/selector-audit.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const r = JSON.parse(fs.readFileSync('/tmp/selector-audit.json', 'utf8'));
+          if (r.error || !r.metadata?.vulnerabilities) throw new Error('Incomplete npm audit report');
+          const summary = r.metadata.vulnerabilities;
+          const packages = Object.entries(r.vulnerabilities || {}).map(([name, v]) => ({
+            package: name, severity: v.severity, range: v.range,
+            via: (v.via || []).map(x => typeof x === 'string' ? x : x.title)
+          }));
+          const out = { summary, packages };
+          console.log(JSON.stringify(out, null, 2));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '## Selector override audit result\n\n```json\n' +
+            JSON.stringify(out, null, 2) + '\n```\n');
+          NODE
+      - name: Run application tests
+        run: npm test
+      - name: Run synthetic incident benchmark
+        run: npm run evaluate:incidents
+      - name: Run syntax and frontend checks
+        run: |
+          npm run lint:syntax
+          npm run lint:frontend
+      - name: Disable interactive Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+      - name: Run Forge manifest lint without tenant actions
+        run: npx --yes @forge/cli@15.1.0 lint
+      - name: Enforce strict audit gate
+        if: always()
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const r = JSON.parse(fs.readFileSync('/tmp/selector-audit.json', 'utf8'));
+          const v = r.metadata?.vulnerabilities;
+          if (!v) process.exit(1);
+          console.log(JSON.stringify(v, null, 2));
+          if ((v.critical || 0) + (v.high || 0) + (v.moderate || 0) > 0) {
+            console.error('Selector compatibility experiment remains blocked by npm audit.');
+            process.exit(1);
+          }
+          NODE
