@@ -1,3 +1,26 @@
+## Candidate remediation validated in isolation — 10 December 2026
+
+The CSS selector audit issue now has a compatibility-tested candidate, but it is **not yet merged into the application candidate or main**. Draft dependency PR [#76](https://github.com/251fa04c84-boop/traceback-context-engine/pull/76) is stacked on draft CI PR #75.
+
+### Exact candidate
+
+Root npm override scoped only to the published `cheerio-select@2.1.0` dependency subtree:
+
+- `css-select@6.0.0`
+- `css-what@8.1.0`
+
+The existing `domhandler@5` and `domutils@3` adapter versions remain unchanged. No new dependency was added. A regression test exercises Cheerio's CommonJS entry and jQuery positional selectors (`:first`, `:eq(1)`, `:not(:first)`).
+
+### Evidence
+
+- [Full exact compatibility run #48569836021](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48569836021): **0 vulnerabilities**, Cheerio runtime smoke passed, dependency-tree validation passed (only the existing documented React peer exception), ProseMirror tree validation passed, **4,275 tests passed / 0 failed**, synthetic incident benchmark passed, syntax/frontend checks passed, and Forge CLI validation completed successfully.
+- [Exact lockfile export run #48570243028](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48570243028): generated the lockfile committed in PR #76 and completed successfully.
+- The first `css-select@7` experiment was rejected: its release removes `_compileToken`, which published `cheerio-select@2.1.0` calls; the runtime smoke test failed. Upstream current `cheerio-select` source has moved to `_compileUnsafe` and updated its DOM adapter, but the npm-published release remains 2.1.0. The `css-select@6` candidate retains the required selector API and passes the runtime test.
+
+### Release decision
+
+The current PR #62 / PR #74 application candidate still resolves the vulnerable `css-what@6.2.2` chain until PR #76 is reviewed and integrated. PR #76 is a deliberate, scoped major-version override and is kept draft for review. Its own exact-head PR CI must pass before it can be considered a viable release candidate. Do not merge it automatically or claim the release blocker is closed on `main`.
+
 ## Isolated latest Forge SDK refresh result — 10 December 2026
 
 A diagnostic-only branch `experiment/forge-sdk-refresh-2026-12-10` tested the latest stable Forge SDK releases that fit the app's existing semver ranges, without committing any package or lockfile change to the application candidate:
