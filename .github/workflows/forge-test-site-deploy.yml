@@ -64,6 +64,14 @@ jobs:
           from pathlib import Path
           import re
           workflow = Path(".github/workflows/forge-test-site-deploy.yml").read_text()
+          dev_workflow = Path(".github/workflows/forge-dev-deploy.yml").read_text()
+          assert "workflow_dispatch:" not in dev_workflow, "Connected-site development workflow must not expose a manual trigger"
+          assert "secrets." not in dev_workflow, "Validation-only development workflow must not access secrets"
+          assert not re.search(r"(?m)^\\s*contents:\\s*write\\s*$", dev_workflow), "Validation-only development workflow must not have write permissions"
+          assert not re.search(
+              r"(?m)^\\s*(?:run:\\s*)?npx\\s+--yes\\s+@forge/cli@[^\\s]+\\s+(?:register|deploy|install)\\b",
+              dev_workflow,
+          ), "Connected-site registration/deployment/installation commands are forbidden"
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: validate-workflow",
