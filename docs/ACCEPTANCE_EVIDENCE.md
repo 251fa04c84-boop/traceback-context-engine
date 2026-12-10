@@ -231,3 +231,6 @@ The evaluator regression fixes inconsistent annotator-pair orientation when anno
 
 
 **Dependency override experiment (not accepted):** PR [#76](https://github.com/251fa04c84-boop/traceback-context-engine/pull/76) passed exact-head CI [#48570649392](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48570649392), but its css-what@8.1.0 override is outside css-select@6.0.0's declared ^7.0.0 range. Despite 0 audit findings and passing tests, this is not a vendor-supported dependency contract and is explicitly marked do-not-merge. The original PR #62 candidate remains audit-blocked. Live acceptance remains completely separate and unproven.
+
+
+The remaining live acceptance gates and the non-production tenant prerequisite are tracked in [issue #77](https://github.com/251fa04c84-boop/traceback-context-engine/issues/77). No tenant actions are authorized by that tracking issue.
