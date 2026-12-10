@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**", "experiment/forge-sdk-refresh-2026-12-10"]
+    branches: [main, "codegeist/**"]
   pull_request:
   workflow_dispatch:
 
@@ -21,20 +21,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Prepare isolated Forge SDK refresh (experiment branch only)
-        if: github.ref_name == 'experiment/forge-sdk-refresh-2026-12-10'
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs = require('node:fs');
-          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          p.dependencies['@forge/api'] = '^8.6.0';
-          p.dependencies['@forge/bridge'] = '^7.5.0';
-          p.dependencies['@forge/react'] = '^12.6.0';
-          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\\n');
-          NODE
-          npm install --package-lock-only --ignore-scripts --no-audit
       - name: Require and install the committed lockfile
         shell: bash
         run: |
