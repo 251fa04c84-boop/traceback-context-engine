@@ -10,19 +10,20 @@ const STOP_WORDS = new Set([
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
   'which', 'while', 'with', 'would', 'your'
 ]);
-const MAX_TERMS = 5;
+const MAX_TEXT_TERMS = 12;
+const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
 function tokenize(value) {
   const text = typeof value === 'string' ? value.normalize('NFKC').toLowerCase() : '';
-  const matches = text.match(/[\p{L}\p{N}]{3,}/gu) || [];
+  const matches = text.match(/[\\p{L}\\p{N}]{3,}/gu) || [];
   const unique = [];
   const seen = new Set();
   for (const token of matches) {
     if (STOP_WORDS.has(token) || seen.has(token)) continue;
     seen.add(token);
     unique.push(token);
-    if (unique.length >= MAX_TERMS) break;
+    if (unique.length >= MAX_TEXT_TERMS) break;
   }
   return unique;
 }
@@ -30,9 +31,9 @@ function tokenize(value) {
 function escapeJqlString(value) {
   return String(value ?? '')
     .slice(0, MAX_JQL_VALUE_LENGTH)
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
+    .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
+    .replace(/\\\\/g, '\\\\\\\\')
+    .replace(/"/g, '\\\\"')
     .trim();
 }
 
@@ -41,7 +42,7 @@ function safeNames(values) {
   return [...new Set(values
     .filter((value) => typeof value === 'string')
     .map((value) => sanitizeEvidenceText(value.trim(), MAX_JQL_VALUE_LENGTH))
-    .filter(Boolean))].slice(0, MAX_TERMS);
+    .filter(Boolean))].slice(0, MAX_METADATA_VALUES);
 }
 
 function buildRelatedPastWorkJql(issue) {
