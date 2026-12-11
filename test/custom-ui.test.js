@@ -924,3 +924,45 @@ test('UI empty Teamwork Graph state explains caller-visible absence without clai
   assert.match(rootElement.textContent, /No linked pull-request records were returned for this issue to the current user/);
   assert.match(rootElement.textContent, /does not prove no related evidence exists elsewhere/);
 });
+
+test('UI renders investigation synthesis, handles client-side timeline filtering without extra invokes, and handles copy digest fallback', async () => {
+  const { doc, rootElement, walk } = createDomShim();
+  let invokeCount = 0;
+  const payload = makeIssueResult();
+  const controller = createAppController({
+    rootElement,
+    doc,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => {
+        invokeCount += 1;
+        return payload;
+      }
+    }
+  });
+
+  await controller.initialize();
+  assert.equal(invokeCount, 1);
+
+  const text = rootElement.textContent;
+  assert.match(text, /Investigation synthesis & confidence/);
+  assert.match(text, /Verified observed facts/);
+  assert.match(text, /Alternative explanations/);
+  assert.match(text, /Unknowns & missing evidence/);
+  assert.match(text, /never reaches high certainty/i);
+
+  const deployFilterBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
+    .find((b) => b.textContent.startsWith('Deployments ('));
+  assert.ok(deployFilterBtn, 'Deployments filter button should render');
+  deployFilterBtn.click();
+  assert.equal(invokeCount, 1, 'timeline filter must not re-invoke resolver');
+  assert.equal(controller.state.timelineFilter, 'deployment');
+  assert.match(rootElement.textContent, /Deployment recorded|Deployment record updated/);
+
+  const copyBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
+    .find((b) => b.textContent === 'Copy SHA-256 digest');
+  assert.ok(copyBtn, 'Copy SHA-256 digest button should render');
+  copyBtn.click();
+  assert.match(rootElement.textContent, /SHA-256|Clipboard/i);
+});

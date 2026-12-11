@@ -92,6 +92,38 @@
     return `No linked ${plural} records were returned to the current user. Teamwork Graph scopes or source permissions may filter this category; this does not prove that no related ${plural} evidence exists.`;
   }
 
+  function filterTimelineEvents(evidenceTimeline, sourceFilter = 'all') {
+    const events = Array.isArray(evidenceTimeline?.events) ? evidenceTimeline.events : [];
+    const normalizedFilter = typeof sourceFilter === 'string' && sourceFilter ? sourceFilter : 'all';
+    if (normalizedFilter === 'all') {
+      return selectVisibleTimelineEvents(evidenceTimeline);
+    }
+    const filteredEvents = events.filter((event) => event && event.sourceType === normalizedFilter);
+    return selectVisibleTimelineEvents({
+      ...evidenceTimeline,
+      events: filteredEvents,
+      eventCount: filteredEvents.length
+    });
+  }
+
+  function countTimelineSources(evidenceTimeline) {
+    const events = Array.isArray(evidenceTimeline?.events) ? evidenceTimeline.events : [];
+    const counts = {
+      all: events.length,
+      deployment: 0,
+      pullRequest: 0,
+      jiraChangelog: 0,
+      jiraIssue: 0,
+      goal: 0
+    };
+    for (const event of events) {
+      if (event && Object.prototype.hasOwnProperty.call(counts, event.sourceType)) {
+        counts[event.sourceType] += 1;
+      }
+    }
+    return counts;
+  }
+
   function selectVisibleTimelineEvents(evidenceTimeline) {
     const events = Array.isArray(evidenceTimeline?.events) ? evidenceTimeline.events : [];
     const latestTimelineEvents = events.slice(-30);
@@ -181,6 +213,8 @@ module.exports = {
   getSiteBaseUrl,
   sanitizeUrl,
   getCategoryEmptyStateMessage,
+  filterTimelineEvents,
+  countTimelineSources,
   selectVisibleTimelineEvents,
   formatCoverageSummary,
   formatRecordCounts,

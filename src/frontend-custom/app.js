@@ -31,6 +31,12 @@ const sampleMod = require('./sample-data');
     return 'default';
   }
 
+  function badgeAppearanceForConfidence(level) {
+    if (level === 'moderate') return 'discovery';
+    if (level === 'limited') return 'warning';
+    return 'danger';
+  }
+
   function createAppController({
     rootElement,
     doc = typeof document !== 'undefined' ? document : null,
@@ -55,6 +61,8 @@ const sampleMod = require('./sample-data');
       error: '',
       refreshError: '',
       downloadNote: '',
+      copyNote: '',
+      timelineFilter: 'all',
       sampleCase: null,
       requestSequence: 0
     };
@@ -86,7 +94,7 @@ const sampleMod = require('./sample-data');
       return el('span', { className: cls, text });
     }
 
-    function button(label, onClick, { variant = 'default', disabled = false } = {}) {
+    function button(label, onClick, { variant = 'default', disabled = false, pressed = null } = {}) {
       const cls = variant === 'primary'
         ? 'tb-btn tb-btn-primary'
         : variant === 'subtle'
@@ -97,7 +105,8 @@ const sampleMod = require('./sample-data');
         text: label,
         attrs: {
           type: 'button',
-          ...(disabled ? { disabled: 'disabled' } : {})
+          ...(disabled ? { disabled: 'disabled' } : {}),
+          ...(pressed !== null ? { 'aria-pressed': String(Boolean(pressed)) } : {})
         },
         onClick
       });
@@ -189,6 +198,27 @@ const sampleMod = require('./sample-data');
       } catch {
         state.downloadNote = 'Could not trigger browser download in this view.';
       }
+      render();
+    }
+
+    function copyReceiptDigest(digest) {
+      if (!digest) {
+        state.copyNote = 'SHA-256 digest is unavailable.';
+        render();
+        return;
+      }
+      const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : null;
+      if (clipboard && typeof clipboard.writeText === 'function') {
+        Promise.resolve(clipboard.writeText(digest)).then(() => {
+          state.copyNote = 'Copied SHA-256 digest to clipboard.';
+          render();
+        }).catch(() => {
+          state.copyNote = 'Clipboard write was blocked in this frame; download the JSON export to verify offline.';
+          render();
+        });
+        return;
+      }
+      state.copyNote = 'Clipboard API unavailable in this frame; select the SHA-256 hash above or download JSON.';
       render();
     }
 
@@ -310,7 +340,7 @@ const sampleMod = require('./sample-data');
 
       // 3 & 4. Evidence boundary, access limitations, and assessment
       rootElement.appendChild(
-        el('section', { className: 'tb-banner tb-banner-info' }, [
+        el('section', { className: 'tb-banner tb-banner-info', attrs: { 'aria-label': 'Evidence boundary' } }, [
           el('h2', { className: 'tb-h3', text: 'Evidence boundary' }),
           el('p', { text: displayedIncident.assessment || 'Jira context retrieved. Operational telemetry is not connected, so root cause cannot be verified.' }),
           displayedIncident.accessBoundary ? el('p', { className: 'tb-muted', text: displayedIncident.accessBoundary }) : null,
@@ -321,7 +351,6 @@ const sampleMod = require('./sample-data');
         ])
       );
 
-      // 5 & 6. Chronological evidence timeline & source coverage
       const graph = displayedIncident.teamworkGraph || EMPTY_GRAPH;
       const evidenceTimeline = displayedIncident.evidenceTimeline || {
         source: 'Jira issue fields, Jira change history and Atlassian Teamwork Graph',
@@ -331,26 +360,184 @@ const sampleMod = require('./sample-data');
         coverage: {},
         boundary: 'This timeline orders source-record timestamps. Temporal proximity, ordering, and Jira relationships do not establish causation.'
       };
+      const leads = Array.isArray(displayedIncident.investigationLeads) ? displayedIncident.investigationLeads : [];
+      const relatedItems = Array.isArray(displayedIncident.relatedWorkItems) ? displayedIncident.relatedWorkItems : [];
+      const pastWork = displayedIncident.relatedPastWork || {};
+      const pastItems = Array.isArray(pastWork.items) ? pastWork.items : [];
+      const goals = Array.isArray(graph.goals) ? graph.goals : [];
+      const deployments = Array.isArray(graph.deployments) ? graph.deployments : [];
+      const pullRequests = Array.isArray(graph.pullRequests) ? graph.pullRequests : [];
+      const synthesis = displayedIncident.investigationSynthesis || null;
+      const contradictionCount = Array.isArray(synthesis?.contradictorySignals)
+        ? synthesis.contradictorySignals.length
+        : 0;
+
+      const jumpToSection = (sectionId) => {
+        const target = typeof doc.getElementById === 'function' ? doc.getElementById(sectionId) : null;
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+      const statCard = (value, label, sectionId) => el('button', {
+        className: 'tb-stat-card',
+        attrs: { type: 'button', 'aria-label': `Jump to ${label}` },
+        onClick: () => jumpToSection(sectionId)
+      }, [
+        el('span', { className: 'tb-stat-value', text: String(value) }),
+        el('span', { className: 'tb-stat-label', text: label })
+      ]);
+
+      // Quick overview & section jump navigation
+      rootElement.appendChild(
+        el('nav', { className: 'tb-card tb-stack-xs', attrs: { 'aria-label': 'Investigation sections' } }, [
+          el('p', { className: 'tb-kicker', text: 'Investigation summary' }),
+          el('div', { className: 'tb-summary-grid' }, [
+            statCard(evidenceTimeline.eventCount ?? evidenceTimeline.events?.length ?? 0, 'Timeline events', 'tb-section-timeline'),
+            statCard(leads.length, 'Next checks', 'tb-section-leads'),
+            statCard(contradictionCount, 'Contradictions', 'tb-section-synthesis'),
+            statCard(deployments.length + pullRequests.length + goals.length, 'Graph records', 'tb-section-graph'),
+            statCard(relatedItems.length + pastItems.length, 'Related Jira', 'tb-section-related')
+          ])
+        ])
+      );
+
+      // Investigation synthesis: Facts vs Hypotheses vs Contradictions vs Alternatives vs Unknowns
+      if (synthesis) {
+        const confidence = synthesis.confidence || {};
+        const synthChildren = [
+          el('div', { className: 'tb-inline' }, [
+            el('h2', { className: 'tb-h2', text: 'Investigation synthesis & confidence' }),
+            badge(`Confidence: ${confidence.level || 'low'}`, badgeAppearanceForConfidence(confidence.level))
+          ]),
+          el('p', { text: confidence.label || 'Bounded evidence completeness.' }),
+          confidence.ceilingReason ? el('p', { className: 'tb-muted', text: confidence.ceilingReason }) : null
+        ];
+
+        const contradictions = Array.isArray(synthesis.contradictorySignals) ? synthesis.contradictorySignals : [];
+        synthChildren.push(el('h3', { className: 'tb-h3', text: `Contradictory & conflicting signals (${contradictions.length})` }));
+        if (contradictions.length > 0) {
+          for (const signal of contradictions) {
+            synthChildren.push(
+              el('article', { className: 'tb-item-card tb-stack-xs' }, [
+                el('div', { className: 'tb-inline' }, [
+                  el('strong', { text: signal.title || 'Conflicting signal' }),
+                  badge('Tension', 'warning')
+                ]),
+                el('p', { className: 'tb-muted', text: signal.detail || '' })
+              ])
+            );
+          }
+        } else {
+          synthChildren.push(
+            el('p', {
+              className: 'tb-muted',
+              text: 'No cross-source contradictions detected in currently visible records. Absence of contradiction does not prove completeness.'
+            })
+          );
+        }
+
+        const facts = Array.isArray(synthesis.verifiedFacts) ? synthesis.verifiedFacts : [];
+        synthChildren.push(el('h3', { className: 'tb-h3', text: `Verified observed facts (${facts.length})` }));
+        if (facts.length > 0) {
+          const factList = el('ul', { className: 'tb-list' });
+          for (const fact of facts) {
+            factList.appendChild(
+              el('li', {
+                text: `${fact.statement} [${fact.sourceSystem}${fact.relevantTimestamp ? ` · ${fact.relevantTimestamp}` : ''}]`
+              })
+            );
+          }
+          synthChildren.push(factList);
+        }
+
+        const alternatives = Array.isArray(synthesis.alternativeExplanations) ? synthesis.alternativeExplanations : [];
+        if (alternatives.length > 0) {
+          synthChildren.push(el('h3', { className: 'tb-h3', text: `Alternative explanations (${alternatives.length})` }));
+          for (const alt of alternatives) {
+            synthChildren.push(
+              el('article', { className: 'tb-item-card tb-stack-xs' }, [
+                el('p', { text: alt.explanation || '' }),
+                alt.whatWouldSupport
+                  ? el('p', { className: 'tb-muted', text: `What would support this: ${alt.whatWouldSupport}` })
+                  : null
+              ])
+            );
+          }
+        }
+
+        const unknowns = Array.isArray(synthesis.unknownsAndMissingEvidence) ? synthesis.unknownsAndMissingEvidence : [];
+        if (unknowns.length > 0) {
+          synthChildren.push(el('h3', { className: 'tb-h3', text: `Unknowns & missing evidence (${unknowns.length})` }));
+          const unknownList = el('ul', { className: 'tb-list' });
+          for (const item of unknowns) {
+            unknownList.appendChild(el('li', { text: item }));
+          }
+          synthChildren.push(unknownList);
+        }
+
+        if (synthesis.provenance?.retrievedAt) {
+          synthChildren.push(
+            el('p', {
+              className: 'tb-muted',
+              text: `Provenance: ${synthesis.provenance.executionModel || 'read-only-asUser'} · Retrieved at ${synthesis.provenance.retrievedAt}`
+            })
+          );
+        }
+
+        rootElement.appendChild(
+          el('section', {
+            className: 'tb-card tb-stack-sm',
+            attrs: { id: 'tb-section-synthesis', 'aria-label': 'Investigation synthesis and confidence' }
+          }, synthChildren)
+        );
+      }
+
+      // 5 & 6. Chronological evidence timeline & source coverage
+      const sourceCounts = helpers.countTimelineSources(evidenceTimeline);
       const {
         visibleTimelineEvents,
         latestTimelineEvents,
         incidentCreationEvent,
         totalCount
-      } = helpers.selectVisibleTimelineEvents(evidenceTimeline);
+      } = helpers.filterTimelineEvents(evidenceTimeline, state.timelineFilter);
+      const fullTotalCount = Number.isFinite(evidenceTimeline?.eventCount)
+        ? evidenceTimeline.eventCount
+        : (Array.isArray(evidenceTimeline.events) ? evidenceTimeline.events.length : 0);
       const coverage = evidenceTimeline.coverage && typeof evidenceTimeline.coverage === 'object'
         ? evidenceTimeline.coverage
         : {};
 
+      const filterDefs = [
+        ['all', `All (${sourceCounts.all})`],
+        ['deployment', `Deployments (${sourceCounts.deployment})`],
+        ['pullRequest', `Pull requests (${sourceCounts.pullRequest})`],
+        ['jiraChangelog', `Jira history (${sourceCounts.jiraChangelog})`],
+        ['jiraIssue', `Jira issue (${sourceCounts.jiraIssue})`],
+        ['goal', `Goals (${sourceCounts.goal})`]
+      ];
+      const filterBar = el(
+        'div',
+        { className: 'tb-filter-bar', attrs: { role: 'group', 'aria-label': 'Filter timeline by source' } },
+        filterDefs.map(([key, label]) => button(label, () => {
+          state.timelineFilter = key;
+          render();
+        }, {
+          variant: state.timelineFilter === key ? 'primary' : 'subtle',
+          pressed: state.timelineFilter === key
+        }))
+      );
+
       const timelineChildren = [
         el('div', { className: 'tb-inline' }, [
-          el('h2', { className: 'tb-h2', text: `Evidence timeline (${totalCount})` }),
+          el('h2', { className: 'tb-h2', text: `Evidence timeline (${fullTotalCount})` }),
           badge(`Graph: ${evidenceTimeline.status || 'unavailable'}`, badgeAppearanceForStatus(evidenceTimeline.status)),
           badge(`Jira history: ${coverage.jiraChangelog?.status || 'unavailable'}`, badgeAppearanceForStatus(coverage.jiraChangelog?.status))
         ]),
         el('p', {
           className: 'tb-muted',
           text: 'Chronological source-record timestamps relative to Jira issue creation (not necessarily symptom onset). Timing is a clue, not proof of cause.'
-        })
+        }),
+        filterBar
       ];
 
       if (visibleTimelineEvents.length > 0) {
@@ -373,7 +560,11 @@ const sampleMod = require('./sample-data');
         }
         timelineChildren.push(list);
       } else {
-        timelineChildren.push(el('p', { text: 'No usable source timestamps were returned. See coverage counts below.' }));
+        timelineChildren.push(el('p', {
+          text: state.timelineFilter === 'all'
+            ? 'No usable source timestamps were returned. See coverage counts below.'
+            : `No timeline events match filter "${state.timelineFilter}". Select "All" to view all events.`
+        }));
       }
 
       if (totalCount > visibleTimelineEvents.length) {
@@ -398,7 +589,10 @@ const sampleMod = require('./sample-data');
       if (evidenceTimeline.boundary) {
         timelineChildren.push(el('p', { className: 'tb-muted', text: evidenceTimeline.boundary }));
       }
-      rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, timelineChildren));
+      rootElement.appendChild(el('section', {
+        className: 'tb-card tb-stack-sm',
+        attrs: { id: 'tb-section-timeline', 'aria-label': 'Evidence timeline' }
+      }, timelineChildren));
 
       // 14 & 15. Evidence snapshot fingerprint and JSON download
       const receiptChildren = [el('h2', { className: 'tb-h2', text: 'Evidence snapshot fingerprint' })];
@@ -425,8 +619,12 @@ const sampleMod = require('./sample-data');
             el('div', { className: 'tb-toolbar' }, [
               button(`Download ${displayedIssueKey}-traceback-evidence.json`, () => {
                 triggerReceiptDownload(displayedIncident, displayedIssueKey);
-              })
+              }),
+              button('Copy SHA-256 digest', () => {
+                copyReceiptDigest(receipt.evidenceDigest);
+              }, { variant: 'subtle' })
             ]),
+            state.copyNote ? el('p', { className: 'tb-muted', text: state.copyNote }) : null,
             state.downloadNote ? el('p', { className: 'tb-muted', text: state.downloadNote }) : null
           );
         }
@@ -440,10 +638,12 @@ const sampleMod = require('./sample-data');
           })
         );
       }
-      rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, receiptChildren));
+      rootElement.appendChild(el('section', {
+        className: 'tb-card tb-stack-sm',
+        attrs: { id: 'tb-section-receipt', 'aria-label': 'Evidence snapshot fingerprint' }
+      }, receiptChildren));
 
       // 12 & 13. Suggested next checks (leads, verification steps, falsifiers)
-      const leads = Array.isArray(displayedIncident.investigationLeads) ? displayedIncident.investigationLeads : [];
       const leadsChildren = [
         el('h2', { className: 'tb-h2', text: `Suggested next checks (${leads.length})` }),
         el('p', {
@@ -470,10 +670,12 @@ const sampleMod = require('./sample-data');
       } else {
         leadsChildren.push(el('p', { text: 'No specific follow-up checks could be derived from the records currently available.' }));
       }
-      rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, leadsChildren));
+      rootElement.appendChild(el('section', {
+        className: 'tb-card tb-stack-sm',
+        attrs: { id: 'tb-section-leads', 'aria-label': 'Suggested next checks' }
+      }, leadsChildren));
 
       // 7. Related Jira work
-      const relatedItems = Array.isArray(displayedIncident.relatedWorkItems) ? displayedIncident.relatedWorkItems : [];
       const relatedChildren = [
         el('h2', { className: 'tb-h2', text: `Related Jira work (${relatedItems.length})` }),
         el('p', { className: 'tb-muted', text: 'Existing Jira issue links connected to this work item.' })
@@ -498,11 +700,12 @@ const sampleMod = require('./sample-data');
       } else {
         relatedChildren.push(el('p', { text: 'No linked Jira work items were returned.' }));
       }
-      rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, relatedChildren));
+      rootElement.appendChild(el('section', {
+        className: 'tb-card tb-stack-sm',
+        attrs: { id: 'tb-section-related', 'aria-label': 'Related Jira work' }
+      }, relatedChildren));
 
       // 8. Related past work
-      const pastWork = displayedIncident.relatedPastWork || {};
-      const pastItems = Array.isArray(pastWork.items) ? pastWork.items : [];
       const pastChildren = [
         el('h2', { className: 'tb-h2', text: `Related past work (${pastItems.length})` }),
         el('p', {
@@ -559,9 +762,6 @@ const sampleMod = require('./sample-data');
       rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, pastChildren));
 
       // 9, 10, 11. Teamwork Graph overview + goals + deployments + pull requests
-      const goals = Array.isArray(graph.goals) ? graph.goals : [];
-      const deployments = Array.isArray(graph.deployments) ? graph.deployments : [];
-      const pullRequests = Array.isArray(graph.pullRequests) ? graph.pullRequests : [];
       const evidenceCount = goals.length + deployments.length + pullRequests.length;
 
       const graphStatusText = graph.warning
@@ -646,7 +846,10 @@ const sampleMod = require('./sample-data');
         graphChildren.push(el('p', { className: 'tb-muted', text: helpers.getCategoryEmptyStateMessage(graph.status, 'Pull request') }));
       }
 
-      rootElement.appendChild(el('section', { className: 'tb-card tb-stack-sm' }, graphChildren));
+      rootElement.appendChild(el('section', {
+        className: 'tb-card tb-stack-sm',
+        attrs: { id: 'tb-section-graph', 'aria-label': 'Teamwork Graph evidence' }
+      }, graphChildren));
 
       // 16. Refresh footer
       if (!state.sampleCase) {
@@ -681,6 +884,8 @@ const sampleMod = require('./sample-data');
       const requestId = ++state.requestSequence;
       state.issueKey = key;
       state.downloadNote = '';
+      state.copyNote = '';
+      state.timelineFilter = 'all';
       if (isRefresh && state.incident) {
         state.refreshing = true;
         state.refreshError = '';
@@ -732,6 +937,8 @@ const sampleMod = require('./sample-data');
       state.error = '';
       state.refreshError = '';
       state.downloadNote = '';
+      state.copyNote = '';
+      state.timelineFilter = 'all';
       state.loading = false;
       state.refreshing = false;
       render();
