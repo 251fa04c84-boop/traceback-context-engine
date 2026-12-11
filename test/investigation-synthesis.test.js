@@ -167,3 +167,33 @@ test('detects active issue with only successful production deployments', () => {
   });
   assert.ok(syn.contradictorySignals.some((c) => c.id === 'contradiction:active-issue-with-successful-deployments'));
 });
+
+test('uses a valid fallback timestamp when the primary deployment or pull-request timestamp is malformed', () => {
+  const syn = buildInvestigationSynthesis({
+    issue: { key: 'INC-204', status: 'Open', created: '2026-12-01T10:00:00.000Z' },
+    teamworkGraph: {
+      status: 'available',
+      goals: [],
+      deployments: [{
+        id: 'dep-fallback',
+        state: 'SUCCESSFUL',
+        createdAt: 'not-a-date',
+        updatedAt: '2026-12-01T10:20:00.000Z'
+      }],
+      pullRequests: [{
+        id: 'pr-fallback',
+        status: 'MERGED',
+        updatedAt: 'not-a-date',
+        createdAt: '2026-12-01T10:25:00.000Z'
+      }]
+    },
+    changelog: { status: 'available', histories: [] },
+    relatedPastWork: { status: 'empty', items: [] },
+    capturedAt: '2026-12-01T11:00:00.000Z'
+  });
+
+  const deploymentFact = syn.verifiedFacts.find((fact) => fact.sourceId === 'dep-fallback');
+  const pullRequestFact = syn.verifiedFacts.find((fact) => fact.sourceId === 'pr-fallback');
+  assert.equal(deploymentFact.relevantTimestamp, '2026-12-01T10:20:00.000Z');
+  assert.equal(pullRequestFact.relevantTimestamp, '2026-12-01T10:25:00.000Z');
+});
