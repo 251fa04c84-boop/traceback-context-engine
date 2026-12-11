@@ -212,9 +212,14 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
       status: ['available', 'empty', 'partial', 'unavailable'].includes(timeline.status)
         ? timeline.status
         : 'unavailable',
-      incidentTimestamp: timeline.incidentTimestamp || null,
+      incidentTimestamp: typeof timeline.incidentTimestamp === 'string'
+        && Number.isFinite(Date.parse(timeline.incidentTimestamp))
+        ? new Date(Date.parse(timeline.incidentTimestamp)).toISOString()
+        : null,
       events: stableTimelineEvents(timeline.events),
-      eventCount: Number.isInteger(timeline.eventCount) ? timeline.eventCount : 0,
+      eventCount: Number.isSafeInteger(timeline.eventCount) && timeline.eventCount >= 0
+        ? timeline.eventCount
+        : 0,
       truncated: timeline.truncated === true,
       coverage: normalizeCoverage(timeline.coverage)
     }
