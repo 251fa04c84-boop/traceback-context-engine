@@ -5,7 +5,7 @@ const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
-  'between', 'could', 'does', 'from', 'have', 'into', 'issue', 'issues',
+  'between', 'could', 'does', 'during', 'from', 'have', 'into', 'issue', 'issues',
   'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
   'which', 'while', 'with', 'would', 'your'
