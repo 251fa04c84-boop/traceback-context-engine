@@ -194,14 +194,23 @@
   }
 
   function buildEvidenceReceiptDownload(displayedIncident, displayedIssueKey) {
-    if (!displayedIncident || typeof displayedIncident !== 'object') {
+    if (
+      !displayedIncident || typeof displayedIncident !== 'object'
+      || !displayedIncident.evidenceSnapshot || typeof displayedIncident.evidenceSnapshot !== 'object'
+      || !displayedIncident.evidenceReceipt || typeof displayedIncident.evidenceReceipt !== 'object'
+    ) {
       return null;
     }
     const safeKey = isValidIssueKey(displayedIssueKey) ? displayedIssueKey : 'traceback-issue';
+    const exportPayload = {
+      schemaVersion: 1,
+      evidenceSnapshot: displayedIncident.evidenceSnapshot,
+      evidenceReceipt: displayedIncident.evidenceReceipt
+    };
     return {
       fileName: `${safeKey}-traceback-evidence.json`,
       fileType: 'application/json',
-      content: JSON.stringify(displayedIncident, null, 2)
+      content: JSON.stringify(exportPayload, null, 2)
     };
   }
 
