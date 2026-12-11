@@ -21,6 +21,10 @@ function normalizeIsoTimestamp(value) {
   return parsed === null ? null : new Date(parsed).toISOString();
 }
 
+function firstValidTimestamp(...values) {
+  return values.find((value) => parseTime(value) !== null) || null;
+}
+
 function buildEvidenceProvenance({
   issue = {},
   teamworkGraph = {},
@@ -176,7 +180,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
       sourceSystem: 'Atlassian Teamwork Graph',
       sourceType: 'deployment',
       sourceId: dep.id,
-      relevantTimestamp: normalizeIsoTimestamp(dep.createdAt || dep.updatedAt),
+      relevantTimestamp: normalizeIsoTimestamp(firstValidTimestamp(dep.createdAt, dep.updatedAt)),
       retrievedAt,
       sourceUrl: dep.url || '',
       evidenceStatus: teamworkGraph.status || 'available'
@@ -190,7 +194,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
       sourceSystem: 'Atlassian Teamwork Graph',
       sourceType: 'pullRequest',
       sourceId: pr.id || pr.displayId || 'pull-request',
-      relevantTimestamp: normalizeIsoTimestamp(pr.updatedAt || pr.createdAt),
+      relevantTimestamp: normalizeIsoTimestamp(firstValidTimestamp(pr.updatedAt, pr.createdAt)),
       retrievedAt,
       sourceUrl: pr.url || '',
       evidenceStatus: teamworkGraph.status || 'available'
