@@ -16,6 +16,7 @@ const { SAMPLE_BANNER, buildSampleInputs } = require('../src/domain/sample-incid
 const { buildEvidenceTimeline } = require('../src/domain/evidence-timeline');
 const { buildInvestigationLeads } = require('../src/domain/investigation');
 const { buildInvestigationResult } = require('../src/domain/investigation-result');
+const { verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 const root = path.join(__dirname, '..');
 
@@ -965,4 +966,52 @@ test('UI renders investigation synthesis, handles client-side timeline filtering
   assert.ok(copyBtn, 'Copy SHA-256 digest button should render');
   copyBtn.click();
   assert.match(rootElement.textContent, /SHA-256|Clipboard/i);
+});
+
+
+test('evidence receipt export contains the exact normalized snapshot and verifies offline', () => {
+  const incident = buildInvestigationResult({
+    issue: {
+      key: 'OPS-42',
+      summary: 'Checkout latency spike',
+      description: 'Latency increased after a release.',
+      created: '2026-12-01T10:00:00Z',
+      relatedWorkItems: [],
+      changelog: { status: 'empty', histories: [], total: 0, truncated: false }
+    },
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'empty',
+      warning: '',
+      truncatedCategories: [],
+      goals: [],
+      deployments: [],
+      pullRequests: []
+    },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'empty',
+      items: [],
+      total: 0,
+      truncated: false,
+      warning: ''
+    },
+    capturedAt: '2026-12-11T08:00:00.000Z'
+  });
+
+  const spec = helpers.buildEvidenceReceiptDownload(incident, 'OPS-42');
+  assert.ok(spec);
+  assert.equal(spec.fileName, 'OPS-42-traceback-evidence.json');
+  const exported = JSON.parse(spec.content);
+  assert.equal(exported.schemaVersion, 1);
+  assert.deepEqual(exported.evidenceSnapshot, incident.evidenceSnapshot);
+  assert.deepEqual(exported.evidenceReceipt, incident.evidenceReceipt);
+  assert.equal(verifyEvidenceReceipt(exported.evidenceSnapshot, exported.evidenceReceipt), true);
+
+  exported.evidenceSnapshot.issue.summary = 'Tampered evidence';
+  assert.equal(verifyEvidenceReceipt(exported.evidenceSnapshot, exported.evidenceReceipt), false);
+});
+
+test('evidence receipt export refuses incomplete legacy payloads', () => {
+  assert.equal(helpers.buildEvidenceReceiptDownload({ key: 'OPS-42' }, 'OPS-42'), null);
 });
