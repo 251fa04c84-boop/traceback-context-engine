@@ -1,6 +1,6 @@
 ## Exact-head audit recheck — 11 December 2026
 
-**Observed on PR #69 head** `522e587597cf4c34fe45caadcdfe0dc2c66e8105`, workflow [#48742443939](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48742443939):
+**Observed on PR #69 head** `b47c301b3c3ec67fd0d279102389eb2f92d0be16`, workflow [#48743927127](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48743927127):
 
 - `npm ci`, complete locked-tree inspection, and the ProseMirror dependency-tree validation completed successfully.
 - The audit gate failed with **6 moderate, 0 high, 0 critical** findings. The job skipped `npm test`, incident fixtures, syntax/frontend lint, and Forge CLI validation; no test result should be inferred from this run.
@@ -11,6 +11,10 @@
 ### Upstream compatibility research
 
 The css-what maintainer's [v8.1.0 release](https://github.com/fb55/css-what/releases) documents fixes for deeply nested selector parsing and serialization, and GitHub's [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) identifies 8.1.0 as the patched version. However, the currently locked published dependency ranges do not admit css-what 8.x. The current upstream GitHub default-branch manifests for [cheerio-select](https://github.com/cheeriojs/cheerio-select/blob/master/package.json) and [css-select](https://github.com/fb55/css-select/blob/master/package.json) now declare css-what 8.1-compatible dependency lines, but that repository-head observation is **not evidence that a compatible npm release is published or that Atlassian has adopted it**.
+
+### Fresh Atlassian package publication check — 11 December 2026
+
+The registry now lists stable `@forge/bridge@7.5.0` and `@forge/manifest@13.10.0`. The exact-head audit still reports the bridge and manifest entries as affected: its published ranges include bridge through `7.5.1-next.3` and manifest through `13.11.0-next.3`. Therefore these newly published stable versions do not, by themselves, clear the advisories. The registry's `@forge/manifest` page and Forge organization listing show the 13.10.0 publication; the bridge package page shows 7.5.0 as latest. Do not refresh the lockfile on version-number assumptions alone; first confirm the resolved dependency graph and audit output for the candidate.
 
 ### Release-gate decision
 
