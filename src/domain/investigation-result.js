@@ -2,7 +2,7 @@
 
 const { buildInvestigationLeads } = require('./investigation');
 const { buildEvidenceTimeline } = require('./evidence-timeline');
-const { buildEvidenceReceipt } = require('./evidence-receipt');
+const { buildEvidenceSnapshot, buildEvidenceReceipt } = require('./evidence-receipt');
 const { buildInvestigationSynthesis } = require('./investigation-synthesis');
 
 function buildInvestigationResult({
@@ -46,6 +46,12 @@ function buildInvestigationResult({
     truncated: false,
     warning: 'Related past work was not requested.'
   };
+  const evidenceSnapshot = buildEvidenceSnapshot({
+    issue: normalizedIssue,
+    teamworkGraph,
+    evidenceTimeline,
+    relatedPastWork: normalizedRelatedPastWork
+  });
   const evidenceReceipt = buildEvidenceReceipt({
     issue: normalizedIssue,
     teamworkGraph,
@@ -72,6 +78,7 @@ function buildInvestigationResult({
     ...normalizedIssue,
     teamworkGraph,
     evidenceTimeline,
+    evidenceSnapshot,
     evidenceReceipt,
     investigationLeads,
     investigationSynthesis,
