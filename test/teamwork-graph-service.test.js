@@ -273,6 +273,44 @@ test('paginates each evidence category independently up to its per-category page
   assert.deepEqual(result.truncatedCategories, []);
 });
 
+test('deduplicates repeated evidence IDs across pages without dropping distinct records', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          const goalEdges = calls === 1
+            ? [
+              { node: { id: 'goal-shared', name: 'First version' } },
+              { node: { id: 'goal-unique-1', name: 'Unique one' } },
+              { node: { name: 'Missing identifier' } }
+            ]
+            : [
+              { node: { id: 'goal-shared', name: 'Conflicting later version' } },
+              { node: { id: 'goal-unique-2', name: 'Unique two' } }
+            ];
+          return {
+            data: {
+              jiraWorkItemGoals: {
+                edges: goalEdges,
+                pageInfo: { hasNextPage: calls === 1, endCursor: calls === 1 ? 'goals-page-2' : null }
+              },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.goals.map((goal) => goal.id), ['goal-shared', 'goal-unique-1', 'goal-unique-2']);
+  assert.equal(result.goals[0].name, 'First version');
+});
+
 test('marks a category partial when pagination metadata is missing after receiving records', async () => {
   const apiClient = {
     asUser() {
