@@ -317,6 +317,17 @@ function verifyEvidenceReceipt(snapshot, receipt) {
   const graph = snapshot.teamworkGraph || {};
   const changelog = snapshot.jiraChangelog || {};
   const timeline = snapshot.timeline || {};
+  // Timeline summary fields are part of the canonical receipt schema. Reject
+  // malformed values instead of normalizing them into a digestable snapshot.
+  if (
+    !Number.isSafeInteger(timeline.eventCount)
+    || timeline.eventCount < 0
+    || (timeline.incidentTimestamp !== null && (
+      typeof timeline.incidentTimestamp !== 'string'
+      || !Number.isFinite(Date.parse(timeline.incidentTimestamp))
+      || new Date(Date.parse(timeline.incidentTimestamp)).toISOString() !== timeline.incidentTimestamp
+    ))
+  ) return false;
   const related = snapshot.schemaVersion === 3 ? (snapshot.relatedPastWork || {}) : null;
   const expectedCounts = {
     relatedJiraIssues: Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
