@@ -124,6 +124,53 @@ test('buildInvestigationResult exposes structured facts, relationships, hypothes
   assert.equal(verifyEvidenceReceipt(snapshot, result.evidenceReceipt), true);
 });
 
+
+test('selects the five newest facts independent of upstream record ordering', () => {
+  const input = baseInput({
+    teamworkGraph: {
+      status: 'available', goals: [],
+      deployments: Array.from({ length: 7 }, (_, index) => ({
+        id: `dep-${index}`, title: `Deployment ${index}`, state: 'SUCCESSFUL',
+        createdAt: new Date(Date.UTC(2026, 11, 1, index)).toISOString()
+      })).reverse(),
+      pullRequests: []
+    },
+    changelog: {
+      status: 'available',
+      histories: Array.from({ length: 7 }, (_, index) => ({
+        id: `history-${index}`,
+        created: new Date(Date.UTC(2026, 11, 1, index)).toISOString(),
+        items: [{ field: 'status', from: 'Open', to: `State ${index}` }]
+      })).reverse(),
+      total: 7, truncated: false
+    }
+  });
+  const syn = buildInvestigationSynthesis(input);
+  assert.deepEqual(
+    syn.verifiedFacts.filter((fact) => fact.sourceType === 'deployment').map((fact) => fact.sourceId),
+    ['dep-6', 'dep-5', 'dep-4', 'dep-3', 'dep-2']
+  );
+  assert.deepEqual(
+    syn.verifiedFacts.filter((fact) => fact.sourceType === 'jiraChangelog').map((fact) => fact.sourceId),
+    ['history-6', 'history-5', 'history-4', 'history-3', 'history-2']
+  );
+  assert.equal(syn.provenance.sourceSystems.jiraChangelog.relevantTimestamp, '2026-12-01T06:00:00.000Z');
+});
+
+test('provenance reports the newest related-work timestamp, not the top-ranked match timestamp', () => {
+  const input = baseInput({
+    relatedPastWork: {
+      status: 'available', total: 2, truncated: false,
+      items: [
+        { key: 'INC-190', updatedAt: '2026-12-01T08:00:00.000Z' },
+        { key: 'INC-191', updatedAt: '2026-12-01T10:45:00.000Z' }
+      ]
+    }
+  });
+  const syn = buildInvestigationSynthesis(input);
+  assert.equal(syn.provenance.sourceSystems.relatedPastWork.relevantTimestamp, '2026-12-01T10:45:00.000Z');
+});
+
 test('confidence drops to low when external Graph, changelog, and past-work sources are unavailable', () => {
   const result = buildInvestigationResult(baseInput({
     issue: { created: 'invalid-date', relatedWorkItems: [] },
