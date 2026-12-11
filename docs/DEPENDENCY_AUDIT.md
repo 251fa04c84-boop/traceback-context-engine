@@ -1,3 +1,23 @@
+## Exact-head audit recheck — 11 December 2026
+
+**Observed on PR #69 head** `522e587597cf4c34fe45caadcdfe0dc2c66e8105`, workflow [#48742443939](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48742443939):
+
+- `npm ci`, complete locked-tree inspection, and the ProseMirror dependency-tree validation completed successfully.
+- The audit gate failed with **6 moderate, 0 high, 0 critical** findings. The job skipped `npm test`, incident fixtures, syntax/frontend lint, and Forge CLI validation; no test result should be inferred from this run.
+- The six affected package entries are `@forge/bridge`, `@forge/manifest`, `cheerio`, `cheerio-select`, `css-select`, and `css-what`. The shared chain is `@forge/manifest@13.9.1 -> cheerio@1.2.0 -> cheerio-select@2.1.0 -> css-select@5.2.2 / css-what@6.2.2`.
+- `@forge/manifest@13.9.1` declares `cheerio@^1.2.0` and `glob@^13.0.0`; `cheerio-select@2.1.0` declares `css-select@^5.1.0` and `css-what@^6.1.0`. The lockfile therefore remains on the affected css-what 6.x line.
+- The separate full-tree warning remains `react@18.3.1` against `react-scrolllock@5.0.1`'s `react@^16.3.0` peer range; the workflow reports it as a warning, not an audit finding.
+
+### Upstream compatibility research
+
+The css-what maintainer's [v8.1.0 release](https://github.com/fb55/css-what/releases) documents fixes for deeply nested selector parsing and serialization, and GitHub's [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) identifies 8.1.0 as the patched version. However, the currently locked published dependency ranges do not admit css-what 8.x. The current upstream GitHub default-branch manifests for [cheerio-select](https://github.com/cheeriojs/cheerio-select/blob/master/package.json) and [css-select](https://github.com/fb55/css-select/blob/master/package.json) now declare css-what 8.1-compatible dependency lines, but that repository-head observation is **not evidence that a compatible npm release is published or that Atlassian has adopted it**.
+
+### Release-gate decision
+
+Do not force css-what 8.x under the current css-select 5 / cheerio-select 2 published ranges, and do not lower or bypass the audit threshold. The safe path is to wait for a published compatible cheerio-select/css-select/Cheerio chain or a compatible Atlassian Forge manifest release, then regenerate the lockfile and run the full tests, incident fixtures, lint, Forge CLI validation, and audit on the exact candidate head. PR #69 remains draft/unmerged; no deployment or tenant change is authorized by this evidence.
+
+---
+
 ## Exact-head zero-audit dependency validation — 2 December 2026
 
 **Current candidate snapshot:** `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` on PR #59 passed exact-head CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
