@@ -273,6 +273,88 @@ test('paginates each evidence category independently up to its per-category page
   assert.deepEqual(result.truncatedCategories, []);
 });
 
+test('marks a category partial when pagination metadata is missing after receiving records', async () => {
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [{ node: { id: 'goal-metadata-1', name: 'Goal' } }] },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 1);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /could not be loaded|pagination/i);
+});
+
+test('marks a category partial when the server repeats a pagination cursor', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          const edges = [{ node: { id: `goal-repeat-${calls}`, name: 'Goal' } }];
+          return {
+            data: {
+              jiraWorkItemGoals: { edges, pageInfo: { hasNextPage: true, endCursor: 'same-cursor' } },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 2);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /Pagination could not be completed/i);
+});
+
+test('marks a category partial when a later page returns a permission error', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          if (calls === 1) {
+            return {
+              data: {
+                jiraWorkItemGoals: { edges: [{ node: { id: 'goal-before-denial', name: 'Visible goal' } }], pageInfo: { hasNextPage: true, endCursor: 'next-goal' } },
+                jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+                jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+              }
+            };
+          }
+          return {
+            data: null,
+            errors: [{ message: 'Forbidden', extensions: { code: 'PERMISSION_DENIED' } }]
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 1);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /could not be loaded/i);
+});
+
 test('does not fail the Jira resolver when Teamwork Graph denies access', async () => {
   const apiClient = {
     asUser() {
