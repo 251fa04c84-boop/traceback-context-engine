@@ -10,7 +10,7 @@ const STOP_WORDS = new Set([
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
   'which', 'while', 'with', 'would', 'your'
 ]);
-const MAX_TEXT_TERMS = 12;
+const MAX_TEXT_TERMS = 16;
 const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
