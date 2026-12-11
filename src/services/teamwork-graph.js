@@ -318,6 +318,7 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
         const connection = pageData[config.field];
         if (!connection || typeof connection !== 'object' || !Array.isArray(connection.edges)) {
           errors.push({ message: 'Teamwork Graph returned an invalid linked-evidence connection.' });
+          truncated[category] = true;
           include[category] = false;
           continue;
         }
@@ -328,6 +329,7 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
         const pageInfo = connection.pageInfo;
         if (!pageInfo || typeof pageInfo.hasNextPage !== 'boolean') {
           errors.push({ message: 'Teamwork Graph pagination metadata is missing.' });
+          truncated[category] = true;
           include[category] = false;
           continue;
         }
