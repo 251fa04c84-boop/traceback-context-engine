@@ -14,7 +14,7 @@ const MAX_TEXT_TERMS = 12;
 const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
-function tokenize(value) {
+  const matches = text.match(/[\p{L}\p{N}]{3,}/gu) || [];
   const text = typeof value === 'string' ? value.normalize('NFKC').toLowerCase() : '';
   const matches = text.match(/[\\p{L}\\p{N}]{3,}/gu) || [];
   const unique = [];
@@ -28,9 +28,9 @@ function tokenize(value) {
   return unique;
 }
 
-function escapeJqlString(value) {
-  return String(value ?? '')
-    .slice(0, MAX_JQL_VALUE_LENGTH)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
     .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
     .replace(/\\\\/g, '\\\\\\\\')
     .replace(/"/g, '\\\\"')
