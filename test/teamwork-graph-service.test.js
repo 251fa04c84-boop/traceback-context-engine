@@ -229,6 +229,50 @@ test('returns unavailable evidence without making a request when the issue ident
   assert.match(result.warning, /issue/i);
 });
 
+test('paginates each evidence category independently up to its per-category page limit', async () => {
+  let requestCount = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph(_query, variables) {
+          requestCount += 1;
+          const data = {};
+          const categories = [
+            ['goals', 'jiraWorkItemGoals', 'goalsAfter', (page) => ({ id: `goal-${page}`, name: `Goal ${page}` })],
+            ['deployments', 'jiraWorkItemLinkedExternalDeployments', 'deploymentsAfter', (page) => ({ id: `deployment-${page}`, displayName: `Deployment ${page}`, state: 'SUCCESSFUL' })],
+            ['pullRequests', 'jiraWorkItemLinkedExternalPullRequests', 'pullRequestsAfter', (page) => ({ id: `pr-${page}`, title: `Pull request ${page}`, status: 'MERGED' })]
+          ];
+          for (const [key, field, cursorField, makeNode] of categories) {
+            const includeField = key === 'goals' ? 'includeGoals'
+              : key === 'deployments' ? 'includeDeployments' : 'includePullRequests';
+            if (!variables[includeField]) continue;
+            const cursor = variables[cursorField];
+            const page = cursor ? Number(cursor.split('-')[1]) : 0;
+            data[field] = {
+              edges: [{ node: makeNode(page) }],
+              pageInfo: { hasNextPage: page < 2, endCursor: page < 2 ? `${key}-${page + 1}` : null }
+            };
+          }
+          return { data };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(requestCount, 9);
+  assert.equal(result.goals.length, 3);
+  assert.equal(result.deployments.length, 3);
+  assert.equal(result.pullRequests.length, 3);
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.truncatedCategories, []);
+});
+
 test('does not fail the Jira resolver when Teamwork Graph denies access', async () => {
   const apiClient = {
     asUser() {
