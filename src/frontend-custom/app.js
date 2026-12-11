@@ -614,7 +614,7 @@ const sampleMod = require('./sample-data');
           receiptChildren.push(
             el('p', {
               className: 'tb-muted',
-              text: 'Download the complete normalized investigation response to verify this receipt offline. The export contains Jira issue details and linked evidence visible to your account; store it securely.'
+              text: 'Download the normalized evidence snapshot and its receipt to verify the fingerprint offline. The export contains allowlisted Jira and linked-evidence fields visible to your account; store it securely.'
             }),
             el('div', { className: 'tb-toolbar' }, [
               button(`Download ${displayedIssueKey}-traceback-evidence.json`, () => {
