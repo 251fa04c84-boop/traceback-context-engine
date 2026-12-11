@@ -278,7 +278,17 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
   return receipt;
 }
 
+const RECEIPT_FIELDS = new Set([
+  'schemaVersion', 'algorithm', 'evidenceDigest', 'capturedAt', 'issueKey',
+  'sourceStates', 'recordCounts', 'truncated', 'integrityNote', 'metadataDigest'
+]);
+
 function verifyEvidenceReceipt(snapshot, receipt) {
+  if (
+    !receipt || typeof receipt !== 'object' || Array.isArray(receipt)
+    || Object.keys(receipt).some((field) => !RECEIPT_FIELDS.has(field))
+  ) return false;
+
   if (
     !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
     || ![2, 3].includes(snapshot.schemaVersion)
