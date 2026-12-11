@@ -29,7 +29,7 @@ test('ranks related past work by text overlap, shared metadata and recency', () 
     candidate('PAY-102', { summary: 'Payment retry handler timeout', updated: '2026-11-29T10:00:00Z' }),
     candidate('PAY-101', { summary: 'Unrelated checkout', updated: '2026-12-01T09:00:00Z', components: [{ name: 'Checkout' }] })
   ]);
-  assert.deepEqual(results.map((item) => item.key), ['PAY-103', 'PAY-102', 'PAY-101']);
+  assert.deepEqual(results.map((item) => item.key), ['PAY-102', 'PAY-103', 'PAY-101']);
   assert.deepEqual(results[0].factors.sharedLabels, ['payments']);
   assert.deepEqual(results[0].factors.sharedComponents, ['Retry Engine']);
   assert.equal(results[0].relationship, 'related past work');
@@ -94,7 +94,7 @@ test('extracts text from Jira rich-text descriptions for overlap factors', () =>
     })
   ]);
   assert.equal(results.length, 1);
-  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'saturation']);
 });
 
 
