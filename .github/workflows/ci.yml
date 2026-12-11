@@ -22,6 +22,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Require and install the committed lockfile
+        id: install
         shell: bash
         run: |
           set -euo pipefail
@@ -101,14 +102,23 @@ jobs:
               console.warn("::warning title=Low dependency vulnerabilities::npm audit found " + summary.low + " low-severity vulnerabilities; review docs/DEPENDENCY_AUDIT.md.");
             }
           '
-      - run: npm test
+      - name: Run unit tests
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm test
       - name: Evaluate labelled incident regression fixtures
+        if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run evaluate:incidents
-      - run: npm run lint:syntax
-      - run: npm run lint:frontend
+      - name: Run syntax lint
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run lint:syntax
+      - name: Run frontend lint
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run lint:frontend
       - name: Disable interactive Forge CLI analytics prompt
+        if: ${{ always() && steps.install.outcome == 'success' }}
         run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Validate Forge manifest and source with CLI
+        if: ${{ always() && steps.install.outcome == 'success' }}
         env:
           FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
           FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
