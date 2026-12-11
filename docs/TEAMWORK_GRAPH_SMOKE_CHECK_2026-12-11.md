@@ -49,3 +49,22 @@ or other DevOps evidence edges for these fixtures.
 ## Safety status
 
 Read-only Graph lookup only. No deployment or app installation was attempted.
+
+## Static source-path review — 11 December 2026
+
+Reviewed the committed source at `b677dbd6dc586d7e2147bab62f5e38fe0867ebf4`.
+
+- `src/index.js` wires the Jira issue-context resolver to `fetchTeamworkGraphEvidence(api, issue.id, context.cloudId)`.
+- The Jira issue and Teamwork Graph calls use the invoking user's `api.asUser()` context.
+- `src/services/teamwork-graph.js` calls `requestTeamworkGraph` for the three curated relationships: goals, linked external deployments, and linked external pull requests.
+- The service bounds page size, pagination, cursor size, request duration, total duration, and rate-limit retries. It checks HTTP failures and GraphQL errors and marks incomplete categories as truncated.
+- `src/domain/teamwork-graph.js` normalizes the three evidence categories, accepts only HTTPS source URLs without embedded credentials, and distinguishes available, empty, partial, and unavailable outcomes.
+- `manifest.yml` declares `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`.
+
+### Static review conclusion
+
+The source wiring and declared permission categories are present in this commit. This is static source inspection only; it does not establish that the app is installed on the new developer site, that the site administrator approved the scopes, or that the app's own resolver successfully executes the query against the live tenant.
+
+### Remaining live acceptance gate
+
+A live app-level acceptance run requires an explicitly authorized installation on `traceback-dev-2026.atlassian.net` and administrator review/approval of the declared read-only scopes. Until then, the successful ChatGPT connector Graph lookups are separate evidence and must not be represented as app-resolver acceptance. No install, deployment, scope grant, or permission change was performed for this review.
