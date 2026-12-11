@@ -477,6 +477,32 @@ test('rejects invalid timeline summary fields even when the snapshot is otherwis
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
+test('builder normalizes malformed timeline summaries so generated receipts verify', () => {
+  const base = fixture();
+  const malformedTimelines = [
+    { ...base.evidenceTimeline, eventCount: -1 },
+    { ...base.evidenceTimeline, eventCount: 1.5 },
+    { ...base.evidenceTimeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...base.evidenceTimeline, incidentTimestamp: 123 },
+    { ...base.evidenceTimeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...base.evidenceTimeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ];
+
+  for (const evidenceTimeline of malformedTimelines) {
+    const input = { ...base, evidenceTimeline };
+    const snapshot = buildEvidenceSnapshot(input);
+    const receipt = buildEvidenceReceipt(input);
+    assert.equal(Number.isSafeInteger(snapshot.timeline.eventCount), true);
+    assert.equal(snapshot.timeline.eventCount >= 0, true);
+    assert.equal(
+      snapshot.timeline.incidentTimestamp === null
+        || new Date(snapshot.timeline.incidentTimestamp).toISOString() === snapshot.timeline.incidentTimestamp,
+      true
+    );
+    assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+  }
+});
+
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
   const input = fixture();
   const snapshot = buildEvidenceSnapshot(input);
