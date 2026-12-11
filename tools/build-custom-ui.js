@@ -40,9 +40,8 @@ function runEsbuild(rootDir, args) {
   });
 }
 
-function buildCustomUi({ rootDir = DEFAULT_ROOT } = {}) {
+function buildCustomUi({ rootDir = DEFAULT_ROOT, outDir = path.join(rootDir, 'dist', 'frontend-custom') } = {}) {
   const srcDir = path.join(rootDir, 'src', 'frontend-custom');
-  const outDir = path.join(rootDir, 'dist', 'frontend-custom');
 
   const entryJs = path.join(srcDir, 'app.js');
   const entryCss = path.join(srcDir, 'styles.css');

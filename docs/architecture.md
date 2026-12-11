@@ -2,13 +2,13 @@
 
 ## Current request path
 
-1. Jira renders the Forge `jira:issueContext` module in the issue's context area.
-2. The UI obtains the active issue context and sends its key to the resolver.
-3. The resolver validates the issue-key format and fetches the Jira issue with `api.asUser().requestJira()`.
-4. The normalizer converts the actual issue fields and inward/outward Jira issue links into a predictable response.
-5. The resolver derives the issue ARI from the fetched Jira issue ID and the Forge invocation cloud ID.
-6. The resolver queries Teamwork Graph as the current user for linked goals, external deployments, and external pull requests.
-7. The UI displays Jira-linked work items, Teamwork Graph source-linked records, and evidence-backed suggested next checks, clearly distinguishing available, empty, partial, and unavailable states.
+1. Jira renders the Forge `jira:issueContext` module using the bundled Custom UI resource (`dist/frontend-custom`, built from `src/frontend-custom/*` via `tools/build-custom-ui.js`).
+2. The Custom UI uses `@forge/bridge` (`view.getContext()`, `invoke('getIssueContext', ...)`, `router.open()`) with a 10-second host context timeout, a 20-second resolver invocation timeout, and request sequence tracking so stale responses never overwrite newer loads.
+3. The resolver validates the active issue-key format and fetches the Jira issue with `api.asUser().requestJira()` (8-second timeout).
+4. The normalizer converts the actual issue fields and inward/outward Jira issue links into a predictable response, stripping invisible control characters via `sanitizeEvidenceText`.
+5. In parallel, the resolver fetches bounded Jira changelog history (up to 50 entries, newest page preferred, deduplicated by history ID), Jira-only related past work (`JQL` scoped to the project), and Teamwork Graph evidence using the issue ARI (`ari:cloud:jira:<cloudId>:issue/<issueId>`).
+6. `buildInvestigationResult` assembles `evidenceTimeline`, `evidenceReceipt` (SHA-256 v4), `investigationLeads`, and `investigationSynthesis` (verified facts, evidence-backed relationships, unverified hypotheses, contradictory cross-source signals, alternative explanations, unknowns, bounded confidence, and source provenance).
+7. The Custom UI displays the issue snapshot, investigation synthesis, interactive source-filtered timeline, SHA-256 receipt export/copy, ranked leads with falsifiers, related Jira work, and Teamwork Graph evidence with explicit `available`, `empty`, `partial`, and `unavailable` states.
 
 ## Jira issue links
 
@@ -16,12 +16,12 @@ The resolver also requests Jira's `issuelinks` field. The backend only normalize
 
 ## Teamwork Graph queries and permissions
 
-The current graph integration uses Atlassian's published curated queries:
+The current graph integration uses Atlassian's published curated queries under the `traceback_issueEvidence` (`<app>_<operation>`) GraphQL operation name:
 - `jiraWorkItemGoals(id: $id)`
 - `jiraWorkItemLinkedExternalDeployments(id: $id)`
 - `jiraWorkItemLinkedExternalPullRequests(id: $id)`
 
-These curated queries avoid custom Cypher registration. The adapter follows Relay cursors, requesting 25 records per page and up to five pages (125 records) per category. It skips completed categories, deduplicates nodes by immutable ID, preserves partial results after request errors, and reports when pagination cannot complete. The app requests only the granular read scopes required for the start and result object types:
+These curated queries avoid custom Cypher registration. The adapter follows Relay cursors, requesting 25 records per page and up to five pages (125 records) per category, retries HTTP/GraphQL 429 rate limits boundedly (`MAX_RATE_LIMIT_RETRIES = 2` within the 12-second total budget), skips completed categories, deduplicates nodes by immutable ID, preserves partial results after request errors, and reports when pagination cannot complete. The app requests only the granular read scopes required for the start and result object types:
 - `read:graph:issue:jira`
 - `read:graph:goal:atlassian`
 - `read:graph:deployment:external`

@@ -16,7 +16,8 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - separate Jira-only related-past-work matches with text-overlap, shared-label/component and recency factors;
 - Teamwork Graph goals, external deployments, and external pull requests;
 - explicit available, empty, partial, or unavailable evidence status;
-- ranked investigation leads from deterministic rules;
+- ranked investigation leads from deterministic rules with verification steps and falsifiers;
+- structured `investigationSynthesis` separating verified observed facts, evidence-backed relationships, unverified hypotheses, contradictory cross-source signals, alternative explanations, unknowns, bounded confidence (`low` / `limited` / `moderate`, never causal certainty), and source provenance;
 - explicit access and evidence boundaries.
 
 ## Safety properties
