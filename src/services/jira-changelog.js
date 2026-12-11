@@ -127,8 +127,25 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
     const body = changelogBody;
     const startAt = safeCount(body.startAt);
     const total = safeCount(body.total, body.values.length);
-    const histories = body.values.map(normalizeHistory).filter(Boolean);
-    const malformedRecords = body.values.length - histories.length;
+    const rawNormalized = body.values.map(normalizeHistory);
+    const seenHistoryIds = new Set();
+    const histories = [];
+    let malformedRecords = 0;
+    let duplicateRecords = 0;
+    for (const entry of rawNormalized) {
+      if (!entry) {
+        malformedRecords += 1;
+        continue;
+      }
+      if (entry.id) {
+        if (seenHistoryIds.has(entry.id)) {
+          duplicateRecords += 1;
+          continue;
+        }
+        seenHistoryIds.add(entry.id);
+      }
+      histories.push(entry);
+    }
     const truncated = page.newestPageUnavailable === true
       || startAt > 0
       || startAt + body.values.length < total
@@ -141,6 +158,7 @@ async function fetchJiraChangelog(requestJira, timeoutMs = DEFAULT_CHANGELOG_TIM
       maxResults: safeCount(body.maxResults, CHANGELOG_PAGE_SIZE),
       truncated,
       malformedRecords,
+      duplicateRecords,
       warning: page.newestPageUnavailable
         ? 'The newest Jira change-history page could not be loaded; the first page is shown and newer history may be missing.'
         : malformedRecords > 0

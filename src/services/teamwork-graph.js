@@ -13,6 +13,8 @@ const MAX_PAGES_PER_CATEGORY = 5;
 // normalization and response serialization.
 const MAX_TOTAL_DURATION_MS = 12_000;
 const MAX_REQUEST_DURATION_MS = 5_000;
+const MAX_RATE_LIMIT_RETRIES = 2;
+const RATE_LIMIT_BACKOFF_MS = [100, 250];
 // Graph cursors are opaque server data. Bound their size before echoing them
 // into a subsequent request to avoid oversized variables and memory pressure.
 const MAX_CURSOR_LENGTH = 2_048;
@@ -35,7 +37,7 @@ const CATEGORY_CONFIG = {
 };
 
 const TEAMWORK_GRAPH_QUERY = `
-query TraceBackIssueEvidence(
+query traceback_issueEvidence(
   $id: ID!,
   $goalsAfter: String,
   $deploymentsAfter: String,
@@ -118,12 +120,28 @@ query TraceBackIssueEvidence(
 }
 `;
 
-function unavailableEvidence(warning) {
+function unavailableEvidence(warning, reason = 'unavailable') {
   return {
     ...normalizeTeamworkGraphResponse(null),
     warning,
+    reason,
     truncatedCategories: []
   };
+}
+
+function classifyCaughtGraphError(error) {
+  const message = String(error?.message || '').toLowerCase();
+  if (/forbidden|not permitted|permission|unauthori[sz]ed/.test(message)) return 'PERMISSION_DENIED';
+  if (/timed out|timeout|deadline/.test(message)) return 'TIMEOUT';
+  return 'REQUEST_FAILED';
+}
+
+function isRateLimitedResponse(response) {
+  if (response?.retryable === true) return true;
+  return Array.isArray(response?.errors) && response.errors.some((error) => {
+    const code = String(error?.extensions?.code || error?.code || '').toUpperCase();
+    return code.includes('RATE_LIMIT') || code === 'HTTP_429' || error?.extensions?.httpStatus === 429;
+  });
 }
 
 async function readTeamworkGraphResponse(response) {
@@ -135,10 +153,15 @@ async function readTeamworkGraphResponse(response) {
   const hasHttpStatus = Number.isFinite(status) && status >= 100 && status <= 599;
   const httpFailure = response.ok === false || (hasHttpStatus && (status < 200 || status >= 300));
   if (httpFailure) {
+    const code = status === 401 || status === 403
+      ? 'PERMISSION_DENIED'
+      : status === 429 ? 'RATE_LIMITED' : 'HTTP_ERROR';
     return {
       data: null,
+      retryable: status === 429,
       errors: [{
-        message: 'Teamwork Graph request failed (' + (hasHttpStatus ? status : 'HTTP') + ').'
+        message: 'Teamwork Graph request failed (' + (hasHttpStatus ? status : 'HTTP') + ').',
+        extensions: { code, httpStatus: hasHttpStatus ? status : null }
       }]
     };
   }
@@ -201,7 +224,8 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
     issueAri = buildJiraIssueAri(cloudId, issueId);
   } catch {
     return unavailableEvidence(
-      'Teamwork Graph evidence requires a valid Jira issue ID and Atlassian site context.'
+      'Teamwork Graph evidence requires a valid Jira issue ID and Atlassian site context.',
+      'ari-not-resolved'
     );
   }
 
@@ -209,7 +233,8 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
     const userApi = apiClient?.asUser?.();
     if (!userApi || typeof userApi.requestTeamworkGraph !== 'function') {
       return unavailableEvidence(
-        'Teamwork Graph evidence is unavailable because the current-user API client is not available.'
+        'Teamwork Graph evidence is unavailable because the current-user API client is not available.',
+        'client-unavailable'
       );
     }
 
@@ -243,20 +268,33 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
       }
 
       try {
-        // @forge/api requestTeamworkGraph may expose a Fetch-like response or
-        // a direct { data, errors } object. Bound the request and body read so
-        // optional Graph evidence cannot consume the entire Forge invocation.
-        graphResponse = await withTimeout(
-          async () => readTeamworkGraphResponse(await userApi.requestTeamworkGraph(
-            TEAMWORK_GRAPH_QUERY,
-            makeRequestVariables(issueAri, cursors, include)
-          )),
-          Math.min(requestDurationMs, remainingMs),
-          'Teamwork Graph request timed out.'
-        );
-      } catch {
+        // Retry only explicit HTTP/GraphQL rate-limit responses within bounded total time.
+        let retryIndex = 0;
+        while (true) {
+          const attemptRemainingMs = totalDurationMs - (Date.now() - startedAt);
+          if (attemptRemainingMs <= 0) {
+            throw new Error('Teamwork Graph pagination exceeded its time budget.');
+          }
+          graphResponse = await withTimeout(
+            async () => readTeamworkGraphResponse(await userApi.requestTeamworkGraph(
+              TEAMWORK_GRAPH_QUERY,
+              makeRequestVariables(issueAri, cursors, include)
+            )),
+            Math.min(requestDurationMs, attemptRemainingMs),
+            'Teamwork Graph request timed out.'
+          );
+          if (!isRateLimitedResponse(graphResponse) || retryIndex >= MAX_RATE_LIMIT_RETRIES) break;
+          const backoffMs = RATE_LIMIT_BACKOFF_MS[retryIndex] ?? 250;
+          retryIndex += 1;
+          if (Date.now() - startedAt + backoffMs >= totalDurationMs) break;
+          await new Promise((resolve) => setTimeout(resolve, backoffMs));
+        }
+      } catch (error) {
         markPendingCategoriesAsTruncated();
-        errors.push({ message: 'Teamwork Graph request failed or exceeded its time budget.' });
+        errors.push({
+          message: 'Teamwork Graph request failed or exceeded its time budget.',
+          extensions: { code: classifyCaughtGraphError(error) }
+        });
         break;
       }
       requestCount += 1;
@@ -343,5 +381,6 @@ module.exports = {
   TEAMWORK_GRAPH_QUERY,
   MAX_PAGES_PER_CATEGORY,
   MAX_TOTAL_DURATION_MS,
-  MAX_REQUEST_DURATION_MS
+  MAX_REQUEST_DURATION_MS,
+  MAX_RATE_LIMIT_RETRIES
 };

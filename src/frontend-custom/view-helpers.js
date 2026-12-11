@@ -89,7 +89,7 @@
     if (status === 'empty') {
       return `No linked ${plural} records were returned for this issue to the current user. This does not prove no related evidence exists elsewhere.`;
     }
-    return `No linked ${plural} records were returned for this issue.`;
+    return `No linked ${plural} records were returned to the current user. Teamwork Graph scopes or source permissions may filter this category; this does not prove that no related ${plural} evidence exists.`;
   }
 
   function selectVisibleTimelineEvents(evidenceTimeline) {

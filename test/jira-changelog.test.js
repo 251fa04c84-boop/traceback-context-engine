@@ -162,3 +162,26 @@ test('marks malformed Jira history entries as partial instead of silently droppi
   assert.equal(result.truncated, true);
   assert.match(result.warning, /malformed.*omitted/i);
 });
+
+test('deduplicates repeated changelog history entries by id without inflating unobserved count', async () => {
+  const result = await fetchJiraChangelog(async () => ({
+    ok: true,
+    status: 200,
+    async json() {
+      return {
+        startAt: 0,
+        maxResults: 50,
+        total: 2,
+        values: [
+          { id: 'dup-1', created: '2026-12-01T10:00:00Z', items: [{ field: 'status', fromString: 'Open', toString: 'In Progress' }] },
+          { id: 'dup-1', created: '2026-12-01T10:00:00Z', items: [{ field: 'status', fromString: 'Open', toString: 'In Progress' }] }
+        ]
+      };
+    }
+  }));
+
+  assert.equal(result.status, 'available');
+  assert.equal(result.histories.length, 1);
+  assert.equal(result.duplicateRecords, 1);
+  assert.equal(result.truncated, false);
+});

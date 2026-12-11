@@ -73,7 +73,10 @@ function buildInvestigationLeads({
     const production = String(deployment.environmentType || '').toUpperCase() === 'PRODUCTION'
       || String(deployment.environment || '').toLowerCase() === 'production';
     const issueTime = parseTimestamp(issue.created);
-    const deploymentTime = parseTimestamp(deployment.createdAt || deployment.updatedAt);
+    const deploymentTimestamp = parseTimestamp(deployment.createdAt) !== null
+      ? deployment.createdAt
+      : deployment.updatedAt;
+    const deploymentTime = parseTimestamp(deploymentTimestamp);
     const deploymentDelta = issueTime === null || deploymentTime === null
       ? null
       : deploymentTime - issueTime;
@@ -137,9 +140,12 @@ function buildInvestigationLeads({
 
   for (const pullRequest of pullRequests) {
     const status = String(pullRequest.status || '').toUpperCase();
+    const pullRequestTimestamp = parseTimestamp(pullRequest.updatedAt) !== null
+      ? pullRequest.updatedAt
+      : pullRequest.createdAt;
     const pullRequestDistance = timestampDistance(
       issue.created,
-      pullRequest.updatedAt || pullRequest.createdAt
+      pullRequestTimestamp
     );
     const recent = pullRequestDistance !== null && pullRequestDistance <= ONE_DAY_MS;
     const recentlyUpdated = pullRequestDistance !== null && pullRequestDistance <= 7 * ONE_DAY_MS;

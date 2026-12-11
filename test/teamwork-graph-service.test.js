@@ -2,7 +2,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fetchTeamworkGraphEvidence } = require('../src/services/teamwork-graph');
+const { fetchTeamworkGraphEvidence, TEAMWORK_GRAPH_QUERY, MAX_RATE_LIMIT_RETRIES } = require('../src/services/teamwork-graph');
+
+test('uses a company_operation GraphQL operation name for Teamwork Graph', () => {
+  const match = TEAMWORK_GRAPH_QUERY.match(/^\s*query\s+([A-Za-z][A-Za-z0-9_]*)/);
+  assert.ok(match, 'Teamwork Graph query must declare an operation name');
+  assert.match(match[1], /^[A-Za-z][A-Za-z0-9]{2,}_[A-Za-z][A-Za-z0-9]{3,}$/);
+  assert.equal(match[1], 'traceback_issueEvidence');
+});
 
 test('queries all curated issue-context relationships as the current Atlassian user', async () => {
   let capturedQuery = '';
@@ -114,6 +121,66 @@ test('preserves safe failure state and does not parse non-2xx backend HTTP respo
 
   assert.equal(result.status, 'unavailable');
   assert.equal(bodyRead, false);
+  assert.match(result.warning, /Teamwork Graph/i);
+});
+
+test('retries boundedly on HTTP 429 rate limits and recovers when a retry succeeds', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          if (attempts === 1) {
+            return { ok: false, status: 429, async json() { return {}; } };
+          }
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalDeployments: {
+                edges: [{ node: { id: 'dep-retry-1', displayName: 'Prod rollout', state: 'SUCCESSFUL' } }],
+                pageInfo: { hasNextPage: false, endCursor: null }
+              },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, 2);
+  assert.equal(result.status, 'available');
+  assert.equal(result.deployments[0].id, 'dep-retry-1');
+});
+
+test('stops retrying after MAX_RATE_LIMIT_RETRIES when HTTP 429 persists', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          return { ok: false, status: 429, async json() { return {}; } };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, MAX_RATE_LIMIT_RETRIES + 1);
+  assert.equal(result.status, 'unavailable');
   assert.match(result.warning, /Teamwork Graph/i);
 });
 
@@ -249,5 +316,65 @@ test('rejects redirects before parsing their response bodies', async () => {
 
   assert.equal(result.status, 'unavailable');
   assert.equal(bodyRead, false);
+  assert.match(result.warning, /Teamwork Graph/i);
+});
+
+test('retries boundedly on HTTP 429 rate limits and recovers when a retry succeeds', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          if (attempts === 1) {
+            return { ok: false, status: 429, async json() { return {}; } };
+          }
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalDeployments: {
+                edges: [{ node: { id: 'dep-retry-1', displayName: 'Prod rollout', state: 'SUCCESSFUL' } }],
+                pageInfo: { hasNextPage: false, endCursor: null }
+              },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, 2);
+  assert.equal(result.status, 'available');
+  assert.equal(result.deployments[0].id, 'dep-retry-1');
+});
+
+test('stops retrying after MAX_RATE_LIMIT_RETRIES when HTTP 429 persists', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          return { ok: false, status: 429, async json() { return {}; } };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, MAX_RATE_LIMIT_RETRIES + 1);
+  assert.equal(result.status, 'unavailable');
   assert.match(result.warning, /Teamwork Graph/i);
 });
