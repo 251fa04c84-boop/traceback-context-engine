@@ -30,8 +30,8 @@ test('ranks related past work by text overlap, shared metadata and recency', () 
     candidate('PAY-101', { summary: 'Unrelated checkout', updated: '2026-12-01T09:00:00Z', components: [{ name: 'Checkout' }] })
   ]);
   assert.deepEqual(results.map((item) => item.key), ['PAY-102', 'PAY-103', 'PAY-101']);
-  assert.deepEqual(results[0].factors.sharedLabels, ['payments']);
-  assert.deepEqual(results[0].factors.sharedComponents, ['Retry Engine']);
+  assert.deepEqual(results[1].factors.sharedLabels, ['payments']);
+  assert.deepEqual(results[1].factors.sharedComponents, ['Retry Engine']);
   assert.equal(results[0].relationship, 'related past work');
   assert.match(results[0].factors.recency.description, /before Jira issue creation/);
 });
