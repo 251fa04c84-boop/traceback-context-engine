@@ -490,6 +490,7 @@ test('malformed receipt metadata and non-normalized snapshot sections fail close
   const receipt = buildEvidenceReceipt(input);
 
   for (const malformedReceipt of [
+    { ...receipt, signatureVerified: true },
     { ...receipt, sourceStates: null },
     { ...receipt, recordCounts: null },
     { ...receipt, sourceStates: [] },

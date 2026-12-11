@@ -7,26 +7,41 @@ const { execFileSync } = require('node:child_process');
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
 function runEsbuild(rootDir, args) {
-  const localEsbuild = path.join(
-    rootDir,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild'
-  );
-  if (fs.existsSync(localEsbuild)) {
+  const esbuildJs = path.join(rootDir, 'node_modules', 'esbuild', 'bin', 'esbuild');
+  if (fs.existsSync(esbuildJs)) {
+    execFileSync(process.execPath, [esbuildJs, ...args], { cwd: rootDir, stdio: 'pipe' });
+    return;
+  }
+  const localEsbuild = path.join(rootDir, 'node_modules', '.bin', 'esbuild');
+  if (process.platform !== 'win32' && fs.existsSync(localEsbuild)) {
     execFileSync(localEsbuild, args, { cwd: rootDir, stdio: 'pipe' });
     return;
   }
-  const npxBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  execFileSync(npxBin, ['--yes', 'esbuild@0.25.5', ...args], {
+  if (process.platform === 'win32') {
+    // Node.js >=18.20 rejects spawning .cmd directly without shell; invoke npx-cli.js via node.exe when available.
+    const npxCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
+    if (fs.existsSync(npxCli)) {
+      execFileSync(process.execPath, [npxCli, '--yes', 'esbuild@0.25.5', ...args], {
+        cwd: rootDir,
+        stdio: 'pipe'
+      });
+      return;
+    }
+    execFileSync('npx.cmd', ['--yes', 'esbuild@0.25.5', ...args], {
+      cwd: rootDir,
+      stdio: 'pipe',
+      shell: true
+    });
+    return;
+  }
+  execFileSync('npx', ['--yes', 'esbuild@0.25.5', ...args], {
     cwd: rootDir,
     stdio: 'pipe'
   });
 }
 
-function buildCustomUi({ rootDir = DEFAULT_ROOT } = {}) {
+function buildCustomUi({ rootDir = DEFAULT_ROOT, outDir = path.join(rootDir, 'dist', 'frontend-custom') } = {}) {
   const srcDir = path.join(rootDir, 'src', 'frontend-custom');
-  const outDir = path.join(rootDir, 'dist', 'frontend-custom');
 
   const entryJs = path.join(srcDir, 'app.js');
   const entryCss = path.join(srcDir, 'styles.css');

@@ -260,15 +260,21 @@ function App() {
             <Text>{displayedIncident.evidenceReceipt.integrityNote}</Text>
             {!sampleCase ? (
               <>
-                <Text>Download the complete normalized investigation response to verify this receipt offline. The export contains Jira issue details and linked evidence visible to your account; store it securely.</Text>
-                <FileCard
-                  fileName={`${displayedIssueKey}-traceback-evidence.json`}
-                  fileType="application/json"
-                  onDownload={() => Promise.resolve(new Blob(
-                    [JSON.stringify(displayedIncident, null, 2)],
-                    { type: 'application/json' }
-                  ))}
-                />
+                <Text>Download the normalized evidence snapshot and its receipt to verify the fingerprint offline. The export contains allowlisted Jira and linked-evidence fields visible to your account; store it securely.</Text>
+                {displayedIncident.evidenceSnapshot ? (
+                  <FileCard
+                    fileName={`${displayedIssueKey}-traceback-evidence.json`}
+                    fileType="application/json"
+                    onDownload={() => Promise.resolve(new Blob(
+                      [JSON.stringify({
+                        schemaVersion: 1,
+                        evidenceSnapshot: displayedIncident.evidenceSnapshot,
+                        evidenceReceipt: displayedIncident.evidenceReceipt
+                      }, null, 2)],
+                      { type: 'application/json' }
+                    ))}
+                  />
+                ) : <Text>Evidence snapshot unavailable; export is disabled.</Text>}
               </>
             ) : null}
           </>

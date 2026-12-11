@@ -16,6 +16,7 @@ const { SAMPLE_BANNER, buildSampleInputs } = require('../src/domain/sample-incid
 const { buildEvidenceTimeline } = require('../src/domain/evidence-timeline');
 const { buildInvestigationLeads } = require('../src/domain/investigation');
 const { buildInvestigationResult } = require('../src/domain/investigation-result');
+const { verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
 
 const root = path.join(__dirname, '..');
 
@@ -782,4 +783,235 @@ test('resolver timeout exits loading state and allows retry to recover', async (
   assert.equal(invokeCount, 2);
   assert.equal(c.state.loading, false);
   assert.match(rootElement.textContent, /Checkout latency spike/);
+});
+function deferredResult() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+test('UI request sequencing: delayed resolver responses never overwrite the newest issue result', async () => {
+  const { doc, rootElement } = createDomShim();
+  const pending = new Map();
+  const bridge = {
+    isAvailable: () => true,
+    enableTheme: async () => true,
+    getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+    invoke: (_functionKey, { issueKey }) => {
+      const request = deferredResult();
+      pending.set(issueKey, request);
+      return request.promise;
+    }
+  };
+  const controller = createAppController({ rootElement, doc, bridge });
+
+  const initialLoad = controller.initialize();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.ok(pending.has('OPS-42'), 'initial issue resolver request should be pending');
+
+  const newestLoad = controller.loadIssue('OPS-43');
+  assert.ok(pending.has('OPS-43'), 'newer issue resolver request should be pending');
+
+  pending.get('OPS-43').resolve(makeIssueResult({
+    issue: { key: 'OPS-43', summary: 'Newest issue response' }
+  }));
+  await newestLoad;
+
+  assert.equal(controller.state.issueKey, 'OPS-43');
+  assert.equal(controller.state.incident.key, 'OPS-43');
+  assert.match(rootElement.textContent, /Newest issue response/);
+
+  pending.get('OPS-42').resolve(makeIssueResult({
+    issue: { key: 'OPS-42', summary: 'Stale issue response' }
+  }));
+  await initialLoad;
+
+  assert.equal(controller.state.issueKey, 'OPS-43');
+  assert.equal(controller.state.incident.key, 'OPS-43');
+  assert.match(rootElement.textContent, /Newest issue response/);
+  assert.doesNotMatch(rootElement.textContent, /Stale issue response/);
+});
+
+test('UI rejects malformed issue keys from host context without invoking the resolver', async () => {
+  const invalidKeys = ['ops-42', 'OPS-0', 'OPS-42/../OPS-43', 'OPS-\n42', '-OPS-42'];
+  for (const issueKey of invalidKeys) {
+    const { doc, rootElement } = createDomShim();
+    let invokeCount = 0;
+    const controller = createAppController({
+      rootElement,
+      doc,
+      bridge: {
+        isAvailable: () => true,
+        getContext: async () => ({ extension: { issue: { key: issueKey } } }),
+        invoke: async () => {
+          invokeCount += 1;
+          return makeIssueResult();
+        }
+      }
+    });
+
+    await controller.initialize();
+    assert.equal(invokeCount, 0, `resolver must not be called for invalid key ${JSON.stringify(issueKey)}`);
+    assert.equal(controller.state.loading, false);
+    assert.match(rootElement.textContent, /Open this panel from a Jira issue to investigate it/);
+  }
+});
+
+test('UI initial error exposes retry and a successful retry replaces the error state', async () => {
+  const { doc, rootElement, walk } = createDomShim();
+  let invokeCount = 0;
+  const controller = createAppController({
+    rootElement,
+    doc,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => {
+        invokeCount += 1;
+        if (invokeCount === 1) throw new Error('Temporary resolver failure');
+        return makeIssueResult({ issue: { key: 'OPS-42', summary: 'Recovered after retry' } });
+      }
+    }
+  });
+
+  await controller.initialize();
+  assert.equal(controller.state.loading, false);
+  assert.match(rootElement.textContent, /Temporary resolver failure/);
+
+  const retry = walk(rootElement, (node) => node.tagName === 'BUTTON')
+    .find((node) => node.textContent === 'Retry');
+  assert.ok(retry, 'initial error state should expose a Retry button');
+  retry.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  assert.equal(invokeCount, 2);
+  assert.equal(controller.state.loading, false);
+  assert.equal(controller.state.incident.key, 'OPS-42');
+  assert.match(rootElement.textContent, /Recovered after retry/);
+  assert.doesNotMatch(rootElement.textContent, /Investigation error/);
+});
+
+test('UI empty Teamwork Graph state explains caller-visible absence without claiming site-wide absence', async () => {
+  const { doc, rootElement } = createDomShim();
+  const emptyResult = makeIssueResult({
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'empty',
+      goals: [],
+      deployments: [],
+      pullRequests: [],
+      warning: '',
+      truncatedCategories: []
+    }
+  });
+  const controller = createAppController({
+    rootElement,
+    doc,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => emptyResult
+    }
+  });
+
+  await controller.initialize();
+  assert.match(rootElement.textContent, /No linked goal records were returned for this issue to the current user/);
+  assert.match(rootElement.textContent, /No linked deployment records were returned for this issue to the current user/);
+  assert.match(rootElement.textContent, /No linked pull-request records were returned for this issue to the current user/);
+  assert.match(rootElement.textContent, /does not prove no related evidence exists elsewhere/);
+});
+
+test('UI renders investigation synthesis, handles client-side timeline filtering without extra invokes, and handles copy digest fallback', async () => {
+  const { doc, rootElement, walk } = createDomShim();
+  let invokeCount = 0;
+  const payload = makeIssueResult();
+  const controller = createAppController({
+    rootElement,
+    doc,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => {
+        invokeCount += 1;
+        return payload;
+      }
+    }
+  });
+
+  await controller.initialize();
+  assert.equal(invokeCount, 1);
+
+  const text = rootElement.textContent;
+  assert.match(text, /Investigation synthesis & confidence/);
+  assert.match(text, /Verified observed facts/);
+  assert.match(text, /Alternative explanations/);
+  assert.match(text, /Unknowns & missing evidence/);
+  assert.match(text, /never reaches high certainty/i);
+
+  const deployFilterBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
+    .find((b) => b.textContent.startsWith('Deployments ('));
+  assert.ok(deployFilterBtn, 'Deployments filter button should render');
+  deployFilterBtn.click();
+  assert.equal(invokeCount, 1, 'timeline filter must not re-invoke resolver');
+  assert.equal(controller.state.timelineFilter, 'deployment');
+  assert.match(rootElement.textContent, /Deployment recorded|Deployment record updated/);
+
+  const copyBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
+    .find((b) => b.textContent === 'Copy SHA-256 digest');
+  assert.ok(copyBtn, 'Copy SHA-256 digest button should render');
+  copyBtn.click();
+  assert.match(rootElement.textContent, /SHA-256|Clipboard/i);
+});
+
+
+test('evidence receipt export contains the exact normalized snapshot and verifies offline', () => {
+  const incident = buildInvestigationResult({
+    issue: {
+      key: 'OPS-42',
+      summary: 'Checkout latency spike',
+      description: 'Latency increased after a release.',
+      created: '2026-12-01T10:00:00Z',
+      relatedWorkItems: [],
+      changelog: { status: 'empty', histories: [], total: 0, truncated: false }
+    },
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'empty',
+      warning: '',
+      truncatedCategories: [],
+      goals: [],
+      deployments: [],
+      pullRequests: []
+    },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'empty',
+      items: [],
+      total: 0,
+      truncated: false,
+      warning: ''
+    },
+    capturedAt: '2026-12-11T08:00:00.000Z'
+  });
+
+  const spec = helpers.buildEvidenceReceiptDownload(incident, 'OPS-42');
+  assert.ok(spec);
+  assert.equal(spec.fileName, 'OPS-42-traceback-evidence.json');
+  const exported = JSON.parse(spec.content);
+  assert.equal(exported.schemaVersion, 1);
+  assert.deepEqual(exported.evidenceSnapshot, incident.evidenceSnapshot);
+  assert.deepEqual(exported.evidenceReceipt, incident.evidenceReceipt);
+  assert.equal(verifyEvidenceReceipt(exported.evidenceSnapshot, exported.evidenceReceipt), true);
+
+  exported.evidenceSnapshot.issue.summary = 'Tampered evidence';
+  assert.equal(verifyEvidenceReceipt(exported.evidenceSnapshot, exported.evidenceReceipt), false);
+});
+
+test('evidence receipt export refuses incomplete legacy payloads', () => {
+  assert.equal(helpers.buildEvidenceReceiptDownload({ key: 'OPS-42' }, 'OPS-42'), null);
 });

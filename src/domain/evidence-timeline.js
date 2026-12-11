@@ -98,8 +98,12 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   const changelogMalformedRecords = Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
     ? changelog.malformedRecords
     : 0;
-  const changelogUnobservedRecords = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length + changelogMalformedRecords
-    ? changelog.total - histories.length - changelogMalformedRecords
+  const changelogDuplicateRecords = Number.isSafeInteger(changelog.duplicateRecords) && changelog.duplicateRecords >= 0
+    ? changelog.duplicateRecords
+    : 0;
+  const changelogUnobservedRecords = Number.isSafeInteger(changelog.total)
+    && changelog.total >= histories.length + changelogMalformedRecords + changelogDuplicateRecords
+    ? changelog.total - histories.length - changelogMalformedRecords - changelogDuplicateRecords
     : 0;
   let changelogUntimed = 0;
   for (const [index, history] of histories.entries()) {
