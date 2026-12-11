@@ -25,6 +25,28 @@ function firstValidTimestamp(...values) {
   return values.find((value) => parseTime(value) !== null) || null;
 }
 
+function latestValidTimestamp(values) {
+  return (Array.isArray(values) ? values : [])
+    .map((value) => ({ value, time: parseTime(value) }))
+    .filter((item) => item.time !== null)
+    .sort((a, b) => b.time - a.time)[0]?.value || null;
+}
+
+function newestFirst(records, getTimestamp, getId) {
+  return [...(Array.isArray(records) ? records : [])].sort((a, b) => {
+    const aTime = parseTime(getTimestamp(a));
+    const bTime = parseTime(getTimestamp(b));
+    if (aTime !== bTime) {
+      if (aTime === null) return 1;
+      if (bTime === null) return -1;
+      return bTime - aTime;
+    }
+    const aId = String(getId(a) || '');
+    const bId = String(getId(b) || '');
+    return aId < bId ? -1 : aId > bId ? 1 : 0;
+  });
+}
+
 function buildEvidenceProvenance({
   issue = {},
   teamworkGraph = {},
@@ -101,7 +123,7 @@ function buildEvidenceProvenance({
         originalReference: issue.key ? `/browse/${issue.key}` : '',
         evidenceStatus: history.status || 'unavailable',
         retrievedAt,
-        relevantTimestamp: normalizeIsoTimestamp(history.histories?.[0]?.created),
+        relevantTimestamp: normalizeIsoTimestamp(latestValidTimestamp((Array.isArray(history.histories) ? history.histories : []).map((entry) => entry?.created))),
         recordCount: Array.isArray(history.histories) ? history.histories.length : 0,
         totalReported: Number.isSafeInteger(history.total) ? history.total : 0,
         truncated: history.truncated === true,
@@ -126,7 +148,7 @@ function buildEvidenceProvenance({
         originalReference: '',
         evidenceStatus: past.status || 'unavailable',
         retrievedAt,
-        relevantTimestamp: normalizeIsoTimestamp(past.items?.[0]?.updatedAt),
+        relevantTimestamp: normalizeIsoTimestamp(latestValidTimestamp((Array.isArray(past.items) ? past.items : []).map((entry) => entry?.updatedAt))),
         recordCount: Array.isArray(past.items) ? past.items.length : 0,
         totalReported: Number.isSafeInteger(past.total) ? past.total : 0,
         truncated: past.truncated === true,
@@ -152,8 +174,8 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
     });
   }
 
-  const histories = Array.isArray(changelog?.histories) ? changelog.histories : [];
-  for (const history of histories.slice(-5)) {
+  const histories = newestFirst(changelog?.histories, (entry) => entry?.created, (entry) => entry?.id);
+  for (const history of histories.slice(0, 5)) {
     if (!history || typeof history !== 'object') continue;
     const summary = (Array.isArray(history.items) ? history.items : [])
       .map((item) => item?.field ? `${item.field}: ${item.from || '—'} -> ${item.to || '—'}` : '')
@@ -173,7 +195,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
     });
   }
 
-  for (const dep of Array.isArray(teamworkGraph?.deployments) ? teamworkGraph.deployments.slice(0, 5) : []) {
+  for (const dep of newestFirst(teamworkGraph?.deployments, (entry) => firstValidTimestamp(entry?.createdAt, entry?.updatedAt), (entry) => entry?.id).slice(0, 5)) {
     facts.push({
       id: `fact:deployment:${dep.id}`,
       statement: `Linked deployment "${dep.title || dep.id}" reports state ${dep.state || 'UNKNOWN'} in ${dep.environment || 'Unknown environment'}.`,
@@ -187,7 +209,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
     });
   }
 
-  for (const pr of Array.isArray(teamworkGraph?.pullRequests) ? teamworkGraph.pullRequests.slice(0, 5) : []) {
+  for (const pr of newestFirst(teamworkGraph?.pullRequests, (entry) => firstValidTimestamp(entry?.updatedAt, entry?.createdAt), (entry) => entry?.id || entry?.displayId).slice(0, 5)) {
     facts.push({
       id: `fact:pullRequest:${pr.id || pr.displayId}`,
       statement: `Linked pull request "${pr.title || pr.id}" is ${pr.status || 'UNKNOWN'}.`,
