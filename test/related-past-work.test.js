@@ -96,3 +96,23 @@ test('extracts text from Jira rich-text descriptions for overlap factors', () =>
   assert.equal(results.length, 1);
   assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
 });
+
+
+test('includes distinctive description terms when the summary already contains five or more unique terms', () => {
+  const detailedIssue = {
+    ...issue,
+    summary: 'Payment retry queue timeout checkout rollout gateway errors',
+    description: 'Handler saturation during regional failover'
+  };
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.match(query, /text ~ "handler"/);
+  assert.match(query, /text ~ "failover"/);
+
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-106', { summary: 'Handler saturation during regional failover' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'failover', 'handler', 'regional', 'saturation'
+  ]);
+});
