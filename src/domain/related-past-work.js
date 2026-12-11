@@ -5,12 +5,13 @@ const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
-  'between', 'could', 'does', 'from', 'have', 'into', 'issue', 'issues',
+  'between', 'could', 'does', 'during', 'from', 'have', 'into', 'issue', 'issues',
   'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
   'which', 'while', 'with', 'would', 'your'
 ]);
-const MAX_TERMS = 5;
+const MAX_TEXT_TERMS = 12;
+const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
 function tokenize(value) {
@@ -22,7 +23,7 @@ function tokenize(value) {
     if (STOP_WORDS.has(token) || seen.has(token)) continue;
     seen.add(token);
     unique.push(token);
-    if (unique.length >= MAX_TERMS) break;
+    if (unique.length >= MAX_TEXT_TERMS) break;
   }
   return unique;
 }
@@ -41,7 +42,7 @@ function safeNames(values) {
   return [...new Set(values
     .filter((value) => typeof value === 'string')
     .map((value) => sanitizeEvidenceText(value.trim(), MAX_JQL_VALUE_LENGTH))
-    .filter(Boolean))].slice(0, MAX_TERMS);
+    .filter(Boolean))].slice(0, MAX_METADATA_VALUES);
 }
 
 function buildRelatedPastWorkJql(issue) {

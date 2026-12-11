@@ -517,7 +517,7 @@ test('UI transitions: initial loading, live success, receipt download, and safe 
   downloadBtn.click();
   assert.equal(downloaded.length, 1);
   assert.equal(downloaded[0].fileName, 'OPS-42-traceback-evidence.json');
-  assert.equal(JSON.parse(downloaded[0].content).key, 'OPS-42');
+  assert.equal(JSON.parse(downloaded[0].content).evidenceSnapshot.issue.key, 'OPS-42');
 
   const links = walk(rootElement, (n) => n.tagName === 'A');
   assert.ok(links.length >= 4);
