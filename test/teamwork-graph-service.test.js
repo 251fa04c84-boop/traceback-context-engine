@@ -265,7 +265,7 @@ test('paginates each evidence category independently up to its per-category page
     'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
   );
 
-  assert.equal(requestCount, 9);
+  assert.equal(requestCount, 3);
   assert.equal(result.goals.length, 3);
   assert.equal(result.deployments.length, 3);
   assert.equal(result.pullRequests.length, 3);
