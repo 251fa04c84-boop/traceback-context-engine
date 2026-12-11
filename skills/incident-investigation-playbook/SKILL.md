@@ -32,11 +32,12 @@ Use this playbook when a user asks to investigate a Jira issue, understand relat
 ## Output structure
 
 1. **Issue snapshot** — key, summary, status and priority.
-2. **Observed evidence** — linked Jira work, Jira history and each Graph category with its source state.
+2. **Verified facts & evidence-backed relationships** — linked Jira work, Jira history and each Graph category with its source state and provenance.
 3. **Chronology** — timestamps and offsets relative to Jira issue creation.
-4. **Investigation leads** — observed fact, rationale, next check, falsifier and source link.
-5. **Unknowns and limitations** — missing, partial, unavailable or permission-filtered sources.
-6. **Receipt** — evidence digest, metadata digest, capture time and integrity caveat.
+4. **Hypotheses & investigation leads** — observed fact, rationale, next check, falsifier and source link.
+5. **Contradictory signals & alternative explanations** — cross-source tensions (e.g. post-creation deploys, active issue vs successful deploys) and non-linked explanations.
+6. **Unknowns, limitations & confidence** — missing, partial, unavailable or permission-filtered sources and why confidence stays bounded.
+7. **Receipt** — evidence digest, metadata digest, capture time and integrity caveat.
 
 ## Safety boundaries
 

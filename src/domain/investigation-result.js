@@ -3,6 +3,7 @@
 const { buildInvestigationLeads } = require('./investigation');
 const { buildEvidenceTimeline } = require('./evidence-timeline');
 const { buildEvidenceReceipt } = require('./evidence-receipt');
+const { buildInvestigationSynthesis } = require('./investigation-synthesis');
 
 function buildInvestigationResult({
   issue,
@@ -57,6 +58,15 @@ function buildInvestigationResult({
     relatedWorkItems: normalizedIssue.relatedWorkItems,
     teamworkGraph
   });
+  const investigationSynthesis = buildInvestigationSynthesis({
+    issue: normalizedIssue,
+    teamworkGraph,
+    changelog: normalizedIssue.changelog,
+    relatedPastWork: normalizedRelatedPastWork,
+    evidenceTimeline,
+    investigationLeads,
+    capturedAt
+  });
 
   return {
     ...normalizedIssue,
@@ -64,6 +74,7 @@ function buildInvestigationResult({
     evidenceTimeline,
     evidenceReceipt,
     investigationLeads,
+    investigationSynthesis,
     relatedPastWork: normalizedRelatedPastWork,
     accessBoundary: 'Jira and Teamwork Graph reads are requested as the invoking user. Missing permissions or unavailable connectors may limit evidence.',
     evidenceBoundary: 'Linked records and timing are investigation leads, not proof of causation. No Jira or production mutations are available through this investigation.'
