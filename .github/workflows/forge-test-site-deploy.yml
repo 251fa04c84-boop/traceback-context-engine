@@ -70,8 +70,8 @@ jobs:
           dev_workflow = Path(".github/workflows/forge-dev-deploy.yml").read_text()
           assert not re.search(r"(?m)^      FORGE_EMAIL:", workflow), "Forge email must not be job-scoped"
           assert not re.search(r"(?m)^      FORGE_API_TOKEN:", workflow), "Forge API token must not be job-scoped"
-          assert len(re.findall(r"(?m)^          FORGE_EMAIL: \$\{\{ secrets\.FORGE_EMAIL \}\}$", workflow)) == 2, "Forge email must appear only on deploy and install steps"
-          assert len(re.findall(r"(?m)^          FORGE_API_TOKEN: \$\{\{ secrets\.FORGE_API_TOKEN \}\}$", workflow)) == 2, "Forge API token must appear only on deploy and install steps"
+          assert len(re.findall(r"(?m)^          FORGE_EMAIL: \$\{\{ secrets\.FORGE_EMAIL \}\}$", workflow)) == 3, "Forge email must appear only on preflight, deploy and install steps"
+          assert len(re.findall(r"(?m)^          FORGE_API_TOKEN: \$\{\{ secrets\.FORGE_API_TOKEN \}\}$", workflow)) == 3, "Forge API token must appear only on preflight, deploy and install steps"
           assert "workflow_dispatch:" not in dev_workflow, "Connected-site development workflow must not expose a manual trigger"
           assert "secrets." not in dev_workflow, "Validation-only development workflow must not access secrets"
           assert not re.search(r"(?m)^\s*contents:\s*write\s*$", dev_workflow), "Validation-only development workflow must not have write permissions"
@@ -165,6 +165,9 @@ jobs:
 
       - name: Verify credentials, target allowlist and explicit confirmations
         shell: bash
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
         run: |
           set -euo pipefail
           [[ -n "$FORGE_EMAIL" && -n "$FORGE_API_TOKEN" ]] || { echo "::error title=Forge credentials missing::Required Forge Actions secrets are absent."; exit 1; }
