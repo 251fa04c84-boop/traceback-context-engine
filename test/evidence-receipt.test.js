@@ -455,6 +455,54 @@ test('rejects non-normalized snapshots even when an unkeyed digest is recomputed
   assert.equal(verifyEvidenceReceipt(altered, receipt), false);
 });
 
+
+test('rejects invalid timeline summary fields even when the snapshot is otherwise canonical', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const malformedTimeline of [
+    { ...snapshot.timeline, eventCount: -1 },
+    { ...snapshot.timeline, eventCount: 1.5 },
+    { ...snapshot.timeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...snapshot.timeline, incidentTimestamp: 123 },
+    { ...snapshot.timeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...snapshot.timeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ]) {
+    const malformed = { ...snapshot, timeline: malformedTimeline };
+    assert.doesNotThrow(() => verifyEvidenceReceipt(malformed, receipt));
+    assert.equal(verifyEvidenceReceipt(malformed, receipt), false);
+  }
+
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
+test('builder normalizes malformed timeline summaries so generated receipts verify', () => {
+  const base = fixture();
+  const malformedTimelines = [
+    { ...base.evidenceTimeline, eventCount: -1 },
+    { ...base.evidenceTimeline, eventCount: 1.5 },
+    { ...base.evidenceTimeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...base.evidenceTimeline, incidentTimestamp: 123 },
+    { ...base.evidenceTimeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...base.evidenceTimeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ];
+
+  for (const evidenceTimeline of malformedTimelines) {
+    const input = { ...base, evidenceTimeline };
+    const snapshot = buildEvidenceSnapshot(input);
+    const receipt = buildEvidenceReceipt(input);
+    assert.equal(Number.isSafeInteger(snapshot.timeline.eventCount), true);
+    assert.equal(snapshot.timeline.eventCount >= 0, true);
+    assert.equal(
+      snapshot.timeline.incidentTimestamp === null
+        || new Date(snapshot.timeline.incidentTimestamp).toISOString() === snapshot.timeline.incidentTimestamp,
+      true
+    );
+    assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+  }
+});
+
 test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
   const input = fixture();
   const snapshot = buildEvidenceSnapshot(input);

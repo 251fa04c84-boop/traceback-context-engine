@@ -69,6 +69,8 @@ jobs:
       - name: Validate patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
+        id: dependency_audit
+        continue-on-error: true
         shell: bash
         run: |
           npm audit --json > /tmp/traceback-npm-audit.json || true
@@ -122,4 +124,14 @@ jobs:
             npx --yes @forge/cli@15.1.0 lint
           else
             echo "::warning title=Forge registration required::Forge CLI lint is skipped because manifest.yml has no app.id. Register this Forge app once with 'forge register' before deployment and judge installation."
+          fi
+      - name: Enforce dependency audit release gate
+        if: always()
+        env:
+          AUDIT_OUTCOME: ${{ steps.dependency_audit.outcome }}
+        shell: bash
+        run: |
+          if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+            echo "::error title=Dependency audit release gate::Quality tests were allowed to run, but the dependency audit still reports unresolved findings."
+            exit 1
           fi
