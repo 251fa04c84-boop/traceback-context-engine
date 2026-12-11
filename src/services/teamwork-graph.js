@@ -258,10 +258,7 @@ async function fetchTeamworkGraphEvidence(apiClient, issueId, cloudId, options =
       }
     }
 
-    while (
-      Object.values(include).some(Boolean)
-      && requestCount < MAX_PAGES_PER_CATEGORY * Object.keys(CATEGORY_CONFIG).length
-    ) {
+    while (Object.values(include).some(Boolean) && requestCount < MAX_PAGES_PER_CATEGORY) {
       let graphResponse;
       const remainingMs = totalDurationMs - (Date.now() - startedAt);
       if (remainingMs <= 0) {
