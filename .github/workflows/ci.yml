@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "work/restore-full-ui-2026-12-09"]
   pull_request:
   workflow_dispatch:
 
