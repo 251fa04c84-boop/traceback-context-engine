@@ -7,7 +7,7 @@ This document records evidence-backed status. A passing test on an older commit,
 
 ## 1. Repository and release model
 
-- The protected default `main` branch is the workflow/governance branch. It intentionally does not contain the full deployable app tree.
+- The protected default `main` branch is the workflow and governance branch. It intentionally does not contain the full deployable app tree.
 - The deployable app is selected by the guarded workflow from one of two exact pinned candidate snapshots:
   - `release/codegeist-clean-mainline-2026-12-02` — `65698605a17a16ed4c450f0c84bbb4bb01317a49`
   - `work/restore-full-ui-2026-12-09` — `10b6eae52fad2e845b62bbdd2ccc8600e6991653`
@@ -22,27 +22,30 @@ This document records evidence-backed status. A passing test on an older commit,
 
 Secret-name presence is not proof that the secret values are correct. The test-site domain must still be independently matched to the intended disposable developer tenant before dispatch.
 
-## 3. Dependency audit blocker
+## 3. Dependency audit blocker and experimental remediation
 
-The current strict audit gate reports **six moderate findings** in the inherited Forge/Cheerio selector dependency chain. The relevant installed stable `cheerio-select@2.1.0` metadata still declares `css-select@^5.1.0` and `css-what@^6.1.0`. Forcing `css-what@8` below that published wrapper has already shown runtime compatibility risk.
+The baseline strict audit reports **six moderate findings** in the inherited Forge/Cheerio selector dependency chain. The installed stable `cheerio-select@2.1.0` metadata still declares `css-select@^5.1.0` and `css-what@^6.1.0`. Forcing `css-what@8` below that published wrapper has already shown runtime compatibility risk.
 
-The upstream repository's current development package metadata shows newer dependency ranges, but the npm `latest` tag still resolves to the old published `cheerio-select@2.1.0`. Do not treat unreleased upstream source or prerelease Forge packages as a stable production fix.
+The upstream repository's current development package metadata shows the newer dependency family, but the npm `latest` tag still resolves to the old published `cheerio-select@2.1.0`. Do not treat unreleased upstream source or prerelease Forge packages as a stable production fix.
 
-**Required resolution:** obtain a stable, compatible published dependency set (or written vendor guidance), then regenerate the lockfile and run the complete exact-head pipeline: `npm ci`, strict `npm audit --audit-level=moderate`, dependency-tree/peer checks, unit tests, synthetic regression evaluation, syntax checks, frontend build, and Forge CLI lint. Do not weaken the audit threshold, suppress advisories, or merge diagnostic-only PR #76.
+**New isolated CI evidence — 13 December 2026:** PR #81 workflow run `49088565998` tested the exact upstream merged selector-family commit `7869e11896efb5af8e32b4bbb3163f10c1936119` as a temporary npm override in a disposable CI workspace. The selector dependency tree resolved, all 42 application tests passed, `npm audit --audit-level=moderate` reported zero vulnerabilities, syntax and frontend checks passed, and Forge CLI lint passed. The baseline job in the same run still fails its strict audit with six moderate findings. No release-branch package manifest or lockfile was changed by this experiment.
+
+This is a technically promising compatibility result, not release approval. The tested dependency is an upstream Git commit, not a stable published package. Do not merge a Git dependency override or deploy it based on this experiment alone.
+
+**Required resolution:** obtain a stable, compatible published dependency set (or written maintainer compatibility guidance), then regenerate the lockfile on a dedicated candidate branch and run the complete exact-head pipeline: `npm ci`, strict `npm audit --audit-level=moderate`, dependency-tree/peer checks, unit tests, synthetic regression evaluation, syntax checks, frontend build, and Forge CLI lint. Do not weaken the audit threshold, suppress advisories, or merge diagnostic-only PR #76.
 
 ## 4. Pull request and CI status
 
-As of this audit:
+- PR #81 adds the required `unit-tests` workflow and an isolated upstream selector experiment. Latest observed run: `unit-tests` fails only at the strict baseline audit; `upstream-selector-experiment` passes 42 tests and zero-vulnerability audit; `validate-disabled-workflow` passes. PR #81 remains draft.
 - PR #69 — UI race/recovery coverage: CI is blocked by the strict audit failure.
 - PR #78 — evidence receipt validation: CI is blocked by the strict audit failure.
 - PR #79 — related-work recall: remains draft; it is not an approved release candidate.
 - PR #65 — full Custom UI candidate: its pinned source snapshot has prior successful automated validation, but the live Jira panel has not been accepted.
-
-A green result on an older SHA must never be copied forward as evidence for a newer head.
+- A green result on an older SHA must never be copied forward as evidence for a newer head.
 
 ## 5. Staging and live acceptance
 
-No new staging deployment was triggered by this audit. The staging workflow remains fail-closed until the audit is resolved and all domain/owner checks pass.
+No new staging deployment was triggered by this audit. The staging workflow remains fail-closed until the audit is resolved and all domain and owner checks pass.
 
 Live acceptance B1–B7:
 - **B1 Custom UI rendering:** not passed; the panel was not visible in the supplied test-site Jira issue view.
