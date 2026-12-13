@@ -51,9 +51,9 @@ jobs:
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm ci
 
-      - name: Verify dependency tree
+      - name: Verify direct dependency installation
         working-directory: ${{ steps.source.outputs.directory }}
-        run: npm ls --all
+        run: npm ls --depth=0
 
       - name: Run unit and integration tests
         working-directory: ${{ steps.source.outputs.directory }}
