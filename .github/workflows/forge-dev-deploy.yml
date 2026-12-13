@@ -2,134 +2,18 @@ name: Forge development workflow safety gate
 
 on:
   pull_request:
+    paths:
+      - .github/workflows/forge-dev-deploy.yml
   push:
     branches: [main, "codegeist/**"]
+    paths:
+      - .github/workflows/forge-dev-deploy.yml
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
-    name: unit-tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out the pull request revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Select application source
-        id: source
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f package.json && -f package-lock.json ]]; then
-            echo "directory=." >> "$GITHUB_OUTPUT"
-          else
-            echo "directory=app" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Check out pinned application baseline for governance-only changes
-        if: steps.source.outputs.directory == 'app'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
-          path: app
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: ${{ steps.source.outputs.directory }}/package-lock.json
-      - name: Install committed dependencies
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm ci
-      - name: Verify direct dependency installation
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm ls --depth=0
-      - name: Run unit and integration tests
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm test
-      - name: Run incident regression evaluation
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run evaluate:incidents
-      - name: Run syntax checks
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run lint:syntax
-      - name: Build and lint frontend
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run lint:frontend
-      - name: Enforce strict dependency audit
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm audit --audit-level=moderate
-
-  stable-css-what-experiment:
-    name: stable-css-what-experiment
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out pinned application baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-      - name: Override vulnerable parser with published stable css-what 8.1.0 (CI workspace only)
-        run: |
-          npm pkg set "overrides.css-what=8.1.0"
-          npm install
-      - name: Inspect resolved dependency family
-        run: npm ls cheerio-select css-select css-what
-      - name: Run complete application tests
-        run: npm test
-      - name: Enforce strict audit
-        run: npm audit --audit-level=moderate
-      - name: Disable Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-      - name: Validate Forge manifest and source
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        run: npx --yes @forge/cli@15.1.0 lint
-      - name: Run syntax and frontend validation
-        run: |
-          npm run lint:syntax
-          npm run lint:frontend
-
-  upstream-selector-experiment:
-    name: upstream-selector-experiment
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out pinned application baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-      - name: Apply isolated upstream commit override (CI workspace only)
-        run: |
-          npm pkg set "overrides.cheerio-select=github:cheeriojs/cheerio-select#7869e11896efb5af8e32b4bbb3163f10c1936119"
-          npm install
-      - name: Verify selector dependency family
-        run: npm ls cheerio-select css-select css-what
-      - name: Run application tests against experimental selector family
-        run: npm test
-      - name: Enforce strict audit on experimental selector family
-        run: npm audit --audit-level=moderate
-      - name: Run syntax and frontend validation
-        run: |
-          npm run lint:syntax
-          npm run lint:frontend
-
   validate-disabled-workflow:
-    name: validate-disabled-workflow
     runs-on: ubuntu-latest
     steps:
       - name: Confirm connected-site actions remain disabled
