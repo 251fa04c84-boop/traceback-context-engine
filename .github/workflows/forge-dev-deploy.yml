@@ -78,17 +78,23 @@ jobs:
           const { createRequire } = require('node:module');
           const appRequire = createRequire(require.resolve('@forge/api'));
           const { ProcessorBuilder, ValidationTypes } = appRequire('@forge/manifest');
-          const result = ProcessorBuilder.instance()
-            .withValidation(ValidationTypes.FULL)
-            .build()
-            .process();
-          if (!result.success) {
-            for (const error of result.errors ?? []) {
-              console.error(`[${error.level}] ${error.message} (${error.reference})`);
+          (async function main() {
+            const result = await ProcessorBuilder.instance()
+              .withValidation(ValidationTypes.FULL)
+              .build()
+              .process();
+            console.log('Forge manifest validation result:', JSON.stringify(result));
+            if (result?.success !== true) {
+              for (const error of result?.errors ?? []) {
+                console.error(`[${error.level}] ${error.message} (${error.reference})`);
+              }
+              throw new Error('Forge manifest full validation did not return success=true.');
             }
-            process.exit(1);
-          }
-          console.log('Forge manifest full validation passed.');
+            console.log('Forge manifest full validation passed.');
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           NODE
 
       - name: Enforce strict dependency audit
@@ -133,17 +139,23 @@ jobs:
           const { createRequire } = require('node:module');
           const appRequire = createRequire(require.resolve('@forge/api'));
           const { ProcessorBuilder, ValidationTypes } = appRequire('@forge/manifest');
-          const result = ProcessorBuilder.instance()
-            .withValidation(ValidationTypes.FULL)
-            .build()
-            .process();
-          if (!result.success) {
-            for (const error of result.errors ?? []) {
-              console.error(`[${error.level}] ${error.message} (${error.reference})`);
+          (async function main() {
+            const result = await ProcessorBuilder.instance()
+              .withValidation(ValidationTypes.FULL)
+              .build()
+              .process();
+            console.log('Forge manifest validation result:', JSON.stringify(result));
+            if (result?.success !== true) {
+              for (const error of result?.errors ?? []) {
+                console.error(`[${error.level}] ${error.message} (${error.reference})`);
+              }
+              throw new Error('Forge manifest full validation did not return success=true.');
             }
-            process.exit(1);
-          }
-          console.log('Forge manifest full validation passed.');
+            console.log('Forge manifest full validation passed.');
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           NODE
 
   validate-disabled-workflow:
