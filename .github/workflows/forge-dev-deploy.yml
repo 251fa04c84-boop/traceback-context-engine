@@ -14,9 +14,69 @@ permissions:
 
 jobs:
   validate-disabled-workflow:
+    name: validate-disabled-workflow
     runs-on: ubuntu-latest
     steps:
       - name: Confirm connected-site actions remain disabled
         run: |
-          echo "This workflow is intentionally validation-only."
-          echo "Registration, deployment, installation, upgrades, and scope changes require a separately reviewed and explicitly authorized process."
+          echo "This workflow is validation-only for connected-site actions."
+          echo "Registration, deployment, installation, upgrades, and scope changes remain disabled."
+
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned application baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install committed dependencies
+        run: npm ci
+      - name: Verify dependency tree
+        run: npm ls --depth=0
+      - name: Run application tests
+        run: npm test
+      - name: Run incident regression evaluation
+        run: npm run evaluate:incidents
+      - name: Run syntax checks
+        run: npm run lint:syntax
+      - name: Build frontend
+        run: npm run lint:frontend
+      - name: Enforce strict dependency audit
+        run: npm audit --audit-level=moderate
+
+  stable-css-what-experiment:
+    name: stable-css-what-experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned application baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Apply published stable css-what 8.1.0 override (CI workspace only)
+        run: |
+          npm pkg set "overrides.css-what=8.1.0"
+          npm install
+      - name: Verify resolved selector dependency family
+        run: npm ls cheerio-select css-select css-what
+      - name: Run application tests
+        run: npm test
+      - name: Enforce strict dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Run syntax and frontend validation
+        run: |
+          npm run lint:syntax
+          npm run lint:frontend
