@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "release/codegeist-clean-mainline-2026-12-02"]
   pull_request:
   workflow_dispatch:
 
