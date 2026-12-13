@@ -1,79 +1,89 @@
-# Safe Forge staging workflow — Android/Termux operator guide
+# Deploy TraceBack to a separate free Atlassian test site from Android
 
-## Current status
+## Current status — 10 December 2026
 
-The guarded Forge test-site workflow is proposed in PR #60 and PR #57 remains the separate workflow-only prerequisite. Neither workflow has been dispatched in this work. This guide documents the manual process; it is not authorization to deploy or install.
+**Do not dispatch a staging deployment yet.** The repaired staging workflow is currently on draft PR #72, not on the default `main` branch. PR #72's workflow-validation CI passed, but its deployment job was skipped. The repository's protected-main/ruleset enforcement and a dedicated developer site have not been verified. Keep all deployment and installation steps below on hold until those prerequisites are independently confirmed and explicitly authorized.
 
-**Never use the production tenant.** The workflow must target only the separately verified developer/test site whose exact domain is stored in the FORGE_TEST_SITE_DOMAIN GitHub Actions secret.
+- Draft workflow PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/72
+- Workflow security issue: https://github.com/251fa04c84-boop/traceback-context-engine/issues/73
+- Latest workflow validation run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48540769159
 
-## Preconditions
+## Why an isolated site is required
 
-Before anyone dispatches the workflow:
+The connected Jira site is a production tenant and is explicitly excluded from staging acceptance. Do not use `251fa04c84.atlassian.net` or `traceback-testing.atlassian.net` as a test target. Use a separate, disposable Atlassian developer site containing no customer or personal production data.
 
-1. PR #57 must be separately reviewed and merged into main so the guarded manual workflow is available from the default branch.
-2. PR #60 must have exact-head CI passing, including unit tests, incident benchmark, syntax, frontend and Forge CLI lint.
-3. The selected PR #60 release branch must still match the pinned application/test/dependency snapshot below. Documentation-only commits are allowed; any changed source, tests, tools, package manifests, Forge manifest or CI workflow requires a new exact-head CI run and pin review.
-4. The operator must independently confirm that the target is a separate Atlassian developer/test site, not a customer or production site.
-5. The entrant must explicitly approve the staging dispatch. This document does not dispatch it.
+Atlassian developer-site information:
+- https://go.atlassian.com/cloud-dev
+- https://community.atlassian.com/learning/lesson/set-up-your-local-forge-development-environment
 
-## Required GitHub Actions secrets
+## 1. Create and verify a separate developer site
 
-In repository Settings → Secrets and variables → Actions, verify these repository secrets exist:
+When ready to prepare the environment:
 
-- FORGE_EMAIL
-- FORGE_API_TOKEN
-- FORGE_PRODUCTION_SITE_DOMAIN
-- FORGE_TEST_SITE_DOMAIN
+1. Open https://go.atlassian.com/cloud-dev on your phone.
+2. Sign in with the Atlassian account that owns the registered TraceBack Forge app.
+3. Create a new developer site; do not reuse either excluded production tenant.
+4. Include Jira Software and complete the setup.
+5. Record the new site domain and verify its owner, non-production purpose, and availability.
+6. Do not share an API token, password, or other secret in chat or in the repository.
 
-The workflow fails closed if either site-domain secret is missing. It also rejects a target that does not exactly equal FORGE_TEST_SITE_DOMAIN or if the configured test and production domains are equal. Never put credentials or site domains in source code, workflow inputs, issues, or chat.
+Creating the site does not authorize an app deployment or installation.
 
-## Exact manual dispatch steps
+## 2. Verify the trusted workflow before any dispatch
 
-After the preconditions above are satisfied and explicitly approved:
+The repaired workflow is currently proposed in draft PR #72. It accepts only these application-source branches:
 
-1. Open GitHub Actions → **Forge test-site deploy**.
-2. Choose **Run workflow**.
-3. Select branch **release/codegeist-clean-mainline-2026-12-02**.
-4. In target_site, enter the exact non-production domain stored in FORGE_TEST_SITE_DOMAIN. Do not include https:// or a path.
-5. Set install_mode to **install** only if this app has never been installed on that developer site in Forge staging. Use **upgrade** only if this app is already installed there in Forge staging.
-6. Set **confirm_test_site_install** to true only after confirming the target is a separate developer/test site.
-7. Set **confirm_not_production_site** to true only after confirming it is not the connected production tenant.
-8. Review the inputs and manually start the workflow.
-9. Inspect every job and stop if the source pin, secrets, target-site allowlist, explicit confirmations, test suite or Forge lint fails.
+- `release/codegeist-clean-mainline-2026-12-02` — pinned source snapshot `65698605a17a16ed4c450f0c84bbb4bb01317a49`.
+- `work/restore-full-ui-2026-12-09` — pinned source snapshot `10b6eae52fad2e845b62bbdd2ccc8600e6991653`.
 
-Do not add --confirm-scopes. If an administrator approval is required for Teamwork Graph scopes, stop and obtain it explicitly through the test organization administrator. Never change manifest scopes to work around a failed check.
+The old branch names `codegeist/rovo-investigator` and `codegeist/forge-foundation` are not valid inputs for this workflow.
 
-## Immutable source snapshot
+Before dispatch is considered, all of the following must be true:
 
-The workflow pins the PR #60 source/test/dependency snapshot to:
+- PR #72 has been independently reviewed and the workflow is present on the default `main` branch through an explicitly authorized change.
+- Main-branch protection or an appropriate ruleset is active and verified.
+- GitHub Actions secrets `FORGE_EMAIL`, `FORGE_API_TOKEN`, `FORGE_PRODUCTION_SITE_DOMAIN`, and `FORGE_TEST_SITE_DOMAIN` are configured correctly.
+- The test-site secret exactly matches the separately verified developer site and differs from the production-site secret.
+- The selected source branch resolves to the exact pinned, CI-reviewed commit; the workflow rejects descendants and any other commit.
+- The site owner has explicitly authorized the staging deploy/install operation.
 
-**40ecd08ea0024d39c8c7a6caf2dfa7cd948cd3b8**
+The workflow must be dispatched **from `main`**. The application branch is selected only in the `source_branch` input, and the workflow checks out the exact pinned commit rather than trusting a moving branch head. Do not select a candidate branch as the workflow ref. Never bypass a failed validation or use a production site. Forge credentials are scoped to the deploy and install steps, not the job-wide environment.
 
-The workflow checks that this exact commit is an ancestor of the selected release branch and rejects changes to src, test, tools, package.json, package-lock.json, manifest.yml or the CI workflow after that snapshot. Documentation-only commits are permitted. The workflow runs npm ci, npm test, npm run evaluate:incidents, npm run lint:syntax, npm run lint:frontend and Forge CLI 15.1.0 lint before the staging deployment step.
+## 3. Deployment and installation boundary
 
-The main CI workflow is validation-only and contains no Forge deploy/install/upgrade command. The staging deployment job runs only for workflow_dispatch. Ordinary pull-request and push events execute the safety-validation job and skip deployment. This work has not dispatched the staging workflow.
+If and only if the prerequisites above are met and explicit authorization is granted, the operator may use GitHub Actions → **Forge test-site deploy**. Enter the exact verified developer-site domain, select the appropriate pinned source branch, and choose `install` only for a first installation or `upgrade` only for an existing staging installation.
 
-## After a separately approved test-site install
+Both non-production confirmation inputs must be true. Stop immediately if the workflow rejects the target, credentials, source snapshot, or confirmations. Do not add `--confirm-scopes`, register/re-register the app, or use any production environment.
 
-Record each human-run check in ACCEPTANCE_EVIDENCE.md:
+The workflow uses existing Forge credentials and targets the Forge `staging` environment. It does not create the Atlassian developer site or grant administrator consent.
 
-- Jira panel opens on a real test issue and displays the correct issue.
-- Jira related-work links remain same-site.
-- Teamwork Graph available, empty, partial, unavailable and permission-denied behavior is honest.
-- Genuine linked Graph records and source URLs are checked at their origins.
-- Related past work returns only records visible to the invoking user.
-- Rovo agent discovery, skill selection and action invocation are tested.
-- MCP visibility and invocation are tested separately.
-- Two users with different permissions cannot see each other's restricted evidence.
-- Panel, Rovo and MCP have matching evidence classes, source states, timestamps, caveats and receipt.
+## 4. Teamwork Graph permissions and live acceptance
 
-A successful deployment or install is not live acceptance. Do not use a sample fixture as a live Graph record. Do not publish a judge link or demo until the same candidate passes these checks.
+The manifest's read-only Graph scopes are:
 
-## Safety boundaries
+- `read:graph:issue:jira`
+- `read:graph:goal:atlassian`
+- `read:graph:deployment:external`
+- `read:graph:pull-request:external`
 
-- No production deployment, installation, upgrade or mutation.
-- No app registration or re-registration.
-- No Bitbucket scopes and no manifest scope changes.
-- No automatic scope consent.
-- No Jira writes, rollback, feature-flag change or deployment trigger.
-- No deployment is performed by this guide.
+After a separately authorized test-site installation, an Atlassian organization administrator must review and explicitly approve only the necessary scopes on that test site. Never request or grant these scopes on the excluded production tenant. If administrator approval is required, stop and wait for the administrator; do not bypass the approval flow.
+
+Live acceptance must use genuine records on the isolated site:
+
+- Open a Jira issue in the new issue view and inspect the Investigate panel.
+- Verify Jira issue fields and linked Jira relationships.
+- Exercise Teamwork Graph available, empty, partial, and unavailable states without fabricating records.
+- Open each evidence link and confirm it resolves to the actual source record.
+- Verify suggestions cite records and do not present correlation as causation.
+- Enable and test Rovo Investigator, recording discovery, action invocation, evidence links, and permission-boundary results.
+- Claim the Atlassian MCP bonus only after an administrator enables the relevant preview exposure, OAuth consent is completed, and an external MCP client successfully invokes the tool.
+
+Use two approved test users with deliberately different access to validate permission isolation. Do not use production data.
+
+## Important boundaries
+
+- A developer site must be created and verified separately; this guide does not create it.
+- PR #72 validation success is not deployment success or live acceptance.
+- No live Jira, Forge Teamwork Graph runtime, Rovo, external MCP, or two-user permission-isolation result is established by static tests.
+- The workflow does not approve scopes, create a judge installation link, publish the app, or perform production distribution.
+- Do not proceed with deployment, installation, upgrade, scope approval, merge, or release without the required explicit authorization.
