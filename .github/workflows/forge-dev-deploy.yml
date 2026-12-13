@@ -70,8 +70,17 @@ jobs:
         run: |
           npm pkg set "overrides.css-what=8.1.0"
           npm install
-      - name: Verify committed lockfile is reproducible from the override
+      - name: Verify generated lockfile is reproducible
         run: npm ci
+      - name: Export verified package manifest and lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: traceback-css-what-8.1.0-lockfile
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify resolved selector dependency family
         run: npm ls cheerio-select css-select css-what
       - name: Run application tests
