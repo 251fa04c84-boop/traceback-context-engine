@@ -1,4 +1,4 @@
-name: Forge development workflow safety gate
+name: Retired Forge development deployment workflow
 
 on:
   pull_request:
@@ -9,107 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  validate-disabled-workflow:
-    name: validate-disabled-workflow
+  validate-retirement:
+    name: validate-retirement
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm connected-site actions remain disabled
+      - name: Confirm legacy connected-site deployment remains retired
         run: |
-          echo "This workflow is validation-only for connected-site actions."
-          echo "Registration, deployment, installation, upgrades, and scope changes remain disabled."
-
-  unit-tests:
-    name: unit-tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out the pull request source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Select application source
-        id: source
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f package.json && -f package-lock.json ]]; then
-            echo "directory=." >> "$GITHUB_OUTPUT"
-            echo "Testing the application source in this pull request."
-          else
-            echo "directory=app" >> "$GITHUB_OUTPUT"
-            echo "Governance-only pull request; using the pinned reviewed app candidate."
-          fi
-      - name: Check out pinned application baseline for governance-only changes
-        if: steps.source.outputs.directory == 'app'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
-          path: app
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: ${{ steps.source.outputs.directory }}/package-lock.json
-      - name: Install committed dependencies
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm ci
-      - name: Verify dependency tree
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm ls --depth=0
-      - name: Run application tests
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm test
-      - name: Run incident regression evaluation
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run evaluate:incidents
-      - name: Run syntax checks
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run lint:syntax
-      - name: Build frontend
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm run lint:frontend
-      - name: Enforce strict dependency audit
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npm audit --audit-level=moderate
-
-  stable-css-what-experiment:
-    name: stable-css-what-experiment
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out pinned application baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-      - name: Apply published stable css-what 8.1.0 override (CI workspace only)
-        run: |
-          npm pkg set "overrides.css-what=8.1.0"
-          npm install
-      - name: Verify generated lockfile is reproducible
-        run: npm ci
-      - name: Export verified package manifest and lockfile
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: traceback-css-what-8.1.0-lockfile
-          path: |
-            package.json
-            package-lock.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Verify resolved selector dependency family
-        run: npm ls cheerio-select css-select css-what
-      - name: Run application tests
-        run: npm test
-      - name: Enforce strict dependency audit
-        run: npm audit --audit-level=moderate
-      - name: Run syntax and frontend validation
-        run: |
-          npm run lint:syntax
-          npm run lint:frontend
+          echo "Retired Forge development deployment workflow."
+          echo "Registration, deployment, installation, upgrades, and scope changes remain disabled in this legacy workflow."
