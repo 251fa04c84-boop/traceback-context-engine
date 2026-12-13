@@ -3,7 +3,7 @@ name: Forge development workflow safety gate
 on:
   pull_request:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "security/css-what-8.1.0-override-2026-12-13"]
 
 permissions:
   contents: read
