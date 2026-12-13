@@ -28,7 +28,7 @@ The baseline strict audit reports **six moderate findings** in the inherited For
 
 The upstream repository's current development package metadata shows the newer dependency family, but the npm `latest` tag still resolves to the old published `cheerio-select@2.1.0`. Do not treat unreleased upstream source or prerelease Forge packages as a stable production fix.
 
-**New isolated CI evidence — 13 December 2026:** PR #81 workflow run `49088565998` tested the exact upstream merged selector-family commit `7869e11896efb5af8e32b4bbb3163f10c1936119` as a temporary npm override in a disposable CI workspace. The selector dependency tree resolved, all 42 application tests passed, `npm audit --audit-level=moderate` reported zero vulnerabilities, syntax and frontend checks passed, and Forge CLI lint passed. The baseline job in the same run still fails its strict audit with six moderate findings. No release-branch package manifest or lockfile was changed by this experiment.
+**New isolated CI evidence — 13 December 2026:** PR #81 workflow runs `49088565998` and `49089915202` tested the exact upstream merged selector-family commit `7869e11896efb5af8e32b4bbb3163f10c1936119` as a temporary npm override in disposable CI workspaces. The selector dependency tree resolved, application tests passed, `npm audit --audit-level=moderate` reported zero vulnerabilities, and syntax/frontend checks passed. The earlier run also passed authenticated Forge CLI lint. The baseline job in the latest run still fails its strict audit with six moderate findings. No release-branch package manifest or lockfile was changed by these experiments.
 
 This is a technically promising compatibility result, not release approval. The tested dependency is an upstream Git commit, not a stable published package. Do not merge a Git dependency override or deploy it based on this experiment alone.
 
@@ -36,7 +36,7 @@ This is a technically promising compatibility result, not release approval. The 
 
 ## 4. Pull request and CI status
 
-- PR #81 adds the required `unit-tests` workflow and an isolated upstream selector experiment. Latest observed run: `unit-tests` fails only at the strict baseline audit; `upstream-selector-experiment` passes 42 tests and zero-vulnerability audit; `validate-disabled-workflow` passes. PR #81 remains draft.
+- PR #81 adds the required `unit-tests` workflow and an isolated upstream selector experiment. Latest observed run `49089915202`: `unit-tests` passed dependency installation, all tests, incident regression evaluation, syntax checks, and frontend build, then failed only at the strict baseline audit; `upstream-selector-experiment` passed its tests, zero-vulnerability audit, syntax, and frontend checks; `validate-disabled-workflow` passed. The separate staging workflow safety validator also passed, with deployment skipped. PR #81 remains draft.
 - PR #69 — UI race/recovery coverage: CI is blocked by the strict audit failure.
 - PR #78 — evidence receipt validation: CI is blocked by the strict audit failure.
 - PR #79 — related-work recall: remains draft; it is not an approved release candidate.
