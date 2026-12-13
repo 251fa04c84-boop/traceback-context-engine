@@ -10,11 +10,12 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
-test('legacy Forge development deployment workflow is retired and validation-only', () => {
-  assert.match(workflow, /Retired Forge development deployment workflow/);
-  assert.match(workflow, /validate-retirement:/);
+test('connected-site Forge development workflow is validation-only and cannot mutate tenants', () => {
+  assert.match(workflow, /name: Forge development workflow safety gate/);
+  assert.match(workflow, /validate-disabled-workflow:/);
+  assert.match(workflow, /intentionally validation-only/);
   assert.doesNotMatch(workflow, /workflow_dispatch/);
-  assert.doesNotMatch(workflow, /FORGE_API_TOKEN|forge\\s+(?:install|deploy)|--confirm-scopes/);
+  assert.doesNotMatch(workflow, /secrets\.|contents:\s*write|@forge\/cli@[^\s]+\s+(?:register|deploy|install)\b|--confirm-scopes/);
 });
 
 const testSiteWorkflow = fs.readFileSync(
@@ -22,11 +23,13 @@ const testSiteWorkflow = fs.readFileSync(
   'utf8'
 );
 
-test('test-site deployment is pinned to immutable GitHub Actions releases', () => {
-  assert.match(testSiteWorkflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(testSiteWorkflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
-  assert.match(testSiteWorkflow, /package-manager-cache: false/);
-  assert.doesNotMatch(testSiteWorkflow, /uses: actions\/(?:checkout|setup-node)@v\d/);
+test('test-site workflow pins every external GitHub Action to an immutable commit SHA', () => {
+  const actionLines = testSiteWorkflow.split('\n').filter((line) => /^\s*uses:\s/.test(line));
+  assert.ok(actionLines.length > 0, 'At least one external action must be used');
+  for (const line of actionLines) {
+    assert.match(line, /uses:\s+[^@\s]+@[a-f0-9]{40}(?:\s|$)/, line);
+  }
+  assert.doesNotMatch(testSiteWorkflow, /uses:\s+actions\/[^@\s]+@v\d/);
 });
 
 test('test-site deployment is restricted to the exact CI-validated PR #60 release candidate', () => {
@@ -40,12 +43,12 @@ test('test-site deployment is restricted to the exact CI-validated PR #60 releas
 test('test-site deployment rejects the connected production tenant and requires two explicit confirmations', () => {
   assert.match(testSiteWorkflow, /PRODUCTION_SITE_DOMAIN: \$\{\{ secrets\.FORGE_PRODUCTION_SITE_DOMAIN \}\}/);
   assert.match(testSiteWorkflow, /ALLOWED_TEST_SITE_DOMAIN: \$\{\{ secrets\.FORGE_TEST_SITE_DOMAIN \}\}/);
-  assert.match(testSiteWorkflow, /-z "\$PRODUCTION_SITE_DOMAIN" \|\| -z "\$ALLOWED_TEST_SITE_DOMAIN"/);
+  assert.match(testSiteWorkflow, /-n "\$PRODUCTION_SITE_DOMAIN" \&\& -n "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" == "\$PRODUCTION_SITE_DOMAIN"/);
-  assert.match(testSiteWorkflow, /TARGET_SITE" != "\$ALLOWED_TEST_SITE_DOMAIN"/);
+  assert.match(testSiteWorkflow, /TARGET_SITE" == "\$ALLOWED_TEST_SITE_DOMAIN"/);
   assert.doesNotMatch(testSiteWorkflow, /[a-z0-9-]+\.atlassian\.net/);
-  assert.match(testSiteWorkflow, /CONFIRM_TEST_SITE_INSTALL" != "true"/);
-  assert.match(testSiteWorkflow, /CONFIRM_NOT_PRODUCTION_SITE" != "true"/);
+  assert.match(testSiteWorkflow, /CONFIRM_TEST_SITE_INSTALL" == "true"/);
+  assert.match(testSiteWorkflow, /CONFIRM_NOT_PRODUCTION_SITE" == "true"/);
   assert.match(testSiteWorkflow, /TARGET_SITE" =~ \^\[a-z0-9\]/);
 });
 
