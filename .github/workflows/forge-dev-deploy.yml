@@ -87,11 +87,14 @@ jobs:
         run: npm test
       - name: Enforce strict audit
         run: npm audit --audit-level=moderate
-      - name: Run syntax, frontend and Forge validation
+      - name: Disable Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+      - name: Validate Forge manifest and source
+        run: npx --yes @forge/cli@15.1.0 lint
+      - name: Run syntax and frontend validation
         run: |
           npm run lint:syntax
           npm run lint:frontend
-          npx --yes @forge/cli@15.1.0 lint
 
   upstream-selector-experiment:
     name: upstream-selector-experiment
