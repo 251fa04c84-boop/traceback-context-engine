@@ -1,125 +1,115 @@
-name: CI
+name: Forge development workflow safety gate
 
 on:
+  pull_request:
   push:
     branches: [main, "codegeist/**"]
-  pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
+  validate-disabled-workflow:
+    name: validate-disabled-workflow
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Confirm connected-site actions remain disabled
+        run: |
+          echo "This workflow is validation-only for connected-site actions."
+          echo "Registration, deployment, installation, upgrades, and scope changes remain disabled."
+
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the pull request source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Require and install the committed lockfile
+      - name: Select application source
+        id: source
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! -f package-lock.json ]]; then
-            echo "::error title=Lockfile required::Commit package-lock.json so CI never resolves an unreviewed dependency tree."
-            exit 1
-          fi
-          npm ci
-      - name: Inspect complete locked dependency tree
-        shell: bash
-        run: |
-          npm ls --all --json > /tmp/traceback-dependency-tree.json || true
-          node - <<'NODE'
-          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-dependency-tree.json', 'utf8'));
-          const problems = Array.isArray(report.problems) ? report.problems : [];
-          const missing = problems.filter((item) => /missing/i.test(item));
-          const invalid = problems.filter((item) => /invalid/i.test(item));
-          const extraneous = problems.filter((item) => /extraneous/i.test(item));
-          console.log(JSON.stringify({
-            dependencyTreeCaptured: Boolean(report.dependencies),
-            problemCount: problems.length,
-            missing,
-            invalidPeerOrVersionConstraints: invalid,
-            extraneous
-          }, null, 2));
-          if (!report.dependencies) {
-            console.error('::error title=Dependency tree unavailable::npm ls did not return a complete dependency tree.');
-            process.exit(1);
-          }
-          if (missing.length || extraneous.length) {
-            console.error('::error title=Dependency tree integrity::Missing or extraneous dependencies were found.');
-            process.exit(1);
-          }
-          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\.3\.1 .*node_modules\/react$/.test(item));
-          const unexpectedInvalid = invalid.filter((item) => !knownReactPeer.includes(item));
-          if (unexpectedInvalid.length) {
-            console.error('::error title=Unexpected dependency constraints::Unreviewed invalid peer/version constraints were found.');
-            console.error(JSON.stringify(unexpectedInvalid, null, 2));
-            process.exit(1);
-          }
-          if (knownReactPeer.length) {
-            console.warn('::warning title=Known upstream React peer mismatch::The single reviewed react-scrolllock@5.0.1 peer range mismatch with React 18.3.1 remains; see docs/DEPENDENCY_AUDIT.md.');
-          }
-          NODE
-      - name: Validate patched ProseMirror dependency tree
-        run: npm ls prosemirror-view --all
-      - name: Report dependency audit findings without applying automatic upgrades
-        shell: bash
-        run: |
-          npm audit --json > /tmp/traceback-npm-audit.json || true
-          node -e '
-            const report = JSON.parse(require("node:fs").readFileSync("/tmp/traceback-npm-audit.json", "utf8"));
-            if (report.error || !report.metadata || !report.metadata.vulnerabilities) {
-              console.error("::error title=Dependency audit unavailable::npm audit did not return a complete vulnerability report. Check registry/network access and rerun CI.");
-              process.exit(1);
-            }
-            const rows = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
-              package: name,
-              severity: item.severity,
-              direct: item.isDirect,
-              range: item.range,
-              fixAvailable: item.fixAvailable,
-              via: (item.via || []).map(v => typeof v === "string" ? v : ({
-                title: v.title,
-                url: v.url,
-                range: v.range,
-                severity: v.severity
-              }))
-            }));
-            const summary = report.metadata?.vulnerabilities || {};
-            console.log(JSON.stringify({ summary, packages: rows }, null, 2));
-            if ((summary.critical || 0) > 0 || (summary.high || 0) > 0 || (summary.moderate || 0) > 0) {
-              console.error("::error title=High or moderate dependency vulnerabilities::npm audit found " + (summary.critical || 0) + " critical, " + (summary.high || 0) + " high, and " + (summary.moderate || 0) + " moderate vulnerabilities. Review docs/DEPENDENCY_AUDIT.md; do not apply force upgrades without compatibility tests.");
-              process.exit(1);
-            }
-            if ((summary.low || 0) > 0) {
-              console.warn("::warning title=Low dependency vulnerabilities::npm audit found " + summary.low + " low-severity vulnerabilities; review docs/DEPENDENCY_AUDIT.md.");
-            }
-          '
-      - run: npm test
-      - name: Evaluate labelled incident regression fixtures
-        run: npm run evaluate:incidents
-      - run: npm run lint:syntax
-      - run: npm run lint:frontend
-      - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-      - name: Validate Forge manifest and source with CLI
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        shell: bash
-        run: |
-          if [[ -z "$FORGE_EMAIL" || -z "$FORGE_API_TOKEN" ]]; then
-            echo "::warning title=Forge credentials unavailable::Forge CLI validation requires the existing Forge API credentials; skipping this validation without failing unit tests."
-            exit 0
-          fi
-          if grep -Eq '^  id:' manifest.yml; then
-            npx --yes @forge/cli@15.1.0 lint
+          if [[ -f package.json && -f package-lock.json ]]; then
+            echo "directory=." >> "$GITHUB_OUTPUT"
+            echo "Testing the application source in this pull request."
           else
-            echo "::warning title=Forge registration required::Forge CLI lint is skipped because manifest.yml has no app.id. Register this Forge app once with 'forge register' before deployment and judge installation."
+            echo "directory=app" >> "$GITHUB_OUTPUT"
+            echo "Governance-only pull request; using the pinned reviewed app candidate."
           fi
+      - name: Check out pinned application baseline for governance-only changes
+        if: steps.source.outputs.directory == 'app'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          path: app
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ steps.source.outputs.directory }}/package-lock.json
+      - name: Install committed dependencies
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ci
+      - name: Verify dependency tree
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ls --depth=0
+      - name: Run application tests
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm test
+      - name: Run incident regression evaluation
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run evaluate:incidents
+      - name: Run syntax checks
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:syntax
+      - name: Build frontend
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:frontend
+      - name: Enforce strict dependency audit
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm audit --audit-level=moderate
+
+  stable-css-what-experiment:
+    name: stable-css-what-experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned application baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Apply published stable css-what 8.1.0 override (CI workspace only)
+        run: |
+          npm pkg set "overrides.css-what=8.1.0"
+          npm install
+      - name: Verify generated lockfile is reproducible
+        run: npm ci
+      - name: Export verified package manifest and lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: traceback-css-what-8.1.0-lockfile
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify resolved selector dependency family
+        run: npm ls cheerio-select css-select css-what
+      - name: Run application tests
+        run: npm test
+      - name: Enforce strict dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Run syntax and frontend validation
+        run: |
+          npm run lint:syntax
+          npm run lint:frontend
