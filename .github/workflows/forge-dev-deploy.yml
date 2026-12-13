@@ -71,13 +71,49 @@ jobs:
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm run lint:frontend
 
+      - name: Validate Forge manifest and source
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npx --yes @forge/cli@15.1.0 lint
+
       - name: Enforce strict dependency audit
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm audit --audit-level=moderate
 
-      - name: Validate Forge manifest and source
-        working-directory: ${{ steps.source.outputs.directory }}
-        run: npx --yes @forge/cli@15.1.0 lint
+  upstream-selector-experiment:
+    name: upstream-selector-experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned application baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Apply isolated upstream commit override (CI workspace only)
+        run: |
+          npm pkg set "overrides.cheerio-select=github:cheeriojs/cheerio-select#7869e11896efb5af8e32b4bbb3163f10c1936119"
+          npm install
+
+      - name: Verify selector dependency family
+        run: npm ls cheerio-select css-select css-what
+
+      - name: Run application tests against experimental selector family
+        run: npm test
+
+      - name: Enforce strict audit on experimental selector family
+        run: npm audit --audit-level=moderate
+
+      - name: Run frontend and Forge validation
+        run: |
+          npm run lint:syntax
+          npm run lint:frontend
+          npx --yes @forge/cli@15.1.0 lint
 
   validate-disabled-workflow:
     name: validate-disabled-workflow
