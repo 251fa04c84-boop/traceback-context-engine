@@ -71,6 +71,10 @@ jobs:
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm run lint:frontend
 
+      - name: Disable interactive Forge CLI analytics prompt
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+
       - name: Validate Forge manifest and source
         working-directory: ${{ steps.source.outputs.directory }}
         run: npx --yes @forge/cli@15.1.0 lint
@@ -108,6 +112,9 @@ jobs:
 
       - name: Enforce strict audit on experimental selector family
         run: npm audit --audit-level=moderate
+
+      - name: Disable interactive Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
 
       - name: Run frontend and Forge validation
         run: |
