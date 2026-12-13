@@ -2,18 +2,85 @@ name: Forge development workflow safety gate
 
 on:
   pull_request:
-    paths:
-      - .github/workflows/forge-dev-deploy.yml
   push:
     branches: [main, "codegeist/**"]
-    paths:
-      - .github/workflows/forge-dev-deploy.yml
 
 permissions:
   contents: read
 
 jobs:
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the pull request revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select application source
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f package.json && -f package-lock.json ]]; then
+            echo "directory=." >> "$GITHUB_OUTPUT"
+            echo "Testing the application source carried by this pull request."
+          else
+            echo "directory=app" >> "$GITHUB_OUTPUT"
+            echo "This governance/docs branch has no app package; testing the pinned baseline candidate."
+          fi
+
+      - name: Check out pinned application baseline for governance-only changes
+        if: steps.source.outputs.directory == 'app'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          path: app
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ steps.source.outputs.directory }}/package-lock.json
+
+      - name: Install committed dependencies
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ci
+
+      - name: Verify dependency tree
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ls --all
+
+      - name: Run unit and integration tests
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm test
+
+      - name: Run incident regression evaluation
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run evaluate:incidents
+
+      - name: Run syntax checks
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:syntax
+
+      - name: Build and lint frontend
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:frontend
+
+      - name: Enforce strict dependency audit
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm audit --audit-level=moderate
+
+      - name: Validate Forge manifest and source
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npx --yes @forge/cli@15.1.0 lint
+
   validate-disabled-workflow:
+    name: validate-disabled-workflow
     runs-on: ubuntu-latest
     steps:
       - name: Confirm connected-site actions remain disabled
