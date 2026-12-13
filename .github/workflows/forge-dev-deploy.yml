@@ -73,11 +73,14 @@ jobs:
 
       - name: Disable interactive Forge CLI analytics prompt
         working-directory: ${{ steps.source.outputs.directory }}
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+        run: npx --yes @forge/cli@16.1.0 settings set usage-analytics false
 
       - name: Validate Forge manifest and source
         working-directory: ${{ steps.source.outputs.directory }}
-        run: npx --yes @forge/cli@15.1.0 lint
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: npx --yes @forge/cli@16.1.0 lint --non-interactive
 
       - name: Enforce strict dependency audit
         working-directory: ${{ steps.source.outputs.directory }}
@@ -114,13 +117,16 @@ jobs:
         run: npm audit --audit-level=moderate
 
       - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+        run: npx --yes @forge/cli@16.1.0 settings set usage-analytics false
 
       - name: Run frontend and Forge validation
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
         run: |
           npm run lint:syntax
           npm run lint:frontend
-          npx --yes @forge/cli@15.1.0 lint
+          npx --yes @forge/cli@16.1.0 lint --non-interactive
 
   validate-disabled-workflow:
     name: validate-disabled-workflow
