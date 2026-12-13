@@ -71,16 +71,25 @@ jobs:
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm run lint:frontend
 
-      - name: Disable interactive Forge CLI analytics prompt
+      - name: Validate Forge manifest with the installed Atlassian manifest validator
         working-directory: ${{ steps.source.outputs.directory }}
-        run: npx --yes @forge/cli@16.1.0 settings set usage-analytics false
-
-      - name: Validate Forge manifest and source
-        working-directory: ${{ steps.source.outputs.directory }}
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        run: npx --yes @forge/cli@16.1.0 lint --non-interactive
+        run: |
+          node <<'NODE'
+          const { createRequire } = require('node:module');
+          const appRequire = createRequire(require.resolve('@forge/api'));
+          const { ProcessorBuilder, ValidationTypes } = appRequire('@forge/manifest');
+          const result = ProcessorBuilder.instance()
+            .withValidation(ValidationTypes.FULL)
+            .build()
+            .process();
+          if (!result.success) {
+            for (const error of result.errors ?? []) {
+              console.error(`[${error.level}] ${error.message} (${error.reference})`);
+            }
+            process.exit(1);
+          }
+          console.log('Forge manifest full validation passed.');
+          NODE
 
       - name: Enforce strict dependency audit
         working-directory: ${{ steps.source.outputs.directory }}
@@ -116,17 +125,26 @@ jobs:
       - name: Enforce strict audit on experimental selector family
         run: npm audit --audit-level=moderate
 
-      - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@16.1.0 settings set usage-analytics false
-
-      - name: Run frontend and Forge validation
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      - name: Run frontend and manifest validation
         run: |
           npm run lint:syntax
           npm run lint:frontend
-          npx --yes @forge/cli@16.1.0 lint --non-interactive
+          node <<'NODE'
+          const { createRequire } = require('node:module');
+          const appRequire = createRequire(require.resolve('@forge/api'));
+          const { ProcessorBuilder, ValidationTypes } = appRequire('@forge/manifest');
+          const result = ProcessorBuilder.instance()
+            .withValidation(ValidationTypes.FULL)
+            .build()
+            .process();
+          if (!result.success) {
+            for (const error of result.errors ?? []) {
+              console.error(`[${error.level}] ${error.message} (${error.reference})`);
+            }
+            process.exit(1);
+          }
+          console.log('Forge manifest full validation passed.');
+          NODE
 
   validate-disabled-workflow:
     name: validate-disabled-workflow
