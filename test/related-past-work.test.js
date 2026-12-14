@@ -56,6 +56,21 @@ test('does not let an irrelevant duplicate suppress a later evidence-bearing rec
   assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'timeout']);
 });
 
+test('weights distinctive overlap terms more than common terms across candidates', () => {
+  const detailedIssue = { ...issue, summary: 'payment retry queue timeout', description: '' };
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-301', { summary: 'payment retry' }),
+    candidate('PAY-302', { summary: 'payment retry' }),
+    candidate('PAY-303', { summary: 'payment retry' }),
+    candidate('PAY-304', { summary: 'payment retry' }),
+    candidate('PAY-305', { summary: 'timeout' })
+  ]);
+  assert.equal(results[0].key, 'PAY-305');
+  assert.ok(results[0].factors.textOverlap.weightedScore > results[1].factors.textOverlap.weightedScore);
+  assert.equal(results[0].factors.textOverlap.weighting, 'inverse-document-frequency');
+  assert.match(results[0].factors.textOverlap.scoreMeaning, /not a probability or confidence estimate/);
+});
+
 test('returns no matches when there is no text or metadata overlap', () => {
   assert.deepEqual(rankRelatedPastWork(issue, [
     candidate('PAY-201', { summary: 'warehouse printer calibration', labels: ['hardware'], components: [{ name: 'Printer' }] })
