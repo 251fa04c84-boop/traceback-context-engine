@@ -129,7 +129,16 @@ function normalizeRelatedPastWork(value) {
       textOverlap: {
         matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, MAX_RELATED_TEXT_TERMS) : [],
         count: Number.isSafeInteger(overlap.count) && overlap.count >= 0 ? overlap.count : 0,
-        issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0
+        issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0,
+        ...(Number.isFinite(overlap.weightedScore) && overlap.weightedScore >= 0 && overlap.weightedScore <= 1
+          ? { weightedScore: Number(overlap.weightedScore.toFixed(4)) }
+          : {}),
+        ...(overlap.weighting === 'inverse-document-frequency'
+          ? { weighting: 'inverse-document-frequency' }
+          : {}),
+        ...(overlap.weighting === 'inverse-document-frequency'
+          ? { scoreMeaning: 'Relative ranking signal only; not a probability or confidence estimate.' }
+          : {})
       },
       sharedLabels: Array.isArray(factors.sharedLabels) ? factors.sharedLabels.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
       sharedComponents: Array.isArray(factors.sharedComponents) ? factors.sharedComponents.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
