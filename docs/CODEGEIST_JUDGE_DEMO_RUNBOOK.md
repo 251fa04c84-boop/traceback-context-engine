@@ -151,3 +151,16 @@ A fresh log inspection of PR #60 run 49216858307 and PR #82 run 49238999077 conf
 - PR #82: Custom UI bundle generation and Forge lint completed; the dependency contract guard rejected `glob@14.0.6` against the same `@forge/manifest` `^13.0.0` range. The audit gate independently reported six moderate findings.
 
 These are release-gate failures, not evidence that unit tests or the UI build failed. Do not bypass the guard, downgrade the audit gate, or retain cross-major overrides merely to obtain green CI. The acceptable resolution is a supported dependency graph whose resolved versions satisfy every parent semver contract and whose audit is clean (or has an explicitly reviewed, policy-compliant exception). Until then, PR #60 and PR #82 remain blocked; no deployment or merge is justified.
+
+
+## Upstream dependency compatibility investigation — 14 December 2026
+
+The three css-what advisories are fixed in `css-what@8.1.0`; the upstream release notes describe the selector escaping and deep-recursion fixes. However, the currently published dependency chain used by this project remains on older contracts: `cheerio-select@2.1.0` declares `css-select@^5.1.0` and `css-what@^6.1.0`, while the locked `css-select@5.2.2` also declares `css-what@^6.1.0`. Thus pinning css-what 8.1.0 at the root does not satisfy the published parent ranges.
+
+A review of the upstream `cheerio-select` repository's current development manifest shows a migration to `css-select@^7.0.0` and `css-what@^8.0.0`. But the npm registry still lists `cheerio-select@2.1.0` as its latest published release (published five years ago). An unpublished repository manifest is not a usable release dependency and must not be substituted into the lockfile or treated as a stable upstream fix.
+
+**Decision:** do not apply the css-what 8.1.0 override to the current tree, and do not consume an unpublished Git branch, arbitrary tarball, or forced package graph. Revisit only when a published, supported Cheerio / cheerio-select / css-select release chain declares compatible ranges and passes the full test suite, Forge lint, dependency-contract guard, and audit. The css-what 8.1.0 security fix itself is confirmed by the upstream release notes; the compatible integration route is still unavailable in the currently published parent chain.
+
+### Current PR state snapshot
+
+As of the 14 December 2026 recheck, PR #60 is open and no longer marked draft; PRs #69, #82, and #83 remain open drafts. PR #60's non-draft state is not an approval or release authorization: its latest observed CI still fails the dependency-contract and audit gates. PR #69 and #82 remain blocked; PR #83 is documentation-only. Do not merge, deploy, or treat any of these states as acceptance evidence.
