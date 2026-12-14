@@ -584,6 +584,51 @@ test('rejects invalid timeline summary fields even when the snapshot is otherwis
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
+test('verifier rejects timeline event counts inconsistent with retained events', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const eventCount of [0, 2, -1, 1.5]) {
+    const malformed = {
+      ...snapshot,
+      timeline: { ...snapshot.timeline, eventCount }
+    };
+    assert.equal(verifyEvidenceReceipt(malformed, receipt), false);
+  }
+
+  const falselyTruncated = {
+    ...snapshot,
+    timeline: { ...snapshot.timeline, truncated: true, eventCount: snapshot.timeline.events.length }
+  };
+  assert.equal(verifyEvidenceReceipt(falselyTruncated, receipt), false);
+});
+
+test('verifier accepts a truncated timeline whose total exceeds retained events', () => {
+  const base = fixture();
+  const events = Array.from({ length: 400 }, (_, index) => ({
+    id: 'event-' + index,
+    sourceType: 'deployment',
+    sourceId: 'deployment-' + index,
+    timestamp: new Date(Date.UTC(2026, 11, 1, 0, 0, index)).toISOString(),
+    title: 'Deployment event ' + index
+  }));
+  const input = {
+    ...base,
+    evidenceTimeline: {
+      ...base.evidenceTimeline,
+      events,
+      eventCount: 401,
+      truncated: true
+    }
+  };
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.equal(snapshot.timeline.events.length, 400);
+  assert.equal(snapshot.timeline.eventCount, 401);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
 test('builder normalizes malformed timeline summaries so generated receipts verify', () => {
   const base = fixture();
   const malformedTimelines = [
