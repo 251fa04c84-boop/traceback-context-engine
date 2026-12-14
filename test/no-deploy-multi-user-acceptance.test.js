@@ -409,3 +409,27 @@ test('panel resolver keeps concurrent same-tenant issue evidence separated', asy
   assert.doesNotMatch(JSON.stringify(resultB), /OPS-11|panel-issue-alpha-deployment/);
   assert.equal(issueA.calls.asApp + issueB.calls.asApp, 0);
 });
+
+
+test('panel resolver rejects a requested issue that differs from the active Jira issue', async () => {
+  const caller = makeCaller({
+    label: 'PANEL_CONTEXT_BOUNDARY',
+    issueKey: 'OPS-11',
+    issueId: '11011',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read'
+  });
+  const handler = loadPanelResolver(caller.api);
+
+  await assert.rejects(
+    handler({
+      payload: { issueKey: 'OPS-12' },
+      context: { cloudId: CLOUD_A, extension: { issue: { key: 'OPS-11' } } }
+    }),
+    /currently open/i
+  );
+  assert.equal(caller.calls.asUser, 0);
+  assert.equal(caller.calls.jira.length, 0);
+  assert.equal(caller.calls.graph.length, 0);
+  assert.equal(caller.calls.asApp, 0);
+});
