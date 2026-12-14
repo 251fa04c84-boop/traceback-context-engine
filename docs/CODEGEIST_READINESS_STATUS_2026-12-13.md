@@ -141,3 +141,14 @@ Atlassian's public [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) indepe
 A December 10 community discussion reports another partner's experience with moderate findings in Forge SDK dependencies. That is anecdotal partner guidance, not an Atlassian security-policy ruling or proof that this app's dependency is unreachable. Keep the project's current strict audit gate until reachability is established or a supported patched dependency tree is published.
 
 **Engineering decision:** the Forge 7.5 / Manifest 13.10 update is a credible route to remove the glob override, but it is not a complete release fix. Do not apply only a package.json edit: regenerate the lockfile, inspect the full dependency tree, run tests/build/Forge lint, and retain the audit failure until css-what is addressed through a compatible published chain.
+
+
+### CI log clarification — exact dependency gate versus audit results
+
+The decoded exact-head GitHub Actions logs distinguish the blockers more precisely:
+
+- **PR #60** run `49216858307` and **PR #65** run `49216882837`: dependency installation, unit tests, incident regression evaluation, syntax checks, and frontend lint/build completed successfully. The audit command reported zero vulnerabilities on these particular lockfiles, but the release gate then rejected the unsupported `glob@14.0.6` and `css-what@8.1.0` overrides. This is **not** a clean release result: a zero-advisory audit does not make an out-of-contract dependency tree acceptable.
+- Those same logs also report the reviewed `react-scrolllock@5.0.1` peer-range mismatch against `react@18.3.1`; the dependency-tree inspection marks React invalid. This remains a separate peer-contract warning to resolve or document with maintainer compatibility evidence, not a reason to suppress the dependency check.
+- **PR #82** run `49238999077`: tests, regression evaluation, syntax/frontend checks, and Forge CLI validation completed, but the dependency-contract gate rejected `glob@14.0.6`; the strict audit independently reported six moderate vulnerabilities, including the `css-what` advisories.
+
+Therefore the remediation must satisfy **both** declared dependency/peer contracts and the strict audit. Do not use the zero-audit result from the cross-major override lockfiles as evidence that the release blocker is resolved.
