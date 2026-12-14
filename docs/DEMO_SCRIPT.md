@@ -50,7 +50,7 @@
 **On screen:** Show one or two genuine related Jira issues and their text-overlap, shared-label/component and recency factors. Open one same-site source link if safe.
 
 **Narration:**  
-“TraceBack also searches bounded related past work. It explains the overlap terms, shared metadata and timing behind each match, rather than presenting an unexplained similarity score. These are leads for comparison, not proof that an older issue has the same cause.”
+“TraceBack also searches bounded related past work. It weights distinctive terms more heavily than common ones and shows the matched terms, shared metadata and timing behind each match. The relative match value is not a confidence score. These are leads for comparison, not proof that an older issue has the same cause.”
 
 **Important:** Do not claim that a related issue is a duplicate or the same root cause. Show the actual search state and truncation warning.
 
