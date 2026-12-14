@@ -89,3 +89,29 @@ TraceBack should expose source coverage and partial/unavailable states rather th
 - [ ] Exact release commit and CI run linked in the project README.
 - [ ] Written list of verified versus pending integrations.
 - [ ] No submission or legal-term acceptance without the project owner's explicit action.
+
+## Integration topology and release readiness — 14 December 2026
+
+This section records the currently observed PR topology so that a demo or release is not accidentally assembled from incompatible branches.
+
+| Workstream | Current PR / head | Observed state | Release interpretation |
+|---|---|---|---|
+| Clean-mainline baseline | [PR #60](https://github.com/251fa04c84-boop/traceback-context-engine/pull/60), `313c48d1d75acf2287be2852e785df1107d95a94` | Open; CI fails the unsupported cross-major Forge dependency override guard | Not releasable; do not deploy |
+| Custom UI race/recovery | [PR #69](https://github.com/251fa04c84-boop/traceback-context-engine/pull/69), `fc72ff2514459a9474b2f566b550925012393b5b` | Draft; based on the Custom UI restore branch, not main | Valuable implementation/test work, but not an independent mainline release candidate |
+| Receipt timeline hardening | [PR #82](https://github.com/251fa04c84-boop/traceback-context-engine/pull/82), `09ffd300969d4f07f229264ab2c8b1a3fe9667a4` | Draft; stacked on PR #69; CI still blocked by dependency-contract/audit findings | Do not cherry-pick or merge as a standalone release |
+| Demo and dependency documentation | [PR #83](https://github.com/251fa04c84-boop/traceback-context-engine/pull/83), `2a85f41922776afb2e6dad3413b4e67b540fc3bf` | Draft; documentation-only; targets main | Reviewable documentation, not runtime integration |
+
+### Integration rule
+
+PR #69 and PR #82 form a dependent branch chain; PR #60 is a separate clean-mainline candidate. Their changes must not be merged independently in arbitrary order. First establish a semver-valid, supported Forge dependency tree. Then create one integration candidate from the chosen mainline base, port the required Custom UI and receipt changes in a controlled sequence, and run every required gate on that exact final commit.
+
+### Current acceptance blockers
+
+- Dependency remediation: **open**; no safe upstream fix for the css-what path has been demonstrated.
+- Held-out evaluation: **not run**; the existing 20-case benchmark is synthetic regression only.
+- Live Jira panel desktop/mobile acceptance: **not verified**.
+- Teamwork Graph resolver, Rovo action, and MCP invocation: **not independently accepted live**.
+- Two-user permission isolation: **not verified**.
+- Judge video and screenshots: **not produced as release evidence**.
+
+Do not describe any of these as complete until the corresponding evidence is captured against the exact candidate commit on the isolated test tenant. No production deployment, scope change, PR merge, submission, or legal acceptance is authorized by this runbook.
