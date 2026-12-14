@@ -170,3 +170,15 @@ Sources checked:
 - upstream CI activity: https://coveralls.io/builds/83575073
 
 **Decision:** do not add direct `css-select@7` or `css-what@8` overrides under the currently published Cheerio wrapper. Wait for a compatible published `cheerio-select` release and then validate the entire Forge dependency tree. The existing upstream-source experiment remains diagnostic only.
+
+
+### PR #80 governance and CI readiness check — 14 December 2026
+
+A fresh GitHub API check confirms:
+
+- PR #80's documentation branch is **8 commits ahead and 0 commits behind** current `main`; the comparison reports only `README.md` and this readiness report as changed files.
+- The PR remains open and draft, with no review submissions.
+- Its latest commit has no GitHub status checks or workflow runs. This is expected from the current base-branch configuration: `main` currently contains only `forge-dev-deploy.yml` and `forge-test-site-deploy.yml`; the `unit-tests` workflow is proposed separately in PR #81 and is not yet integrated.
+- The active `Protect main - TraceBack` ruleset requires one approving review, resolved review threads, and the `unit-tests` status check. No bypass actors are configured.
+
+**Integration order:** do not merge PR #80 around the required check. First resolve and independently review the CI/dependency-gate work that establishes a trustworthy `unit-tests` context; then ensure PR #80 receives the required check and independent approval before considering merge. This documentation branch is cleanly based on current main, but that does not waive the branch ruleset.
