@@ -371,7 +371,7 @@ test('receipt preserves bounded IDF ranking evidence and rejects invalid score v
         ...item,
         factors: {
           ...item.factors,
-          textOverlap: { ...item.factors.textOverlap, weightedScore: 4.2, weighting: 'custom' }
+          textOverlap: { ...item.factors.textOverlap, weightedScore: 0.5, weighting: 'custom' }
         }
       }))
     }
