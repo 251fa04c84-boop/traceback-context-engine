@@ -264,6 +264,16 @@ test('does not turn undefined denominators into zero or perfect overall metrics'
   assert.equal(noExpected.f1, null);
 });
 
+test('paired bootstrap returns no interval for undefined or non-finite metrics', () => {
+  const rows = [
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [] },
+    { predicted: [], expected: [{ id: 'b', priority: 'low' }], recencyPredicted: [{ id: 'b', priority: 'low' }] }
+  ];
+
+  assert.equal(pairedDeltaInterval(rows, 'unknownMetric'), null);
+  assert.equal(pairedDeltaInterval(rows, 'recallAt3'), null);
+});
+
 test('paired baseline interval resamples the same incidents for both systems', () => {
   const rows = [
     { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
