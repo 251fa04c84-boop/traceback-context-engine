@@ -11,6 +11,18 @@ function fail(message) {
   throw new Error('Held-out evaluation rejected: ' + message);
 }
 
+function hasValidISO8601CalendarDate(value) {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
 function uniqueById(items, label) {
   if (!Array.isArray(items)) fail(label + ' must be an array');
   const ids = new Set();
@@ -73,6 +85,7 @@ function validateDataset(dataset, expectedCommit) {
     if (
       typeof adjudication.completedAt !== 'string'
       || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(adjudication.completedAt)
+      || !hasValidISO8601CalendarDate(adjudication.completedAt)
       || !Number.isFinite(Date.parse(adjudication.completedAt))
     ) fail('adjudication completedAt must be an ISO 8601 timestamp with an explicit timezone for ' + incident.incidentId);
     if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
