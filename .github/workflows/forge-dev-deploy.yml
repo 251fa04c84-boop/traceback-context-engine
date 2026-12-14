@@ -105,6 +105,28 @@ jobs:
           retention-days: 7
       - name: Verify resolved selector dependency family
         run: npm ls cheerio-select css-select css-what
+      - name: Exercise Cheerio selector runtime with overridden css-what
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const manifestEntry = require.resolve('@forge/manifest');
+          const cheerioEntry = require.resolve('cheerio', {
+            paths: [path.dirname(manifestEntry)],
+          });
+          const cheerio = require(cheerioEntry);
+          const $ = cheerio.load(
+            '<main><ul>' +
+            '<li class="item active" data-rank="1">one</li>' +
+            '<li class="item" data-rank="2"><span>two</span></li>' +
+            '</ul></main>'
+          );
+          assert.equal($('li.active[data-rank="1"]').text(), 'one');
+          assert.equal($('li:nth-child(2) span').text(), 'two');
+          assert.equal($('li:has(span)').length, 1);
+          assert.equal($('li:not(.active)').length, 1);
+          console.log('Cheerio -> cheerio-select -> css-select -> css-what runtime selectors passed.');
+          NODE
       - name: Run application tests
         run: npm test
       - name: Enforce strict dependency audit
