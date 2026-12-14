@@ -22,6 +22,38 @@ The submission describes detection and reconciliation of GitHub pull requests th
 
 **Competitive lesson:** competitors are packaging several Atlassian surfaces into a coherent workflow, not merely exposing a backend action. TraceBack already declares `rovo:skill`, `rovo:agent`, `rovo:mcp`, and an action in its manifest, but declarations alone do not prove runtime discovery or invocation. The live journey must be demonstrated before claiming those bonus integrations as working.
 
+### TriagePilot — closest functional comparator
+
+Public Devpost description: https://devpost.com/software/triagepilot-zyvtbg
+
+TriagePilot describes deterministic, explainable issue triage; related/duplicate detection; assignee recommendations; Confluence runbook retrieval; a human-approved Apply flow; and shared panel, Rovo and MCP surfaces. Its public write-up claims a verified demo with all three surfaces and a successful external MCP session.
+
+**Competitive lesson:** TraceBack cannot rely on having a Rovo agent and MCP module in the manifest. It needs one consistent evidence engine across panel, Rovo and MCP, with each surface tested using the same caller permissions. Its advantage must be the richer investigation timeline, provenance and explicit uncertainty—not just issue triage.
+
+### Ticket Triage — live Rovo and Teamwork Graph proof
+
+Public Devpost description: https://devpost.com/software/ticket-triage
+
+The submission says it was verified live on a real Jira issue, suggested a priority with rationale, labels, an assignee informed by Teamwork Graph, and a structured issue description while leaving the issue unchanged. It claims a Rovo agent and Teamwork Graph bonus positioning.
+
+**Competitive lesson:** a safe read-only workflow can still feel valuable if it makes a concrete decision recommendation and demonstrates real graph-backed context. TraceBack should make its “next check” recommendation equally concrete, while preserving its no-root-cause boundary.
+
+### ReleasePulse — judge experience and visual polish
+
+Public Devpost description: https://devpost.com/software/releasepulse-codegeist-2026
+
+The submission advertises a live interactive sandbox, public demo video, transparent 0–100 release-confidence scoring, multiple Forge surfaces, and a short three-step judge journey. Its public page emphasizes a no-provisioning sandbox so judges can try the workflow quickly.
+
+**Competitive lesson:** judge friction is a competitive risk. TraceBack needs a tested, low-friction installation and a sample walkthrough that is unmistakably labelled synthetic, alongside a live path that proves actual Jira/Graph access. Do not add a second sandbox or score ring just for appearance; make the real investigation path fast and legible.
+
+### Decision Debt Radar — seeded demo plus honest live mode
+
+Public Devpost description: https://devpost.com/software/decision-debt-radar
+
+The submission describes a seeded demo that works on empty sites, a separate bounded live scan, evidence excerpts, deterministic risk scoring, and a read-only Rovo agent. It explicitly distinguishes seeded findings from live workspace evidence.
+
+**Competitive lesson:** TraceBack's sample mode should be clearly separated from live evidence, with no possibility that synthetic records appear to be tenant data. Its current sample banner is a good foundation; the judge instructions should explicitly show how to switch between sample and live modes and how to identify each.
+
 ## TraceBack's defensible distinction
 
 TraceBack should own the **evidence-first incident investigation** problem rather than imitate a general-purpose Jira copilot:
