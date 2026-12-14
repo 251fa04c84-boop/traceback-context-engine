@@ -11,6 +11,18 @@ A fresh registry check confirms the published [`cheerio-select` npm package](htt
 Sources checked 14 December 2026: npm package pages for [cheerio-select](https://www.npmjs.com/package/cheerio-select) and [css-select](https://www.npmjs.com/package/css-select), and the upstream [cheerio-select package manifest](https://github.com/cheeriojs/cheerio-select/blob/master/package.json).
 
 
+## Upstream follow-up — 14 December 2026, 22:15 IST
+
+A fresh public-source check found newer Atlassian Forge package releases, but it does **not** yet establish a supported fix for this lockfile:
+
+- The Forge npm organization currently lists `@forge/api@8.6.0`, `@forge/manifest@13.10.0`, and `@forge/cli@16.1.0` as recently published packages: https://www.npmjs.com/org/forge
+- Atlassian's public issue [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) says `@forge/api@8.6.0` still depends on `@forge/manifest@^13.10.0`, which brings in `cheerio@1.2.0` and `domutils@3.2.2`; the issue is unresolved. Those are Snyk findings in the dependency chain and are distinct from the six current npm-audit css-what advisories.
+- Atlassian Community discussion [“Forge dependencies reporting six moderate vulnerabilities — css-what”](https://community.developer.atlassian.com/t/forge-dependencies-reporting-six-moderate-vulnerabilities-css-what-december-2026/104678) independently reports the same six css-what advisories through Forge SDK dependencies. A partner recommends avoiding forced downgrades and only using a patched override when it is a compatible minor/patch release. `css-what@8.1.0` is a cross-major change from the locked 6.x line, so that advice does not validate the current override.
+
+**Next safe investigation:** in an isolated dependency-only branch, inspect the published metadata for `@forge/api@8.6.0` and `@forge/manifest@13.10.0`, verify the declared `glob` range, regenerate the lockfile with npm (never hand-edit it), then run the full test suite, dependency contract check, audit, Forge CLI validation and Custom UI build. Do not merge that experiment or change the current lockfile until the exact package metadata and all gates prove it safe. Even if it resolves the glob contract, the css-what audit findings must be handled separately.
+
+**Important distinction:** the community partner's report that Marketplace review passed with moderate transitive SDK findings is anecdotal, not Atlassian policy or an exemption for this repository's explicit CI gate. Do not suppress npm audit findings or relabel the current candidate release-ready.
+
 ## Latest PR validation — 11 December 2026
 
 The documentation-only head `908119d58cd78fc0555450ed7043c5422b055a08` was checked by pull-request workflow [#48744549861](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48744549861), which checked out the PR merge commit `b0df021075a5b5c0ebb69c387e56718d1ac27a18`.
