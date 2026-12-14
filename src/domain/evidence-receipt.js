@@ -171,6 +171,7 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
     })
     .sort((a, b) => compareText(String(a.id || ''), String(b.id || ''))
       || compareText(canonicalJSON(a), canonicalJSON(b)));
+  const normalizedTimelineEvents = stableTimelineEvents(timeline.events);
 
   return {
     schemaVersion: schemaVersion === 2 ? 2 : 3,
@@ -218,12 +219,12 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
         && Number.isFinite(Date.parse(timeline.incidentTimestamp))
         ? new Date(Date.parse(timeline.incidentTimestamp)).toISOString()
         : null,
-      events: stableTimelineEvents(timeline.events),
+      events: normalizedTimelineEvents,
       eventCount: timeline.truncated === true
-        ? (Number.isSafeInteger(timeline.eventCount) && timeline.eventCount > stableTimelineEvents(timeline.events).length
+        ? (Number.isSafeInteger(timeline.eventCount) && timeline.eventCount > normalizedTimelineEvents.length
           ? timeline.eventCount
-          : stableTimelineEvents(timeline.events).length + 1)
-        : stableTimelineEvents(timeline.events).length,
+          : normalizedTimelineEvents.length + 1)
+        : normalizedTimelineEvents.length,
       truncated: timeline.truncated === true,
       coverage: normalizeCoverage(timeline.coverage)
     }
