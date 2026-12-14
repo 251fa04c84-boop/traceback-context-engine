@@ -29,7 +29,7 @@ function graphConnection(nodes) {
   };
 }
 
-function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph = false }) {
+function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph = false, denyJira = false }) {
   const calls = { jira: [], graph: [], asUser: 0, asApp: 0 };
   const issue = {
     id: issueId,
@@ -65,6 +65,13 @@ function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph
               ok: true,
               status: 200,
               async json() { return { total: 0, issues: [] }; }
+            };
+          }
+          if (denyJira) {
+            return {
+              ok: false,
+              status: 403,
+              async json() { return { errorMessages: ['Issue access denied'] }; }
             };
           }
           return {
@@ -230,6 +237,60 @@ test('panel resolver enforces active issue context and isolates concurrent calle
   assert.doesNotMatch(JSON.stringify(resRestricted), /dep-secret-7/);
   assert.equal(userWithGraph.calls.asApp, 0);
   assert.equal(userWithoutGraph.calls.asApp, 0);
+});
+
+test('same issue key in separate Atlassian tenants never crosses Graph object identity', async () => {
+  const tenantA = makeCaller({
+    label: 'TENANT_ALPHA',
+    issueKey: 'OPS-9',
+    issueId: '9009',
+    cloudId: CLOUD_A,
+    deploymentId: 'tenant-alpha-deployment'
+  });
+  const tenantB = makeCaller({
+    label: 'TENANT_BETA',
+    issueKey: 'OPS-9',
+    issueId: '8008',
+    cloudId: CLOUD_B,
+    deploymentId: 'tenant-beta-deployment'
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    tenantA.invokeRovo('OPS-9'),
+    tenantB.invokeRovo('OPS-9')
+  ]);
+
+  assert.equal(resultA.key, 'OPS-9');
+  assert.equal(resultB.key, 'OPS-9');
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'tenant-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'tenant-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /tenant-beta-deployment|TENANT_BETA/);
+  assert.doesNotMatch(JSON.stringify(resultB), /tenant-alpha-deployment|TENANT_ALPHA/);
+  assert.equal(
+    tenantA.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_A}:issue/9009`
+  );
+  assert.equal(
+    tenantB.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_B}:issue/8008`
+  );
+  assert.equal(tenantA.calls.asApp + tenantB.calls.asApp, 0);
+});
+
+test('Jira issue permission denial stops before Teamwork Graph evidence is requested', async () => {
+  const restrictedCaller = makeCaller({
+    label: 'RESTRICTED_JIRA_USER',
+    issueKey: 'ALPHA-101',
+    issueId: '101',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read',
+    denyJira: true
+  });
+
+  await assert.rejects(restrictedCaller.invokeRovo('ALPHA-101'), /403|forbidden|access denied/i);
+  assert.equal(restrictedCaller.calls.jira.some((request) => request.url.includes('/issue/ALPHA-101?')), true);
+  assert.equal(restrictedCaller.calls.graph.length, 0);
+  assert.equal(restrictedCaller.calls.asApp, 0);
 });
 
 test('active Jira context mismatch is rejected before either Atlassian API is called', async () => {
