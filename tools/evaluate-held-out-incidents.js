@@ -72,7 +72,7 @@ function validateDataset(dataset, expectedCommit) {
     if (!adjudication || !['third_adjudicator', 'documented_consensus'].includes(adjudication.method)) fail('an explicit third-adjudicator or documented-consensus record is required for ' + incident.incidentId);
     if (
       typeof adjudication.completedAt !== 'string'
-      || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(adjudication.completedAt)
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(adjudication.completedAt)
       || !Number.isFinite(Date.parse(adjudication.completedAt))
     ) fail('adjudication completedAt must be an ISO 8601 timestamp with an explicit timezone for ' + incident.incidentId);
     if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
