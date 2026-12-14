@@ -136,3 +136,8 @@ Teamwork Graph context reads succeeded for all three Jira work items. The return
 - **Dataset decision:** these three fixtures are deliberately synthetic and contain no operational evidence. They are unsuitable as a held-out real-incident dataset. Do not report their fabricated metrics as measured incident outcomes.
 
 This probe made no Jira edits, comments, transitions, app installs, deployments, permission changes, or production requests. The exact tested site and issue keys are recorded so the same checks can be repeated after a reviewed candidate is available.
+
+
+### Additional integration boundary check
+
+The connected Atlassian account exposes Jira issue reads and Teamwork Graph context/object reads. A catalog discovery for a Rovo-agent invocation and a custom Forge MCP-tool invocation did not return an executable operation for either capability. Therefore this connector session can validate the Atlassian data plane, but cannot stand in for a Rovo agent call or TraceBack's own MCP endpoint call. Those acceptance items remain open pending an invocation through the actual installed app/agent endpoint and captured request/response evidence.
