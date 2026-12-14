@@ -164,3 +164,16 @@ A review of the upstream `cheerio-select` repository's current development manif
 ### Current PR state snapshot
 
 As of the 14 December 2026 recheck, PR #60 is open and no longer marked draft; PRs #69, #82, and #83 remain open drafts. PR #60's non-draft state is not an approval or release authorization: its latest observed CI still fails the dependency-contract and audit gates. PR #69 and #82 remain blocked; PR #83 is documentation-only. Do not merge, deploy, or treat any of these states as acceptance evidence.
+
+
+## Offline multi-user isolation test audit — 14 December 2026
+
+Reviewed `test/no-deploy-multi-user-acceptance.test.js` in PR #69. It exercises concurrent synthetic caller contexts through the Rovo investigation pipeline, verifies that each caller receives only its own synthetic Jira/Graph deployment evidence, rejects a mismatched active issue key before API access, and exercises the issue-context resolver with asymmetric Graph access (one mocked caller receives a deployment; the other receives an unavailable state with no deployment leak). The fake API makes `asApp()` throw, so the exercised paths cannot silently fall back to app-level authorization in this test.
+
+**Acceptance boundary:** this is a valuable offline isolation regression test, not proof of real two-account permission isolation. Both identities, Jira responses, Graph responses, and permission differences are mocked in-process. It does not prove that two distinct Atlassian accounts, their actual permissions, Forge invocation contexts, or a deployed Jira panel behave the same way. Keep the live two-user acceptance item open until the exact reviewed app candidate is installed on the isolated test site and the same issue is checked by two genuinely distinct accounts, with evidence showing that the restricted account receives no privileged records. Do not create or alter permissions to simulate this without explicit authorization.
+
+## Rovo / MCP invocation capability check — 14 December 2026
+
+A fresh connected Atlassian operation-catalog discovery for running an existing Rovo agent returned no executable Rovo-agent invocation operation. A separate discovery for invoking a custom Forge MCP tool or app MCP endpoint likewise returned no matching executable operation. The catalog exposed Jira/Teamwork Graph reads and other unrelated operations, which cannot substitute for invoking TraceBack's own Rovo action or MCP endpoint.
+
+**Acceptance boundary:** Rovo and custom MCP runtime acceptance remain open. The existing Forge source/tests and Jira/Graph connector reads are not runtime invocation evidence. Close these items only with a real invocation against the installed isolated-test candidate and a captured request/response (including the executing user context and issue key). No production call, installation, scope change, or mutation was attempted during this check.
