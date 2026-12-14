@@ -330,3 +330,82 @@ test('active Jira context mismatch is rejected before either Atlassian API is ca
   assert.equal(caller.calls.jira.length, 0);
   assert.equal(caller.calls.graph.length, 0);
 });
+
+
+test('panel resolver scopes identical issue keys to each tenant cloud and Jira issue identity', async () => {
+  const tenantA = makeCaller({
+    label: 'PANEL_TENANT_ALPHA',
+    issueKey: 'OPS-9',
+    issueId: '9009',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-alpha-deployment'
+  });
+  const tenantB = makeCaller({
+    label: 'PANEL_TENANT_BETA',
+    issueKey: 'OPS-9',
+    issueId: '8008',
+    cloudId: CLOUD_B,
+    deploymentId: 'panel-beta-deployment'
+  });
+  const handlerA = loadPanelResolver(tenantA.api);
+  const handlerB = loadPanelResolver(tenantB.api);
+  const invoke = (handler, cloudId) => handler({
+    payload: { issueKey: 'OPS-9' },
+    context: { cloudId, extension: { issue: { key: 'OPS-9' } } }
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    invoke(handlerA, CLOUD_A),
+    invoke(handlerB, CLOUD_B)
+  ]);
+
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'panel-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'panel-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /panel-beta-deployment|PANEL_TENANT_BETA/);
+  assert.doesNotMatch(JSON.stringify(resultB), /panel-alpha-deployment|PANEL_TENANT_ALPHA/);
+  assert.equal(
+    tenantA.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_A}:issue/9009`
+  );
+  assert.equal(
+    tenantB.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_B}:issue/8008`
+  );
+  assert.equal(tenantA.calls.asApp + tenantB.calls.asApp, 0);
+});
+
+test('panel resolver keeps concurrent same-tenant issue evidence separated', async () => {
+  const issueA = makeCaller({
+    label: 'PANEL_ISSUE_ALPHA',
+    issueKey: 'OPS-11',
+    issueId: '11011',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-issue-alpha-deployment'
+  });
+  const issueB = makeCaller({
+    label: 'PANEL_ISSUE_BETA',
+    issueKey: 'OPS-12',
+    issueId: '12012',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-issue-beta-deployment'
+  });
+  const handlerA = loadPanelResolver(issueA.api);
+  const handlerB = loadPanelResolver(issueB.api);
+  const invoke = (handler, issueKey) => handler({
+    payload: { issueKey },
+    context: { cloudId: CLOUD_A, extension: { issue: { key: issueKey } } }
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    invoke(handlerA, 'OPS-11'),
+    invoke(handlerB, 'OPS-12')
+  ]);
+
+  assert.equal(resultA.issue.key, 'OPS-11');
+  assert.equal(resultB.issue.key, 'OPS-12');
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'panel-issue-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'panel-issue-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /OPS-12|panel-issue-beta-deployment/);
+  assert.doesNotMatch(JSON.stringify(resultB), /OPS-11|panel-issue-alpha-deployment/);
+  assert.equal(issueA.calls.asApp + issueB.calls.asApp, 0);
+});
