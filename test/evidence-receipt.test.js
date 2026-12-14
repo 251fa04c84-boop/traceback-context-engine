@@ -370,6 +370,34 @@ test('related-past-work factor arrays are canonicalized before the five-value ca
   assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
 });
 
+test('receipt preserves all twelve bounded related-work text matches and fingerprints them', () => {
+  const matchedTerms = [
+    'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
+    'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima'
+  ];
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      items: fixture().relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { matchedTerms, count: matchedTerms.length, issueTermCount: matchedTerms.length }
+        }
+      }))
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.deepEqual(snapshot.relatedPastWork.items[0].factors.textOverlap.matchedTerms, matchedTerms.slice().sort());
+  assert.equal(snapshot.relatedPastWork.items[0].factors.textOverlap.count, 12);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+
+  const changed = structuredClone(snapshot);
+  changed.relatedPastWork.items[0].factors.textOverlap.matchedTerms[11] = 'zulu';
+  assert.equal(verifyEvidenceReceipt(changed, receipt), false);
+});
+
 test('related-past-work snapshot allowlist excludes unknown fields', () => {
   const input = fixture({
     relatedPastWork: {
