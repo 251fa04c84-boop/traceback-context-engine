@@ -320,3 +320,37 @@ test('rejects array-shaped incident inputs and malformed consensus participant r
   };
   assert.doesNotThrow(() => validateDataset(exactRoster, COMMIT));
 });
+
+
+test('empty metric collections return null for undefined top-k metrics', () => {
+  const result = countsFor([]);
+  assert.equal(result.incidents, 0);
+  assert.equal(result.precision, null);
+  assert.equal(result.recall, null);
+  assert.equal(result.f1, null);
+  assert.equal(result.precisionAt1, null);
+  assert.equal(result.precisionAt3, null);
+  assert.equal(result.recallAt3, null);
+  assert.equal(result.falseHighRate, null);
+  assert.equal(result.precisionAt1Denominator, 0);
+  assert.equal(result.precisionAt3Denominator, 0);
+});
+
+test('bootstrap helpers reject invalid or excessive iteration configuration', () => {
+  const rows = [
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [] },
+    { predicted: [{ id: 'b', priority: 'low' }], expected: [{ id: 'b', priority: 'low' }], recencyPredicted: [] }
+  ];
+  for (const iterations of [0, -1, 1.5, Number.MAX_SAFE_INTEGER, 100001]) {
+    assert.equal(intervalByIncident(rows, 'f1', 20261204, iterations), null);
+    assert.equal(pairedDeltaInterval(rows, 'f1', 20261204, iterations), null);
+  }
+  for (const seed of [NaN, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(intervalByIncident(rows, 'f1', seed, 10), null);
+    assert.equal(pairedDeltaInterval(rows, 'f1', seed, 10), null);
+  }
+  assert.equal(intervalByIncident([], 'f1'), null);
+  assert.equal(pairedDeltaInterval([], 'f1'), null);
+  assert.equal(intervalByIncident(rows, 'f1', 20261204, 10).requestedIterations, 10);
+  assert.equal(pairedDeltaInterval(rows, 'f1', 20261204, 10).requestedIterations, 10);
+});
