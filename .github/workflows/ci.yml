@@ -106,3 +106,49 @@ jobs:
         run: npm run evaluate:incidents
       - run: npm run lint:syntax
       - run: npm run lint:frontend
+      - name: Reject unsupported cross-major Forge dependency overrides
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const guarded = ['glob', 'css-what'];
+          const failures = [];
+
+          for (const name of guarded) {
+            const resolved = lock.packages?.[`node_modules/${name}`]?.version;
+            if (!resolved) {
+              failures.push(`${name}: resolved package is missing from package-lock.json`);
+              continue;
+            }
+            const resolvedMajor = Number(resolved.split('.')[0]);
+            const declarations = [];
+
+            for (const [parent, metadata] of Object.entries(lock.packages || {})) {
+              const range = metadata.dependencies?.[name]
+                ?? metadata.optionalDependencies?.[name]
+                ?? metadata.devDependencies?.[name];
+              if (range) declarations.push({ parent: parent || '(root)', range });
+            }
+
+            if (declarations.length === 0) {
+              failures.push(`${name}: no parent dependency contract was found`);
+              continue;
+            }
+
+            for (const { parent, range } of declarations) {
+              const match = String(range).match(/^(?:\^|~|>=|>|=)?\s*(\d+)\./);
+              if (match && Number(match[1]) !== resolvedMajor) {
+                failures.push(`${name}@${resolved} violates ${parent}'s declared range ${range}`);
+              }
+            }
+          }
+
+          if (failures.length) {
+            console.error('Unsupported cross-major dependency override(s):');
+            for (const failure of failures) console.error(` - ${failure}`);
+            process.exitCode = 1;
+          } else {
+            console.log('Forge Manifest/Cheerio dependency overrides remain within declared major ranges.');
+          }
+          NODE
