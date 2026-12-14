@@ -37,7 +37,7 @@ function validateDataset(dataset, expectedCommit) {
   const incidentIds = new Set();
   const datasetAnnotatorIds = new Set();
   for (const incident of dataset.incidents) {
-    if (!incident || typeof incident.incidentId !== 'string' || !incident.incidentId.trim()) fail('incidentId is required');
+    if (!incident || typeof incident.incidentId !== 'string' || !incident.incidentId.trim() || incident.incidentId !== incident.incidentId.trim()) fail('incidentId is required and must not contain surrounding whitespace');
     if (incidentIds.has(incident.incidentId)) fail('incidentId values must be unique; group evidence within an incident');
     incidentIds.add(incident.incidentId);
     if (!AVAILABILITY.includes(incident.sourceAvailability)) fail('invalid sourceAvailability for ' + incident.incidentId);
@@ -70,7 +70,11 @@ function validateDataset(dataset, expectedCommit) {
 
     const adjudication = incident.adjudicationRecord;
     if (!adjudication || !['third_adjudicator', 'documented_consensus'].includes(adjudication.method)) fail('an explicit third-adjudicator or documented-consensus record is required for ' + incident.incidentId);
-    if (typeof adjudication.completedAt !== 'string' || !Number.isFinite(Date.parse(adjudication.completedAt))) fail('adjudication completedAt must be a valid timestamp for ' + incident.incidentId);
+    if (
+      typeof adjudication.completedAt !== 'string'
+      || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(adjudication.completedAt)
+      || !Number.isFinite(Date.parse(adjudication.completedAt))
+    ) fail('adjudication completedAt must be an ISO 8601 timestamp with an explicit timezone for ' + incident.incidentId);
     if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
     if (adjudication.method === 'third_adjudicator') {
       if (typeof adjudication.adjudicatorId !== 'string' || !adjudication.adjudicatorId.trim() || annotationIds.has(adjudication.adjudicatorId)) fail('third adjudicator must be identified separately from the annotators for ' + incident.incidentId);
