@@ -333,6 +333,9 @@ function App() {
               <Badge appearance="default">{item.status}</Badge>
             </Inline>
             <Text>Text overlap: {item.factors.textOverlap.count}/{item.factors.textOverlap.issueTermCount} terms ({item.factors.textOverlap.matchedTerms.join(', ') || 'none'})</Text>
+            {Number.isFinite(item.factors.textOverlap.weightedScore) ? (
+              <Text>IDF-weighted relative match: {item.factors.textOverlap.weightedScore.toFixed(3)} (not a confidence score)</Text>
+            ) : null}
             <Text>Shared labels: {item.factors.sharedLabels.join(', ') || 'none'} · Shared components: {item.factors.sharedComponents.join(', ') || 'none'}</Text>
             <Text>Recency: {item.factors.recency.description}</Text>
             <Link href={item.url}>Open related past work</Link>
