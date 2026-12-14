@@ -141,7 +141,6 @@ function rankRelatedPastWork(issue, candidates) {
   for (const candidate of Array.isArray(candidates) ? candidates : []) {
     const key = typeof candidate?.key === 'string' ? candidate.key.trim() : '';
     if (!isValidIssueKey(key) || key === issue?.key || seen.has(key)) continue;
-    seen.add(key);
     const fields = candidate.fields && typeof candidate.fields === 'object' ? candidate.fields : {};
     const matchedTerms = [...candidateTokens(candidate)].filter((term) => issueTermSet.has(term)).sort();
     const labels = safeNames(fields.labels);
@@ -149,6 +148,10 @@ function rankRelatedPastWork(issue, candidates) {
     const sharedLabels = labels.filter((label) => issueLabels.has(label));
     const sharedComponents = components.filter((component) => issueComponents.has(component));
     if (!matchedTerms.length && !sharedLabels.length && !sharedComponents.length) continue;
+
+    // Do not let an earlier malformed/irrelevant duplicate suppress a later
+    // duplicate that actually carries searchable evidence for this issue.
+    seen.add(key);
 
     const updatedAt = typeof fields.updated === 'string' ? fields.updated : null;
     const recency = relativeRecency(updatedAt, issue?.created);
