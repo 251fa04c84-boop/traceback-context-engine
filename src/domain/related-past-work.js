@@ -124,10 +124,10 @@ function relativeRecency(updatedAt, issueCreated) {
 }
 
 function candidateTokens(candidate) {
-  return new Set(tokenize([
+  return new Set(tokenizeIssueText(
     candidate?.fields?.summary,
     plainText(candidate?.fields?.description)
-  ].filter(Boolean).join(' ')));
+  ));
 }
 
 function rankRelatedPastWork(issue, candidates) {
