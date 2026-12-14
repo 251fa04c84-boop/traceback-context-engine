@@ -451,7 +451,14 @@ test('panel resolver preserves Jira issue context when cloud identity is unavail
 
   assert.equal(result.key, 'OPS-13');
   assert.equal(result.summary, 'PANEL_NO_CLOUD_ID private incident');
-  assert.equal(caller.calls.jira.length, 1);
+  // The resolver also performs the bounded changelog and related-work Jira
+  // reads; assert the issue read explicitly instead of assuming one total call.
+  assert.equal(
+    caller.calls.jira.filter(({ url }) => url.includes('/issue/OPS-13?')).length,
+    1
+  );
+  assert.equal(caller.calls.jira.some(({ url }) => url.includes('/changelog')), true);
+  assert.equal(caller.calls.jira.some(({ url }) => url.includes('/search')), true);
   assert.equal(caller.calls.graph.length, 0);
   assert.equal(caller.calls.asApp, 0);
   assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-without-cloud-id/);
