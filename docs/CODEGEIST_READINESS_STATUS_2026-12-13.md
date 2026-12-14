@@ -231,3 +231,14 @@ Sources:
 - npm `@atlaskit/modal-dialog` latest dependency listing: https://www.npmjs.com/package/@atlaskit/modal-dialog?activeTab=dependencies
 - npm `react-scrolllock` version history and peer dependency context: https://www.npmjs.com/package/react-scrolllock?activeTab=versions
 - Atlassian RFC discussion documenting React 18 peer warnings in the Atlaskit dependency ecosystem: https://community.developer.atlassian.com/t/rfc-78-dropping-support-for-react-16-and-rendering-in-a-react-18-concurrent-root-in-jira-and-confluence/87026
+
+
+### Correction — Atlaskit React peer-warning candidate retracted — 14 December 2026
+
+A re-check of the current npm package page corrected the earlier candidate analysis above:
+
+- `@atlaskit/modal-dialog@17.5.1` **still lists `react-scrolllock` as a production dependency**. The prior statement that this version removed it was incorrect.
+- Therefore updating `@atlaskit/modal-dialog` from 17.2.5 to 17.5.1 is **not established as a fix** for the React 18 peer mismatch. Do not perform or rely on that targeted update for this purpose.
+- No package or lockfile changes were made for this candidate. Keep the peer warning as an open dependency-tree issue until a published compatible release or supported upstream fix is verified from its actual package manifest.
+
+Source checked: https://www.npmjs.com/package/@atlaskit/modal-dialog?activeTab=dependencies (current version 17.5.1 lists `react-scrolllock`).
