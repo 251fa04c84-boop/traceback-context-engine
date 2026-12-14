@@ -182,3 +182,16 @@ A fresh GitHub API check confirms:
 - The active `Protect main - TraceBack` ruleset requires one approving review, resolved review threads, and the `unit-tests` status check. No bypass actors are configured.
 
 **Integration order:** do not merge PR #80 around the required check. First resolve and independently review the CI/dependency-gate work that establishes a trustworthy `unit-tests` context; then ensure PR #80 receives the required check and independent approval before considering merge. This documentation branch is cleanly based on current main, but that does not waive the branch ruleset.
+
+
+### PR #81 exact failing job diagnosis — 14 December 2026
+
+The failed `unit-tests` job in run `49216244423` was inspected step-by-step (job `151407249244`):
+
+- PR #81 changes only the two Forge workflow files; it does not modify application source or package files.
+- Its governance-only path checks out pinned application baseline `d6dda6b09b113f3c70d396fd96a8fac5c2e43286` into `app/` and runs the dependency/test gates against that baseline.
+- That baseline's committed package manifest and lockfile resolve `@forge/bridge@7.4.0`, `@forge/manifest@13.9.1`, `cheerio-select@2.1.0`, `css-what@8.1.0`, and `glob@14.0.6`; its root overrides explicitly force the latter two cross-major versions.
+- In the failed job, checkout, dependency installation, and `npm ls --depth=0` succeeded. The first failure was the intended `Reject unsupported cross-major Forge dependency overrides` step. Application tests, incident regression, syntax, frontend, Forge CLI configuration, and audit were consequently skipped in that authoritative job.
+- The separate diagnostic job did pass its selector runtime, tests, audit, syntax, and frontend steps, but it is explicitly non-release diagnostic evidence and does not make the authoritative `unit-tests` job pass.
+
+**Required correction:** PR #81 must not be made green by removing the dependency-contract check, changing its failure to continue-on-error, or substituting the diagnostic artifact. The pinned governance baseline itself must first be replaced by a genuinely supported, audited application snapshot; until then the current required `unit-tests` context correctly remains red. The staging allowlist must remain unchanged.
