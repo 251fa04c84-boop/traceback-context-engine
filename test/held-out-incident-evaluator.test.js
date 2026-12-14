@@ -215,6 +215,18 @@ test('requires adjudication timestamps to include an explicit ISO 8601 timezone'
   assert.doesNotThrow(() => validateDataset(offset, COMMIT));
 });
 
+test('rejects impossible ISO 8601 adjudication calendar dates', () => {
+  for (const completedAt of ['2026-02-29T10:00:00Z', '2026-04-31T10:00:00Z', '2026-13-01T10:00:00Z']) {
+    const value = dataset();
+    value.incidents[0].adjudicationRecord.completedAt = completedAt;
+    assert.throws(() => validateDataset(value, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+  }
+
+  const leapDay = dataset();
+  leapDay.incidents[0].adjudicationRecord.completedAt = '2024-02-29T10:00:00Z';
+  assert.doesNotThrow(() => validateDataset(leapDay, COMMIT));
+});
+
 test('rejects incident identifiers with surrounding whitespace', () => {
   const value = dataset();
   value.incidents[0].incidentId = ' inc-1 ';
