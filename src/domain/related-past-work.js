@@ -173,6 +173,7 @@ function rankRelatedPastWork(issue, candidates) {
         sharedComponents,
         recency
       },
+      _terms: [...candidateTokens(candidate)],
       _rank: {
         textOverlap: matchedTerms.length,
         sharedSignals: sharedLabels.length + sharedComponents.length,
@@ -182,14 +183,50 @@ function rankRelatedPastWork(issue, candidates) {
     });
   }
 
+  // Weight terms by how distinctive they are within this bounded candidate set.
+  // This is a relative ranking signal, not a probability or confidence estimate.
+  const documentFrequency = new Map();
+  for (const item of ranked) {
+    for (const term of item._terms) {
+      documentFrequency.set(term, (documentFrequency.get(term) || 0) + 1);
+    }
+  }
+  const documentCount = ranked.length;
+  const inverseDocumentFrequency = (term) => (
+    Math.log((documentCount + 1) / ((documentFrequency.get(term) || 0) + 1)) + 1
+  );
+  const queryNorm = Math.sqrt(issueTerms.reduce((sum, term) => {
+    const weight = inverseDocumentFrequency(term);
+    return sum + weight * weight;
+  }, 0));
+
+  for (const item of ranked) {
+    const candidateNorm = Math.sqrt(item._terms.reduce((sum, term) => {
+      const weight = inverseDocumentFrequency(term);
+      return sum + weight * weight;
+    }, 0));
+    const matchedWeight = item.factors.textOverlap.matchedTerms.reduce((sum, term) => {
+      const weight = inverseDocumentFrequency(term);
+      return sum + weight * weight;
+    }, 0);
+    const weightedScore = queryNorm && candidateNorm
+      ? matchedWeight / (queryNorm * candidateNorm)
+      : 0;
+    item.factors.textOverlap.weightedScore = Number(weightedScore.toFixed(4));
+    item.factors.textOverlap.weighting = 'inverse-document-frequency';
+    item.factors.textOverlap.scoreMeaning = 'Relative ranking signal only; not a probability or confidence estimate.';
+    item._rank.weightedOverlap = weightedScore;
+  }
+
   ranked.sort((a, b) => (
-    b._rank.textOverlap - a._rank.textOverlap
+    b._rank.weightedOverlap - a._rank.weightedOverlap
+    || b._rank.textOverlap - a._rank.textOverlap
     || b._rank.sharedSignals - a._rank.sharedSignals
     || a._rank.distance - b._rank.distance
     || b._rank.updated - a._rank.updated
     || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   ));
-  return ranked.slice(0, 10).map(({ _rank, ...item }) => item);
+  return ranked.slice(0, 10).map(({ _rank, _terms, ...item }) => item);
 }
 
 module.exports = { tokenize, escapeJqlString, buildRelatedPastWorkJql, rankRelatedPastWork };
