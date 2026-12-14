@@ -146,6 +146,19 @@ test('balances the bounded search terms across summary and description', () => {
   ]);
 });
 
+test('balances candidate summary and description terms before ranking', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-306', {
+      summary: 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima',
+      description: 'Payment retry queue saturation'
+    })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'payment', 'queue', 'retry', 'saturation'
+  ]);
+});
+
 test('extracts text from Jira rich-text descriptions for overlap factors', () => {
   const results = rankRelatedPastWork(issue, [
     candidate('PAY-105', {
