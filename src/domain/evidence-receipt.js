@@ -335,6 +335,14 @@ function verifyEvidenceReceipt(snapshot, receipt) {
       || new Date(Date.parse(timeline.incidentTimestamp)).toISOString() !== timeline.incidentTimestamp
     ))
   ) return false;
+  const retainedTimelineEvents = Array.isArray(timeline.events) ? timeline.events.length : 0;
+  if (
+    timeline.eventCount < retainedTimelineEvents
+    || (timeline.truncated === true
+      ? timeline.eventCount <= retainedTimelineEvents
+      : timeline.eventCount !== retainedTimelineEvents)
+  ) return false;
+
   const related = snapshot.schemaVersion === 3 ? (snapshot.relatedPastWork || {}) : null;
   const expectedCounts = {
     relatedJiraIssues: Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
