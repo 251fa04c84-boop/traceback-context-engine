@@ -118,3 +118,26 @@ The current PR #60 and PR #65 branch heads are descendants of those pins, not th
 - The Codegeist deadline recorded above is 22 December 2026 at 20:00 UTC. The project is not ready for submission until the release and live acceptance gates are satisfied.
 
 **14 December decision:** NOT READY. Preserve the strict dependency contract and audit gates. Do not merge, update staging pins, deploy, install, approve scopes, or claim live acceptance on the strength of diagnostic experiments or synthetic fixtures.
+
+
+### Upstream package check — 14 December (published metadata)
+
+A controlled check of the actual npm registry manifests confirms a partial upstream improvement:
+
+- `@forge/bridge@7.5.0` depends on `@forge/manifest@13.10.0`.
+- `@forge/api@8.6.0` accepts `@forge/manifest@^13.10.0`.
+- `@forge/manifest@13.10.0` declares `glob@^13.0.0`. This provides a vendor-supported route to remove the project's unsupported `glob@14` / `minimatch@11` overrides, after a lockfile regeneration and full CI run.
+- However, `@forge/manifest@13.10.0` still depends on `cheerio@^1.2.0`; the published `cheerio-select@2.1.0` still declares `css-what@^6.1.0` and `css-select@^5.1.0`. No published `cheerio-select` release with the newer css-what 8 / css-select 7 dependency family was found. Thus this vendor update does **not** establish a compatible fix for the css-what advisories.
+
+The exact registry manifests inspected:
+- `https://registry.npmjs.org/@forge/bridge/7.5.0`
+- `https://registry.npmjs.org/@forge/api/8.6.0`
+- `https://registry.npmjs.org/@forge/manifest/13.10.0`
+- `https://registry.npmjs.org/cheerio-select/2.1.0`
+- `https://registry.npmjs.org/css-select/5.2.2`
+
+Atlassian's public [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) independently confirms that `@forge/api@8.6.0` brings in `@forge/manifest@13.10.0` and the Cheerio dependency family, but that issue is about separate Snyk `domutils` advisories—not the npm-audit css-what advisories blocking this repository. Do not conflate the findings or treat the issue as a fix for css-what.
+
+A December 10 community discussion reports another partner's experience with moderate findings in Forge SDK dependencies. That is anecdotal partner guidance, not an Atlassian security-policy ruling or proof that this app's dependency is unreachable. Keep the project's current strict audit gate until reachability is established or a supported patched dependency tree is published.
+
+**Engineering decision:** the Forge 7.5 / Manifest 13.10 update is a credible route to remove the glob override, but it is not a complete release fix. Do not apply only a package.json edit: regenerate the lockfile, inspect the full dependency tree, run tests/build/Forge lint, and retain the audit failure until css-what is addressed through a compatible published chain.
