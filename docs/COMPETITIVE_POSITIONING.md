@@ -1,7 +1,7 @@
 # Competitive positioning — Codegeist 2026
 
 **Research snapshot:** 14 December 2026  
-**Candidate reviewed:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`, head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`  
+**Candidate reviewed:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`; application/test code commit `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`, followed by documentation-only updates  
 **Purpose:** identify a defensible product position from publicly visible competitor claims. This is not a ranking, private judging feedback, or independent verification of competitor implementations.
 
 ## What public submissions demonstrate
