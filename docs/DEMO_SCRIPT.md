@@ -4,16 +4,16 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate:** Current PR #62 branch head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit passed: 4,274 tests (0 failed, 0 skipped), incident benchmark, syntax lint, frontend lint and the synthetic receipt demo. The unchanged receipt verified and deliberately mutated evidence was rejected. Synthetic evaluation is fixture regression only, not held-out or real-world RCA accuracy. This is automated validation only; it does not establish live acceptance. An earlier Forge app version 2.5.0 installation used an older source snapshot; it is not the current candidate. The current PR #62 candidate has not been deployed, installed or browser-accepted. No staging deployment or tenant installation is currently authorized. Do not dispatch the staging workflow, install, upgrade or register the app without explicit authorization. **Do not record the final video yet.** Record only after the current build passes live Jira, Teamwork Graph and permission acceptance. Rovo must pass its own live discovery/action test before it appears. Never show mocked or fabricated deployment, pull-request, goal, telemetry or incident evidence.
+> **Recording gate — 14 December 2026:** Active integration candidate is draft PR #84. The application/test code commit is `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`; exact-head workflow [#49337768284](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49337768284) for documentation head `d021c28df9eef5b96ff2205c357e12b57a3c25e2` passed lockfile install, dependency-tree checks, tests, synthetic incident evaluation, syntax lint, frontend lint and Forge CLI validation, but failed the unsupported cross-major dependency override and npm audit enforcement gates. Six moderate audit findings remain. A later competitive-analysis documentation update is the current branch head and has no exact-head CI result yet. PR #84 also inherits a stacked PR #69 branch that is behind the current PR #65 branch; reconcile that stack before release review. This is **not a release-ready candidate**. The current candidate has not been installed or browser-accepted. The user has authorized a separate test-site deployment only after the exact candidate passes all safeguards and release gates; that condition is not met. Do not deploy, install or upgrade now. **Do not record the final video yet.** Record only after current-candidate live Jira, Teamwork Graph, Rovo/MCP (if claimed), two-user isolation and dependency acceptance. Never show mocked or fabricated delivery evidence as live tenant evidence.
 
 ## Pre-recording checklist
 
 - [ ] A separate disposable non-production Atlassian site has been explicitly authorized for this test; no production tenant is used.
-- [ ] The exact PR #62 candidate head has been explicitly approved for staging and deployed to that authorized test site. Do not deploy or install without that explicit approval.
-- [ ] Jira panel is browser-accepted on a real test issue.
+- [ ] The exact, stack-reconciled release candidate has passed all required dependency/security gates and has explicit approval for the authorized test site. Do not deploy or install before both conditions are met.
+- [ ] Jira panel is browser-accepted on a real test issue in desktop and mobile layouts.
 - [ ] Administrator has approved required read-only Teamwork Graph scopes.
 - [ ] At least one real linked Jira work item is visible, if available.
-- [ ] At least one genuine Teamwork Graph record is visible, if available; record the exact types returned.
+- [ ] At least one genuine Teamwork Graph deployment and/or pull-request record is visible, if available; record exact types and source URLs. If none is available, use an explicit empty/partial state and do not manufacture links.
 - [ ] At least one real Jira change-history entry is visible; verify timestamp and old/new values in Jira.
 - [ ] All displayed records and source URLs are checked against their source systems.
 - [ ] Rovo agent discovery and live action invocation pass before including that segment.
@@ -44,6 +44,15 @@
 
 **Narration:**  
 “First, TraceBack shows Jira work already connected to this issue. Each relationship is labelled, and links stay within the same Jira site. A relationship is useful context; it is not proof that one issue caused another.”
+
+### 1:20–1:45 — Related past investigations
+
+**On screen:** Show one or two genuine related Jira issues and their text-overlap, shared-label/component and recency factors. Open one same-site source link if safe.
+
+**Narration:**  
+“TraceBack also searches bounded related past work. It explains the overlap terms, shared metadata and timing behind each match, rather than presenting an unexplained similarity score. These are leads for comparison, not proof that an older issue has the same cause.”
+
+**Important:** Do not claim that a related issue is a duplicate or the same root cause. Show the actual search state and truncation warning.
 
 ### 1:20–2:00 — Teamwork Graph evidence
 
