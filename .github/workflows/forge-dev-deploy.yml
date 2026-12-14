@@ -70,6 +70,9 @@ jobs:
       - name: Build frontend
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm run lint:frontend
+      - name: Configure Forge CLI for non-interactive CI
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Validate Forge manifest and app configuration
         working-directory: ${{ steps.source.outputs.directory }}
         run: npx --yes @forge/cli@15.1.0 lint
