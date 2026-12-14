@@ -108,6 +108,7 @@ function validateDataset(dataset, expectedCommit) {
 }
 
 function countsFor(rows) {
+  if (!Array.isArray(rows)) fail('metric rows must be an array');
   let tp = 0, fp = 0, fn = 0, priorityMismatches = 0, falseHigh = 0;
   const confusion = Object.fromEntries(PRIORITIES.map(p => [p, Object.fromEntries(PRIORITIES.map(q => [q, 0]))]));
   let predictedHigh = 0;
@@ -155,7 +156,7 @@ function countsFor(rows) {
     incidents: n, truePositives: tp, falsePositives: fp, falseNegatives: fn, priorityMismatches,
     precision, recall, f1,
     precisionDenominator, recallDenominator,
-    precisionAt1: at1 / n, precisionAt3: at3 / (3 * n), recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
+    precisionAt1: n ? at1 / n : null, precisionAt3: n ? at3 / (3 * n) : null, recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
     precisionAt1Denominator: n, precisionAt3Denominator: 3 * n, recallAt3EligibleIncidents: recall3Eligible,
     falseHighRate: predictedHigh ? highNotExpected / predictedHigh : null,
     priorityConfusion: confusion,
@@ -165,8 +166,17 @@ function countsFor(rows) {
   };
 }
 
+function validBootstrapConfig(rows, seed, iterations) {
+  return Array.isArray(rows)
+    && rows.length >= 2
+    && Number.isSafeInteger(seed)
+    && Number.isSafeInteger(iterations)
+    && iterations >= 1
+    && iterations <= 100000;
+}
+
 function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
-  if (rows.length < 2) return null;
+  if (!validBootstrapConfig(rows, seed, iterations)) return null;
   let state = seed >>> 0;
   const random = () => {
     state = (1664525 * state + 1013904223) >>> 0;
@@ -186,7 +196,7 @@ function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
 
 
 function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
-  if (rows.length < 2) return null;
+  if (!validBootstrapConfig(rows, seed, iterations)) return null;
   let state = seed >>> 0;
   const random = () => {
     state = (1664525 * state + 1013904223) >>> 0;
