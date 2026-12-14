@@ -1,3 +1,19 @@
+# Current acceptance status — 14 December 2026
+
+**Current candidate:** PR #84, `integration/receipt-validation-and-recall-2026-12-14`, exact head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`. PR remains open and draft. No merge, install, deployment, upgrade, registration, scope change or tenant mutation has occurred.
+
+**Exact-head CI:** GitHub Actions run [#49336525401](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49336525401) completed with failure. The following steps passed: lockfile install; locked dependency-tree inspection; patched ProseMirror validation; dependency audit report generation; `npm test`; labelled synthetic incident regression evaluation; syntax lint; frontend lint; and Forge manifest/source validation. The only failed steps were (1) rejection of unsupported cross-major Forge dependency overrides and (2) the dependency audit enforcement gate. Thus the application/test checks passed, but the candidate is **not CI-green** and is not eligible for merge or deployment.
+
+**Application and synthetic evidence:** receipt validation, related-past-work recall, held-out evaluator tests, and offline multi-user acceptance tests are present in the PR candidate. These are automated/offline checks. Synthetic regression scores do not establish real-world incident accuracy. The evidence fingerprint is not a digital signature or proof of source authenticity.
+
+**Still unaccepted on the current candidate:** live Jira panel in desktop and mobile browsers; genuine linked deployment and pull-request evidence on the test tenant; live Rovo agent/skill/action invocation; live Atlassian MCP invocation; real two-user permission isolation; qualifying independently annotated held-out real incidents; judge installation link; and public demo video. Keep the observation tables below blank until each check is directly performed and recorded against this exact candidate.
+
+**Dependency hold:** six moderate npm audit findings in the `css-what` dependency chain remain unresolved by a published supported compatible chain. The CI policy also rejects unsupported cross-major Forge dependency overrides. Do not suppress the audit, downgrade into a vulnerable dependency, weaken the guard, or use an unpublished override as a release fix.
+
+**Competitive context:** see [Competitive positioning](COMPETITIVE_POSITIONING.md) for a sourced comparison of public Codegeist submissions and the evidence-first differentiation strategy. Competitor descriptions are public claims, not independently verified implementations.
+
+---
+
 # Live acceptance evidence — human-run record
 
 **Current application/test candidate:** PR #62 head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit completed successfully: 4,274 tests passed, 0 failed, 0 skipped; incident benchmark, syntax lint, frontend lint and receipt demo all exited 0. The synthetic receipt demo verified the unchanged export and rejected deliberately mutated evidence. The exact-head CI workflow completed successfully, including dependency checks, tests, incident regression evaluation, both lint checks and Forge CLI manifest/source validation. These checks are automated and synthetic only, not held-out or real-world RCA accuracy, source authentication or live app acceptance. The candidate has not been deployed, installed or browser-accepted. Earlier records below are historical snapshots, not acceptance of this candidate.
