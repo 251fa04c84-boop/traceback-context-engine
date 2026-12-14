@@ -286,3 +286,37 @@ test('paired baseline interval resamples the same incidents for both systems', (
   assert.equal(interval.iterations, 1490);
   assert.equal(interval.requestedIterations, 2000);
 });
+
+
+test('rejects array-shaped incident inputs and malformed consensus participant rosters', () => {
+  const arrayInput = dataset();
+  arrayInput.incidents[0].input = [];
+  assert.throws(() => validateDataset(arrayInput, COMMIT), /input must be an object/);
+
+  const duplicateParticipants = dataset();
+  duplicateParticipants.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-a', 'ann-a', 'ann-b'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.throws(() => validateDataset(duplicateParticipants, COMMIT), /identify each annotator exactly once/);
+
+  const extraParticipant = dataset();
+  extraParticipant.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-a', 'ann-b', 'unlisted-reviewer'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.throws(() => validateDataset(extraParticipant, COMMIT), /identify each annotator exactly once/);
+
+  const exactRoster = dataset();
+  exactRoster.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-b', 'ann-a'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.doesNotThrow(() => validateDataset(exactRoster, COMMIT));
+});
