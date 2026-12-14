@@ -293,6 +293,28 @@ test('Jira issue permission denial stops before Teamwork Graph evidence is reque
   assert.equal(restrictedCaller.calls.asApp, 0);
 });
 
+test('panel resolver does not request Graph data after the invoking user is denied Jira issue access', async () => {
+  const restrictedUser = makeCaller({
+    label: 'PANEL_RESTRICTED_USER',
+    issueKey: 'SHARED-7',
+    issueId: '7007',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read-by-panel',
+    denyJira: true
+  });
+  const handler = loadPanelResolver(restrictedUser.api);
+
+  await assert.rejects(
+    handler({
+      payload: { issueKey: 'SHARED-7' },
+      context: { cloudId: CLOUD_A, extension: { issue: { key: 'SHARED-7' } } }
+    }),
+    /403|forbidden|access denied/i
+  );
+  assert.equal(restrictedUser.calls.graph.length, 0);
+  assert.equal(restrictedUser.calls.asApp, 0);
+});
+
 test('active Jira context mismatch is rejected before either Atlassian API is called', async () => {
   const caller = makeCaller({
     label: 'TENANT_A',
