@@ -71,6 +71,19 @@ test('weights distinctive overlap terms more than common terms across candidates
   assert.match(results[0].factors.textOverlap.scoreMeaning, /not a probability or confidence estimate/);
 });
 
+test('IDF-weighted ranking is deterministic across candidate retrieval order', () => {
+  const candidates = [
+    candidate('PAY-401', { summary: 'payment retry' }),
+    candidate('PAY-402', { summary: 'payment retry' }),
+    candidate('PAY-403', { summary: 'timeout' }),
+    candidate('PAY-404', { summary: 'queue timeout' }),
+    candidate('PAY-405', { summary: 'checkout rollout' })
+  ];
+  const forward = rankRelatedPastWork(issue, candidates);
+  const reversed = rankRelatedPastWork(issue, [...candidates].reverse());
+  assert.deepEqual(forward, reversed);
+});
+
 test('returns no matches when there is no text or metadata overlap', () => {
   assert.deepEqual(rankRelatedPastWork(issue, [
     candidate('PAY-201', { summary: 'warehouse printer calibration', labels: ['hardware'], components: [{ name: 'Printer' }] })
