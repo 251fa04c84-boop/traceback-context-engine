@@ -41,7 +41,7 @@ function validateDataset(dataset, expectedCommit) {
     if (incidentIds.has(incident.incidentId)) fail('incidentId values must be unique; group evidence within an incident');
     incidentIds.add(incident.incidentId);
     if (!AVAILABILITY.includes(incident.sourceAvailability)) fail('invalid sourceAvailability for ' + incident.incidentId);
-    if (!incident.input || typeof incident.input !== 'object') fail('input is required for ' + incident.incidentId);
+    if (!incident.input || typeof incident.input !== 'object' || Array.isArray(incident.input)) fail('input must be an object for ' + incident.incidentId);
     const expected = incident.expectedLeads;
     uniqueById(expected, 'expectedLeads for ' + incident.incidentId);
     if (typeof incident.annotationRubricVersion !== 'string' || incident.annotationRubricVersion !== meta.rubricVersion) fail('annotation rubric mismatch for ' + incident.incidentId);
@@ -74,8 +74,14 @@ function validateDataset(dataset, expectedCommit) {
     if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
     if (adjudication.method === 'third_adjudicator') {
       if (typeof adjudication.adjudicatorId !== 'string' || !adjudication.adjudicatorId.trim() || annotationIds.has(adjudication.adjudicatorId)) fail('third adjudicator must be identified separately from the annotators for ' + incident.incidentId);
-    } else if (!Array.isArray(adjudication.participants) || incident.annotatorIds.some(id => !adjudication.participants.includes(id))) {
-      fail('documented consensus must identify all annotators who participated for ' + incident.incidentId);
+    } else if (
+      !Array.isArray(adjudication.participants)
+      || adjudication.participants.some(id => typeof id !== 'string' || !id.trim())
+      || new Set(adjudication.participants).size !== adjudication.participants.length
+      || adjudication.participants.length !== incident.annotatorIds.length
+      || incident.annotatorIds.some(id => !adjudication.participants.includes(id))
+    ) {
+      fail('documented consensus must identify each annotator exactly once for ' + incident.incidentId);
     }
 
     const adjudicatedLabels = incident.adjudicatedLabels;
