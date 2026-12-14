@@ -338,8 +338,8 @@ test('empty metric collections return null for undefined top-k metrics', () => {
 
 test('bootstrap helpers reject invalid or excessive iteration configuration', () => {
   const rows = [
-    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [] },
-    { predicted: [{ id: 'b', priority: 'low' }], expected: [{ id: 'b', priority: 'low' }], recencyPredicted: [] }
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
+    { predicted: [{ id: 'b', priority: 'low' }], expected: [{ id: 'b', priority: 'low' }], recencyPredicted: [{ id: 'b', priority: 'low' }] }
   ];
   for (const iterations of [0, -1, 1.5, Number.MAX_SAFE_INTEGER, 100001]) {
     assert.equal(intervalByIncident(rows, 'f1', 20261204, iterations), null);
@@ -353,4 +353,6 @@ test('bootstrap helpers reject invalid or excessive iteration configuration', ()
   assert.equal(pairedDeltaInterval([], 'f1'), null);
   assert.equal(intervalByIncident(rows, 'f1', 20261204, 10).requestedIterations, 10);
   assert.equal(pairedDeltaInterval(rows, 'f1', 20261204, 10).requestedIterations, 10);
+  assert.equal(intervalByIncident(rows, 'f1', 0, 10).requestedIterations, 10);
+  assert.equal(pairedDeltaInterval(rows, 'f1', 0, 10).requestedIterations, 10);
 });
