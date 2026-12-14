@@ -1,3 +1,11 @@
+> **Current engineering status — 14 December 2026:** The active integration candidate is draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`. Its latest application/test head `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0` passed unit tests, synthetic incident evaluation, syntax lint, frontend lint and Forge manifest/source validation in [CI run #49334834745](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49334834745), but the overall run failed the dependency contract guard and npm audit. The subsequent documentation update is commit `828bfdf31033881f29ca4dae8abbb9cf9250674c`; it has not yet received a confirmed CI result. PR #84 remains draft, unmerged and undeployed.
+
+> **Release blockers:** the current dependency overrides are not accepted as a safe resolution. In particular, `glob@14.0.6` is both outside the Forge Manifest-declared `^13.0.0` range and affected by a newer advisory; the newer patched 14.x releases remain outside that declared range. Six moderate audit findings remain in the css-what dependency chain, while the published `cheerio-select@2.1.0` dependency range does not accept css-what 8. Do not bypass the dependency contract, suppress audit findings, or force a cross-major override. See [dependency audit](docs/DEPENDENCY_AUDIT.md).
+
+> **Acceptance status:** live Jira panel acceptance, real two-user permission isolation, Rovo runtime invocation, MCP runtime invocation, qualifying held-out evaluation, public demo evidence and entrant eligibility confirmation remain unverified or pending. Connected Atlassian reads and synthetic/offline tests are not substitutes for those acceptance checks. See [human-run acceptance evidence](docs/ACCEPTANCE_EVIDENCE.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md).
+
+---
+
 # TraceBack Context Engine
 
 **From fragmented Jira context to evidence-backed incident investigation.**
