@@ -8,6 +8,8 @@
 
 **Still unaccepted on the current candidate:** live Jira panel in desktop and mobile browsers; genuine linked deployment and pull-request evidence on the test tenant; live Rovo agent/skill/action invocation; live Atlassian MCP invocation; real two-user permission isolation; qualifying independently annotated held-out real incidents; judge installation link; and public demo video. Keep the observation tables below blank until each check is directly performed and recorded against this exact candidate.
 
+**Latest connected test-tenant read check — 14 December 2026:** Jira issue `TBTI-1` was read from the authorized test site. Its description explicitly labels the scenario synthetic; its Jira issue-link list is empty. A fresh Teamwork Graph context read returned creator/reporter/updater relationships only, with no linked deployment, pull request, repository, service or goal records. This verifies the connected account can read the test issue and its current Graph context. It does **not** verify the TraceBack Forge resolver, installed app, Jira panel, Rovo or MCP runtime. No issue or tenant data was changed.
+
 **Dependency hold:** six moderate npm audit findings in the `css-what` dependency chain remain unresolved by a published supported compatible chain. The CI policy also rejects unsupported cross-major Forge dependency overrides. Do not suppress the audit, downgrade into a vulnerable dependency, weaken the guard, or use an unpublished override as a release fix.
 
 **Competitive context:** see [Competitive positioning](COMPETITIVE_POSITIONING.md) for a sourced comparison of public Codegeist submissions and the evidence-first differentiation strategy. Competitor descriptions are public claims, not independently verified implementations.
