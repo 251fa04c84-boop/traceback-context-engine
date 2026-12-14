@@ -212,3 +212,22 @@ A public Atlassian issue was reviewed directly: https://jira.atlassian.com/brows
 Sources:
 - Atlassian ECO-2011: https://jira.atlassian.com/browse/ECO-2011
 - Atlassian Developer Community discussion: https://community.developer.atlassian.com/t/forge-dependencies-reporting-six-moderate-vulnerabilities-css-what-december-2026/104678
+
+
+### React peer-warning remediation candidate — 14 December 2026
+
+A fresh inspection of the pinned application lockfile identified a narrow, non-Forge candidate for the React peer warning:
+
+- The lockfile currently resolves `@atlaskit/forge-react-types@2.15.0`, which declares `@atlaskit/modal-dialog@^17.2.0`.
+- It currently resolves `@atlaskit/modal-dialog@17.2.5`; that release depends on `react-scrolllock@^5.0.1`.
+- The transitive `react-scrolllock@5.0.1` package declares peer `react@^16.3.0`, conflicting with the app's React 18.3.1.
+- The current npm listing for `@atlaskit/modal-dialog@17.5.1` shows a newer dependency set and no `react-scrolllock` in its listed dependencies. Version 17.5.1 is within the existing `^17.2.0` range, so a targeted lockfile refresh of this transitive package is a plausible upstream-compatible way to remove this particular peer warning without forcing React or overriding react-scrolllock.
+
+**Important limitations:** this is a remediation candidate, not a verified fix. No lockfile was changed. It must be generated reproducibly with npm, then verified with `npm ci`, complete tests, incident evaluation, frontend build, dependency-contract validation, and strict audit. It does not address the independent `css-what` audit findings or the `glob` override contract failure.
+
+**Next safe experiment:** in an isolated CI workspace only, run a targeted lockfile update for `@atlaskit/modal-dialog` within the existing `^17.2.0` range, inspect the resulting tree for remaining `react-scrolllock` parents, and retain the candidate only if all existing gates pass. Do not change the release branch or staging source pins based on package metadata alone.
+
+Sources:
+- npm `@atlaskit/modal-dialog` latest dependency listing: https://www.npmjs.com/package/@atlaskit/modal-dialog?activeTab=dependencies
+- npm `react-scrolllock` version history and peer dependency context: https://www.npmjs.com/package/react-scrolllock?activeTab=versions
+- Atlassian RFC discussion documenting React 18 peer warnings in the Atlaskit dependency ecosystem: https://community.developer.atlassian.com/t/rfc-78-dropping-support-for-react-16-and-rendering-in-a-react-18-concurrent-root-in-jira-and-confluence/87026
