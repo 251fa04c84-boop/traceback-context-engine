@@ -86,3 +86,35 @@ Do not mark this project complete until all of the following are evidenced:
 - [ ] Devpost registration and complete submission are explicitly authorized and successfully published.
 
 **Current conclusion:** significant engineering and security work exists, but the project is not yet technically release-complete or strategically submission-complete.
+
+
+## 8. Verified update — 14 December 2026
+
+This section supersedes any earlier PR-head, CI-run, and staging-pin references above where they differ.
+
+### Current release blockers
+
+- **PR #60** is open and unapproved at head `313c48d1d75acf2287be2852e785df1107d95a94`. Its exact-head CI run `49216858307` fails the dependency-contract gate: `glob@14.0.6` is outside `@forge/manifest@13.9.1`'s declared `^13.0.0` range, and `css-what@8.1.0` is outside the declared `^6.1.0` ranges of `cheerio-select@2.1.0` and `css-select@5.2.2`. The test-site workflow validation passed, but the deployment job was skipped.
+- **PR #65** is still draft at head `3b15d93482dc864bfc774aa74d725f57f636a5b5`. Its exact-head CI run `49216882837` fails the same dependency-contract guard. Its test-site workflow validation passed and deployment was skipped.
+- **PR #69** is draft at head `fc72ff2514459a9474b2f566b550925012393b5b`; exact-head CI run `49216589092` fails the unsupported cross-major dependency guard.
+- **PR #82** is draft at head `09ffd300969d4f07f229264ab2c8b1a3fe9667a4`; exact-head CI run `49238999077` fails both the dependency-contract gate and strict audit gate.
+- **PR #81** is open and unapproved at head `0a41f27812fdff21ddbd13a4305b6dab0ea3556c`. Its diagnostic cross-major experiment passes as a non-release artifact, but its authoritative `unit-tests` job fails the dependency-contract guard. It must not be merged while that required check fails. Its additional `unit-tests` workflow context also needs consolidation with the existing required context before integration.
+- No independent approvals are recorded for PRs #60, #65, #69, #81 or #82 in the latest review check.
+
+### Staging source pins
+
+The staging workflow on `main` still accepts only these exact source snapshots:
+- `release/codegeist-clean-mainline-2026-12-02`: `65698605a17a16ed4c450f0c84bbb4bb01317a49`
+- `work/restore-full-ui-2026-12-09`: `10b6eae52fad2e845b62bbdd2ccc8600e6991653`
+
+The current PR #60 and PR #65 branch heads are descendants of those pins, not the exact pinned commits. The workflow intentionally rejects branch-tip substitution. The newer heads must first pass the dependency and review gates; only then can a separately reviewed workflow change pin an exact approved SHA. Do not dispatch staging against an unreviewed or unsupported candidate.
+
+### Live acceptance and submission
+
+- Jira issue TBTI-1, TBTI-2 and TBTI-3 are synthetic fixtures; their existence does not prove that the app panel is installed or rendered.
+- Automated two-user isolation coverage exists, but real two-account live acceptance remains unverified.
+- Jira panel rendering, resolver/retry, Teamwork Graph, Rovo invocation, MCP client invocation, live receipt/tamper flow and final demo evidence remain not passed or not tested.
+- No staging deployment or installation was performed in the latest checks.
+- The Codegeist deadline recorded above is 22 December 2026 at 20:00 UTC. The project is not ready for submission until the release and live acceptance gates are satisfied.
+
+**14 December decision:** NOT READY. Preserve the strict dependency contract and audit gates. Do not merge, update staging pins, deploy, install, approve scopes, or claim live acceptance on the strength of diagnostic experiments or synthetic fixtures.
