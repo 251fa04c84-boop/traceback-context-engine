@@ -1,0 +1,91 @@
+# Codegeist judge demonstration runbook
+
+**Purpose:** a truthful, repeatable demonstration of TraceBack's incident evidence reconstruction thesis. This is a script and readiness checklist, not evidence that the live Jira panel, Rovo, Teamwork Graph resolver, or MCP endpoint has passed acceptance.
+
+## The one-sentence pitch
+
+TraceBack turns fragmented Jira incident context into an evidence-backed investigation timeline, while separating observed facts from leads that still need verification.
+
+## Recommended five-minute flow
+
+### 0:00–0:30 — State the problem
+
+"During an incident, the Jira issue is only one fragment. Relevant issue history, deployments, pull requests, and earlier related work are scattered. A useful investigation must connect evidence without pretending correlation proves causation."
+
+### 0:30–1:15 — Open the synthetic incident
+
+Use only the isolated test site `traceback-dev-2026.atlassian.net` and synthetic issue `TBTI-1` ("[SYNTHETIC TEST] API latency spike after deployment").
+
+Say explicitly that the issue is synthetic and does not describe a real customer incident. Do not show production data, real customer identifiers, credentials, or private tenant content.
+
+**Gate:** do not present this step as a live app-panel demo until the exact reviewed candidate is installed on the isolated test site and the panel has been manually verified. If not verified, show a clearly labelled static walkthrough instead.
+
+### 1:15–2:15 — Explain the evidence timeline
+
+Walk through the available issue context and the source-state labels. Explain the difference between:
+- a directly observed Jira or delivery-system record;
+- an investigative lead that has a rationale and a next verification step;
+- unavailable, empty, partial, or truncated source data.
+
+Do not say "this deployment caused the incident" merely because its timestamp is nearby or its state is failed. Use "temporally related lead; causation not established" unless independent causal evidence exists.
+
+### 2:15–3:15 — Demonstrate falsifiability
+
+Choose one lead and show:
+1. why the lead was surfaced;
+2. what source record supports it;
+3. what a human investigator should verify next;
+4. what observation would weaken or falsify the lead.
+
+If the source is unavailable or permission-filtered, say so. Do not turn missing evidence into a negative finding.
+
+### 3:15–4:00 — Explain integrity and limitations
+
+If showing an evidence receipt, describe it as a normalized snapshot with an unkeyed SHA-256 consistency check. It can detect a mismatch against the supplied receipt; it does not authenticate Jira, the author, capture time, or origin. It is not a digital signature, immutable audit log, or proof of causation.
+
+### 4:00–5:00 — Close on trust boundaries
+
+Explain that evidence is user-scoped and read-only. Show two-user isolation only after an authorized test with two distinct accounts proves that restricted records do not leak across users or cached state.
+
+Mention Rovo, Teamwork Graph, and MCP as live capabilities only after each has been independently invoked on the test tenant and the exact request/response evidence is recorded. Otherwise label them "implemented, acceptance pending."
+
+## Demo acceptance checklist
+
+- [ ] Exact candidate commit is recorded and all required CI gates pass.
+- [ ] Candidate is installed only on the isolated test tenant; no production deployment.
+- [ ] Jira issue panel opens and renders on desktop and mobile.
+- [ ] The same issue produces consistent evidence across Jira panel and Rovo action, if both are claimed.
+- [ ] Teamwork Graph resolver is invoked successfully with expected user context; empty/partial/unavailable states are shown accurately.
+- [ ] MCP authentication and tool invocation are demonstrated, if claimed.
+- [ ] Two-user permission isolation is tested with separate accounts and restricted records.
+- [ ] Receipt verifier detects a deliberately modified snapshot and does not claim authenticity.
+- [ ] All screenshots/video use synthetic data and identify the exact candidate build.
+- [ ] Any unverified capability is explicitly disclosed rather than implied to work.
+
+## Judge questions and precise answers
+
+**Does TraceBack identify root cause?**  
+It reconstructs evidence and proposes falsifiable investigative leads. It does not infer causation from temporal proximity.
+
+**Is the benchmark score real-world accuracy?**  
+No. The current 20-scenario set is a synthetic regression suite. It is not held-out evaluation or proof of real-world accuracy.
+
+**Does the receipt prove who created the evidence or when?**  
+No. Its unkeyed SHA-256 check detects content mismatch only; it is not a signature or trusted timestamp.
+
+**Is every integration live?**  
+Only integrations that have been exercised on the isolated test tenant and recorded in the acceptance evidence may be described as verified. Others must be labelled pending.
+
+**What happens when data is missing?**  
+TraceBack should expose source coverage and partial/unavailable states rather than interpreting missing data as proof that nothing happened.
+
+## Submission asset checklist
+
+- [ ] 5-minute screen recording with narration.
+- [ ] Short architecture diagram showing Jira, Forge resolver, Graph context, and evidence synthesis boundaries.
+- [ ] Screenshot of the incident timeline using synthetic data.
+- [ ] Screenshot of source coverage / partial-data handling.
+- [ ] Screenshot or short clip of receipt verification, with the integrity limitation stated.
+- [ ] Exact release commit and CI run linked in the project README.
+- [ ] Written list of verified versus pending integrations.
+- [ ] No submission or legal-term acceptance without the project owner's explicit action.
