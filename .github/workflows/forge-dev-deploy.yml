@@ -43,7 +43,7 @@ jobs:
         if: steps.source.outputs.directory == 'app'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: f4d6161acf7dc5925f8fe5f34aebdba19bccaf55
+          ref: 10b6eae52fad2e845b62bbdd2ccc8600e6991653
           path: app
           persist-credentials: false
       - name: Set up Node.js 24
@@ -105,6 +105,28 @@ jobs:
           retention-days: 7
       - name: Verify resolved selector dependency family
         run: npm ls cheerio-select css-select css-what
+      - name: Exercise Cheerio selector runtime with overridden css-what
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const manifestEntry = require.resolve('@forge/manifest');
+          const cheerioEntry = require.resolve('cheerio', {
+            paths: [path.dirname(manifestEntry)],
+          });
+          const cheerio = require(cheerioEntry);
+          const $ = cheerio.load(
+            '<main><ul>' +
+            '<li class="item active" data-rank="1">one</li>' +
+            '<li class="item" data-rank="2"><span>two</span></li>' +
+            '</ul></main>'
+          );
+          assert.equal($('li.active[data-rank="1"]').text(), 'one');
+          assert.equal($('li:nth-child(2) span').text(), 'two');
+          assert.equal($('li:has(span)').length, 1);
+          assert.equal($('li:not(.active)').length, 1);
+          console.log('Cheerio -> cheerio-select -> css-select -> css-what runtime selectors passed.');
+          NODE
       - name: Exercise Cheerio selector runtime with overridden css-what
         run: |
           node <<'NODE'
