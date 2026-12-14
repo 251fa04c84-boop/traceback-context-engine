@@ -125,6 +125,53 @@ jobs:
             echo "::warning title=Forge registration required::Forge CLI lint is skipped because manifest.yml has no app.id. Register this Forge app once with 'forge register' before deployment and judge installation."
           fi
 
+      - name: Reject unsupported cross-major Forge dependency overrides
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const guarded = ['glob', 'css-what'];
+          const failures = [];
+
+          for (const name of guarded) {
+            const resolved = lock.packages?.[`node_modules/${name}`]?.version;
+            if (!resolved) {
+              failures.push(`${name}: resolved package is missing from package-lock.json`);
+              continue;
+            }
+            const resolvedMajor = Number(resolved.split('.')[0]);
+            const declarations = [];
+
+            for (const [parent, metadata] of Object.entries(lock.packages || {})) {
+              const range = metadata.dependencies?.[name]
+                ?? metadata.optionalDependencies?.[name]
+                ?? metadata.devDependencies?.[name];
+              if (range) declarations.push({ parent: parent || '(root)', range });
+            }
+
+            if (declarations.length === 0) {
+              failures.push(`${name}: no parent dependency contract was found`);
+              continue;
+            }
+
+            for (const { parent, range } of declarations) {
+              const match = String(range).match(/^(?:\^|~|>=|>|=)?\s*(\d+)\./);
+              if (match && Number(match[1]) !== resolvedMajor) {
+                failures.push(`${name}@${resolved} violates ${parent}'s declared range ${range}`);
+              }
+            }
+          }
+
+          if (failures.length) {
+            console.error('Unsupported cross-major dependency override(s):');
+            for (const failure of failures) console.error(` - ${failure}`);
+            process.exitCode = 1;
+          } else {
+            console.log('Forge Manifest/Cheerio dependency overrides remain within declared major ranges.');
+          }
+          NODE
+
       - name: Enforce dependency audit gate after all validations
         if: always()
         shell: bash
