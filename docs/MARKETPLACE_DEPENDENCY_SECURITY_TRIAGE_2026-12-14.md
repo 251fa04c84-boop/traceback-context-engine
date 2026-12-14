@@ -49,3 +49,17 @@ The PR #82 test suite reports that the generated Custom UI bundle excludes build
 ## Scope and safety
 
 This is a documentation-only triage record. It authorizes no dependency changes, scope changes, deployment, installation, production access, or release.
+
+
+## Upstream Forge package re-check — 14 December 2026
+
+A fresh registry check shows newer stable Forge SDK releases are available: `@forge/api@8.6.0`, `@forge/bridge@7.5.0`, and `@forge/manifest@13.10.0`. The newer API package still declares `@forge/manifest ^13.10.0`; Atlassian issue [ECO-2011](https://jira.atlassian.com/browse/ECO-2011), currently unresolved, independently documents that `@forge/api@8.6.0` → `@forge/manifest@13.10.0` still brings in `cheerio@1.2.0` and `domutils@3.2.2`. That issue concerns Snyk-reported domutils advisories, **not** the three npm-audit css-what advisories tracked above; do not conflate them.
+
+The newer SDK versions therefore do not establish that the current npm-audit css-what path is fixed. The public `cheerio-select@2.1.0` package still declares `css-what ^6.1.0`, and the parent `css-select@5.2.2` does too. A forced `css-what@8.1.0` remains outside both declared ranges. No safe lockfile refresh is justified from version numbers alone.
+
+**Decision:** Do not perform a blind SDK bump or override. A candidate must be installed from a clean checkout and its complete lock tree, semver validity, npm audit, full tests, Forge lint, and generated artifacts verified before it can replace the release blocker. The latest published SDK versions are an upgrade candidate to test, not a proven remediation.
+
+References:
+- [Atlassian Forge npm package releases](https://www.npmjs.com/org/forge)
+- [Atlassian issue ECO-2011](https://jira.atlassian.com/browse/ECO-2011)
+- [cheerio-select published dependency metadata](https://www.npmjs.com/package/cheerio-select)
