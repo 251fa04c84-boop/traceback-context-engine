@@ -46,6 +46,16 @@ test('uses deterministic lexical tie-breaking and removes duplicate/current issu
   assert.deepEqual(rankRelatedPastWork(issue, records).map((item) => item.key), ['PAY-101', 'PAY-102']);
 });
 
+test('does not let an irrelevant duplicate suppress a later evidence-bearing record', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-201', { summary: 'warehouse printer calibration' }),
+    candidate('PAY-201', { summary: 'payment retry queue timeout' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.equal(results[0].key, 'PAY-201');
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'timeout']);
+});
+
 test('returns no matches when there is no text or metadata overlap', () => {
   assert.deepEqual(rankRelatedPastWork(issue, [
     candidate('PAY-201', { summary: 'warehouse printer calibration', labels: ['hardware'], components: [{ name: 'Printer' }] })
