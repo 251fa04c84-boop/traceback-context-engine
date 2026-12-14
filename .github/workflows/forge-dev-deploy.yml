@@ -43,7 +43,7 @@ jobs:
         if: steps.source.outputs.directory == 'app'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 10b6eae52fad2e845b62bbdd2ccc8600e6991653
+          ref: d6dda6b09b113f3c70d396fd96a8fac5c2e43286
           path: app
           persist-credentials: false
       - name: Set up Node.js 24
