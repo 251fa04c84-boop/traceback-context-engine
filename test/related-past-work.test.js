@@ -29,9 +29,9 @@ test('ranks related past work by text overlap, shared metadata and recency', () 
     candidate('PAY-102', { summary: 'Payment retry handler timeout', updated: '2026-11-29T10:00:00Z' }),
     candidate('PAY-101', { summary: 'Unrelated checkout', updated: '2026-12-01T09:00:00Z', components: [{ name: 'Checkout' }] })
   ]);
-  assert.deepEqual(results.map((item) => item.key), ['PAY-103', 'PAY-102', 'PAY-101']);
-  assert.deepEqual(results[0].factors.sharedLabels, ['payments']);
-  assert.deepEqual(results[0].factors.sharedComponents, ['Retry Engine']);
+  assert.deepEqual(results.map((item) => item.key), ['PAY-102', 'PAY-103', 'PAY-101']);
+  assert.deepEqual(results[1].factors.sharedLabels, ['payments']);
+  assert.deepEqual(results[1].factors.sharedComponents, ['Retry Engine']);
   assert.equal(results[0].relationship, 'related past work');
   assert.match(results[0].factors.recency.description, /before Jira issue creation/);
 });
@@ -94,5 +94,25 @@ test('extracts text from Jira rich-text descriptions for overlap factors', () =>
     })
   ]);
   assert.equal(results.length, 1);
-  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'saturation']);
+});
+
+
+test('includes distinctive description terms when the summary already contains five or more unique terms', () => {
+  const detailedIssue = {
+    ...issue,
+    summary: 'Payment retry queue timeout checkout rollout gateway errors',
+    description: 'Handler saturation during regional failover'
+  };
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.match(query, /text ~ "handler"/);
+  assert.match(query, /text ~ "failover"/);
+
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-106', { summary: 'Handler saturation during regional failover' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'failover', 'handler', 'regional', 'saturation'
+  ]);
 });
