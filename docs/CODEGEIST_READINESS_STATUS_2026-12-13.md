@@ -152,3 +152,21 @@ The decoded exact-head GitHub Actions logs distinguish the blockers more precise
 - **PR #82** run `49238999077`: tests, regression evaluation, syntax/frontend checks, and Forge CLI validation completed, but the dependency-contract gate rejected `glob@14.0.6`; the strict audit independently reported six moderate vulnerabilities, including the `css-what` advisories.
 
 Therefore the remediation must satisfy **both** declared dependency/peer contracts and the strict audit. Do not use the zero-audit result from the cross-major override lockfiles as evidence that the release blocker is resolved.
+
+
+### Published selector package re-check — 14 December 2026
+
+A fresh npm registry/package-page check confirms a nuance important to the remediation plan:
+
+- `css-select@7.0.0` and the `css-what@8` family are published stable packages. Their existence alone does not make them valid overrides beneath the currently published `cheerio-select@2.1.0`.
+- The npm package page still lists `cheerio-select@2.1.0` as its latest release, published about five years ago. Its published dependency contract remains `css-select@^5.1.0` and `css-what@^6.1.0`.
+- The upstream `cheerio-select` repository's current development `package.json` has moved to `css-select@^7.0.0`, `css-what@^8.0.0`, `domhandler@^6.0.1`, and `domutils@^4.0.2`. That source state is evidence that the maintainers are updating the package family, but it is not a published npm release and must not be treated as a stable dependency contract.
+- A recent upstream CI/coverage record dated 9 December 2026 shows development activity, but it does not establish a published release or an approved compatibility guarantee.
+
+Sources checked:
+- npm `cheerio-select` versions: https://www.npmjs.com/package/cheerio-select?activeTab=versions
+- npm `css-select` versions: https://www.npmjs.com/package/css-select?activeTab=versions
+- upstream development manifest: https://github.com/cheeriojs/cheerio-select/blob/master/package.json
+- upstream CI activity: https://coveralls.io/builds/83575073
+
+**Decision:** do not add direct `css-select@7` or `css-what@8` overrides under the currently published Cheerio wrapper. Wait for a compatible published `cheerio-select` release and then validate the entire Forge dependency tree. The existing upstream-source experiment remains diagnostic only.
