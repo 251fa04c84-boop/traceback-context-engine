@@ -82,7 +82,7 @@ jobs:
       - name: Check out pinned application baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 65698605a17a16ed4c450f0c84bbb4bb01317a49
+          ref: 10b6eae52fad2e845b62bbdd2ccc8600e6991653
           persist-credentials: false
       - name: Set up Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -97,7 +97,7 @@ jobs:
       - name: Export verified package manifest and lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: traceback-css-what-8.1.0-lockfile
+          name: traceback-css-what-8.1.0-custom-ui-candidate
           path: |
             package.json
             package-lock.json
