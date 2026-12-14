@@ -74,6 +74,12 @@ TraceBack should own the **evidence-first incident investigation** problem rathe
 
 This combination is a stronger story than “AI summarizes an issue”: it is an auditable investigation workflow that helps an engineer decide what to verify next.
 
+### TraceBack's related-work ranking improvement
+
+The current PR #84 application candidate now uses inverse-document-frequency-weighted overlap across the bounded Jira candidate set. This increases the relative contribution of rare, incident-specific terms compared with common words. Candidate summary and rich-text description terms are balanced under the same cap as the target issue. The normalized receipt preserves the score only for the recognized weighting method, fingerprints changes to that score, and fixes its meaning as a **relative ranking signal—not a probability, confidence estimate, or causal likelihood**.
+
+This is deliberately narrower than claiming a complete TF-IDF model: term frequency is binary within the bounded token sets. The output retains the actual matched terms and metadata factors so an operator can inspect why an issue ranked highly. This improves on raw overlap counts without adding runtime dependencies or an opaque model.
+
 ## Current competitive scorecard (evidence-based)
 
 | Dimension | TraceBack current evidence | Gap versus strongest public examples |
