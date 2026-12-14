@@ -191,7 +191,10 @@ function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
     const sample = Array.from({ length: rows.length }, () => rows[Math.floor(random() * rows.length)]);
     const model = countsFor(sample)[metric];
     const baseline = countsFor(sample.map(row => ({ ...row, predicted: row.recencyPredicted })))[metric];
-    if (model !== null && baseline !== null) values.push(model - baseline);
+    // Undefined, null, and non-finite metrics are not valid bootstrap samples.
+    // Keep model/baseline pairing intact by discarding the same sampled cluster
+    // whenever either side cannot estimate the requested metric.
+    if (Number.isFinite(model) && Number.isFinite(baseline)) values.push(model - baseline);
   }
   if (!values.length) return null;
   values.sort((a, b) => a - b);
