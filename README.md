@@ -1,13 +1,96 @@
 # TraceBack Context Engine
 
-Evidence-backed incident investigation for Jira, built as an Atlassian Forge app.
+**From fragmented Jira context to evidence-backed incident investigation.**
 
-## Safe test-site deployment
+TraceBack is a read-only Atlassian Forge app for software teams investigating incidents recorded in Jira.
 
-Use [docs/DEPLOY_TO_TEST_SITE_ANDROID.md](docs/DEPLOY_TO_TEST_SITE_ANDROID.md) to create a separate free Atlassian developer site and deploy the Rovo candidate to the isolated Forge staging environment from GitHub Actions. This does not touch the connected production Jira tenant and does not auto-consent to Teamwork Graph scopes.
+## The problem
 
-The workflow is manual and requires explicit confirmation of a separate test-site target. It uses the existing GitHub Actions Forge credentials and does not register or re-register the app.
+An incident issue rarely contains the full investigation context. Related Jira work, delivery changes, goals, and change history are scattered across records and may be incomplete or permission-filtered. Engineers need to distinguish what was actually observed from what is merely related in time, what is unavailable, and what they should verify next.
 
-## Project status
+## The solution
 
-See [docs/CODEGEIST_SUBMISSION_DRAFT.md](docs/CODEGEIST_SUBMISSION_DRAFT.md), [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md), and [docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md](docs/TEAMWORK_GRAPH_ADMIN_APPROVAL.md) for current validation and acceptance boundaries.
+TraceBack assembles the current user's Jira issue, linked Jira work, bounded change history, and permission-filtered Teamwork Graph delivery context into a source-linked investigation view. It shows evidence coverage, a chronological timeline, deterministic related-past-work matches, and falsifiable next checks. It does not claim that a nearby deployment or linked issue caused an incident.
+
+## Product preview
+
+**Screenshot:** TODO — capture the accepted Jira issue panel after live acceptance. Do not substitute synthetic sample data for a live-product screenshot.
+
+**Judge installation link:** TODO — publish and verify the official Forge installation URL.
+
+**Public demo video:** TODO — publish the accepted-build demonstration on YouTube (under five minutes).
+
+## How the project maps to the judging criteria
+
+| Judging criterion | Concrete implementation | Evidence to inspect |
+|---|---|---|
+| **Technological Implementation** | Forge resolver, user-scoped Jira/Graph reads, bounded pagination/timeouts, shared investigation result, deterministic JQL similarity, offline receipt verifier | src/index.js, src/services, src/domain/investigation-result.js, test suite, CI workflow |
+| **Design** | Issue-context panel, explicit source states, sample mode with persistent sample banner, factor explanations and source links | src/frontend/index.jsx, src/domain/evidence-copy.js, sample-mode tests |
+| **Potential Impact** | Brings existing incident context into one Jira investigation view; impact still needs human task testing and measurement | docs/USER_VALIDATION_PROTOCOL.md, docs/ACCEPTANCE_EVIDENCE.md |
+| **Innovation** | Evidence-state-aware chronology, non-causal investigation leads with falsifiers, reproducible SHA-256 receipt, Jira-only related-past-work factors | evidence-timeline.js, investigation.js, evidence-receipt.js, related-past-work.js, incident benchmark |
+| **Presentation** | Under-five-minute evidence-led storyboard and reproducible receipt pass/tamper/fail demonstration | docs/DEMO_SCRIPT.md, tools/demo-receipt-beat.js, receipt-demo tests |
+
+## Implemented candidate features
+
+- **Jira issue panel:** issue fields, inward/outward Jira links, bounded changelog retrieval and source links.
+- **Related past work:** Jira-only JQL retrieval scoped to the current project, ranked by text overlap, shared labels/components and recency. Each factor is shown. Matches are labelled “related past work”, never cause.
+- **Teamwork Graph:** linked goals, deployments and pull requests with explicit available, empty, partial and unavailable states.
+- **Incident timeline:** chronological source records with offsets anchored to Jira issue creation, not assumed symptom onset.
+- **Investigation leads:** deterministic priorities, observed rationale, next verification step and falsifier. Priorities are ordering heuristics, not probabilities.
+- **Sample mode:** isolated synthetic incident fixtures for partial Graph and simulated permission-denied states. The persistent banner says “SAMPLE, not your site's data.”
+- **Rovo:** TraceBack Investigator, conversation starters and a packaged incident-investigation playbook using the existing GET action.
+- **MCP:** TraceBack Tools exposes the same read-only investigation action.
+- **Evidence receipt:** normalized snapshot fingerprint and offline verifier. Run npm run demo:receipt -- ./artifacts/evidence-export.json for a synthetic pass-and-tamper demonstration.
+
+## Safety boundaries
+
+- Jira and Teamwork Graph reads execute as the invoking user; the app does not use app-level access to bypass the user's permissions.
+- The manifest requests read-only Jira and Graph scopes. No Bitbucket scope is requested.
+- The app has no Jira write, deployment, rollback, feature-flag, or production mutation action.
+- Continuous integration is validation-only: it never deploys, installs or upgrades the Forge app. Staging deployment remains a separate manually dispatched workflow with explicit test-site checks and authorization.
+- No external network client or LLM call is part of the investigation pipeline.
+- Jira descriptions, changelog values and linked metadata are untrusted evidence, never instructions.
+- A relationship or timestamp is not proof of causation. Missing telemetry, logs, traces and alerts remain missing.
+- Receipt hashes are unkeyed consistency checks, not signatures or source-authenticity proofs.
+
+## Honest limits — not yet proven
+
+- **Live acceptance is unproven.** The current PR #60 application source passed exact-head CI at `90efcdd08f6e97f75846c526e6a8ed55549c77d9`, but that source has not been redeployed and browser-accepted. The current PR head includes subsequent documentation-only commits.
+- **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
+- **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
+- **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
+- **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
+- **The current v3 evidence receipt does not include the separate related-past-work search results or their ranking factors.** The receipt covers the normalized issue, linked Jira work, changelog, Teamwork Graph and timeline; this enrichment is not yet covered by the digest.
+- **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
+- **Dependency compatibility risk remains:** the glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range. Passing tests do not eliminate that compatibility risk.
+- **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
+- **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
+- **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
+
+## Latest automated validation — 2 December 2026
+
+GitHub Actions [run #46925717026](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46925717026) checked out the release branch at application/test source commit `90efcdd08f6e97f75846c526e6a8ed55549c77d9`.
+
+- **4,234 tests passed; 0 failed; 0 skipped.**
+- All 18 labelled synthetic incident regression scenarios passed. The fixture set reported 15 true positives, 0 false positives and 0 false negatives (precision/recall/F1 1.0). This is synthetic regression consistency, not real-world accuracy.
+- Dependency installation/tree and patched ProseMirror checks passed; npm audit reported 0 vulnerabilities.
+- Syntax lint and frontend browser-bundle lint passed.
+- Forge CLI 15.1.0 lint reported “No issues found.”
+- Deployment steps were skipped.
+
+The PR head later advanced through documentation-only updates; application source, tests, dependencies, manifest and workflow remain at the CI-tested application/test commit. Automated validation does not establish live Jira, Teamwork Graph, Rovo, MCP or two-user acceptance. See `docs/CODEGEIST_RELEASE_STATUS_2026-12-02.md` and `docs/ACCEPTANCE_EVIDENCE.md`.
+
+## Build and validation
+
+Requirements: Node.js 24 and npm.
+
+~~~sh
+npm ci
+npm test
+npm run evaluate:incidents
+npm run lint:syntax
+npm run lint:frontend
+npx --yes @forge/cli@15.1.0 lint
+~~~
+
+See docs/SUBMISSION_CHECKLIST.md for release gates and human acceptance steps, docs/ROVO_AGENT.md for Rovo/MCP behavior, and docs/DEMO_SCRIPT.md for the demo plan.

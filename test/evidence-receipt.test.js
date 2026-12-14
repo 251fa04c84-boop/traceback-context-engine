@@ -1,0 +1,281 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildEvidenceReceipt, buildEvidenceSnapshot, canonicalJSON, verifyEvidenceReceipt } = require('../src/domain/evidence-receipt');
+
+function fixture(overrides = {}) {
+  return {
+    issue: {
+      key: 'PAY-123',
+      summary: 'Checkout failures',
+      status: 'In Progress',
+      created: '2026-12-01T10:00:00Z',
+      relatedWorkItems: [
+        { key: 'PAY-125', summary: 'Retry queue', status: 'Open', url: '/browse/PAY-125' },
+        { key: 'PAY-124', summary: 'Payment timeout', status: 'Done', url: '/browse/PAY-124' }
+      ]
+    },
+    teamworkGraph: {
+      source: 'Atlassian Teamwork Graph',
+      status: 'partial',
+      warning: 'Pull request pages were truncated.',
+      truncatedCategories: ['pullRequests'],
+      goals: [{ id: 'goal-1', name: 'Checkout reliability', updatedAt: '2026-12-01T11:00:00Z' }],
+      deployments: [{ id: 'dep-1', title: 'Production rollout', state: 'FAILED', createdAt: '2026-12-01T09:00:00Z' }],
+      pullRequests: [{ id: 'pr-1', title: 'Retry payment', status: 'MERGED', createdAt: '2026-12-01T09:30:00Z' }]
+    },
+    evidenceTimeline: {
+      status: 'partial',
+      incidentTimestamp: '2026-12-01T10:00:00.000Z',
+      events: [{ id: 'deployment:dep-1:created', sourceType: 'deployment', sourceId: 'dep-1', timestamp: '2026-12-01T09:00:00.000Z', title: 'Deployment recorded' }],
+      eventCount: 1,
+      truncated: false,
+      coverage: { deployments: { status: 'partial', records: 1, timestampedRecords: 1 } }
+    },
+    capturedAt: '2026-12-02T07:00:00Z',
+    ...overrides
+  };
+}
+
+test('creates a 64-character SHA-256 fingerprint with source states and record counts', () => {
+  const result = buildEvidenceReceipt(fixture());
+  assert.match(result.evidenceDigest, /^[a-f0-9]{64}$/);
+  assert.equal(result.algorithm, 'SHA-256');
+  assert.equal(result.sourceStates.jiraIssue, 'available');
+  assert.equal(result.sourceStates.jiraChangelog, 'unavailable');
+  assert.equal(result.sourceStates.teamworkGraph, 'partial');
+  assert.deepEqual(result.recordCounts, {
+    relatedJiraIssues: 2,
+    goals: 1,
+    deployments: 1,
+    pullRequests: 1,
+    timelineEvents: 1,
+    jiraChangelogHistories: 0,
+    jiraChangelogTotal: 0
+  });
+  assert.equal(result.truncated, true);
+  assert.equal(result.capturedAt, '2026-12-02T07:00:00.000Z');
+  assert.match(result.integrityNote, /not a digital signature/i);
+});
+
+test('fingerprint is stable across object key order and record retrieval order', () => {
+  const one = fixture();
+  const two = fixture({
+    issue: {
+      relatedWorkItems: [...one.issue.relatedWorkItems].reverse(),
+      created: one.issue.created,
+      status: one.issue.status,
+      summary: one.issue.summary,
+      key: one.issue.key
+    },
+    teamworkGraph: {
+      ...one.teamworkGraph,
+      deployments: [...one.teamworkGraph.deployments].reverse(),
+      goals: [...one.teamworkGraph.goals].reverse(),
+      pullRequests: [...one.teamworkGraph.pullRequests].reverse()
+    }
+  });
+  assert.equal(
+    buildEvidenceReceipt(one).evidenceDigest,
+    buildEvidenceReceipt(two).evidenceDigest
+  );
+});
+
+test('fingerprint changes when evidence content or source completeness changes', () => {
+  const original = buildEvidenceReceipt(fixture()).evidenceDigest;
+  const changedEvidence = buildEvidenceReceipt(fixture({
+    issue: { ...fixture().issue, summary: 'Different incident summary' }
+  })).evidenceDigest;
+  const changedState = buildEvidenceReceipt(fixture({
+    teamworkGraph: { ...fixture().teamworkGraph, status: 'unavailable' }
+  })).evidenceDigest;
+  assert.notEqual(original, changedEvidence);
+  assert.notEqual(original, changedState);
+});
+
+test('capture time does not alter the evidence fingerprint', () => {
+  const first = buildEvidenceReceipt(fixture({ capturedAt: '2026-12-02T07:00:00Z' }));
+  const second = buildEvidenceReceipt(fixture({ capturedAt: '2026-12-02T08:00:00Z' }));
+  assert.equal(first.evidenceDigest, second.evidenceDigest);
+  assert.notEqual(first.capturedAt, second.capturedAt);
+});
+
+test('snapshot allowlist excludes unknown fields and canonical JSON sorts nested keys', () => {
+  const input = fixture({
+    issue: { ...fixture().issue, accessToken: 'must-not-enter-snapshot' },
+    teamworkGraph: { ...fixture().teamworkGraph, secret: 'must-not-enter-snapshot' }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(serialized.includes('must-not-enter-snapshot'), false);
+  assert.equal(serialized.includes('accessToken'), false);
+  assert.equal(serialized.includes('secret'), false);
+});
+
+test('invalid capture timestamps are represented as unknown, not fabricated', () => {
+  const result = buildEvidenceReceipt(fixture({ capturedAt: 'not-a-time' }));
+  assert.equal(result.capturedAt, null);
+});
+
+
+test('fingerprint is independent of event order and duplicate-identity record order', () => {
+  const original = fixture();
+  const duplicateRecords = [
+    { id: 'dep-duplicate', title: 'Zulu deployment', state: 'FAILED' },
+    { id: 'dep-duplicate', title: 'Alpha deployment', state: 'SUCCESSFUL' }
+  ];
+  original.teamworkGraph.deployments.push(...duplicateRecords);
+  original.evidenceTimeline.events.push(
+    { id: 'event-z', timestamp: '2026-12-01T09:00:00.000Z', sourceType: 'deployment', sourceId: 'dep-z', title: 'Z' },
+    { id: 'event-a', timestamp: '2026-12-01T09:00:00.000Z', sourceType: 'deployment', sourceId: 'dep-a', title: 'A' }
+  );
+  const reordered = fixture();
+  reordered.teamworkGraph.deployments.push(...duplicateRecords.slice().reverse());
+  reordered.evidenceTimeline.events = original.evidenceTimeline.events.slice().reverse();
+  assert.equal(
+    buildEvidenceReceipt(original).evidenceDigest,
+    buildEvidenceReceipt(reordered).evidenceDigest
+  );
+});
+
+test('coverage fingerprint allowlist excludes arbitrary nested metadata and invalid counters', () => {
+  const input = fixture({
+    evidenceTimeline: {
+      ...fixture().evidenceTimeline,
+      coverage: {
+        deployments: {
+          status: 'partial',
+          records: 3,
+          timestampedRecords: 2,
+          secret: 'must-not-enter-digest',
+          nested: { accessToken: 'must-not-enter-digest' }
+        },
+        arbitrarySource: { records: 999, secret: 'must-not-enter-digest' },
+        goals: { status: 'unknown', records: -1, timestampedRecords: 1.5 }
+      }
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(serialized.includes('must-not-enter-digest'), false);
+  assert.equal(serialized.includes('arbitrarySource'), false);
+  assert.deepEqual(snapshot.timeline.coverage, {
+    deployments: { status: 'partial', records: 3, timestampedRecords: 2 },
+    goals: {}
+  });
+});
+
+
+test('fingerprints only normalized Jira changelog fields and records its coverage state', () => {
+  const issue = {
+    ...fixture().issue,
+    changelog: {
+      status: 'partial',
+      total: 60,
+      startAt: 0,
+      maxResults: 50,
+      truncated: true,
+      histories: [{
+        id: '1001',
+        created: '2026-12-01T09:30:00Z',
+        author: { displayName: 'Private name', accountId: 'private-account' },
+        items: [
+          { field: 'status', from: '1', to: '3', fromString: 'Open', toString: 'In Progress', secret: 'drop' }
+        ]
+      }]
+    }
+  };
+  const snapshot = buildEvidenceSnapshot({ ...fixture(), issue });
+  const serialized = canonicalJSON(snapshot);
+  assert.equal(snapshot.schemaVersion, 2);
+  assert.equal(snapshot.jiraChangelog.status, 'partial');
+  assert.equal(snapshot.jiraChangelog.histories[0].items[0].field, 'status');
+  assert.equal(serialized.includes('Private name'), false);
+  assert.equal(serialized.includes('private-account'), false);
+  assert.equal(serialized.includes('secret'), false);
+  const receipt = buildEvidenceReceipt({ ...fixture(), issue });
+  assert.equal(receipt.sourceStates.jiraChangelog, 'partial');
+  assert.equal(receipt.recordCounts.jiraChangelogHistories, 1);
+  assert.equal(receipt.recordCounts.jiraChangelogTotal, 60);
+  assert.equal(receipt.truncated, true);
+});
+
+
+test('canonicalizes Jira changelog history and field-item order while preserving evidence changes', () => {
+  const histories = [
+    { id: '1002', created: '2026-12-01T10:00:00Z', items: [
+      { field: 'priority', from: 'Low', to: 'High' },
+      { field: 'status', from: 'Open', to: 'In Progress' }
+    ] },
+    { id: '1001', created: '2026-12-01T09:00:00Z', items: [
+      { field: 'resolution', from: '', to: 'Fixed' }
+    ] }
+  ];
+  const one = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: { status: 'available', total: 2, startAt: 0, maxResults: 50, truncated: false, histories }
+    }
+  });
+  const two = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        status: 'available',
+        total: 2,
+        startAt: 0,
+        maxResults: 50,
+        truncated: false,
+        histories: histories.slice().reverse().map((history) => ({
+          ...history,
+          items: history.items.slice().reverse()
+        }))
+      }
+    }
+  });
+  assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+
+  const changed = fixture({
+    issue: {
+      ...fixture().issue,
+      changelog: {
+        ...one.issue.changelog,
+        histories: [
+          { ...histories[0], items: [{ field: 'status', from: 'Open', to: 'Done' }] },
+          histories[1]
+        ]
+      }
+    }
+  });
+  assert.notEqual(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(changed).evidenceDigest);
+});
+
+test('verifies a receipt against its canonical evidence snapshot and detects tampering', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+
+  const changed = structuredClone(snapshot);
+  changed.issue.summary = 'Altered incident summary';
+  assert.equal(verifyEvidenceReceipt(changed, receipt), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, algorithm: 'MD5' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, schemaVersion: 2 }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, issueKey: 'OTHER-1' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, {
+    ...receipt,
+    recordCounts: { ...receipt.recordCounts, deployments: 99 }
+  }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, {
+    ...receipt,
+    sourceStates: { ...receipt.sourceStates, teamworkGraph: 'available' }
+  }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, truncated: false }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, capturedAt: 'yesterday' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, capturedAt: '2026-12-03T07:00:00.000Z' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, metadataDigest: '0'.repeat(64) }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, integrityNote: 'Cryptographically signed' }), false);
+  assert.equal(verifyEvidenceReceipt(snapshot, { ...receipt, evidenceDigest: 'not-a-digest' }), false);
+  assert.equal(verifyEvidenceReceipt(null, receipt), false);
+});

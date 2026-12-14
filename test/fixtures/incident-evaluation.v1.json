@@ -1,0 +1,517 @@
+{
+  "version": "1.0.0",
+  "description": "Synthetic, deterministic regression fixtures for TraceBack incident lead ranking. Labels represent intended next-check priority, not causal truth or measured production accuracy.",
+  "labelPolicy": {
+    "high": "Directly observed high-signal state (e.g. failed production deployment within 24h or Jira workflow reopening); still not a root-cause claim.",
+    "medium": "Potentially relevant evidence with limited or unknown temporal support.",
+    "low": "Worth retaining for completeness but stale, lower-impact, or contextual.",
+    "none": "No actionable lead expected from the supplied evidence."
+  },
+  "scenarios": [
+    {
+      "id": "failed-prod-recent",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-prod-1",
+              "title": "Production rollout",
+              "state": "FAILED",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-12-01T09:30:00Z",
+              "url": "https://example.test/deployments/1"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-prod-1",
+          "priority": "high"
+        }
+      ]
+    },
+    {
+      "id": "failed-prod-stale",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-prod-old",
+              "title": "Older production rollout",
+              "state": "FAILED",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-11-20T09:30:00Z",
+              "url": "https://example.test/deployments/old"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-prod-old",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "failed-staging-recent",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-stage-1",
+              "title": "Staging rollout",
+              "state": "FAILED",
+              "environment": "Staging",
+              "environmentType": "STAGING",
+              "createdAt": "2026-12-01T09:30:00Z",
+              "url": "https://example.test/deployments/stage"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-stage-1",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "successful-prod-recent",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-prod-ok",
+              "title": "Production release",
+              "state": "SUCCESSFUL",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-12-01T09:00:00Z",
+              "url": "https://example.test/deployments/ok"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-prod-ok",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "open-pr-stale",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-stale",
+              "title": "Old open change",
+              "status": "OPEN",
+              "updatedAt": "2026-11-01T10:00:00Z",
+              "url": "https://example.test/pull/old"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-stale",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "merged-pr-recent",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-merged",
+              "title": "Recent merged change",
+              "status": "MERGED",
+              "updatedAt": "2026-11-30T10:00:00Z",
+              "url": "https://example.test/pull/merged"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-merged",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "reopened-issue",
+      "input": {
+        "issue": {
+          "key": "PAY-77",
+          "created": "2026-12-01T10:00:00Z",
+          "changelog": {
+            "status": "available",
+            "histories": [
+              {
+                "id": "history-reopen",
+                "created": "2026-12-01T11:00:00Z",
+                "items": [
+                  {
+                    "field": "status",
+                    "from": "Resolved",
+                    "to": "In Progress"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "jiraChangelog:history-reopen:reopened",
+          "priority": "high"
+        }
+      ]
+    },
+    {
+      "id": "priority-escalation",
+      "input": {
+        "issue": {
+          "key": "PAY-78",
+          "created": "2026-12-01T10:00:00Z",
+          "changelog": {
+            "status": "available",
+            "histories": [
+              {
+                "id": "history-priority",
+                "created": "2026-12-01T12:00:00Z",
+                "items": [
+                  {
+                    "field": "priority",
+                    "from": "Medium",
+                    "to": "High"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "jiraChangelog:history-priority:priority-escalation",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "graph-empty",
+      "input": {
+        "issue": {
+          "key": "PAY-1",
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "empty",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "availability:teamwork-graph",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "graph-unavailable",
+      "input": {
+        "issue": {
+          "key": "PAY-2",
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "unavailable",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "availability:teamwork-graph",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "archived-goal",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": [
+            {
+              "id": "goal-archived",
+              "name": "Retired objective",
+              "archived": true,
+              "url": "https://example.test/goals/archived"
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "id": "goal:goal-archived",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "unresolved-related-jira",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "relatedWorkItems": [
+          {
+            "key": "OPS-17",
+            "summary": "Investigate queue",
+            "status": "In Progress",
+            "relationship": "blocks",
+            "url": "/browse/OPS-17"
+          }
+        ],
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "jiraIssue:OPS-17",
+          "priority": "low"
+        }
+      ]
+    },
+    {
+      "id": "terminal-related-jira",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "relatedWorkItems": [
+          {
+            "key": "OPS-18",
+            "summary": "Completed task",
+            "status": "Done",
+            "relationship": "relates to",
+            "url": "/browse/OPS-18"
+          }
+        ],
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "old-successful-deployment",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-old-ok",
+              "title": "Old successful release",
+              "state": "SUCCESSFUL",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "createdAt": "2026-11-01T10:00:00Z",
+              "url": "https://example.test/deployments/old-ok"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "unknown-deployment-time",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [
+            {
+              "id": "dep-unknown-time",
+              "title": "Failed production release",
+              "state": "FAILED",
+              "environment": "Production",
+              "environmentType": "PRODUCTION",
+              "url": "https://example.test/deployments/unknown"
+            }
+          ],
+          "pullRequests": [],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "deployment:dep-unknown-time",
+          "priority": "high"
+        }
+      ]
+    },
+    {
+      "id": "merged-pr-stale",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-merged-old",
+              "title": "Older merged change",
+              "status": "MERGED",
+              "updatedAt": "2026-11-25T10:00:00Z",
+              "url": "https://example.test/pull/merged-old"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "merged-pr-within-day",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-merged-day",
+              "title": "Recent merged change",
+              "status": "MERGED",
+              "updatedAt": "2026-11-30T12:00:00Z",
+              "url": "https://example.test/pull/merged-day"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-merged-day",
+          "priority": "medium"
+        }
+      ]
+    },
+    {
+      "id": "open-pr-within-seven-days",
+      "input": {
+        "issue": {
+          "created": "2026-12-01T10:00:00Z"
+        },
+        "teamworkGraph": {
+          "status": "available",
+          "deployments": [],
+          "pullRequests": [
+            {
+              "id": "pr-open-recent",
+              "title": "Recently updated open change",
+              "status": "OPEN",
+              "updatedAt": "2026-11-28T10:00:00Z",
+              "url": "https://example.test/pull/recent"
+            }
+          ],
+          "goals": []
+        }
+      },
+      "expected": [
+        {
+          "id": "pullRequest:pr-open-recent",
+          "priority": "medium"
+        }
+      ]
+    }
+  ]
+}

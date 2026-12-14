@@ -82,7 +82,7 @@ jobs:
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: validate-workflow",
-              "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
+              "expected_source=\"702744d0930a9b9061182174f06c22f1a92fc8bd\"",
               "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
@@ -132,10 +132,29 @@ jobs:
       CONFIRM_NOT_PRODUCTION_SITE: ${{ inputs.confirm_not_production_site }}
       INSTALL_MODE: ${{ inputs.install_mode }}
     steps:
-      - name: Check out only the selected application candidate
+      - name: Resolve the immutable approved application snapshot
+        id: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SOURCE_BRANCH" in
+            release/codegeist-clean-mainline-2026-12-02)
+              expected_source="702744d0930a9b9061182174f06c22f1a92fc8bd"
+              ;;
+            work/restore-full-ui-2026-12-09)
+              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
+              ;;
+            *)
+              echo "::error title=Unapproved source branch::Only explicitly pinned CI-reviewed snapshots are selectable."
+              exit 1
+              ;;
+          esac
+          echo "sha=$expected_source" >> "$GITHUB_OUTPUT"
+
+      - name: Check out only the selected immutable application snapshot
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: ${{ steps.candidate.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -145,7 +164,7 @@ jobs:
           set -euo pipefail
           case "$SOURCE_BRANCH" in
             release/codegeist-clean-mainline-2026-12-02)
-              expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
+              expected_source="702744d0930a9b9061182174f06c22f1a92fc8bd"
               ;;
             work/restore-full-ui-2026-12-09)
               expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
