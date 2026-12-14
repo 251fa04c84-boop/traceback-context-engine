@@ -19,6 +19,8 @@ const DEPLOYMENT_FIELDS = [
 const PULL_REQUEST_FIELDS = [
   'id', 'title', 'displayId', 'status', 'provider', 'url', 'createdAt', 'updatedAt'
 ];
+const MAX_RELATED_TEXT_TERMS = 12;
+
 const TIMELINE_EVENT_FIELDS = [
   'id', 'sourceType', 'sourceId', 'sourceLabel', 'eventType', 'title', 'detail',
   'timestamp', 'timestampField', 'relationToIncident', 'relativeToIncident', 'deltaMs', 'url'
@@ -125,7 +127,7 @@ function normalizeRelatedPastWork(value) {
     const recency = factors.recency && typeof factors.recency === 'object' ? factors.recency : {};
     normalized.factors = {
       textOverlap: {
-        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, 5) : [],
+        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, MAX_RELATED_TEXT_TERMS) : [],
         count: Number.isSafeInteger(overlap.count) && overlap.count >= 0 ? overlap.count : 0,
         issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0
       },
