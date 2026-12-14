@@ -261,3 +261,19 @@ Sources:
 - Upstream ESM-only breaking PR #1208: https://github.com/cheeriojs/cheerio-select/pull/1208
 - Published npm version history: https://www.npmjs.com/package/cheerio-select?activeTab=versions
 - Patched parser release: https://www.npmjs.com/package/css-what?activeTab=versions
+
+
+### Clarification — correct upstream Cheerio migration PR — 14 December 2026
+
+The upstream migration history needs a precise distinction:
+
+- **PR #1210** is the relevant merged dual-build migration. It merged on 10 October 2026 and moves the coordinated selector stack to `css-select@7`, `css-what@8`, `domhandler@6`, and `domutils@4`, while retaining both CommonJS and ESM exports. It changes the selector integration to `_compileUnsafe` and `isTag` from `domhandler`. Upstream explicitly says this requires a **major release** because extension-table exports were removed and Node >=20.19.0 is required.
+- **PR #1208** is a separate, still-open proposal to make the package ESM-only. It is not the dual-build migration and should not be described as the only upstream migration path.
+- The current published npm release remains `cheerio-select@2.1.0`; no published major release containing PR #1210's compatible dependency family has been verified.
+
+**Decision unchanged:** PR #1210 proves the upstream compatibility work exists in source, but it does not make the new major available to the current Forge/Cheerio dependency chain. Do not consume the unreleased source branch or apply cross-major overrides. Wait for the compatible major to be published and then verify its Node/CJS compatibility against Forge's supported runtime before changing the lockfile.
+
+Sources:
+- Merged dual-build migration PR #1210: https://github.com/cheeriojs/cheerio-select/pull/1210
+- Separate ESM-only proposal PR #1208: https://github.com/cheeriojs/cheerio-select/pull/1208
+- Published npm versions: https://www.npmjs.com/package/cheerio-select?activeTab=versions
