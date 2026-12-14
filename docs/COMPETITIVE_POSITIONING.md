@@ -38,6 +38,14 @@ The submission says it was verified live on a real Jira issue, suggested a prior
 
 **Competitive lesson:** a safe read-only workflow can still feel valuable if it makes a concrete decision recommendation and demonstrates real graph-backed context. TraceBack should make its “next check” recommendation equally concrete, while preserving its no-root-cause boundary.
 
+### QualityTrace — direct recurrence and evidence competitor
+
+Public Devpost description: https://devpost.com/software/qualitytrace
+
+QualityTrace is the closest adjacent product to TraceBack's related-past-work feature. Its public write-up describes recurrence detection over Jira incidents, shared-term explanations, TF-IDF ranking, FMEA risk scoring, guided 5-Why/CAPA workflows, a Rovo agent, and a Confluence 8D report. It also claims deployment and installation on a second clean site.
+
+**Competitive lesson:** related-issue matching alone is not a defensible differentiator. TraceBack must show why its incident workflow is broader and more rigorous: multi-source delivery chronology, explicit source completeness, bounded changelog context, a receipt that fingerprints the normalized response, and next checks with falsifiers—while refusing to claim root cause without evidence. Avoid adding a generic similarity score or copying QualityTrace's manufacturing-specific 8D/CAPA workflow.
+
 ### ReleasePulse — judge experience and visual polish
 
 Public Devpost description: https://devpost.com/software/releasepulse-codegeist-2026
