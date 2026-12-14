@@ -324,6 +324,47 @@ test('canonicalizes Jira changelog history and field-item order while preserving
 });
 
 
+test('receipt preserves bounded IDF ranking evidence and rejects invalid score values', () => {
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      items: fixture().relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: {
+            ...item.factors.textOverlap,
+            weightedScore: 0.73129,
+            weighting: 'inverse-document-frequency',
+            scoreMeaning: 'attacker-controlled text'
+          }
+        }
+      }))
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const overlap = snapshot.relatedPastWork.items[0].factors.textOverlap;
+  assert.equal(overlap.weightedScore, 0.7313);
+  assert.equal(overlap.weighting, 'inverse-document-frequency');
+  assert.equal(overlap.scoreMeaning, 'Relative ranking signal only; not a probability or confidence estimate.');
+
+  const invalid = buildEvidenceSnapshot({
+    ...input,
+    relatedPastWork: {
+      ...input.relatedPastWork,
+      items: input.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { ...item.factors.textOverlap, weightedScore: 4.2, weighting: 'custom' }
+        }
+      }))
+    }
+  });
+  assert.equal('weightedScore' in invalid.relatedPastWork.items[0].factors.textOverlap, false);
+  assert.equal('weighting' in invalid.relatedPastWork.items[0].factors.textOverlap, false);
+});
+
 test('related-past-work content, ranking factors and partial status are fingerprinted', () => {
   const original = fixture();
   const digest = buildEvidenceReceipt(original).evidenceDigest;
