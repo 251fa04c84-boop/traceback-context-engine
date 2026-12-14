@@ -401,8 +401,8 @@ test('panel resolver keeps concurrent same-tenant issue evidence separated', asy
     invoke(handlerB, 'OPS-12')
   ]);
 
-  assert.equal(resultA.issue.key, 'OPS-11');
-  assert.equal(resultB.issue.key, 'OPS-12');
+  assert.equal(resultA.key, 'OPS-11');
+  assert.equal(resultB.key, 'OPS-12');
   assert.equal(resultA.teamworkGraph.deployments[0].id, 'panel-issue-alpha-deployment');
   assert.equal(resultB.teamworkGraph.deployments[0].id, 'panel-issue-beta-deployment');
   assert.doesNotMatch(JSON.stringify(resultA), /OPS-12|panel-issue-beta-deployment/);
@@ -432,4 +432,27 @@ test('panel resolver rejects a requested issue that differs from the active Jira
   assert.equal(caller.calls.jira.length, 0);
   assert.equal(caller.calls.graph.length, 0);
   assert.equal(caller.calls.asApp, 0);
+});
+
+
+test('panel resolver preserves Jira issue context when cloud identity is unavailable', async () => {
+  const caller = makeCaller({
+    label: 'PANEL_NO_CLOUD_ID',
+    issueKey: 'OPS-13',
+    issueId: '13013',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read-without-cloud-id'
+  });
+  const handler = loadPanelResolver(caller.api);
+  const result = await handler({
+    payload: { issueKey: 'OPS-13' },
+    context: { extension: { issue: { key: 'OPS-13' } } }
+  });
+
+  assert.equal(result.key, 'OPS-13');
+  assert.equal(result.summary, 'PANEL_NO_CLOUD_ID private incident');
+  assert.equal(caller.calls.jira.length, 1);
+  assert.equal(caller.calls.graph.length, 0);
+  assert.equal(caller.calls.asApp, 0);
+  assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-without-cloud-id/);
 });
