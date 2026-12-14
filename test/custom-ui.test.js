@@ -188,7 +188,14 @@ function makeIssueResult(overrides = {}) {
         status: 'Done',
         url: '/browse/OPS-12',
         factors: {
-          textOverlap: { count: 2, issueTermCount: 4, matchedTerms: ['checkout', 'latency'] },
+          textOverlap: {
+            count: 2,
+            issueTermCount: 4,
+            matchedTerms: ['checkout', 'latency'],
+            weightedScore: 0.57231,
+            weighting: 'inverse-document-frequency',
+            scoreMeaning: 'Relative ranking signal only; not a probability or confidence estimate.'
+          },
           sharedLabels: ['checkout'],
           sharedComponents: ['payments'],
           recency: { description: '14d before issue creation' }
@@ -507,6 +514,7 @@ test('UI transitions: initial loading, live success, receipt download, and safe 
   assert.match(text, /What would lower relevance:/);
   assert.match(text, /Related Jira work \(1\)/);
   assert.match(text, /Related past work \(1\)/);
+  assert.match(text, /IDF-weighted relative match: 0\.572 \(not a confidence score\)/);
   assert.match(text, /Linked Atlassian goals \(1\)/);
   assert.match(text, /Linked deployments \(1\)/);
   assert.match(text, /Related pull requests \(1\)/);
