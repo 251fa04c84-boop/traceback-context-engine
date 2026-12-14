@@ -1,7 +1,7 @@
 # Competitive positioning — Codegeist 2026
 
 **Research snapshot:** 14 December 2026  
-**Candidate reviewed:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`; application/test code commit `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`, followed by documentation-only updates  
+**Candidate reviewed:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`; application/test changes include receipt/recall validation plus duplicate-handling fix `67adb1dc355a6b1305982ff4878d697eba0b51d9` and regression test `47f7324b5d595f527769f424546a5ab787d51bde`. CI run #49338307804 on the subsequent documentation head passed 4,340 tests and functional checks but failed the dependency contract and audit gates; later documentation-only commits have no exact-head CI result.  
 **Purpose:** identify a defensible product position from publicly visible competitor claims. This is not a ranking, private judging feedback, or independent verification of competitor implementations.
 
 ## What public submissions demonstrate
