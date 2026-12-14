@@ -463,3 +463,28 @@ test('panel resolver preserves Jira issue context when cloud identity is unavail
   assert.equal(caller.calls.asApp, 0);
   assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-without-cloud-id/);
 });
+
+test('panel resolver fails closed for absent, null, and empty cloud identities', async () => {
+  for (const cloudId of [undefined, null, '']) {
+    const caller = makeCaller({
+      label: 'PANEL_INVALID_CLOUD_ID',
+      issueKey: 'OPS-14',
+      issueId: '14014',
+      cloudId: CLOUD_A,
+      deploymentId: 'must-not-be-read-with-invalid-cloud-id'
+    });
+    const handler = loadPanelResolver(caller.api);
+    const result = await handler({
+      payload: { issueKey: 'OPS-14' },
+      context: {
+        cloudId,
+        extension: { issue: { key: 'OPS-14' } }
+      }
+    });
+
+    assert.equal(result.key, 'OPS-14');
+    assert.equal(caller.calls.graph.length, 0);
+    assert.equal(caller.calls.asApp, 0);
+    assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-with-invalid-cloud-id/);
+  }
+});
