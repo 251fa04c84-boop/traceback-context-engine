@@ -219,9 +219,11 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
         ? new Date(Date.parse(timeline.incidentTimestamp)).toISOString()
         : null,
       events: stableTimelineEvents(timeline.events),
-      eventCount: Number.isSafeInteger(timeline.eventCount) && timeline.eventCount >= 0
-        ? timeline.eventCount
-        : 0,
+      eventCount: timeline.truncated === true
+        ? (Number.isSafeInteger(timeline.eventCount) && timeline.eventCount > stableTimelineEvents(timeline.events).length
+          ? timeline.eventCount
+          : stableTimelineEvents(timeline.events).length + 1)
+        : stableTimelineEvents(timeline.events).length,
       truncated: timeline.truncated === true,
       coverage: normalizeCoverage(timeline.coverage)
     }
