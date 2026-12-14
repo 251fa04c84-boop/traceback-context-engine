@@ -629,6 +629,25 @@ test('verifier accepts a truncated timeline whose total exceeds retained events'
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
+test('builder preserves truncation truth when the supplied total is invalid or inconsistent', () => {
+  const base = fixture();
+  for (const eventCount of [-1, 1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const input = {
+      ...base,
+      evidenceTimeline: {
+        ...base.evidenceTimeline,
+        eventCount,
+        truncated: true
+      }
+    };
+    const snapshot = buildEvidenceSnapshot(input);
+    const receipt = buildEvidenceReceipt(input);
+    assert.equal(snapshot.timeline.eventCount, snapshot.timeline.events.length + 1);
+    assert.equal(snapshot.timeline.truncated, true);
+    assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+  }
+});
+
 test('builder normalizes malformed timeline summaries so generated receipts verify', () => {
   const base = fixture();
   const malformedTimelines = [
