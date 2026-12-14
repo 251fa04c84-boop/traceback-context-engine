@@ -12,7 +12,7 @@ function fail(message) {
 }
 
 function hasValidISO8601CalendarDate(value) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T/.exec(value);
   if (!match) return false;
   const year = Number(match[1]);
   const month = Number(match[2]);
