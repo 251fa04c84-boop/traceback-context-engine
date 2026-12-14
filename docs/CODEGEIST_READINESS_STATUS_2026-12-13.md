@@ -242,3 +242,22 @@ A re-check of the current npm package page corrected the earlier candidate analy
 - No package or lockfile changes were made for this candidate. Keep the peer warning as an open dependency-tree issue until a published compatible release or supported upstream fix is verified from its actual package manifest.
 
 Source checked: https://www.npmjs.com/package/@atlaskit/modal-dialog?activeTab=dependencies (current version 17.5.1 lists `react-scrolllock`).
+
+
+### Upstream Cheerio selector compatibility update — 14 December 2026
+
+A fresh check of the upstream `cheeriojs/cheerio-select` repository found real progress, but **not yet a consumable published release**:
+
+- The current upstream repository `package.json` now declares `css-select@^7.0.0`, `css-what@^8.1.0`, `domhandler@^6.0.1`, and `domutils@^4.1.2`. This is the dependency family needed to align with the patched selector/parser packages.
+- Upstream PR #1287, which updated `css-what` to 8.1.0 and `domutils` to 4.1.2, was merged on 9 December 2026.
+- However, the npm registry still lists `cheerio-select@2.1.0` as latest, published five years ago. Its published manifest still declares the older `css-select@^5` / `css-what@^6` compatibility family.
+- Upstream PR #1208 describes the broader dependency transition as a **breaking ESM-only major change** and remains open. That means the repository's current source manifest is not proof that a compatible CommonJS release exists for TraceBack's current Forge dependency chain.
+
+**Decision:** do not install from an untagged Git branch, use a Git URL dependency, or force the new selector packages underneath published `cheerio-select@2.1.0`. Wait for a tagged/published compatible release and then test it against Forge's actual Node/runtime and bundling constraints. The existing strict dependency gate remains correct.
+
+Sources:
+- Upstream current manifest: https://github.com/cheeriojs/cheerio-select/blob/master/package.json
+- Upstream merged dependency update PR #1287: https://github.com/cheeriojs/cheerio-select/pull/1287
+- Upstream ESM-only breaking PR #1208: https://github.com/cheeriojs/cheerio-select/pull/1208
+- Published npm version history: https://www.npmjs.com/package/cheerio-select?activeTab=versions
+- Patched parser release: https://www.npmjs.com/package/css-what?activeTab=versions
