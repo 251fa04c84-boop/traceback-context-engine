@@ -141,3 +141,13 @@ This probe made no Jira edits, comments, transitions, app installs, deployments,
 ### Additional integration boundary check
 
 The connected Atlassian account exposes Jira issue reads and Teamwork Graph context/object reads. A catalog discovery for a Rovo-agent invocation and a custom Forge MCP-tool invocation did not return an executable operation for either capability. Therefore this connector session can validate the Atlassian data plane, but cannot stand in for a Rovo agent call or TraceBack's own MCP endpoint call. Those acceptance items remain open pending an invocation through the actual installed app/agent endpoint and captured request/response evidence.
+
+
+## CI gate recheck — 14 December 2026 (latest observed runs)
+
+A fresh log inspection of PR #60 run 49216858307 and PR #82 run 49238999077 confirms that the application checks complete before the release gates stop the job:
+
+- PR #60: 4,235 tests passed; the 18-scenario synthetic regression benchmark reported 15 true positives, zero false positives, zero false negatives, and explicitly labels itself synthetic-only. Syntax and frontend bundle checks completed. The dependency contract guard then rejected `glob@14.0.6` because `@forge/manifest` declares `^13.0.0`, and the audit gate reported six moderate findings.
+- PR #82: Custom UI bundle generation and Forge lint completed; the dependency contract guard rejected `glob@14.0.6` against the same `@forge/manifest` `^13.0.0` range. The audit gate independently reported six moderate findings.
+
+These are release-gate failures, not evidence that unit tests or the UI build failed. Do not bypass the guard, downgrade the audit gate, or retain cross-major overrides merely to obtain green CI. The acceptable resolution is a supported dependency graph whose resolved versions satisfy every parent semver contract and whose audit is clean (or has an explicitly reviewed, policy-compliant exception). Until then, PR #60 and PR #82 remain blocked; no deployment or merge is justified.
