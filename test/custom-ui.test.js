@@ -517,6 +517,7 @@ test('UI transitions: initial loading, live success, receipt download, and safe 
   downloadBtn.click();
   assert.equal(downloaded.length, 1);
   assert.equal(downloaded[0].fileName, 'OPS-42-traceback-evidence.json');
+  // Keep the export canonical: the issue key belongs inside the snapshot, not at the top level.
   const exported = JSON.parse(downloaded[0].content);
   assert.deepEqual(Object.keys(exported).sort(), ['evidenceReceipt', 'evidenceSnapshot', 'schemaVersion']);
   assert.equal(exported.schemaVersion, 1);
