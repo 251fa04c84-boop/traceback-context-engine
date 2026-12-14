@@ -101,6 +101,26 @@ test('uses twelve bounded text terms while keeping metadata clauses capped at fi
   assert.ok(query.length < 2000);
 });
 
+test('balances the bounded search terms across summary and description', () => {
+  const detailedIssue = {
+    ...issue,
+    summary: 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima',
+    description: 'distinctive failover saturation'
+  };
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.match(query, /text ~ "alpha"/);
+  assert.match(query, /text ~ "distinctive"/);
+  assert.match(query, /text ~ "failover"/);
+
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-107', { summary: 'Distinctive failover saturation' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'distinctive', 'failover', 'saturation'
+  ]);
+});
+
 test('extracts text from Jira rich-text descriptions for overlap factors', () => {
   const results = rankRelatedPastWork(issue, [
     candidate('PAY-105', {
