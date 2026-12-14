@@ -1,12 +1,20 @@
 # Deploy TraceBack to a separate free Atlassian test site from Android
 
-## Current status — 10 December 2026
+## Current status — 14 December 2026
 
-**Do not dispatch a staging deployment yet.** The repaired staging workflow is currently on draft PR #72, not on the default `main` branch. PR #72's workflow-validation CI passed, but its deployment job was skipped. The repository's protected-main/ruleset enforcement and a dedicated developer site have not been verified. Keep all deployment and installation steps below on hold until those prerequisites are independently confirmed and explicitly authorized.
+<badge>NOT READY FOR DEPLOYMENT</badge>
 
-- Draft workflow PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/72
-- Workflow security issue: https://github.com/251fa04c84-boop/traceback-context-engine/issues/73
-- Latest workflow validation run: https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/48540769159
+The guarded staging workflow from PR #72 is merged to `main` as `a2670a105cfb72b1e92640d5a0046da9ba4f2c1f`. The `Protect main - TraceBack` ruleset is active and requires one approval, resolved review threads, and the `unit-tests` status check. The isolated developer site `traceback-dev-2026.atlassian.net` is accessible through the connected Atlassian account.
+
+These prerequisites do **not** authorize or establish a successful deployment. The workflow still accepts only the two exact source snapshots listed below. The newer PR #60/#65/#69 candidates are not approved exact-SHA release candidates, and their current CI runs fail dependency-contract checks. Latest staging workflow runs for PR #65 and PR #60 completed validation with the deployment job skipped. No live TraceBack panel acceptance is established.
+
+Keep deployment and installation on hold until a supported dependency tree passes the complete exact-head CI gates, the selected SHA is explicitly reviewed and allowlisted through a separate workflow change, and the site owner confirms the staging operation.
+
+- Merged workflow hardening PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/72
+- Active main ruleset: Protect main - TraceBack
+- Isolated developer site: `traceback-dev-2026.atlassian.net`
+- PR #65 validation run (deployment skipped): https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49216882825
+- PR #60 validation run (deployment skipped): https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49216858239
 
 ## Why an isolated site is required
 
