@@ -195,3 +195,20 @@ The failed `unit-tests` job in run `49216244423` was inspected step-by-step (job
 - The separate diagnostic job did pass its selector runtime, tests, audit, syntax, and frontend steps, but it is explicitly non-release diagnostic evidence and does not make the authoritative `unit-tests` job pass.
 
 **Required correction:** PR #81 must not be made green by removing the dependency-contract check, changing its failure to continue-on-error, or substituting the diagnostic artifact. The pinned governance baseline itself must first be replaced by a genuinely supported, audited application snapshot; until then the current required `unit-tests` context correctly remains red. The staging allowlist must remain unchanged.
+
+
+### Separate Atlassian Forge dependency advisory — ECO-2011 — 14 December 2026
+
+A public Atlassian issue was reviewed directly: https://jira.atlassian.com/browse/ECO-2011
+
+- Status is **Unresolved / Waiting for Release**. The report concerns a different dependency path: `@forge/api@8.6.0 -> @forge/manifest@13.10.0 -> cheerio@1.2.0 -> domutils@3.2.2`.
+- ECO-2011 states that the six domutils advisories are reported by Snyk, not npm audit or OSV; it also states the deployed Forge archive does not contain the listed `domutils`, `cheerio`, or `@forge/manifest` code, even though they appear in the lockfile.
+- Atlassian's issue explicitly warns not to force `domutils@4.x` with npm overrides because that breaks Cheerio.
+- This is **not the same finding** as TraceBack's current six moderate `css-what` npm audit findings. Do not conflate the two scanner results or claim ECO-2011 resolves the current CI audit failure.
+- The Atlassian Community thread on the `css-what` findings records another developer's report of the same Forge SDK dependency chain and advises against `npm audit fix --force`; it is community experience, not an official Atlassian remediation or compatibility guarantee.
+
+**Decision:** retain the current strict CI gate for the actual `css-what` npm audit findings until a supported compatible dependency tree is available. Track ECO-2011 separately as an upstream Snyk/lockfile advisory and preserve its reachability distinction in the security register. Do not add a `domutils` override, downgrade Forge Bridge, or suppress findings to manufacture a green check.
+
+Sources:
+- Atlassian ECO-2011: https://jira.atlassian.com/browse/ECO-2011
+- Atlassian Developer Community discussion: https://community.developer.atlassian.com/t/forge-dependencies-reporting-six-moderate-vulnerabilities-css-what-december-2026/104678
