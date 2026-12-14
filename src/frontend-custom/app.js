@@ -722,6 +722,9 @@ const sampleMod = require('./sample-data');
           const matchedTerms = Array.isArray(overlap.matchedTerms) && overlap.matchedTerms.length
             ? overlap.matchedTerms.join(', ')
             : 'none';
+          const weightedScore = Number.isFinite(overlap.weightedScore)
+            ? overlap.weightedScore.toFixed(3)
+            : null;
           const sharedLabels = Array.isArray(item.factors?.sharedLabels) && item.factors.sharedLabels.length
             ? item.factors.sharedLabels.join(', ')
             : 'none';
@@ -739,6 +742,12 @@ const sampleMod = require('./sample-data');
                 className: 'tb-muted',
                 text: `Text overlap: ${overlap.count ?? 0}/${overlap.issueTermCount ?? 0} terms (${matchedTerms})`
               }),
+              weightedScore !== null
+                ? el('p', {
+                  className: 'tb-muted',
+                  text: `IDF-weighted relative match: ${weightedScore} (not a confidence score)`
+                })
+                : null,
               el('p', {
                 className: 'tb-muted',
                 text: `Shared labels: ${sharedLabels} · Shared components: ${sharedComponents}`
