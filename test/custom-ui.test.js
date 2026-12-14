@@ -517,7 +517,12 @@ test('UI transitions: initial loading, live success, receipt download, and safe 
   downloadBtn.click();
   assert.equal(downloaded.length, 1);
   assert.equal(downloaded[0].fileName, 'OPS-42-traceback-evidence.json');
-  assert.equal(JSON.parse(downloaded[0].content).key, 'OPS-42');
+  const exported = JSON.parse(downloaded[0].content);
+  assert.deepEqual(Object.keys(exported).sort(), ['evidenceReceipt', 'evidenceSnapshot', 'schemaVersion']);
+  assert.equal(exported.schemaVersion, 1);
+  assert.equal(exported.evidenceSnapshot.issue.key, 'OPS-42');
+  assert.equal(exported.evidenceReceipt.issueKey, 'OPS-42');
+  assert.equal(Object.hasOwn(exported, 'key'), false);
 
   const links = walk(rootElement, (n) => n.tagName === 'A');
   assert.ok(links.length >= 4);
