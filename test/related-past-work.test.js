@@ -80,6 +80,27 @@ test('tokenization is Unicode-aware, bounded and deterministic', () => {
 });
 
 
+test('uses twelve bounded text terms while keeping metadata clauses capped at five', () => {
+  const terms = [
+    'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
+    'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima',
+    'mango', 'nectar', 'orange'
+  ];
+  const detailedIssue = {
+    ...issue,
+    summary: terms.join(' '),
+    description: '',
+    labels: ['label-one', 'label-two', 'label-three', 'label-four', 'label-five', 'label-six'],
+    components: ['component-one', 'component-two', 'component-three', 'component-four', 'component-five', 'component-six']
+  };
+  assert.deepEqual(tokenize(detailedIssue.summary), terms.slice(0, 12));
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.equal((query.match(/text ~ "/g) || []).length, 12);
+  assert.equal((query.match(/labels = "/g) || []).length, 5);
+  assert.equal((query.match(/component = "/g) || []).length, 5);
+  assert.ok(query.length < 2000);
+});
+
 test('extracts text from Jira rich-text descriptions for overlap factors', () => {
   const results = rankRelatedPastWork(issue, [
     candidate('PAY-105', {
