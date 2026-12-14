@@ -126,8 +126,8 @@ jobs:
         working-directory: ${{ steps.source.outputs.directory }}
         run: npm audit --audit-level=moderate
 
-  stable-css-what-experiment:
-    name: stable-css-what-experiment
+  diagnostic-unsupported-cross-major-overrides:
+    name: diagnostic-unsupported-cross-major-overrides
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -149,14 +149,24 @@ jobs:
       - name: Export verified package manifest and lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: traceback-css-what-8.1.0-custom-ui-candidate
+          name: traceback-cross-major-overrides-NON-RELEASE-DIAGNOSTIC
           path: |
             package.json
             package-lock.json
+            EXPERIMENT-ONLY.txt
           if-no-files-found: error
           retention-days: 7
       - name: Verify resolved selector dependency family
         run: npm ls cheerio-select css-select css-what
+      - name: Mark this artifact as non-release diagnostic evidence
+        run: |
+          cat > EXPERIMENT-ONLY.txt <<'EOF'
+          NOT FOR RELEASE OR STAGING.
+          This disposable CI experiment applies cross-major dependency overrides.
+          A zero npm audit result and passing tests do not establish upstream semver compatibility.
+          Do not copy this package manifest or lockfile into a release branch.
+          Use only to reproduce the isolated runtime/audit experiment.
+          EOF
       - name: Exercise Cheerio selector runtime with overridden css-what
         run: |
           node <<'NODE'
