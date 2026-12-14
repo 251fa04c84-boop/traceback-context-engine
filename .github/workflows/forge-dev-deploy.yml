@@ -2,21 +2,198 @@ name: Forge development workflow safety gate
 
 on:
   pull_request:
-    paths:
-      - .github/workflows/forge-dev-deploy.yml
   push:
     branches: [main, "codegeist/**"]
-    paths:
-      - .github/workflows/forge-dev-deploy.yml
 
 permissions:
   contents: read
 
 jobs:
   validate-disabled-workflow:
+    name: validate-disabled-workflow
     runs-on: ubuntu-latest
     steps:
       - name: Confirm connected-site actions remain disabled
         run: |
-          echo "This workflow is intentionally validation-only."
-          echo "Registration, deployment, installation, upgrades, and scope changes require a separately reviewed and explicitly authorized process."
+          echo "This workflow is validation-only for connected-site actions."
+          echo "Registration, deployment, installation, upgrades, and scope changes remain disabled."
+
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the pull request source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select application source
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f package.json && -f package-lock.json ]]; then
+            echo "directory=." >> "$GITHUB_OUTPUT"
+            echo "Testing the application source in this pull request."
+          else
+            echo "directory=app" >> "$GITHUB_OUTPUT"
+            echo "Governance-only pull request; using the pinned reviewed app candidate."
+          fi
+      - name: Check out pinned application baseline for governance-only changes
+        if: steps.source.outputs.directory == 'app'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d6dda6b09b113f3c70d396fd96a8fac5c2e43286
+          path: app
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ steps.source.outputs.directory }}/package-lock.json
+      - name: Install committed dependencies
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ci
+      - name: Verify dependency tree
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm ls --depth=0
+      - name: Reject unsupported cross-major Forge dependency overrides
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const guarded = ['glob', 'css-what'];
+          const failures = [];
+
+          for (const name of guarded) {
+            const resolved = lock.packages?.[`node_modules/${name}`]?.version;
+            if (!resolved) {
+              failures.push(`${name}: resolved package is missing from package-lock.json`);
+              continue;
+            }
+            const resolvedMajor = Number(resolved.split('.')[0]);
+            const declarations = [];
+
+            for (const [parent, metadata] of Object.entries(lock.packages || {})) {
+              const range = metadata.dependencies?.[name]
+                ?? metadata.optionalDependencies?.[name]
+                ?? metadata.devDependencies?.[name];
+              if (range) declarations.push({ parent: parent || '(root)', range });
+            }
+
+            if (declarations.length === 0) {
+              failures.push(`${name}: no parent dependency contract was found`);
+              continue;
+            }
+
+            for (const { parent, range } of declarations) {
+              const match = String(range).match(/^(?:\^|~|>=|>|=)?\s*(\d+)\./);
+              if (match && Number(match[1]) !== resolvedMajor) {
+                failures.push(
+                  `${name}@${resolved} violates ${parent}'s declared range ${range}`
+                );
+              }
+            }
+          }
+
+          if (failures.length) {
+            console.error('Unsupported cross-major dependency override(s):');
+            for (const failure of failures) console.error(` - ${failure}`);
+            process.exitCode = 1;
+          } else {
+            console.log('Forge Manifest/Cheerio dependency overrides remain within declared major ranges.');
+          }
+          NODE
+      - name: Run application tests
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm test
+      - name: Run incident regression evaluation
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run evaluate:incidents
+      - name: Run syntax checks
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:syntax
+      - name: Build frontend
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm run lint:frontend
+      - name: Configure Forge CLI for non-interactive CI
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
+      - name: Enforce strict dependency audit
+        working-directory: ${{ steps.source.outputs.directory }}
+        run: npm audit --audit-level=moderate
+
+  diagnostic-unsupported-cross-major-overrides:
+    name: diagnostic-unsupported-cross-major-overrides
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned application baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 10b6eae52fad2e845b62bbdd2ccc8600e6991653
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Apply published stable css-what 8.1.0 override (CI workspace only)
+        run: |
+          npm pkg set "overrides.css-what=8.1.0"
+          npm install
+      - name: Verify generated lockfile is reproducible
+        run: npm ci
+      - name: Export verified package manifest and lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: traceback-cross-major-overrides-NON-RELEASE-DIAGNOSTIC
+          path: |
+            package.json
+            package-lock.json
+            EXPERIMENT-ONLY.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify resolved selector dependency family
+        run: npm ls cheerio-select css-select css-what
+      - name: Mark this artifact as non-release diagnostic evidence
+        run: |
+          cat > EXPERIMENT-ONLY.txt <<'EOF'
+          NOT FOR RELEASE OR STAGING.
+          This disposable CI experiment applies cross-major dependency overrides.
+          A zero npm audit result and passing tests do not establish upstream semver compatibility.
+          Do not copy this package manifest or lockfile into a release branch.
+          Use only to reproduce the isolated runtime/audit experiment.
+          EOF
+      - name: Exercise Cheerio selector runtime with overridden css-what
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const manifestEntry = require.resolve('@forge/manifest');
+          const cheerioEntry = require.resolve('cheerio', {
+            paths: [path.dirname(manifestEntry)],
+          });
+          const cheerio = require(cheerioEntry);
+          const $ = cheerio.load(
+            '<main><ul>' +
+            '<li class="item active" data-rank="1">one</li>' +
+            '<li class="item" data-rank="2"><span>two</span></li>' +
+            '</ul></main>'
+          );
+          assert.equal($('li.active[data-rank="1"]').text(), 'one');
+          assert.equal($('li:nth-child(2) span').text(), 'two');
+          assert.equal($('li:has(span)').length, 1);
+          assert.equal($('li:not(.active)').length, 1);
+          console.log('Cheerio -> cheerio-select -> css-select -> css-what runtime selectors passed.');
+          NODE
+      - name: Run application tests
+        run: npm test
+      - name: Enforce strict dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Run syntax and frontend validation
+        run: |
+          npm run lint:syntax
+          npm run lint:frontend
