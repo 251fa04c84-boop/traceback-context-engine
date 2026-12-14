@@ -347,6 +347,21 @@ test('receipt preserves bounded IDF ranking evidence and rejects invalid score v
   assert.equal(overlap.weightedScore, 0.7313);
   assert.equal(overlap.weighting, 'inverse-document-frequency');
   assert.equal(overlap.scoreMeaning, 'Relative ranking signal only; not a probability or confidence estimate.');
+  const originalDigest = buildEvidenceReceipt(input).evidenceDigest;
+  const changedScore = {
+    ...input,
+    relatedPastWork: {
+      ...input.relatedPastWork,
+      items: input.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { ...item.factors.textOverlap, weightedScore: 0.9 }
+        }
+      }))
+    }
+  };
+  assert.notEqual(originalDigest, buildEvidenceReceipt(changedScore).evidenceDigest);
 
   const invalid = buildEvidenceSnapshot({
     ...input,
