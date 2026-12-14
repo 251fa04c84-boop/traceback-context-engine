@@ -201,6 +201,26 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
 });
 
+test('requires adjudication timestamps to include an explicit ISO 8601 timezone', () => {
+  const timezoneLess = dataset();
+  timezoneLess.incidents[0].adjudicationRecord.completedAt = '2026-12-06T10:00:00';
+  assert.throws(() => validateDataset(timezoneLess, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+
+  const dateOnly = dataset();
+  dateOnly.incidents[0].adjudicationRecord.completedAt = '2026-12-06';
+  assert.throws(() => validateDataset(dateOnly, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+
+  const offset = dataset();
+  offset.incidents[0].adjudicationRecord.completedAt = '2026-12-06T15:30:00+05:30';
+  assert.doesNotThrow(() => validateDataset(offset, COMMIT));
+});
+
+test('rejects incident identifiers with surrounding whitespace', () => {
+  const value = dataset();
+  value.incidents[0].incidentId = ' inc-1 ';
+  assert.throws(() => validateDataset(value, COMMIT), /surrounding whitespace/);
+});
+
 test('accepts documented consensus when all annotators are identified', () => {
   const value = dataset();
   value.incidents[0].adjudicationRecord = {
