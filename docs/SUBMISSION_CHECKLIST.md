@@ -1,21 +1,21 @@
-## Current status update — 14 December 2026, 16:35 UTC
+## Current status update — 14 December 2026, 22:27 IST
 
-**Active candidate:** Draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, current head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`. The application/test code commit is `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`; the current head is a documentation-only refresh.
+**Active candidate:** Draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`. Latest application/test head `81a29ad80e645a7c01e167a8a88ce9cffc32be86` adds balanced related-work term extraction, inverse-document-frequency-weighted ranking, evidence-receipt preservation/fingerprinting of the bounded score, and a visible relative-match explanation in both Jira UI presentations. Current branch head `187277d759402f4efca7e538a54f9e317a1c2893` contains subsequent demo-documentation changes only; no exact-head CI result is visible for that docs-only commit.
 
-Exact-head GitHub Actions [run #49336525401](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49336525401) completed:
-- Unit tests — passed.
-- Synthetic incident regression evaluation — passed; authored fixtures only, not real-world accuracy.
-- Syntax lint, frontend bundle build, and Forge CLI manifest/source lint — passed.
-- Dependency contract — **failed** because `glob@14.0.6` violates `@forge/manifest`'s declared `^13.0.0` range.
+Exact application/test head GitHub Actions [run #49340995656](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49340995656) completed:
+- **4,345 tests passed, 0 failed, 0 skipped.**
+- Synthetic incident regression: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; fixtures only, not real-world accuracy.
+- Lockfile/dependency-tree inspection, ProseMirror validation, syntax lint, frontend lint, and Forge CLI manifest/source validation — passed.
+- Dependency contract — **failed** because `glob@14.0.6` violates stable `@forge/manifest@13.9.1`'s declared `^13.0.0` range.
 - npm audit — **failed: 6 moderate, 0 high, 0 critical**.
 
-The application checks passing does not make this candidate releasable. Keep the strict dependency contract and audit gate enabled. Do not downgrade to vulnerable versions, suppress advisories, or force cross-major overrides.
+**Upstream finding:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; only prerelease `13.11.0-next.5` changes to `glob@^15.0.2`. Do not use a prerelease or cross-major override. The six css-what findings remain a separate unresolved audit issue. Keep both release gates enabled.
 
-**Branch protection verified live:** active `Protect main - TraceBack` ruleset requires one approving review, stale-review dismissal, review-thread resolution, the `unit-tests` status check, and blocks deletion/force-push.
+**Integration stack:** PR #84 is based on PR #69, which is based on PR #65's Custom UI branch. PR #69 is 40 commits ahead and 5 behind the current PR #65 head; reconcile on a fresh branch and rerun exact-head CI before release review. Do not force-push or merge around the stack.
 
-PR #84 remains draft, open, unmerged and undeployed. Live Jira panel acceptance, two-user permission isolation, Rovo/MCP runtime invocation, held-out evaluation, accepted-build screenshots/video, and entrant eligibility confirmation remain pending. No production or staging action is authorized by this status update.
+**Live acceptance:** read-only Jira/Graph access to test issue TBTI-1 is verified, but the issue is synthetic and has no linked deployment, pull request, repository, service or goal records. Live Forge panel desktop/mobile acceptance, Rovo runtime invocation, MCP runtime invocation, real two-user isolation, qualifying held-out real-incident evaluation, install path and public demo video remain pending. No tenant changes or deployment occurred.
 
-The historical snapshots and older PR #62 references below are retained as history; use this status block and the exact-head run above for current release decisions.
+PR #84 remains open, draft, unmerged and undeployed. The previous PR #62 references below are historical only; use this status block and exact-head run #49340995656 for current release decisions.
 
 
 # Codegeist 2026 submission and release checklist
