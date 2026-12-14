@@ -1,25 +1,22 @@
-## Current status update — 14 December 2026
+## Current status update — 14 December 2026, 16:35 UTC
 
-**Active candidate:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`, draft and unmerged. Latest application/test head: `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`. Latest documentation commit: `828bfdf31033881f29ca4dae8abbb9cf9250674c`. Do not treat the latter as CI-validated until an exact-head workflow completes.
+**Active candidate:** Draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, current head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`. The application/test code commit is `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0`; the current head is a documentation-only refresh.
 
-| Gate | Current evidence | State |
-|---|---|---|
-| Unit tests | Passed on application/test head in [run #49334834745](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49334834745) | Passed |
-| Synthetic incident evaluation | Passed on same head; synthetic fixtures only | Passed |
-| Syntax/frontend lint | Both passed on same head | Passed |
-| Forge manifest/source validation | Passed on same head | Passed |
-| Dependency contract | Cross-major `glob@14.0.6` override rejected against Forge Manifest `^13.0.0` contract | Blocked |
-| npm audit | Six moderate css-what-chain findings remain | Blocked |
-| Controlled merge/deployment | No merge or deployment; PR remains draft | Not authorized / pending |
-| Live Jira, Rovo, MCP and two-user acceptance | No current-candidate live evidence | Pending |
-| Held-out evaluation | No qualifying real incident dataset and independent adjudications supplied | Pending |
-| Demo and submission evidence | Live accepted-build screenshot, judge install URL and public video absent | Pending |
+Exact-head GitHub Actions [run #49336525401](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49336525401) completed:
+- Unit tests — passed.
+- Synthetic incident regression evaluation — passed; authored fixtures only, not real-world accuracy.
+- Syntax lint, frontend bundle build, and Forge CLI manifest/source lint — passed.
+- Dependency contract — **failed** because `glob@14.0.6` violates `@forge/manifest`'s declared `^13.0.0` range.
+- npm audit — **failed: 6 moderate, 0 high, 0 critical**.
 
-The dependency decision is fail-closed. Do not downgrade to vulnerable releases, force unsupported cross-major overrides, suppress audit findings, or change the dependency guard. See [docs/DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md) for the current compatibility analysis.
+The application checks passing does not make this candidate releasable. Keep the strict dependency contract and audit gate enabled. Do not downgrade to vulnerable versions, suppress advisories, or force cross-major overrides.
 
-The sections below contain historical snapshots and checklists. Any older PR #62 references, old green CI results, or earlier zero-vulnerability results are historical and must not be used as the current PR #84 gate status.
+**Branch protection verified live:** active `Protect main - TraceBack` ruleset requires one approving review, stale-review dismissal, review-thread resolution, the `unit-tests` status check, and blocks deletion/force-push.
 
----
+PR #84 remains draft, open, unmerged and undeployed. Live Jira panel acceptance, two-user permission isolation, Rovo/MCP runtime invocation, held-out evaluation, accepted-build screenshots/video, and entrant eligibility confirmation remain pending. No production or staging action is authorized by this status update.
+
+The historical snapshots and older PR #62 references below are retained as history; use this status block and the exact-head run above for current release decisions.
+
 
 # Codegeist 2026 submission and release checklist
 

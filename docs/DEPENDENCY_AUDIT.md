@@ -1,17 +1,15 @@
-## Dependency follow-up — 14 December 2026
+## Exact-head release-gate update — 14 December 2026, 16:35 UTC
 
-A fresh upstream publication/advisory check adds an important constraint to the earlier 11 December assessment:
+The active integration candidate is draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), current head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`. Exact-head workflow [#49336525401](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49336525401) completed unit tests, synthetic incident evaluation, syntax lint, frontend build, and Forge CLI validation. It then failed the release gates:
+- Dependency contract: `glob@14.0.6` is outside `@forge/manifest@13.9.1`'s declared `^13.0.0` range.
+- npm audit: **6 moderate, 0 high, 0 critical** findings.
 
-- The current PR lockfile pins `glob@14.0.6` to remediate advisories affecting the supported `glob@13.x` line. However, GitHub advisory **GHSA-hp5p-9wvv-f553** (published 6 December 2026) identifies `glob@14.0.6` and `14.0.7` as affected in the bundled build; the patched versions are `14.0.8` and `15.0.1`. The registry now lists `glob@14.0.9` as the latest 14.x release. The existing `14.0.6` override must therefore not be described as the latest secure 14.x release.
-- This does **not** make `glob@14.0.9` acceptable for the current Forge dependency tree: the locked `@forge/manifest` declares `glob@^13.0.0`, and the exact-head CI guard correctly rejects a cross-major override. The published 13.x line does not satisfy the newer glob advisory set, so there is currently no evidenced secure, semver-compatible 13.x selection.
-- The css-what path remains blocked separately. The npm registry still lists `cheerio-select@2.1.0` as latest, and its published dependency contract remains on `css-select@^5.1.0` / `css-what@^6.1.0`. `css-select@7.0.0` is published, and the upstream `cheerio-select` repository's development manifest uses css-select 7 / css-what 8, but no corresponding compatible `cheerio-select` npm release was found. Do not infer that a repository's default branch is a consumable release.
-- The latest exact-head CI run `49334834745` on `6e8bfd3b60c4ff0c26998d4a993edbc7707d6ed0` confirms the application test, synthetic evaluation, syntax, frontend and Forge CLI checks pass. The dependency contract guard fails specifically because `glob@14.0.6` violates `@forge/manifest@13.9.1`'s `^13.0.0` declaration; npm audit reports six moderate css-what-chain findings.
+A fresh registry check confirms the published [`cheerio-select` npm package](https://www.npmjs.com/package/cheerio-select) remains at `2.1.0`; its published dependency contract is still on `css-select@^5.1.0` and `css-what@^6.1.0`. [`css-select@7.0.0`](https://www.npmjs.com/package/css-select) is published, and the upstream [cheerio-select development manifest](https://github.com/cheeriojs/cheerio-select/blob/master/package.json) has moved to the css-select 7 / css-what 8 family, but that repository manifest is not a published npm release and does not establish compatibility with the currently published consumer. No compatible published `cheerio-select` release was identified in this check.
 
-**Decision:** Keep the dependency release gate closed. Do not downgrade glob to a vulnerable 13.x release, do not substitute glob 14.x/15.x across the Forge manifest contract, and do not force css-what 8.x through the published Cheerio dependency ranges. Revisit only when Atlassian publishes a compatible Forge manifest dependency chain and the Cheerio maintainers publish a compatible cheerio-select release. Then regenerate the lockfile and rerun the full exact-head CI, including npm audit and dependency-contract checks.
+**Decision remains fail-closed:** do not force css-what 8 through the published Cheerio ranges, do not force glob 14/15 through Forge Manifest's glob 13 contract, and do not bypass the dependency guard or audit. Wait for a compatible published upstream dependency chain or explicit vendor-supported mitigation, then regenerate the lockfile and run exact-head validation.
 
-Sources checked 14 December 2026: [GHSA-hp5p-9wvv-f553](https://github.com/isaacs/node-glob/security/advisories/GHSA-hp5p-9wvv-f553), [glob 14.x release metadata](https://www.npmjs.com/package/glob), [css-select npm versions](https://www.npmjs.com/package/css-select), [cheerio-select npm versions](https://www.npmjs.com/package/cheerio-select), and [upstream cheerio-select development manifest](https://github.com/cheeriojs/cheerio-select/blob/master/package.json).
+Sources checked 14 December 2026: npm package pages for [cheerio-select](https://www.npmjs.com/package/cheerio-select) and [css-select](https://www.npmjs.com/package/css-select), and the upstream [cheerio-select package manifest](https://github.com/cheeriojs/cheerio-select/blob/master/package.json).
 
----
 
 ## Latest PR validation — 11 December 2026
 
