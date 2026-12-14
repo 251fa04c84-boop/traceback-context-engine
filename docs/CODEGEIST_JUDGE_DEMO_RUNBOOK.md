@@ -115,3 +115,24 @@ PR #69 and PR #82 form a dependent branch chain; PR #60 is a separate clean-main
 - Judge video and screenshots: **not produced as release evidence**.
 
 Do not describe any of these as complete until the corresponding evidence is captured against the exact candidate commit on the isolated test tenant. No production deployment, scope change, PR merge, submission, or legal acceptance is authorized by this runbook.
+
+
+## Isolated test-tenant read-only acceptance probe — 14 December 2026
+
+A read-only check through the connected Atlassian account confirmed access to the intended site `traceback-dev-2026.atlassian.net` (cloud ID `982834c7-acc2-426b-83d6-a63309ebd19f`) and the three seeded Jira Service Management incident fixtures:
+
+| Issue | Fixture | Read-only result |
+|---|---|---|
+| [TBTI-1](https://traceback-dev-2026.atlassian.net/browse/TBTI-1) | API latency after fictional deployment | Present; explicitly synthetic; no logs, deployment records, or telemetry attached |
+| [TBTI-2](https://traceback-dev-2026.atlassian.net/browse/TBTI-2) | Background job failures / queue growth | Present; explicitly synthetic; no real logs, alerts, or telemetry attached |
+| [TBTI-3](https://traceback-dev-2026.atlassian.net/browse/TBTI-3) | Authentication errors after configuration change | Present; explicitly synthetic; no real user data, identity records, credentials, or logs attached |
+
+Teamwork Graph context reads succeeded for all three Jira work items. The returned relationships in each probe were limited to the creator/reporter identity; no deployment, pull request, repository, service, or related-work evidence was returned. Hydrating the TBTI-1 ARI returned its issue content. This proves that the connected account can read the test fixtures and invoke the general Teamwork Graph context/object read path. It does **not** prove that TraceBack's Forge resolver, installed app, Rovo action, or MCP tool is wired to that path or works in the Jira UI.
+
+### What this probe closes and what remains open
+
+- **Closed:** test-tenant account reachability; existence and synthetic labeling of the three seeded Jira fixtures; baseline Teamwork Graph context/object read availability.
+- **Not closed:** Jira app panel rendering on desktop/mobile; TraceBack resolver execution under the app's as-user context; meaningful linked delivery evidence; Rovo invocation; MCP invocation; two-user isolation; held-out/real-incident evaluation.
+- **Dataset decision:** these three fixtures are deliberately synthetic and contain no operational evidence. They are unsuitable as a held-out real-incident dataset. Do not report their fabricated metrics as measured incident outcomes.
+
+This probe made no Jira edits, comments, transitions, app installs, deployments, permission changes, or production requests. The exact tested site and issue keys are recorded so the same checks can be repeated after a reviewed candidate is available.
