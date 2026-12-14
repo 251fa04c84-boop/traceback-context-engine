@@ -21,6 +21,13 @@ A fresh public-source check found newer Atlassian Forge package releases, but it
 
 **Next safe investigation:** in an isolated dependency-only branch, inspect the published metadata for `@forge/api@8.6.0` and `@forge/manifest@13.10.0`, verify the declared `glob` range, regenerate the lockfile with npm (never hand-edit it), then run the full test suite, dependency contract check, audit, Forge CLI validation and Custom UI build. Do not merge that experiment or change the current lockfile until the exact package metadata and all gates prove it safe. Even if it resolves the glob contract, the css-what audit findings must be handled separately.
 
+**Exact stable-versus-prerelease dependency metadata check:** npmfs' package comparison for [`@forge/manifest@13.11.0-next.5` versus stable `13.10.0`](https://npmfs.com/compare/@forge/manifest/13.11.0-next.5/13.10.0/) exposes the relevant package.json delta:
+- Stable `13.10.0` still declares `glob: ^13.0.0`.
+- The `13.11.0-next.5` prerelease changes that to `glob: ^15.0.2`, and its release notes describe the change as removing the deprecated glob 13 dependency.
+- The same prerelease upgrades `htmlparser2` to 12 and `dom-serializer` to 3 to remove vulnerable `domutils@3`. It is a prerelease, not a stable supported release. It still retains `cheerio@^1.2.0`; this does not prove that the six current npm-audit css-what advisories are resolved.
+
+Therefore, upgrading the project from `@forge/api@8.5.1` to stable `8.6.0` (which depends on `@forge/manifest@^13.10.0`) would **not** by itself clear the current `glob` contract: stable manifest 13.10.0 still requires `glob@^13.0.0`. Do not pin `13.11.0-next.5` or any other prerelease for the submission candidate. Monitor for a stable manifest release with a supported glob 15 range, then re-evaluate the css-what audit separately.
+
 **Important distinction:** the community partner's report that Marketplace review passed with moderate transitive SDK findings is anecdotal, not Atlassian policy or an exemption for this repository's explicit CI gate. Do not suppress npm audit findings or relabel the current candidate release-ready.
 
 ## Latest PR validation — 11 December 2026
