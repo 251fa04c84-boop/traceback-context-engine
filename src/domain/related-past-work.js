@@ -28,6 +28,36 @@ function tokenize(value) {
   return unique;
 }
 
+function tokenizeIssueText(summary, description) {
+  const sources = [
+    tokenize(summary),
+    tokenize(description)
+  ];
+  const positions = [0, 0];
+  const selected = [];
+  const seen = new Set();
+  let sourceIndex = 0;
+
+  while (selected.length < MAX_TEXT_TERMS) {
+    const tokens = sources[sourceIndex];
+    const token = tokens[positions[sourceIndex]];
+    if (token === undefined) {
+      const otherIndex = 1 - sourceIndex;
+      if (positions[otherIndex] >= sources[otherIndex].length) break;
+      sourceIndex = otherIndex;
+      continue;
+    }
+    positions[sourceIndex] += 1;
+    if (!seen.has(token)) {
+      seen.add(token);
+      selected.push(token);
+    }
+    sourceIndex = 1 - sourceIndex;
+  }
+
+  return selected;
+}
+
 function escapeJqlString(value) {
   return String(value ?? '')
     .slice(0, MAX_JQL_VALUE_LENGTH)
@@ -52,7 +82,7 @@ function buildRelatedPastWorkJql(issue) {
     : '';
   if (!projectKey) return '';
 
-  const terms = tokenize([issue.summary, issue.description].filter(Boolean).join(' '));
+  const terms = tokenizeIssueText(issue.summary, issue.description);
   const labels = safeNames(issue.labels);
   const components = safeNames(issue.components);
   const clauses = [
@@ -101,7 +131,7 @@ function candidateTokens(candidate) {
 }
 
 function rankRelatedPastWork(issue, candidates) {
-  const issueTerms = tokenize([issue?.summary, issue?.description].filter(Boolean).join(' '));
+  const issueTerms = tokenizeIssueText(issue?.summary, issue?.description);
   const issueTermSet = new Set(issueTerms);
   const issueLabels = new Set(safeNames(issue?.labels));
   const issueComponents = new Set(safeNames(issue?.components));
