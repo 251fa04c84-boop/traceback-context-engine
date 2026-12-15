@@ -29,6 +29,13 @@ Use this playbook when a user asks to investigate a Jira issue, understand relat
 9. State when changelog history is partial or unavailable. Do not imply that bounded history is complete.
 10. Explain the evidence receipt accurately. SHA-256 fingerprints identify the normalized response and its receipt metadata; they are unkeyed hashes, not signatures, immutable audit records, or source-authenticity proofs.
 
+## Interpreting related past work
+
+- Treat the IDF-weighted match value as a **relative ranking signal over this bounded candidate set only**. It is not a probability, confidence estimate, duplicate likelihood, causal likelihood, or measure of incident similarity calibrated across searches.
+- Explain the actual matched terms and any shared labels/components. Mention recency separately and state when timestamps are unknown.
+- Do not compare numeric match values between different incidents or searches: the candidate set and its document frequencies can change the scale.
+- A high-ranked past issue is a lead to inspect, not evidence that the same root cause recurred. Verify the original issue, its timeline and its source records before drawing a conclusion.
+
 ## Output structure
 
 1. **Issue snapshot** — key, summary, status and priority.
