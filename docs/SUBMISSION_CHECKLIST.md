@@ -1,3 +1,23 @@
+## Current submission-branch checkpoint — 15 December 2026
+
+**Judge-readable source branch:** [submission/codegeist-app-2026-12-15](https://github.com/251fa04c84-boop/traceback-context-engine/tree/submission/codegeist-app-2026-12-15), created from the latest PR #84 app/test head `f6e03d6539a85b533163563250043f1eeba6dd31`. This branch is for public source review; it is not on the staging workflow allowlist and must not be deployed through the pinned-snapshot workflow.
+
+**Latest exact-head application/test validation:** [run #49465988830](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49465988830), commit `f6e03d6539a85b533163563250043f1eeba6dd31`:
+- 4,354 tests passed, 0 failed, 0 skipped.
+- Jira resolver handler and Rovo action same-input evidence snapshot/digest parity test passed.
+- Synthetic incident regression, syntax lint, frontend build/lint and Forge CLI validation passed.
+- Release remains blocked by unsupported `glob@14.0.6` vs Forge Manifest `^13.0.0`, plus six moderate npm audit findings.
+
+**Default branch:** `main` contains governance and workflow files but no app manifest or application source. This branch exposes the application tree without changing `main`.
+
+**Pinned staging source:** the main-branch workflow allowlists only exact snapshots `65698605a17a16ed4c450f0c84bbb4bb01317a49` and `10b6eae52fad2e845b62bbdd2ccc8600e6991653`. The latter previously passed an older CI run, but that result does not establish current audit clearance or live panel acceptance. The new submission branch is not allowlisted; no staging dispatch was made.
+
+**Policy preparation:** added privacy and terms drafts for owner review. No `LICENSE` file was added because the owner must select a license and confirm rights to all contributions. See `docs/LICENSE_DECISION_REQUIRED.md`.
+
+**Live acceptance remains pending:** panel visible on the developer site; real Graph evidence and admin consent; Rovo and MCP runtime calls; two-user isolation; held-out evaluation; judge installation link; public YouTube demo. No claim of live acceptance is made.
+
+---
+
 ## Current status update — 15 December 2026, 07:08 IST
 
 **Active candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, latest code/test head `119dc352d04a3a36ecc037c82d2f4d3ce9c24178`. PR remains open, draft, unmerged and undeployed.
