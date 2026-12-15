@@ -1,10 +1,6 @@
 'use strict';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-function hasIssueIdentity(issue) {
-  return typeof issue?.key === 'string' && issue.key.trim().length > 0;
-}
-
 const TERMINAL_JIRA_STATUSES = new Set([
   'done',
   'resolved',
@@ -63,8 +59,7 @@ function buildInvestigationLeads({
   const goals = Array.isArray(teamworkGraph.goals)
     ? teamworkGraph.goals
     : [];
-  const issueAvailable = hasIssueIdentity(issue);
-  const related = issueAvailable && Array.isArray(relatedWorkItems) ? relatedWorkItems : [];
+  const related = Array.isArray(relatedWorkItems) ? relatedWorkItems : [];
 
   function addLead(lead) {
     leads.push({
@@ -188,14 +183,14 @@ function buildInvestigationLeads({
     }
   }
 
-  for (const history of (issueAvailable && Array.isArray(issue.changelog?.histories) ? issue.changelog.histories : [])) {
+  for (const history of (Array.isArray(issue.changelog?.histories) ? issue.changelog.histories : [])) {
     if (!history || typeof history !== 'object') continue;
     const changes = Array.isArray(history.items) ? history.items : [];
     const statusChange = changes.find((item) => String(item?.field || '').toLowerCase() === 'status');
     const priorityChange = changes.find((item) => String(item?.field || '').toLowerCase() === 'priority');
     const historyId = String(history.id || history.created || 'unknown-history');
-    const historyUrl = issueAvailable ? '/browse/' + issue.key : '';
-    const sourceLabel = issueAvailable ? 'Jira issue ' + issue.key + ' history' : 'Jira issue history';
+    const historyUrl = issue.key ? '/browse/' + issue.key : '';
+    const sourceLabel = issue.key ? 'Jira issue ' + issue.key + ' history' : 'Jira issue history';
 
     if (
       statusChange
