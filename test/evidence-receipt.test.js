@@ -453,7 +453,7 @@ test('receipt canonicalizes related-work terms and shared metadata', () => {
   item.factors.sharedComponents = [' Retry Engine ', 'Retry Engine', ''];
   const normalized = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors;
   assert.deepEqual(normalized.textOverlap.matchedTerms, ['café', 'payment', 'queue', 'retry']);
-  assert.equal(normalized.textOverlap.count, 3);
+  assert.equal(normalized.textOverlap.count, 4);
   assert.deepEqual(normalized.sharedLabels, ['incident', 'payments']);
   assert.deepEqual(normalized.sharedComponents, ['Retry Engine']);
 });
