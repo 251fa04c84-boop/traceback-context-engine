@@ -403,15 +403,26 @@ const sampleMod = require('./sample-data');
 
       // Investigation synthesis: Facts vs Hypotheses vs Contradictions vs Alternatives vs Unknowns
       if (synthesis) {
-        const confidence = synthesis.confidence || {};
+        const evidenceCompleteness = synthesis.confidence || {};
+        const completenessReasons = Array.isArray(evidenceCompleteness.reasons)
+          ? evidenceCompleteness.reasons.filter((reason) => typeof reason === 'string' && reason.trim())
+          : [];
         const synthChildren = [
           el('div', { className: 'tb-inline' }, [
             el('h2', { className: 'tb-h2', text: 'Investigation synthesis & evidence completeness' }),
-            badge(`Evidence completeness: ${confidence.level || 'low'}`, badgeAppearanceForCompleteness(confidence.level))
+            badge(`Evidence completeness: ${evidenceCompleteness.level || 'low'}`, badgeAppearanceForCompleteness(evidenceCompleteness.level))
           ]),
-          el('p', { text: confidence.label || 'Bounded evidence completeness.' }),
-          confidence.ceilingReason ? el('p', { className: 'tb-muted', text: confidence.ceilingReason }) : null
+          el('p', { text: evidenceCompleteness.label || 'Bounded evidence completeness.' }),
+          evidenceCompleteness.ceilingReason ? el('p', { className: 'tb-muted', text: evidenceCompleteness.ceilingReason }) : null
         ];
+        if (completenessReasons.length > 0) {
+          synthChildren.push(el('h3', { className: 'tb-h3', text: 'Why this evidence completeness level?' }));
+          const reasonList = el('ul', { className: 'tb-list' });
+          for (const reason of completenessReasons) {
+            reasonList.appendChild(el('li', { text: reason }));
+          }
+          synthChildren.push(reasonList);
+        }
 
         const contradictions = Array.isArray(synthesis.contradictorySignals) ? synthesis.contradictorySignals : [];
         synthChildren.push(el('h3', { className: 'tb-h3', text: `Contradictory & conflicting signals (${contradictions.length})` }));
