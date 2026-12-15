@@ -47,3 +47,13 @@ These package contracts do not justify forcing `glob@14` or `css-what@8` through
 ## Scope and safety
 
 This record documents validation only. No dependency was changed, no CI gate was bypassed, no PR was merged, no Forge installation/deployment/registration was performed, and no tenant data or manifest scopes were changed.
+
+## Subsequent exact-head recheck — 15 December 2026
+
+- Candidate head: `f06f917d026fdfcca763369eb4155796dc9711e8`.
+- Exact-head workflow: [#49475492693](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49475492693).
+- Result: **failed; not release-ready**.
+- Passed: committed-lockfile installation, dependency-tree inspection, ProseMirror validation, audit report generation, `npm test`, labelled incident regression evaluation, syntax lint, frontend lint/build, and Forge CLI manifest/source lint (Forge CLI reported no issues).
+- Failed: the explicit dependency contract guard rejects `glob@14.0.6` because `@forge/manifest@13.9.1` declares `glob@^13.0.0`; the mandatory npm audit gate reports 6 moderate, 0 high, and 0 critical advisories.
+- This run does not show a Rovo/MCP live runtime acceptance. Existing Rovo action, MCP manifest, shared-result parity, and offline permission-isolation tests are automated contract evidence only.
+- No dependency, manifest, scope, tenant, deployment, or PR integration change was made during this recheck. Keep PR #84 draft and fail-closed.
