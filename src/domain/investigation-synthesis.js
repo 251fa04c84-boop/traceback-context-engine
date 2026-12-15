@@ -109,12 +109,19 @@ function buildEvidenceProvenance({
         sourceType: 'jiraIssue',
         sourceId: issue.key || null,
         originalReference: issue.key ? `/browse/${issue.key}` : '',
-        evidenceStatus: 'available',
+        evidenceStatus: typeof issue.key === 'string' && issue.key.trim() ? 'available' : 'unavailable',
         retrievedAt,
         relevantTimestamp: normalizeIsoTimestamp(issue.created),
-        recordCount: 1 + (Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems.length : 0),
+        recordCount: typeof issue.key === 'string' && issue.key.trim()
+          ? 1 + (Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems.length : 0)
+          : 0,
         truncated: false,
-        limitations: ['Contains issue metadata and direct links only; omits runtime telemetry, logs, and metrics.']
+        limitations: [
+          ...(typeof issue.key === 'string' && issue.key.trim()
+            ? []
+            : ['Jira issue record was not supplied to the investigation.']),
+          'Contains issue metadata and direct links only; omits runtime telemetry, logs, and metrics.'
+        ]
       },
       jiraChangelog: {
         sourceSystem: 'Jira Cloud REST API',
