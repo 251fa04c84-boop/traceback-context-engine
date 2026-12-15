@@ -15,5 +15,7 @@ test('Rovo skill treats related-work scores as bounded relative ranking signals'
   assert.match(skill, /not a probability, confidence estimate, duplicate likelihood, causal likelihood/i);
   assert.match(skill, /Do not compare numeric match values between different incidents or searches/i);
   assert.match(skill, /A high-ranked past issue is a lead to inspect/i);
+  assert.match(skill, /Unknowns, limitations & evidence completeness/i);
+  assert.doesNotMatch(skill, /Unknowns, limitations & confidence/i);
 });
 
