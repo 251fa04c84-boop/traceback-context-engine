@@ -14,6 +14,8 @@ The latest documentation-only head `59079aedebb56a0409b4d420c449ef22053aa157` ha
 - Published `cheerio-select@2.1.0` still depends on `css-select@^5.1.0` and `css-what@^6.1.0`; the three current css-what advisories are fixed in `8.1.0`, not 6.x. Published `css-select@7.0.0` exists, but forcing it through the old published `cheerio-select` range is not a supported compatibility fix.
 - The css-what advisories are fixed in `css-what@8.1.0`; versions below 8.1.0 are affected by the three moderate advisories. See [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff).
 
+**Runtime boundary evidence:** the existing security-bundle test verifies the Custom UI bundle excludes build-time Cheerio/`css-what` dependencies and dangerous sinks. This supports the assessment that the css-what chain is build-time rather than shipped in the Custom UI bundle; it does not remove the repository's npm audit finding or authorize suppression. The dependency contract guard explicitly watches both `glob` and `css-what`, so a cross-major override for either is rejected.
+
 **Safe decision:** keep the dependency contract and audit gate fail-closed. Do not force css-what 8 through published css-select 5 / cheerio-select 2 ranges, do not force glob 14 through Forge Manifest 13's glob 13 range, do not assume manifest 13.10.0 fixes the glob range, and do not suppress audit. Verify a supported stable upstream chain before changing package files. Keep PR #84 draft and undeployed until compatible stable dependencies are proven and exact-head CI passes.
 
 
