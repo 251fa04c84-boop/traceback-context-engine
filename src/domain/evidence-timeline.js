@@ -67,7 +67,8 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     url: issue.key ? `/browse/${issue.key}` : ''
   })) issueTimestamped += 1;
   if (
-    issue.updated
+    issueAvailable
+    && issue.updated
     && issue.updated !== issue.created
     && addEvent({
       sourceType: 'jiraIssue',
