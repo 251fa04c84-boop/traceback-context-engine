@@ -235,7 +235,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
 
 function buildEvidenceBackedRelationships({ issue, teamworkGraph, relatedPastWork, retrievedAt }) {
   const relationships = [];
-  for (const linked of Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems : []) {
+  for (const linked of issue.key && Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems : []) {
     relationships.push({
       sourceSystem: 'Jira Cloud REST API',
       sourceType: 'jiraIssue',
