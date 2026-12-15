@@ -292,3 +292,31 @@ test('falls back to valid secondary timestamps when primary deployment or pull r
   assert.equal(depLead?.priority, 'high');
   assert.equal(prLead?.priority, 'medium');
 });
+
+test('does not emit Jira history or related-work leads without a valid issue identity', () => {
+  const leads = buildInvestigationLeads({
+    issue: {
+      key: '   ',
+      created: '2026-12-01T10:00:00Z',
+      changelog: {
+        status: 'available',
+        histories: [{
+          id: 'orphan-history',
+          created: '2026-12-01T11:00:00Z',
+          items: [{ field: 'status', from: 'Resolved', to: 'In Progress' }]
+        }]
+      }
+    },
+    relatedWorkItems: [{
+      key: 'ORPHAN-RELATED-1',
+      summary: 'Unanchored related issue',
+      status: 'In Progress',
+      relationship: 'blocks',
+      url: '/browse/ORPHAN-RELATED-1'
+    }],
+    teamworkGraph: { status: 'empty', deployments: [], pullRequests: [], goals: [] }
+  });
+
+  assert.equal(leads.some((lead) => lead.sourceType === 'jiraChangelog'), false);
+  assert.equal(leads.some((lead) => lead.sourceType === 'jiraIssue'), false);
+});
