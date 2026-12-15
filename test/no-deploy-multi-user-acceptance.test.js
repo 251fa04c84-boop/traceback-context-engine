@@ -194,6 +194,7 @@ test('full Rovo pipeline isolates concurrent callers and their Jira/Graph eviden
     [callerA, 'ALPHA-101', '101', CLOUD_A],
     [callerB, 'BETA-202', '202', CLOUD_B]
   ]) {
+    assert.ok(caller.calls.asUser > 0, 'each caller must execute the evidence reads in its own user context');
     assert.equal(caller.calls.asApp, 0);
     assert.equal(caller.calls.jira.some((req) => req.url.includes(`/issue/${expectedIssueKey}?`)), true);
     assert.equal(caller.calls.graph.length, 1);
@@ -229,6 +230,9 @@ test('panel resolver enforces active issue context and isolates concurrent calle
     handlerRestricted({ payload: { issueKey: 'SHARED-7' }, context: { cloudId: CLOUD_A, extension: { issue: { key: 'SHARED-7' } } } })
   ]);
 
+  assert.ok(userWithGraph.calls.asUser > 0);
+  assert.ok(userWithoutGraph.calls.asUser > 0);
+  assert.equal(userWithGraph.calls.asApp + userWithoutGraph.calls.asApp, 0);
   assert.equal(resPrivileged.teamworkGraph.status, 'available');
   assert.equal(resPrivileged.teamworkGraph.deployments[0].id, 'dep-secret-7');
 
