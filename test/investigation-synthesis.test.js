@@ -247,7 +247,16 @@ test('uses a valid fallback timestamp when the primary deployment or pull-reques
 
 test('provenance does not claim a Jira issue was available when its key is missing', () => {
   const result = buildInvestigationResult(baseInput({
-    issue: { key: '', summary: '', relatedWorkItems: [] },
+    issue: {
+      key: '',
+      summary: '',
+      relatedWorkItems: [{
+        key: 'ORPHAN-1',
+        summary: 'Unanchored linked issue',
+        relationship: 'blocks',
+        url: '/browse/ORPHAN-1'
+      }]
+    },
     teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [], truncatedCategories: [] },
     changelog: { status: 'unavailable', histories: [], total: 0, truncated: false },
     relatedPastWork: { status: 'not_searched', items: [], total: 0, truncated: false }
@@ -260,4 +269,8 @@ test('provenance does not claim a Jira issue was available when its key is missi
   );
   assert.equal(result.evidenceTimeline.coverage.jiraIssue.status, 'unavailable');
   assert.equal(result.evidenceTimeline.coverage.jiraIssue.records, 0);
+  assert.equal(
+    result.investigationSynthesis.evidenceBackedRelationships.some((relationship) => relationship.sourceType === 'jiraIssue'),
+    false
+  );
 });
