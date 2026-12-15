@@ -762,6 +762,28 @@ test('builder normalizes malformed timeline summaries so generated receipts veri
   }
 });
 
+test('verifier rejects a forged available Jira source even when metadata digest is recomputed', () => {
+  const input = fixture();
+  input.issue.key = '   ';
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const forged = structuredClone(receipt);
+  forged.sourceStates.jiraIssue = 'available';
+  const metadata = {
+    schemaVersion: forged.schemaVersion,
+    algorithm: forged.algorithm,
+    evidenceDigest: forged.evidenceDigest,
+    capturedAt: forged.capturedAt,
+    issueKey: forged.issueKey,
+    sourceStates: forged.sourceStates,
+    recordCounts: forged.recordCounts,
+    truncated: forged.truncated,
+    integrityNote: forged.integrityNote
+  };
+  forged.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, forged), false);
+});
+
 test('receipt marks Jira issue unavailable and drops linked issues for a blank identity', () => {
   const input = fixture();
   input.issue.key = '   ';
