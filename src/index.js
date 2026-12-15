@@ -13,7 +13,6 @@ const { resolveIssueKey, normalizeIssue } = require('./domain/incident');
 const { buildInvestigationLeads } = require('./domain/investigation');
 const { runTracebackInvestigationAction } = require('./domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('./domain/action-context');
-const { buildInvestigationResult } = require('./domain/investigation-result');
 const { fetchTeamworkGraphEvidence } = require('./services/teamwork-graph');
 const { fetchJiraIssue, DEFAULT_JIRA_REQUEST_TIMEOUT_MS } = require('./services/jira-issue');
 const { fetchJiraChangelog, DEFAULT_CHANGELOG_TIMEOUT_MS } = require('./services/jira-changelog');
