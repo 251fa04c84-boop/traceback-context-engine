@@ -117,6 +117,24 @@ function normalizeCoverage(value) {
   return coverage;
 }
 
+function normalizeEvidenceTerms(values) {
+  return [...new Set((Array.isArray(values) ? values : [])
+    .filter((term) => typeof term === 'string')
+    .map((term) => term.normalize('NFKC').trim().toLowerCase())
+    .filter((term) => term.length >= 3 && term.length <= 120 && /^[\\p{L}\\p{N}]+$/u.test(term)))]
+    .sort()
+    .slice(0, MAX_RELATED_TEXT_TERMS);
+}
+
+function normalizeEvidenceNames(values) {
+  return [...new Set((Array.isArray(values) ? values : [])
+    .filter((item) => typeof item === 'string')
+    .map((item) => item.normalize('NFKC').trim())
+    .filter(Boolean))]
+    .sort()
+    .slice(0, 5);
+}
+
 function normalizeRelatedPastWork(value) {
   const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const status = ['available', 'empty', 'partial', 'unavailable', 'not_searched'].includes(input.status) ? input.status : 'unavailable';
@@ -125,9 +143,7 @@ function normalizeRelatedPastWork(value) {
     const factors = item?.factors && typeof item.factors === 'object' ? item.factors : {};
     const overlap = factors.textOverlap && typeof factors.textOverlap === 'object' ? factors.textOverlap : {};
     const recency = factors.recency && typeof factors.recency === 'object' ? factors.recency : {};
-    const matchedTerms = [...new Set(Array.isArray(overlap.matchedTerms)
-      ? overlap.matchedTerms.filter((term) => typeof term === 'string' && term.trim())
-      : [])].sort().slice(0, MAX_RELATED_TEXT_TERMS);
+    const matchedTerms = normalizeEvidenceTerms(overlap.matchedTerms);
     normalized.factors = {
       textOverlap: {
         matchedTerms,
@@ -146,8 +162,8 @@ function normalizeRelatedPastWork(value) {
           }
           : {})
       },
-      sharedLabels: Array.isArray(factors.sharedLabels) ? factors.sharedLabels.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
-      sharedComponents: Array.isArray(factors.sharedComponents) ? factors.sharedComponents.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
+      sharedLabels: normalizeEvidenceNames(factors.sharedLabels),
+      sharedComponents: normalizeEvidenceNames(factors.sharedComponents),
       recency: {
         updatedAt: typeof recency.updatedAt === 'string' ? recency.updatedAt : null,
         distanceMs: Number.isSafeInteger(recency.distanceMs) && recency.distanceMs >= 0 ? recency.distanceMs : null,
