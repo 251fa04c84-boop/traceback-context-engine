@@ -32,11 +32,6 @@ on:
         required: true
         type: boolean
         default: false
-      accept_known_dependency_risk:
-        description: I accept the documented glob range mismatch and six known moderate css-what-chain advisories for this exact pinned snapshot on isolated staging only; this does not waive the main-branch merge gate
-        required: true
-        type: boolean
-        default: false
       install_mode:
         description: Install for first-time setup, or upgrade an existing staging install
         required: true
@@ -84,10 +79,6 @@ jobs:
               r"(?m)^\s*(?:run:\s*)?npx\s+--yes\s+@forge/cli@[^\s]+\s+(?:register|deploy|install)\b",
               dev_workflow,
           ), "Connected-site registration/deployment/installation commands are forbidden"
-          risk_input = workflow.split("      accept_known_dependency_risk:", 1)[1].split("      install_mode:", 1)[0]
-          assert "required: true" in risk_input and "default: false" in risk_input, "Staging dependency risk acknowledgement must be explicit and default false"
-          assert '[[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" == "true" ]]' in workflow, "Known-risk staging path must require explicit acknowledgement"
-          assert "npm audit --audit-level=moderate" in workflow, "Non-exception staging candidates must retain the strict audit gate"
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: validate-workflow",
@@ -98,14 +89,6 @@ jobs:
               "FORGE_PRODUCTION_SITE_DOMAIN",
               "CONFIRM_TEST_SITE_INSTALL",
               "CONFIRM_NOT_PRODUCTION_SITE",
-              "accept_known_dependency_risk:",
-              "ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK",
-              "GHSA-4x64-245j-54h4",
-              "GHSA-2xp8-p559-r942",
-              "GHSA-9j36-46c5-8qff",
-              "glob@14.0.6",
-              "css-what@6.2.2",
-              "npm audit --json",
               "deploy --non-interactive -e staging",
               "--product jira --non-interactive --upgrade all -e staging",
           ]
@@ -147,7 +130,6 @@ jobs:
       ALLOWED_TEST_SITE_DOMAIN: ${{ secrets.FORGE_TEST_SITE_DOMAIN }}
       CONFIRM_TEST_SITE_INSTALL: ${{ inputs.confirm_test_site_install }}
       CONFIRM_NOT_PRODUCTION_SITE: ${{ inputs.confirm_not_production_site }}
-      ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK: ${{ inputs.accept_known_dependency_risk }}
       INSTALL_MODE: ${{ inputs.install_mode }}
     steps:
       - name: Check out only the selected application candidate
@@ -195,139 +177,7 @@ jobs:
           [[ "$TARGET_SITE" == "$ALLOWED_TEST_SITE_DOMAIN" ]] || { echo "::error title=Target site not allowlisted::Target must exactly match the configured developer/test site."; exit 1; }
           [[ "$TARGET_SITE" != "$PRODUCTION_SITE_DOMAIN" ]] || { echo "::error title=Production tenant blocked::Production site is forbidden."; exit 1; }
           [[ "$CONFIRM_TEST_SITE_INSTALL" == "true" && "$CONFIRM_NOT_PRODUCTION_SITE" == "true" ]] || { echo "::error title=Explicit confirmation required::Both non-production confirmations must be checked."; exit 1; }
-          if [[ "$SOURCE_BRANCH" == "work/restore-full-ui-2026-12-09" ]]; then
-            [[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" == "true" ]] || { echo "::error title=Staging dependency-risk acknowledgement required::The full Custom UI pin has a documented glob range mismatch and six moderate css-what-chain advisories."; exit 1; }
-          else
-            [[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" != "true" ]] || { echo "::error title=Risk acknowledgement not applicable::The known-risk exception is only for the exact full Custom UI pin."; exit 1; }
-          fi
-          grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157
-
-      - name: Install committed dependencies
-        run: npm ci
-      - name: Run test suite
-        run: npm test
-      - name: Run incident regression fixtures
-        run: npm run evaluate:incidents
-      - name: Run syntax checks
-        run: npm run lint:syntax
-      - name: Build and lint frontend
-        run: npm run lint:frontend
-      - name: Verify exact known-risk dependency profile for isolated staging
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$SOURCE_BRANCH" != "work/restore-full-ui-2026-12-09" ]]; then
-            [[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" != "true" ]] || { echo "::error title=Unexpected risk exception::Only the exact full Custom UI pin may use this staging-only exception."; exit 1; }
-            exit 0
-          fi
-          [[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" == "true" ]] || { echo "::error title=Explicit risk acknowledgement required::No exception is permitted without the manual input."; exit 1; }
-          node <<'NODE'
-          const fs = require('node:fs');
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
-          const manifest = lock.packages?.['node_modules/@forge/manifest'];
-          const glob = lock.packages?.['node_modules/glob'];
-          const cssWhat = lock.packages?.['node_modules/css-what'];
-          const problems = [];
-          if (pkg.overrides?.glob !== '14.0.6') problems.push('root glob override is not exactly 14.0.6');
-          if (manifest?.dependencies?.glob !== '^13.0.0') problems.push('Forge Manifest glob contract changed');
-          if (glob?.version !== '14.0.6') problems.push('resolved glob is not exactly 14.0.6');
-          if (cssWhat?.version !== '6.2.2') problems.push('resolved css-what is not exactly 6.2.2');
-          if (Object.prototype.hasOwnProperty.call(pkg.overrides || {}, 'css-what')) problems.push('a root css-what override was introduced');
-          if (problems.length) {
-            console.error('Known-risk staging exception no longer matches the reviewed dependency tree:');
-            for (const problem of problems) console.error(' - ' + problem);
-            process.exit(1);
-          }
-          console.log('Exact reviewed dependency exception confirmed: glob@14.0.6 outside Forge Manifest ^13.0.0; css-what@6.2.2. This is staging-only, not a compatibility clearance.');
-          NODE
-
-      - name: Audit dependencies (strict except for exact acknowledged staging findings)
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$SOURCE_BRANCH" != "work/restore-full-ui-2026-12-09" ]]; then
-            npm audit --audit-level=moderate
-            exit 0
-          fi
-          [[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" == "true" ]] || { echo "::error title=Audit gate blocked::The known-risk exception was not acknowledged."; exit 1; }
-          report="$RUNNER_TEMP/traceback-npm-audit.json"
-          set +e
-          npm audit --json > "$report"
-          audit_status=$?
-          set -e
-          node - "$report" "$GITHUB_STEP_SUMMARY" <<'NODE'
-          const fs = require('node:fs');
-          const [reportPath, summaryPath] = process.argv.slice(2);
-          const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-          const summary = report.metadata?.vulnerabilities;
-          if (!summary) throw new Error('npm audit did not return a complete vulnerability summary.');
-          const packageNames = Object.keys(report.vulnerabilities || {}).sort();
-          const expectedPackages = ['@forge/bridge', '@forge/manifest', 'cheerio', 'cheerio-select', 'css-select', 'css-what'];
-          const advisoryUrls = new Set();
-          for (const item of Object.values(report.vulnerabilities || {})) {
-            if (item.severity !== 'moderate') throw new Error('A known-risk package has a non-moderate severity.');
-            for (const via of item.via || []) {
-              if (via && typeof via === 'object' && typeof via.url === 'string') advisoryUrls.add(via.url);
-            }
-          }
-          const expectedAdvisories = [
-            'https://github.com/advisories/GHSA-2xp8-p559-r942',
-            'https://github.com/advisories/GHSA-4x64-245j-54h4',
-            'https://github.com/advisories/GHSA-9j36-46c5-8qff'
-          ];
-          const actualAdvisories = [...advisoryUrls].sort();
-          const clean = (summary.total || 0) === 0;
-          const exactKnownSet = (summary.critical || 0) === 0
-            && (summary.high || 0) === 0
-            && (summary.moderate || 0) === 6
-            && JSON.stringify(packageNames) === JSON.stringify(expectedPackages)
-            && JSON.stringify(actualAdvisories) === JSON.stringify(expectedAdvisories);
-          if (!clean && !exactKnownSet) {
-            console.error('Staging-only exception refused: audit findings differ from the reviewed, explicitly accepted set.');
-            console.error(JSON.stringify({ summary, packageNames, advisories: actualAdvisories }, null, 2));
-            process.exit(1);
-          }
-          const lines = [
-            '## Staging-only dependency risk acknowledgement',
-            '',
-            '- Target environment: Forge staging only; never production.',
-            '- Merge/main CI security gate: unchanged and still strict.',
-            '- Audit result: ' + (clean ? '0 vulnerabilities.' : '6 moderate findings across @forge/bridge, @forge/manifest, cheerio, cheerio-select, css-select and css-what.'),
-            '- Advisory set: ' + (clean ? 'none.' : expectedAdvisories.join(', ')),
-            '- Compatibility exception: glob@14.0.6 is outside @forge/manifest declared ^13.0.0.',
-            '- This acknowledgement does not clear the advisories, establish vendor compatibility, or authorize production distribution.'
-          ];
-          fs.appendFileSync(summaryPath, lines.join('\n') + '\n');
-          console.log(lines.join('\n'));
-          NODE
-          if [[ "$audit_status" -ne 0 ]]; then
-            echo "npm audit returned a non-zero status for the exact acknowledged moderate advisory set; the JSON report was checked against the allowlist."
-          fi
-      - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-      - name: Validate Forge manifest and source
-        run: npx --yes @forge/cli@15.1.0 lint
-      - name: Deploy reviewed application to Forge staging
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        run: npx --yes @forge/cli@15.1.0 deploy --non-interactive -e staging
-      - name: Install to allowlisted developer site without automatic scope consent
-        shell: bash
-        env:
-          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [[ "$INSTALL_MODE" == "upgrade" ]]; then
-            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive --upgrade all -e staging
-          else
-            npx --yes @forge/cli@15.1.0 install --site "$TARGET_SITE" --product jira --non-interactive -e staging
-          fi
-          echo "Installed to the separately allowlisted developer/test site."
-          echo "No --confirm-scopes flag was used; administrator scope approval remains separate."
- manifest.yml || { echo "::error title=Unexpected Forge app ID::Selected source must contain the existing TraceBack app ID."; exit 1; }
+          grep -Eq '^  id: ari:cloud:ecosystem::app/b7cbb6a8-de78-4ba8-91fb-48733c1c2157$' manifest.yml || { echo "::error title=Unexpected Forge app ID::Selected source must contain the existing TraceBack app ID."; exit 1; }
 
       - name: Install committed dependencies
         run: npm ci
