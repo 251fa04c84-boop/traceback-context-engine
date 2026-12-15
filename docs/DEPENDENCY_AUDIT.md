@@ -1023,3 +1023,23 @@ The repository's isolated PR #11 goes further to `prosemirror-view@1.42.9`, with
 **Escalation action:** request written Atlassian guidance on (1) the Marketplace treatment of this transitive high-severity finding when the dependency is pinned by Atlassian's own Forge UI packages, (2) the supported patched dependency version or release ETA, and (3) whether a temporary documented mitigation/extension is available while the upstream pin is corrected. Attach the exact `npm ls prosemirror-view --all`, `npm audit --json`, lockfile, and CI evidence from PR #11. Do not claim that the community thread grants a Marketplace exception.
 
 **Decision unchanged:** main candidate baseline remains 9 high, 4 moderate, 0 critical; PR #11 remains draft/unmerged; the cross-major glob override experiment remains rejected for release. No dependency override is promoted to the release branch by this documentation update.
+
+
+## 15 December 2026 — upstream status and scanner-scope clarification
+
+**Current candidate:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`. Latest code commit at the start of this check: `d2356f4e843aab0ee4e471de4ae34a1177b6f59a`. Exact-head CI [#49465860194](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49465860194) is running; do not report it green before completion.
+
+### Two distinct dependency reports must not be conflated
+
+1. **The six current npm-audit moderate findings** remain the Cheerio selector chain ending in `css-what@6.2.2`, with the three GHSA advisories already listed above. The compatible published parent ranges remain on css-what 6.x. Forcing css-what 8.x through the locked `css-select@5` / `cheerio-select@2` contracts is not accepted.
+2. **Atlassian issue ECO-2011** ([official Atlassian issue](https://jira.atlassian.com/browse/ECO-2011)) reports a separate Snyk-only finding in `@forge/api@8.6.0 -> @forge/manifest@13.10.0 -> cheerio@1.2.0 -> domutils@3.2.2`. The issue says these packages are present in the lockfile but not in the deployed Forge archive, and asks Atlassian to remove a manifest dependency used only for types. This is not the same as the six npm-audit css-what findings and does not clear or supersede the current npm audit gate.
+
+The public Atlassian Developer Community thread [“Forge dependencies reporting six moderate vulnerabilities — css-what”](https://community.developer.atlassian.com/t/forge-dependencies-reporting-six-moderate-vulnerabilities-css-what-december-2026/104678) independently describes the same css-what advisory set. Its participant advice is community guidance, not an official Marketplace waiver: avoid forced downgrades and only use an override when it is semver-compatible with the parent package contract.
+
+### Stable Forge package check
+
+The Forge npm organization listing currently shows stable `@forge/manifest@13.10.0` and `@forge/api@8.6.0` ([Forge npm organization](https://www.npmjs.com/org/forge)). The previously inspected stable manifest 13.10.0 metadata still declares `glob@^13.0.0`; it does not validate the root `glob@14.0.6` override. The 13.11.0-next line is prerelease and must not be used as a release dependency. Do not update the lockfile by version-number assumption; verify the actual resolved graph and every CI gate first.
+
+### Decision
+
+Keep the dependency contract and npm audit checks fail-closed. No dependency version, override, scope or runtime packaging was changed in this update. The separate build-time bundle exclusion test remains useful reachability evidence, but it is not a substitute for dependency compatibility review or the repository's audit gate.
