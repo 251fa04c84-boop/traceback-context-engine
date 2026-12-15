@@ -147,6 +147,19 @@ Its current public write-up describes a shared deterministic engine across Jira 
 
 QualityTrace publicly describes TF-IDF recurrence matching, and ShipCheck publicly describes explainable deterministic release scoring. Therefore, the new IDF-weighted related-work ranking is useful product quality, but it is **not unique differentiation**. TraceBack's defensible innovation must be the complete evidence investigation chain: source completeness, timestamped cross-source chronology, verifiable normalized receipt, transparent next-check rationale and explicit falsifiers. The product should avoid a generic similarity score or a generic release score unless one is necessary to the investigation workflow.
 
+### Codegeist 2026 entrant benchmark — 15 December 2026
+
+The following are self-published Devpost descriptions, so the capabilities and live-test statements are competitor claims, not independent audits.
+
+| Entrant | Publicly described differentiator | What TraceBack must prove or do differently |
+|---|---|---|
+| [TriagePilot](https://devpost.com/software/triagepilot-zyvtbg) | Deterministic Jira triage, duplicate detection, runbook suggestions, Jira panel + Rovo + five read-only MCP tools; its write-up claims a verified panel, Rovo conversation and authenticated MCP session. | Do not claim a three-surface advantage until our own panel/Rovo/MCP acceptance is recorded. Our differentiated workflow must be incident chronology + source completeness + verifiable investigation receipt, not priority/assignee triage. |
+| [QualityTrace](https://devpost.com/software/qualitytrace) | Recurrence matching using TF-IDF and explicit shared terms; public write-up claims a clean-site production install. | IDF-style matching is not unique. TraceBack must expose why evidence is relevant, how it was captured, what is missing and which hypotheses remain unproven. |
+| [ShipCheck](https://devpost.com/software/shipcheck-ljr6hn) | Release-readiness GO/CAUTION/NO-GO scoring from Jira/Confluence and Forge; another public ShipCheck entry describes Bitbucket, Rovo/MCP and Teamwork Graph owners. | Avoid generic readiness scoring. Focus on an incident's sequence of changes, affected work, related history and next falsifiable checks. |
+| [Triage Coach](https://devpost.com/software/triage-coach) | Human-approved Jira issue triage with a deterministic score and Rovo language layer. | Emphasize incident response depth, provenance and explicit uncertainty rather than another triage score. |
+
+**Positioning correction:** TraceBack's IDF-weighted related-work retrieval is a supporting technique, not a unique moat. Competitors already describe TF-IDF or deterministic ranking. The defensible product story is the *whole auditable investigation*: bounded source collection, explicit complete/partial/unavailable states, time-ordered cross-source evidence, normalized/fingerprinted receipts, related investigations with transparent match reasons, and next checks with falsifiers. Every one of those elements must be demonstrated with live data before it is marketed as a live capability.
+
 ## TraceBack's defensible distinction
 
 TraceBack should own the **evidence-first incident investigation** problem rather than imitate a general-purpose Jira copilot:
