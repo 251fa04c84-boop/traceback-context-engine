@@ -175,6 +175,19 @@ The following are self-published Devpost descriptions, so the capabilities and l
 
 This sweep reinforces that implementation breadth is no longer enough. Competitors increasingly describe working Rovo/MCP surfaces, clean installs, external-client testing and security reviews. TraceBack's highest-value work is to close the live proof gap while preserving its differentiator, not to add more speculative feature modules.
 
+### Additional public entrants found in the 15 December morning sweep
+
+| Entrant | Publicly described proof | What it means for TraceBack |
+|---|---|---|
+| [Ticket Triage](https://devpost.com/software/ticket-triage) | Claims a live verified read-only Rovo triage on a real Jira issue, with suggested priority, labels, assignee and drafted description; targets Best Agents and Teamwork Graph. | Judges can compare TraceBack against a live read-only agent, not just a manifest. Our demo must show a deeper investigation workflow and actual evidence lineage. |
+| [Pipo Tigre](https://devpost.com/software/pipo-tigre-jira-triage-agent) | Describes Forge Node 24, Rovo agent, MCP server, Custom UI, Teamwork Graph and an installation link with no-configuration instructions. | Raises the bar on judge setup and clean-install friction. TraceBack currently lacks an accepted install link. |
+| [Skyline for Jira](https://devpost.com/software/skyline-for-jira) | Describes a three-dimensional Jira project city, time-travel timelapse, six Rovo actions, five MCP tools, Teamwork Graph, grounding tests and Marketplace review. | Competes on presentation and cross-surface breadth. TraceBack should keep its UI simpler but make evidence provenance and incident chronology unmistakably useful. |
+| [Sprint Risk Radar](https://devpost.com/software/sprint-risk-radar-transparent-sprint-risk-scoring-in-jira) | Describes transparent per-point sprint risk scoring, a Rovo agent and three MCP tools. | Deterministic, explainable scores are now common. TraceBack must avoid selling a generic score and instead show investigation evidence and falsifiers. |
+| [Final-Final](https://devpost.com/software/final-final) | Describes Confluence edit triggers, Jira issue panel, Rovo/MCP shared tools and a guided demo with or without Confluence. | Highlights the value of a self-contained demo path and clear behavior when connected context is absent. |
+| [Decision Keeper](https://devpost.com/software/codegeist-decision-mcp) | Describes five read-only MCP tools for finding decisions, explaining issue state, ownership and blocked work with evidence permalinks. | Competes for the MCP bonus. TraceBack's MCP story needs a verified external-client invocation, not just the declared module. |
+
+**Updated positioning:** the crowded field already contains read-only triage agents, deterministic sprint-risk scores, release-intelligence tools, 3D project dashboards and evidence-linked decision MCP tools. TraceBack's defensible wedge is *incident investigation across time*: correlate issue history with delivery signals, show exactly which sources were available or missing, preserve the reasoning in a verifiable receipt, and give an engineer a falsifiable next check. The current test tenant has no genuine deployment/PR relationships, so this wedge is implemented but not yet demonstrated live.
+
 ### Judge-rubric implications
 
 The current organizer rubric assigns equal weight (20% each) to technological implementation, design, potential impact, innovation/idea and presentation. This changes the optimization order:
