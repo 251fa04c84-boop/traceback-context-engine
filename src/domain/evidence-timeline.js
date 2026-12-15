@@ -52,9 +52,10 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     return true;
   }
 
-  const issueId = issue.key || 'current-issue';
+  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
+  const issueId = issueAvailable ? issue.key : 'current-issue';
   let issueTimestamped = 0;
-  if (addEvent({
+  if (issueAvailable && addEvent({
     sourceType: 'jiraIssue',
     sourceId: issueId,
     sourceLabel: issue.key || 'Current Jira issue',
@@ -81,11 +82,10 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     })
   ) issueTimestamped += 1;
 
-  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
   coverage.jiraIssue = {
     status: issueAvailable ? 'available' : 'unavailable',
     records: issueAvailable ? 1 : 0,
-    timestampedEvents: issueTimestamped,
+    timestampedEvents: issueAvailable ? issueTimestamped : 0,
     untimedRecords: issueAvailable && issueTimestamped === 0 ? 1 : 0
   };
 
