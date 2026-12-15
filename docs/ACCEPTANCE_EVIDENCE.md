@@ -1,3 +1,18 @@
+# Static module and safety review — 15 December 2026
+
+Reviewed `manifest.yml`, `src/index.js`, `src/frontend/index.jsx`, `skills/incident-investigation-playbook/SKILL.md`, and the runtime/action tests at the current PR #84 candidate.
+
+- Manifest declares the Jira issue-context panel, Rovo skill, Rovo agent, Rovo MCP tool surface and a single GET investigation action.
+- The panel resource is `dist/frontend-custom`; source entry is `src/frontend/index.jsx`. A source-level check does not establish that the resource is present in a deployable archive or visible in the Jira UI.
+- The Rovo action routes to the same investigation-building functions used by the Jira resolver. Unit tests assert invoking-user Jira reads, no `asApp()`, active-issue-key mismatch rejection before reads, and resolver/Rovo evidence snapshot and digest parity.
+- The skill instructs one action call per issue, stops on issue-key mismatch, distinguishes available/empty/partial/unavailable source states, and prohibits treating IDF ranking or chronology as causal confidence.
+- The UI labels synthetic sample mode, offers a return-to-live-issue path, distinguishes source coverage, bounds visible timeline events, and explains receipt fingerprint limitations.
+- Manifest scopes remain the five existing read scopes: `read:jira-work`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:deployment:external`, and `read:graph:pull-request:external`.
+
+**Acceptance boundary:** these are static source and automated-test observations only. They do not verify Forge module discovery, actual Jira panel rendering, browser download behavior, Rovo discovery/invocation, MCP visibility/invocation, or cross-user isolation in a live tenant. Those rows remain unaccepted. No manifest or scope change was made.
+
+---
+
 # Integration stack recheck — 15 December 2026, 12:xx IST
 
 **Exact current candidate:** PR #84 head `f6e03d6539a85b533163563250043f1eeba6dd31`, still draft/open/unmerged. Exact-head CI run [#49465988830](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49465988830) completed the lockfile install/tree inspection, ProseMirror check, audit reporting, `npm test`, labelled incident regression, syntax lint, frontend lint and Forge CLI validation successfully. It failed only the two mandatory release gates: unsupported cross-major dependency overrides and the npm audit gate. This is not a green release candidate.
