@@ -42,7 +42,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 ## Implemented candidate features
 
 - **Jira issue panel (Custom UI):** bundled Custom UI (`src/frontend-custom/*` -> `dist/frontend-custom`) showing issue fields, inward/outward Jira links, deduplicated bounded changelog retrieval, section summary navigation, and source links.
-- **Investigation synthesis & bounded confidence:** explicitly separates verified observed facts, evidence-backed relationships, unverified hypotheses, contradictory cross-source signals, alternative explanations, unknowns, and source provenance, capping confidence below causal certainty when telemetry is absent.
+- **Investigation synthesis & evidence completeness:** explicitly separates verified observed facts, evidence-backed relationships, unverified hypotheses, contradictory cross-source signals, alternative explanations, unknowns, and source provenance. Jira and Teamwork Graph context alone cannot verify root cause without runtime telemetry, logs, and traces.
 - **Related past work:** Jira-only JQL retrieval scoped to the current project, ranked by text overlap, shared labels/components and recency. Each factor is shown. Matches are labelled “related past work”, never cause.
 - **Teamwork Graph:** `traceback_issueEvidence` query for linked goals, deployments and pull requests with bounded HTTP 429 retry and explicit available, empty, partial and unavailable states.
 - **Incident timeline:** chronological source records with client-side source filters and offsets anchored to Jira issue creation, not assumed symptom onset.
