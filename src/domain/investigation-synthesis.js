@@ -21,6 +21,10 @@ function normalizeIsoTimestamp(value) {
   return parsed === null ? null : new Date(parsed).toISOString();
 }
 
+function hasIssueIdentity(issue) {
+  return typeof issue?.key === 'string' && issue.key.trim().length > 0;
+}
+
 function firstValidTimestamp(...values) {
   return values.find((value) => parseTime(value) !== null) || null;
 }
@@ -62,7 +66,7 @@ function buildEvidenceProvenance({
   const coverage = evidenceTimeline?.coverage && typeof evidenceTimeline.coverage === 'object'
     ? evidenceTimeline.coverage
     : {};
-  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
+  const issueAvailable = hasIssueIdentity(issue);
 
   const graphRecordCount =
     (Array.isArray(graph.goals) ? graph.goals.length : 0)
@@ -152,7 +156,7 @@ function buildEvidenceProvenance({
       relatedPastWork: {
         sourceSystem: 'Jira Cloud REST API',
         sourceType: 'relatedPastWork',
-        sourceId: issue.projectKey || issue.key || null,
+        sourceId: issue.projectKey || (issueAvailable ? issue.key : null),
         originalReference: '',
         evidenceStatus: past.status || 'unavailable',
         retrievedAt,
@@ -168,7 +172,7 @@ function buildEvidenceProvenance({
 
 function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
   const facts = [];
-  if (issue.key) {
+  if (hasIssueIdentity(issue)) {
     facts.push({
       id: `fact:jiraIssue:${issue.key}`,
       statement: `Jira issue ${issue.key} (${issue.issueType || 'Issue'}) is currently "${issue.status || 'Unknown'}" with priority "${issue.priority || 'Unspecified'}".`,
@@ -198,7 +202,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
       sourceId: String(history.id || history.created || 'history'),
       relevantTimestamp: normalizeIsoTimestamp(history.created),
       retrievedAt,
-      sourceUrl: issue.key ? `/browse/${issue.key}` : '',
+      sourceUrl: hasIssueIdentity(issue) ? `/browse/${issue.key}` : '',
       evidenceStatus: changelog.status || 'available'
     });
   }
@@ -236,7 +240,7 @@ function buildVerifiedFacts({ issue, teamworkGraph, changelog, retrievedAt }) {
 
 function buildEvidenceBackedRelationships({ issue, teamworkGraph, relatedPastWork, retrievedAt }) {
   const relationships = [];
-  for (const linked of issue.key && Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems : []) {
+  for (const linked of hasIssueIdentity(issue) && Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems : []) {
     relationships.push({
       sourceSystem: 'Jira Cloud REST API',
       sourceType: 'jiraIssue',
@@ -374,7 +378,7 @@ function buildContradictorySignals({ issue, teamworkGraph, changelog }) {
       id: 'contradiction:reopened-then-terminal',
       title: 'Issue history shows reopening before current terminal state',
       detail: 'Changelog includes a transition from terminal to active status, yet the issue is currently terminal again. Confirm whether symptoms actually resolved or recurred.',
-      sourceIds: issue.key ? [issue.key] : []
+      sourceIds: hasIssueIdentity(issue) ? [issue.key] : []
     });
   }
 
@@ -415,7 +419,7 @@ function buildAlternativeExplanations({ issue, teamworkGraph, relatedPastWork })
   if ((relatedPastWork?.items?.length || 0) > 0) {
     alternatives.push({
       id: 'alt:superficial-keyword-overlap',
-      explanation: `Past issues matched for ${issue.key || 'this issue'} share keywords, labels, or components, which can reflect recurring terminology or shared ownership rather than an identical failure mechanism.`,
+      explanation: `Past issues matched for ${hasIssueIdentity(issue) ? issue.key : 'this issue'} share keywords, labels, or components, which can reflect recurring terminology or shared ownership rather than an identical failure mechanism.`,
       whatWouldSupport: 'Comparing concrete symptoms, error signatures, and resolution notes across the matched issues.'
     });
   }
