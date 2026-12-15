@@ -963,6 +963,8 @@ test('UI renders investigation synthesis, handles client-side timeline filtering
   const text = rootElement.textContent;
   assert.match(text, /Investigation synthesis & evidence completeness/);
   assert.match(text, /Evidence completeness: (low|limited|moderate)/);
+  assert.match(text, /Why this evidence completeness level\?/);
+  assert.match(text, /Operational telemetry \(logs, metrics, traces\) is not connected/);
   assert.match(text, /Verified observed facts/);
   assert.match(text, /Alternative explanations/);
   assert.match(text, /Unknowns & missing evidence/);
