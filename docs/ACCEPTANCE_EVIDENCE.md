@@ -1,3 +1,21 @@
+# Integration stack recheck — 15 December 2026, 12:xx IST
+
+**Exact current candidate:** PR #84 head `f6e03d6539a85b533163563250043f1eeba6dd31`, still draft/open/unmerged. Exact-head CI run [#49465988830](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49465988830) completed the lockfile install/tree inspection, ProseMirror check, audit reporting, `npm test`, labelled incident regression, syntax lint, frontend lint and Forge CLI validation successfully. It failed only the two mandatory release gates: unsupported cross-major dependency overrides and the npm audit gate. This is not a green release candidate.
+
+**Stack graph verified by GitHub compare API:**
+
+- PR #65: `work/restore-full-ui-2026-12-09` head `3b15d93482dc864bfc774aa74d725f57f636a5b5`, base `fix/custom-ui-render-fallback-2026-12-09` at `6ff06bb857875c211d0e4d9d568c1ada464fdfa7`.
+- PR #69: `test/custom-ui-race-state-coverage-2026-12-09` head `fc72ff2514459a9474b2f566b550925012393b5b`, based on PR #65's older base `f9762308eda526f2a13d94bfa3d69c695397214b`.
+- PR #84: `integration/receipt-validation-and-recall-2026-12-14` head `f6e03d6539a85b533163563250043f1eeba6dd31`, based on PR #69 head `fc72ff2514459a9474b2f566b550925012393b5b`.
+
+The direct compare shows PR #69 is 40 commits ahead and 5 behind current PR #65 head; PR #84 is 229 commits ahead and 5 behind current PR #65 head. Those five commits are not harmless synchronization-only commits: they add a `css-what@8.1.0` override across the published `cheerio-select@2.1.0` / `css-select@5.2.2` declared `^6.1.0` ranges, update the staging candidate source pin, and add/strengthen the cross-major dependency contract check. The cross-major override is explicitly rejected by the current contract. Do not merge/cherry-pick those commits wholesale or force-sync the stacked PRs.
+
+**Safe integration decision:** preserve PR #65 → PR #69 → PR #84 as a deliberate draft stack; do not retarget, force-push, merge, or cherry-pick until the dependency blockers are solved and a reviewed stack plan is approved. Re-run exact-head CI after any future stack update. This compare is structural evidence only; it does not prove live app acceptance.
+
+No deployment, installation, merge, registration, scope change or tenant mutation occurred.
+
+---
+
 # Current acceptance status — 15 December 2026, 07:08 IST
 
 **Current PR candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, latest validated code/test head `119dc352d04a3a36ecc037c82d2f4d3ce9c24178`. Workflow [#49441112751](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49441112751): **4,353 tests passed, 0 failed, 0 skipped**; synthetic incident regression passed 20 scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches); lockfile/dependency-tree, ProseMirror, syntax/frontend lint and Forge CLI validation passed. It failed only two mandatory release gates: unsupported cross-major `glob@14.0.6` versus Forge Manifest's declared `glob@^13.0.0`, and npm audit with six moderate findings (zero high, zero critical).
