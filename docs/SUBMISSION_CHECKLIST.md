@@ -1,16 +1,16 @@
-## Current status update — 15 December 2026, 07:03 IST
+## Current status update — 15 December 2026, 07:08 IST
 
-**Active candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, current documentation head `b15789301f6b39e7c897087374dd34a6aaa5b56a`. PR remains open, draft, unmerged and undeployed. Latest docs-head workflow [#49439144923](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49439144923) is in progress; no result is claimed yet.
+**Active candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, latest code/test head `7bc07a419ca576a4e11bbfbd0090bf19d6c393c0`. PR remains open, draft, unmerged and undeployed.
 
-**Latest validated application/test head:** `79eb600df35fdb2717c731ae32e112718c71f0b4`, GitHub Actions [run #49438598814](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49438598814):
-- **4,351 tests passed, 0 failed, 0 skipped.**
+**Latest completed application/test head:** `7bc07a419ca576a4e11bbfbd0090bf19d6c393c0`, GitHub Actions [run #49439738746](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49439738746):
+- **4,352 tests passed, 0 failed, 0 skipped.**
 - Synthetic incident regression: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; synthetic fixtures only, not real-world accuracy.
 - Lockfile/dependency-tree inspection, ProseMirror validation, syntax lint, frontend lint and Forge CLI manifest/source validation passed.
 - Mandatory release gates failed: unsupported cross-major Forge `glob` contract and npm audit (**6 moderate, 0 high, 0 critical**).
 
-**Product-trust improvements:** evidence receipts canonicalize related-work terms and derive counts from retained evidence; missing or whitespace-only Jira identities are unavailable and do not generate orphaned timeline events, facts, source URLs or verified relationships. The UI calls its source-coverage level “Evidence completeness”, not confidence, and explains its reasons. The Rovo skill treats the legacy `confidence` payload as source completeness only and the IDF-weighted related-work value as a bounded relative ranking signal—not a probability or causal likelihood.
+**Product-trust improvements:** evidence receipts canonicalize related-work terms and derive counts from retained evidence; missing or whitespace-only Jira identities are unavailable and do not generate orphaned timeline events, facts, source URLs or verified relationships. The receipt source state is now consistent with that unavailable state. The UI labels source coverage “Evidence completeness”, not confidence, and explains its reasons.
 
-**Dependency hold:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; the `glob@^15.0.2` change is in prerelease `13.11.0-next.5`. The six css-what audit findings remain unresolved because published `cheerio-select@2.1.0` still depends on the older css-select/css-what major line. Do not use a prerelease, cross-major override, audit suppression or weakened dependency guard.
+**Dependency hold:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; no secure `glob` release is known inside that range. `13.0.7` remains affected by CVE-2026-137196; patched `14.0.9` is outside the contract; `14.0.6`/14.0.7 are affected by GHSA-HP5P; `15.0.3` is outside the contract. The six css-what audit findings remain unresolved because published `cheerio-select@2.1.0` still depends on the older css-select/css-what major line. Do not use a prerelease, cross-major override, audit suppression or weakened dependency guard.
 
 **Integration stack:** PR #65 head is `3b15d93482dc864bfc774aa74d725f57f636a5b5`; PR #69 head is `fc72ff2514459a9474b2f566b550925012393b5b`. Direct compare shows PR #69 is 40 commits ahead and 5 behind PR #65's current head. PR #84 is based on PR #69's head. Reconcile this diverged stack on a fresh branch before release review; do not force-push, retarget or merge around the mismatch.
 
@@ -18,7 +18,7 @@
 
 **Competitive position:** current public entrant review covers TriagePilot, QualityTrace, ShipCheck, Triage Coach, Incident Triage Copilot, Tripwire, ContextPulse and Watchdesk. IDF/TF-IDF matching and deterministic scores are not unique. TraceBack's strongest defensible story is the end-to-end auditable investigation: source completeness, chronology, transparent match reasons, verifiable receipts and falsifiable next checks. The five judging criteria each carry 20%; design, impact and presentation still need live proof.
 
-**Live acceptance:** test-site read access is verified, but TBTI-1 is synthetic and has no linked deployment, pull request, repository, service or goal records. Live Jira panel desktop/mobile acceptance, real Teamwork Graph evidence, Rovo runtime invocation, MCP runtime invocation, real two-user permission isolation, qualifying held-out real-incident evaluation, judge installation link and public demo video remain pending. No tenant changes or deployment occurred.
+**Live acceptance:** fresh read-only project search found exactly three TBTI issues, TBTI-1/2/3; all explicitly label themselves synthetic and have empty Jira issue-link arrays. Teamwork Graph reads for all three returned only creator/reporter/user relationships—no deployment, pull request, repository, service or goal records. Live Jira panel desktop/mobile acceptance, real Teamwork Graph evidence, Rovo runtime invocation, MCP runtime invocation, real two-user permission isolation, qualifying held-out real-incident evaluation, judge installation link and public demo video remain pending. No tenant changes or deployment occurred.
 
 The detailed tables below contain historical records unless explicitly updated against the current exact candidate. Do not copy an earlier green result into the current release status.
 
