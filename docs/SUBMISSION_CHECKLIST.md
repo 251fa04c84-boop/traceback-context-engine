@@ -1,14 +1,14 @@
 ## Current status update — 15 December 2026, 07:08 IST
 
-**Active candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, latest code/test head `7bc07a419ca576a4e11bbfbd0090bf19d6c393c0`. PR remains open, draft, unmerged and undeployed.
+**Active candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, latest code/test head `119dc352d04a3a36ecc037c82d2f4d3ce9c24178`. PR remains open, draft, unmerged and undeployed.
 
-**Latest completed application/test head:** `7bc07a419ca576a4e11bbfbd0090bf19d6c393c0`, GitHub Actions [run #49439738746](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49439738746):
-- **4,352 tests passed, 0 failed, 0 skipped.**
+**Latest completed application/test head:** `119dc352d04a3a36ecc037c82d2f4d3ce9c24178`, GitHub Actions [run #49441112751](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49441112751):
+- **4,353 tests passed, 0 failed, 0 skipped.**
 - Synthetic incident regression: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; synthetic fixtures only, not real-world accuracy.
 - Lockfile/dependency-tree inspection, ProseMirror validation, syntax lint, frontend lint and Forge CLI manifest/source validation passed.
 - Mandatory release gates failed: unsupported cross-major Forge `glob` contract and npm audit (**6 moderate, 0 high, 0 critical**).
 
-**Product-trust improvements:** evidence receipts canonicalize related-work terms and derive counts from retained evidence; missing or whitespace-only Jira identities are unavailable and do not generate orphaned timeline events, facts, source URLs or verified relationships. The receipt source state is now consistent with that unavailable state. The UI labels source coverage “Evidence completeness”, not confidence, and explains its reasons.
+**Product-trust improvements:** evidence receipts canonicalize related-work terms and derive counts from retained evidence; missing or whitespace-only Jira identities are unavailable and do not generate orphaned timeline events, facts, source URLs or verified relationships. The receipt source state is now consistent with that unavailable state, and forged `available` source metadata is rejected even when its digest is recomputed. The UI labels source coverage “Evidence completeness”, not confidence, and explains its reasons.
 
 **Dependency hold:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; no secure `glob` release is known inside that range. `13.0.7` remains affected by CVE-2026-137196; patched `14.0.9` is outside the contract; `14.0.6`/14.0.7 are affected by GHSA-HP5P; `15.0.3` is outside the contract. The six css-what audit findings remain unresolved because published `cheerio-select@2.1.0` still depends on the older css-select/css-what major line. Do not use a prerelease, cross-major override, audit suppression or weakened dependency guard.
 
