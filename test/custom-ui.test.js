@@ -961,11 +961,12 @@ test('UI renders investigation synthesis, handles client-side timeline filtering
   assert.equal(invokeCount, 1);
 
   const text = rootElement.textContent;
-  assert.match(text, /Investigation synthesis & confidence/);
+  assert.match(text, /Investigation synthesis & evidence completeness/);
+  assert.match(text, /Evidence completeness: (low|limited|moderate)/);
   assert.match(text, /Verified observed facts/);
   assert.match(text, /Alternative explanations/);
   assert.match(text, /Unknowns & missing evidence/);
-  assert.match(text, /never reaches high certainty/i);
+  assert.match(text, /cannot verify root cause/i);
 
   const deployFilterBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
     .find((b) => b.textContent.startsWith('Deployments ('));
