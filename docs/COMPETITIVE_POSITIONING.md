@@ -160,6 +160,17 @@ The following are self-published Devpost descriptions, so the capabilities and l
 
 **Positioning correction:** TraceBack's IDF-weighted related-work retrieval is a supporting technique, not a unique moat. Competitors already describe TF-IDF or deterministic ranking. The defensible product story is the *whole auditable investigation*: bounded source collection, explicit complete/partial/unavailable states, time-ordered cross-source evidence, normalized/fingerprinted receipts, related investigations with transparent match reasons, and next checks with falsifiers. Every one of those elements must be demonstrated with live data before it is marketed as a live capability.
 
+### New public entrants found in the 15 December sweep
+
+| Entrant | Self-published evidence | Strategic response |
+|---|---|---|
+| [Incident Triage Copilot](https://devpost.com/software/incident-triage-copilot) | Describes automatic JSM/Jira incident triage, past-incident similarity, Teamwork Graph resolver ranking, Rovo and MCP; claims a live human-approved priority change. | Competes directly for incident triage and graph bonus. TraceBack should avoid automatic assignment/priority as its central value; emphasize investigation provenance, timeline and uncertainty. |
+| [Tripwire](https://devpost.com/software/tripwire-2co87q) | Describes 176 Jest tests, multiple security reviews, clean-site install, and production MCP Inspector OAuth testing. | Raises the bar for evidence of clean install, security review and external MCP validation. TraceBack currently lacks those live acceptance proofs. |
+| [ContextPulse](https://devpost.com/software/contextpulse-forge-rovo-release-intelligence) | Describes Rovo actions and an interactive simulator with JSON-RPC MCP calls for release intelligence. | A polished simulator helps explain a product but is not equivalent to a live tenant test. TraceBack's demo must clearly distinguish synthetic fixtures from actual Graph records. |
+| [Watchdesk](https://devpost.com/software/watchdesk-9vha2m) | Describes live JSM triage with Rovo, MCP, Teamwork Graph and signed drafts; claims a complete live flow. | Stronger security and cross-surface demonstration claims increase the proof bar. TraceBack should not claim these bonuses until its own runtime invocations and user isolation are observed. |
+
+This sweep reinforces that implementation breadth is no longer enough. Competitors increasingly describe working Rovo/MCP surfaces, clean installs, external-client testing and security reviews. TraceBack's highest-value work is to close the live proof gap while preserving its differentiator, not to add more speculative feature modules.
+
 ## TraceBack's defensible distinction
 
 TraceBack should own the **evidence-first incident investigation** problem rather than imitate a general-purpose Jira copilot:
