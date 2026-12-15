@@ -130,9 +130,7 @@ function normalizeRelatedPastWork(value) {
       : [])].sort().slice(0, MAX_RELATED_TEXT_TERMS);
     normalized.factors = {
       textOverlap: {
-        matchedTerms, [...new Set(Array.isArray(overlap.matchedTerms)
-          ? overlap.matchedTerms.filter((term) => typeof term === 'string' && term.trim())
-          : [])].sort().slice(0, MAX_RELATED_TEXT_TERMS),
+        matchedTerms,
         count: matchedTerms.length,
         issueTermCount: Number.isSafeInteger(overlap.issueTermCount)
           ? Math.min(MAX_RELATED_TEXT_TERMS, Math.max(matchedTerms.length, overlap.issueTermCount))
