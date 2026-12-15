@@ -245,7 +245,7 @@ test('counts returned changelog records without timestamps as untimed, not unobs
 
 test('marks the Jira issue source unavailable when no issue key was supplied', () => {
   const result = buildEvidenceTimeline({
-    issue: { summary: 'Orphaned issue payload', created: null },
+    issue: { summary: 'Orphaned issue payload', created: '2026-12-01T10:00:00Z', updated: '2026-12-01T11:00:00Z' },
     teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
   });
   assert.deepEqual(result.coverage.jiraIssue, {
@@ -254,4 +254,5 @@ test('marks the Jira issue source unavailable when no issue key was supplied', (
     timestampedEvents: 0,
     untimedRecords: 0
   });
+  assert.equal(result.events.some((event) => event.sourceType === 'jiraIssue'), false);
 });
