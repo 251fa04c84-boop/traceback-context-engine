@@ -45,7 +45,7 @@
 **Narration:**  
 “First, TraceBack shows Jira work already connected to this issue. Each relationship is labelled, and links stay within the same Jira site. A relationship is useful context; it is not proof that one issue caused another.”
 
-### 1:15–1:50 — Related past investigations
+### 1:20–1:50 — Related past investigations
 
 **On screen:** Show one or two genuine related Jira issues and their text-overlap, shared-label/component and recency factors. Open one same-site source link if safe.
 
