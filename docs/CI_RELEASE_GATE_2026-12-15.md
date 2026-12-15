@@ -1,0 +1,49 @@
+# Exact CI release-gate record — 15 December 2026
+
+## Candidate and workflow
+
+- Repository: `251fa04c84-boop/traceback-context-engine`
+- Candidate branch: `integration/receipt-validation-and-recall-2026-12-14`
+- Candidate commit checked: `00959182e79ee6f9a018f1bbf0510df0ba9c6032`
+- Exact-head CI run: [49467981054](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49467981054)
+- Result: **failed**. This is not a release-ready or deployable candidate.
+
+## Job results
+
+The single `unit-tests` job completed with failure. The following steps passed:
+
+1. Required committed-lockfile installation.
+2. Complete locked dependency-tree inspection.
+3. ProseMirror dependency-tree validation.
+4. Audit report generation (reporting only; it does not satisfy the release audit gate).
+5. `npm test`.
+6. Labelled incident regression evaluation.
+7. Syntax lint.
+8. Frontend lint/build.
+9. Forge manifest and source validation.
+
+The two mandatory release gates failed:
+
+- **Dependency contract:** root override `glob@14.0.6` is outside `@forge/manifest@13.9.1`'s declared `glob@^13.0.0` range.
+- **Dependency audit:** `npm audit --audit-level=moderate` still fails on the existing moderate findings in the Cheerio / `cheerio-select` / `css-select` / `css-what` dependency chain.
+
+## Lockfile facts checked at this candidate
+
+- `@forge/manifest@13.9.1` declares `glob@^13.0.0`.
+- The committed root override pins `glob@14.0.6`.
+- `cheerio-select@2.1.0` declares `css-select@^5.1.0` and `css-what@^6.1.0`.
+- The lockfile resolves `css-select@5.2.2` and `css-what@6.2.2`.
+
+These package contracts do not justify forcing `glob@14` or `css-what@8` through the currently published consumer ranges. A prerelease Forge manifest is not an acceptable stable release fix.
+
+## Safe disposition
+
+- Keep the dependency-contract guard and moderate-severity audit gate fail-closed.
+- Do not suppress advisories, accept unsupported cross-major overrides, force a prerelease, or weaken CI.
+- Do not modify package manifests or the lockfile until a published, stable, semver-compatible upstream chain is verified and the full exact-head suite passes.
+- Keep PR #84 draft and undeployed. Do not merge or deploy based on passing unit tests alone.
+- Static source and automated tests do not establish live Jira panel rendering, Rovo/MCP invocation, real two-user isolation, or held-out real-incident accuracy.
+
+## Scope and safety
+
+This record documents validation only. No dependency was changed, no CI gate was bypassed, no PR was merged, no Forge installation/deployment/registration was performed, and no tenant data or manifest scopes were changed.
