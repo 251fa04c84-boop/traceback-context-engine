@@ -1,12 +1,13 @@
-## Current dependency-gate snapshot — 15 December 2026, 06:11 IST
+## Current dependency-gate snapshot — 15 December 2026, 06:17 IST
 
-**Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), exact head `9d01fce4bc19e7f1cc5b41bbf73179d1f9881036`. Exact-head CI [#49341780299](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49341780299) completed and failed two mandatory gates:
-- The committed lockfile resolves `glob@14.0.6`, while locked `@forge/manifest@13.9.1` declares `glob@^13.0.0`. The repository's cross-major contract check correctly rejects this override.
-- npm audit enforcement remains failed with six moderate findings in the Cheerio/css-what dependency chain (zero high and zero critical in the latest recorded report).
+**Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), exact head `12106d709eca556c03e491d4e98392bc2c82886e`. Exact-head CI [#49432190162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49432190162) completed the full functional suite and failed both mandatory release gates:
+- The committed lockfile resolves `glob@14.0.6`, while locked `@forge/manifest` declares `glob@^13.0.0`. The cross-major dependency contract correctly rejects this unsupported override.
+- `npm audit` reported **6 moderate, 0 high, 0 critical** vulnerabilities in the Cheerio/`css-what` dependency chain.
 
-The same workflow completed lockfile installation/tree inspection, ProseMirror validation, `npm test`, synthetic incident evaluation, syntax lint, frontend lint, and Forge CLI validation successfully. This is not a green workflow: the two failed release gates remain mandatory.
+The same run passed lockfile installation/tree inspection, patched ProseMirror validation, `npm test` (**4,346 passed, 0 failed**), labelled incident regression evaluation, syntax lint, frontend lint/build, and Forge CLI manifest/source validation. These successes do not override the two failed release gates.
 
-**Safe decision:** do not weaken the dependency guard, suppress audit, force css-what 8 through published css-select 5 / cheerio-select 2 ranges, or force glob 14 through Forge Manifest 13's glob 13 range. The published stable Forge Manifest 13.10.0 still declares glob 13; the documented glob 15 change is in a prerelease and is not a submission-safe dependency. No supported stable dependency chain resolving both blockers has been established. Keep PR #84 draft and undeployed until a compatible stable upstream release is available and exact-head CI passes.
+**Safe decision:** do not weaken the dependency guard, suppress audit, force css-what 8 through published css-select 5 / cheerio-select 2 ranges, or force glob 14 through Forge Manifest 13's glob 13 range. No supported stable dependency chain resolving both blockers has been established. Keep PR #84 draft and undeployed until compatible stable upstream releases or explicit vendor-supported mitigation are available and exact-head CI passes.
+
 
 ---
 
