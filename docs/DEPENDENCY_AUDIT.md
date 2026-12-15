@@ -1,3 +1,16 @@
+## Exact-head CI verification — 15 December 2026
+
+PR #84 current documented candidate head: `8b1f717a7f80eddbb8e4b64033da2bf2bc1c696f`. Exact pull-request workflow [#49471043249](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49471043249) completed with:
+
+- **4,355 tests passed; 0 failed; 0 skipped.**
+- Custom UI build and bundle-boundary test passed; bundle excludes build-time Cheerio / css-what and dangerous sinks.
+- ProseMirror dependency-tree validation passed.
+- Dependency tree is complete: no missing or extraneous packages. The sole `npm ls` invalid entry is the already-reviewed `react-scrolllock@5.0.1` peer declaration (`react@^16.3.0`) against the project's React 18.3.1. CI explicitly recognizes this one known upstream mismatch as a warning, not a new blocker.
+- Release gates still fail for the two known dependency issues: `glob@14.0.6` is outside Forge Manifest 13.9.1's `^13.0.0` contract, and npm audit reports six moderate css-what-chain findings (zero high, zero critical).
+- Forge CLI validation is skipped because the workflow has no Forge credentials and `manifest.yml` has no registered `app.id`; no registration/deployment was attempted.
+
+**Interpretation:** the application test/build layer is green on this run. The failure is isolated to the known dependency contract and audit gates. This does not mean the candidate is release-ready, and no finding is suppressed or accepted. Keep PR #84 draft/unmerged until both dependency gates are genuinely resolved.
+
 ## Current dependency-gate snapshot — 15 December 2026, 06:55 IST
 
 **Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), current branch head `59079aedebb56a0409b4d420c449ef22053aa157`. Latest validated application/test head `830a9a789c989db77013725f066dd12d38fc5646`, workflow [#49436030119](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436030119): **4,350 passed, 0 failed, 0 skipped**; labelled synthetic regression 20 scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches); lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation passed. Only two mandatory release gates failed:
