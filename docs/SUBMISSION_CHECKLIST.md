@@ -14,7 +14,7 @@
 
 **Dependency hold:** the stable Forge Manifest 13.10.0 still declares `glob@^13.0.0`; the `glob@^15.0.2` change is in a prerelease. The six css-what audit findings remain a separate unresolved issue. Do not use a prerelease, cross-major override, audit suppression or weakened dependency guard.
 
-**Integration stack:** PR #69's recorded head is eight commits behind PR #65's base. PR #65's head is the base of PR #84. Reconcile the stack deliberately before release review; do not force-push, retarget or merge around the mismatch.
+**Integration stack:** PR #65 head is `3b15d93482dc864bfc774aa74d725f57f636a5b`; PR #69 head is `fc72ff2514459a9474b2f566b550925012393b5b`. A direct compare shows PR #69 is 40 commits ahead and 5 behind PR #65's current head. PR #84 is based on PR #69's head and is 87 commits ahead of that base. Reconcile this diverged stack on a fresh branch before release review; do not force-push, retarget or merge around the mismatch.
 
 **Live acceptance:** test-site read access is verified, but TBTI-1 is synthetic and has no linked deployment, pull request, repository, service or goal records. Live Jira panel desktop/mobile acceptance, real Teamwork Graph evidence, Rovo runtime invocation, MCP runtime invocation, real two-user permission isolation, qualifying held-out real-incident evaluation, judge installation link and public demo video remain pending. No tenant changes or deployment occurred.
 
