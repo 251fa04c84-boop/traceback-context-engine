@@ -62,6 +62,7 @@ function buildEvidenceProvenance({
   const coverage = evidenceTimeline?.coverage && typeof evidenceTimeline.coverage === 'object'
     ? evidenceTimeline.coverage
     : {};
+  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
 
   const graphRecordCount =
     (Array.isArray(graph.goals) ? graph.goals.length : 0)
@@ -107,27 +108,27 @@ function buildEvidenceProvenance({
       jiraIssue: {
         sourceSystem: 'Jira Cloud REST API',
         sourceType: 'jiraIssue',
-        sourceId: issue.key || null,
-        originalReference: issue.key ? `/browse/${issue.key}` : '',
-        evidenceStatus: typeof issue.key === 'string' && issue.key.trim() ? 'available' : 'unavailable',
+        sourceId: issueAvailable ? issue.key : null,
+        originalReference: issueAvailable ? `/browse/${issue.key}` : '',
+        evidenceStatus: issueAvailable ? 'available' : 'unavailable',
         retrievedAt,
         relevantTimestamp: normalizeIsoTimestamp(issue.created),
-        recordCount: typeof issue.key === 'string' && issue.key.trim()
+        recordCount: issueAvailable
           ? 1 + (Array.isArray(issue.relatedWorkItems) ? issue.relatedWorkItems.length : 0)
           : 0,
         truncated: false,
         limitations: [
-          ...(typeof issue.key === 'string' && issue.key.trim()
-            ? []
-            : ['Jira issue record was not supplied to the investigation.']),
+          ...(!issueAvailable
+            ? ['Jira issue record was not supplied to the investigation.']
+            : []),
           'Contains issue metadata and direct links only; omits runtime telemetry, logs, and metrics.'
         ]
       },
       jiraChangelog: {
         sourceSystem: 'Jira Cloud REST API',
         sourceType: 'jiraChangelog',
-        sourceId: issue.key ? `${issue.key}:changelog` : null,
-        originalReference: issue.key ? `/browse/${issue.key}` : '',
+        sourceId: issueAvailable ? `${issue.key}:changelog` : null,
+        originalReference: issueAvailable ? `/browse/${issue.key}` : '',
         evidenceStatus: history.status || 'unavailable',
         retrievedAt,
         relevantTimestamp: normalizeIsoTimestamp(latestValidTimestamp((Array.isArray(history.histories) ? history.histories : []).map((entry) => entry?.created))),
@@ -139,7 +140,7 @@ function buildEvidenceProvenance({
       teamworkGraph: {
         sourceSystem: 'Atlassian Teamwork Graph',
         sourceType: 'teamworkGraph',
-        sourceId: issue.key || null,
+        sourceId: issueAvailable ? issue.key : null,
         originalReference: '',
         evidenceStatus: graph.status || 'unavailable',
         retrievedAt,
