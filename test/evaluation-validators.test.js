@@ -61,3 +61,13 @@ test('full-pipeline comparison rejects citations outside the frozen source corpu
   report.outputs[0].result.claims[0].citations[0].end = 999;
   assert.ok(validateComparison(report).errors.some(x => x.includes('exact non-empty span')));
 });
+
+test('both evaluation validators expose executable Node CLI help', () => {
+  const { spawnSync } = require('node:child_process');
+  const human = spawnSync(process.execPath, [require.resolve('../scripts/validate-human-review-aggregate'), '--help'], { encoding: 'utf8' });
+  const comparison = spawnSync(process.execPath, [require.resolve('../scripts/validate-full-pipeline-comparison'), '--help'], { encoding: 'utf8' });
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /Usage:/);
+  assert.equal(comparison.status, 0);
+  assert.match(comparison.stdout, /Usage:/);
+});
