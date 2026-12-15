@@ -274,3 +274,19 @@ test('provenance does not claim a Jira issue was available when its key is missi
     false
   );
 });
+
+test('blank whitespace Jira key is unavailable and produces no source references', () => {
+  const result = buildInvestigationResult(baseInput({
+    issue: { key: '   ', summary: '', relatedWorkItems: [] },
+    teamworkGraph: { status: 'unavailable', goals: [], deployments: [], pullRequests: [], truncatedCategories: [] },
+    changelog: { status: 'unavailable', histories: [], total: 0, truncated: false },
+    relatedPastWork: { status: 'not_searched', items: [], total: 0, truncated: false }
+  }));
+  const sources = result.investigationSynthesis.provenance.sourceSystems;
+  assert.equal(sources.jiraIssue.evidenceStatus, 'unavailable');
+  assert.equal(sources.jiraIssue.sourceId, null);
+  assert.equal(sources.jiraIssue.originalReference, '');
+  assert.equal(sources.jiraChangelog.sourceId, null);
+  assert.equal(sources.jiraChangelog.originalReference, '');
+  assert.equal(sources.teamworkGraph.sourceId, null);
+});
