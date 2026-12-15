@@ -36,6 +36,11 @@ Use this playbook when a user asks to investigate a Jira issue, understand relat
 - Do not compare numeric match values between different incidents or searches: the candidate set and its document frequencies can change the scale.
 - A high-ranked past issue is a lead to inspect, not evidence that the same root cause recurred. Verify the original issue, its timeline and its source records before drawing a conclusion.
 
+## Evidence completeness interpretation
+
+- If the action payload contains the legacy `confidence` object, interpret it only as **evidence completeness** based on source availability and coverage. Do not present its level as the probability that a hypothesis is correct, causal confidence, or root-cause certainty.
+- Use the user-facing term “evidence completeness”. Explain the missing telemetry/logs/traces boundary and say root cause remains unverified.
+
 ## Output structure
 
 1. **Issue snapshot** — key, summary, status and priority.
