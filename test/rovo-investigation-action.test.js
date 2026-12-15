@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runTracebackInvestigationAction } = require('../src/domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('../src/domain/action-context');
-const { buildInvestigationResult } = require('../src/domain/investigation-result');
+const { resolveIssueKey } = require('../src/domain/incident');
+const { createGetIssueContextHandler } = require('../src/domain/jira-investigation-resolver');
 
 function route(strings, ...values) {
   return strings.reduce((result, part, index) => result + part + (values[index] ?? ''), '');
@@ -49,6 +50,14 @@ function dependencies(overrides = {}) {
       };
     },
     resolveActionIssueKey,
+    fetchRelatedPastWork: async () => ({
+      source: 'Jira related past work',
+      status: 'unavailable',
+      items: [],
+      total: 0,
+      truncated: false,
+      warning: 'Related past work search was not configured.'
+    }),
     normalizeIssue: (issue) => ({
       ...issue,
       relatedWorkItems: [{ key: 'PAY-122', status: 'In Progress' }]
@@ -138,49 +147,27 @@ test('requires a valid issue key when active issue context is absent', async () 
   assert.equal(calls.changelog, 0);
 });
 
-test('Rovo and Jira resolver entry points share the same canonical evidence snapshot', async () => {
+test('Rovo action and actual Jira resolver handler share the same canonical evidence snapshot', async () => {
   const { dependencies: deps } = dependencies();
+  const resolverHandler = createGetIssueContextHandler({
+    ...deps,
+    resolveIssueKey,
+    buildInvestigationLeads: deps.buildInvestigationLeads
+  });
+
+  const resolverResult = await resolverHandler({
+    payload: { issueKey: 'PAY-123' },
+    context: {
+      cloudId: 'cloud-123',
+      extension: { issue: { key: 'PAY-123' } }
+    }
+  });
   const actionResult = await runTracebackInvestigationAction({
     ...deps,
     payload: {
       issueKey: 'PAY-123',
       context: { jira: { issueKey: 'PAY-123' }, cloudId: 'cloud-123' }
     }
-  });
-
-  // The Jira issue resolver and Rovo action both call buildInvestigationResult.
-  // Rebuild the resolver-side result from the same authorized source records and
-  // capture instant to guard against cross-surface evidence drift.
-  const resolverResult = buildInvestigationResult({
-    issue: {
-      id: '10001',
-      key: 'PAY-123',
-      relatedWorkItems: [{ key: 'PAY-122', status: 'In Progress' }]
-    },
-    teamworkGraph: {
-      status: 'available',
-      goals: [],
-      deployments: [],
-      pullRequests: []
-    },
-    changelog: {
-      status: 'available',
-      histories: [{
-        id: '1001',
-        created: '2026-12-01T09:00:00Z',
-        items: [{ field: 'status', from: 'Open', to: 'In Progress' }]
-      }],
-      total: 1,
-      truncated: false
-    },
-    relatedPastWork: {
-      source: 'Jira related past work',
-      status: 'unavailable',
-      items: [],
-      warning: 'Related past work search was not configured.'
-    },
-    buildLeads: deps.buildInvestigationLeads,
-    capturedAt: actionResult.evidenceReceipt.capturedAt
   });
 
   assert.deepEqual(actionResult.evidenceSnapshot, resolverResult.evidenceSnapshot);
@@ -190,6 +177,8 @@ test('Rovo and Jira resolver entry points share the same canonical evidence snap
   );
   assert.equal(actionResult.evidenceReceipt.issueKey, 'PAY-123');
   assert.equal(resolverResult.evidenceReceipt.issueKey, 'PAY-123');
+  assert.equal(actionResult.evidenceReceipt.sourceStates.relatedPastWork, 'unavailable');
+  assert.equal(resolverResult.evidenceReceipt.sourceStates.relatedPastWork, 'unavailable');
 });
 
 test('propagates Jira read failures without attempting Graph access', async () => {
