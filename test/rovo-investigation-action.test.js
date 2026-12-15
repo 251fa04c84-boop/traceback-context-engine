@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runTracebackInvestigationAction } = require('../src/domain/rovo-investigation-action');
 const { resolveActionIssueKey } = require('../src/domain/action-context');
+const { buildInvestigationResult } = require('../src/domain/investigation-result');
 
 function route(strings, ...values) {
   return strings.reduce((result, part, index) => result + part + (values[index] ?? ''), '');
@@ -135,6 +136,60 @@ test('requires a valid issue key when active issue context is absent', async () 
   assert.equal(calls.jira.length, 0);
   assert.equal(calls.graph.length, 0);
   assert.equal(calls.changelog, 0);
+});
+
+test('Rovo and Jira resolver entry points share the same canonical evidence snapshot', async () => {
+  const { dependencies: deps } = dependencies();
+  const actionResult = await runTracebackInvestigationAction({
+    ...deps,
+    payload: {
+      issueKey: 'PAY-123',
+      context: { jira: { issueKey: 'PAY-123' }, cloudId: 'cloud-123' }
+    }
+  });
+
+  // The Jira issue resolver and Rovo action both call buildInvestigationResult.
+  // Rebuild the resolver-side result from the same authorized source records and
+  // capture instant to guard against cross-surface evidence drift.
+  const resolverResult = buildInvestigationResult({
+    issue: {
+      id: '10001',
+      key: 'PAY-123',
+      relatedWorkItems: [{ key: 'PAY-122', status: 'In Progress' }]
+    },
+    teamworkGraph: {
+      status: 'available',
+      goals: [],
+      deployments: [],
+      pullRequests: []
+    },
+    changelog: {
+      status: 'available',
+      histories: [{
+        id: '1001',
+        created: '2026-12-01T09:00:00Z',
+        items: [{ field: 'status', from: 'Open', to: 'In Progress' }]
+      }],
+      total: 1,
+      truncated: false
+    },
+    relatedPastWork: {
+      source: 'Jira related past work',
+      status: 'unavailable',
+      items: [],
+      warning: 'Related past work search was not configured.'
+    },
+    buildLeads: deps.buildInvestigationLeads,
+    capturedAt: actionResult.evidenceReceipt.capturedAt
+  });
+
+  assert.deepEqual(actionResult.evidenceSnapshot, resolverResult.evidenceSnapshot);
+  assert.equal(
+    actionResult.evidenceReceipt.evidenceDigest,
+    resolverResult.evidenceReceipt.evidenceDigest
+  );
+  assert.equal(actionResult.evidenceReceipt.issueKey, 'PAY-123');
+  assert.equal(resolverResult.evidenceReceipt.issueKey, 'PAY-123');
 });
 
 test('propagates Jira read failures without attempting Graph access', async () => {
