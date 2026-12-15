@@ -289,4 +289,6 @@ test('blank whitespace Jira key is unavailable and produces no source references
   assert.equal(sources.jiraChangelog.sourceId, null);
   assert.equal(sources.jiraChangelog.originalReference, '');
   assert.equal(sources.teamworkGraph.sourceId, null);
+  assert.equal(result.investigationSynthesis.verifiedFacts.some((fact) => fact.sourceType === 'jiraIssue'), false);
+  assert.equal(result.investigationSynthesis.evidenceBackedRelationships.some((relationship) => relationship.sourceType === 'jiraIssue'), false);
 });
