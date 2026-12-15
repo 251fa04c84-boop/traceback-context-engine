@@ -81,11 +81,12 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     })
   ) issueTimestamped += 1;
 
+  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
   coverage.jiraIssue = {
-    status: 'available',
-    records: 1,
+    status: issueAvailable ? 'available' : 'unavailable',
+    records: issueAvailable ? 1 : 0,
     timestampedEvents: issueTimestamped,
-    untimedRecords: issueTimestamped === 0 ? 1 : 0
+    untimedRecords: issueAvailable && issueTimestamped === 0 ? 1 : 0
   };
 
   const changelog = issue.changelog && typeof issue.changelog === 'object'
