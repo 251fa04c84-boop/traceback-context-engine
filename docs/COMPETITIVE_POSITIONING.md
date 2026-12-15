@@ -51,11 +51,11 @@ This is a deliberately narrower claim than “AI root-cause analysis.” It is c
 - More integrations before the current Jira, Teamwork Graph, Rovo and MCP paths are proven.
 - A second unmaintained sandbox or duplicate scoring engine.
 
-## Honest current competitive position — 15 December 2026, 06:50 IST
+## Honest current competitive position — 15 December 2026, 06:58 IST
 
 **Strong foundations:** evidence-first investigation synthesis; explicit available/empty/partial/unavailable states; bounded Jira history and source-aware chronology; deterministic related-past-work ranking with visible matched terms and shared metadata; canonicalized evidence receipts; falsifiable next checks; read-only as-user design; static Jira/Rovo/MCP/Teamwork Graph integration surfaces; and broad automated regression coverage.
 
-**Latest validated engineering evidence:** code/test head `830a9a789c989db77013725f066dd12d38fc5646`, workflow [#49436030119](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436030119), passed **4,350 tests**, the 20-scenario synthetic regression (17 TP, 0 FP, 0 FN, 0 priority mismatches), lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation. It failed only the mandatory cross-major Forge dependency contract and npm audit gates (six moderate findings). Later documentation head `3c186826819aca05400085bcefa0524e1bc06ae5` passed the same functional checks in [#49437086013](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49437086013), with the same two dependency gates failing.
+**Latest validated engineering evidence:** exact code/test head `79eb600df35fdb2717c731ae32e112718c71f0b4`, workflow [#49438598814](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49438598814), passed **4,351 tests**, the 20-scenario synthetic regression (17 TP, 0 FP, 0 FN, 0 priority mismatches), lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation. It failed only the mandatory cross-major Forge dependency contract and npm audit gates (six moderate findings). These are synthetic/automated results, not real-incident accuracy or live tenant acceptance.
 
 **Not yet demonstrated:** live Jira panel acceptance on the current candidate; genuine linked Teamwork Graph deployment/PR evidence; Rovo runtime invocation; MCP runtime invocation; real two-account isolation; independent held-out real-incident evaluation; measured investigation-time impact; judge installation path; and public demo video. The connected TBTI-1 issue is synthetic and currently has no issue links or linked deployment/PR/repository/service/goal records.
 
