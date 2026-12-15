@@ -1,12 +1,19 @@
-## Current dependency-gate snapshot — 15 December 2026, 06:17 IST
+## Current dependency-gate snapshot — 15 December 2026, 06:55 IST
 
-**Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), exact head `12106d709eca556c03e491d4e98392bc2c82886e`. Exact-head CI [#49432190162](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49432190162) completed the full functional suite and failed both mandatory release gates:
-- The committed lockfile resolves `glob@14.0.6`, while locked `@forge/manifest` declares `glob@^13.0.0`. The cross-major dependency contract correctly rejects this unsupported override.
-- `npm audit` reported **6 moderate, 0 high, 0 critical** vulnerabilities in the Cheerio/`css-what` dependency chain.
+**Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), current branch head `59079aedebb56a0409b4d420c449ef22053aa157`. Latest validated application/test head `830a9a789c989db77013725f066dd12d38fc5646`, workflow [#49436030119](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436030119): **4,350 passed, 0 failed, 0 skipped**; labelled synthetic regression 20 scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches); lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation passed. Only two mandatory release gates failed:
+- The committed lockfile resolves `glob@14.0.6`, while the locked `@forge/manifest@13.9.1` declares `glob@^13.0.0`. The cross-major dependency contract correctly rejects this unsupported override.
+- `npm audit` reports **6 moderate, 0 high, 0 critical** vulnerabilities in the Cheerio/`css-what` dependency chain.
 
-The same run passed lockfile installation/tree inspection, patched ProseMirror validation, `npm test` (**4,346 passed, 0 failed**), labelled incident regression evaluation, syntax lint, frontend lint/build, and Forge CLI manifest/source validation. These successes do not override the two failed release gates.
+The latest documentation-only head `59079aedebb56a0409b4d420c449ef22053aa157` has exact-head workflow [#49436331876](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436331876) in progress; do not claim that head green until it completes.
 
-**Safe decision:** do not weaken the dependency guard, suppress audit, force css-what 8 through published css-select 5 / cheerio-select 2 ranges, or force glob 14 through Forge Manifest 13's glob 13 range. No supported stable dependency chain resolving both blockers has been established. Keep PR #84 draft and undeployed until compatible stable upstream releases or explicit vendor-supported mitigation are available and exact-head CI passes.
+### Upstream release recheck — 15 December 2026
+
+- The Forge package index now lists `@forge/manifest@13.10.0` as published, and Atlassian issue [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) reports `@forge/api@8.6.0` declares `@forge/manifest@^13.10.0`. This is a newer stable package pair worth rechecking, but it is **not yet proven to resolve the glob contract**. Do not upgrade or claim a fix until the exact published `13.10.0` dependency metadata is inspected and the lockfile contract gate passes.
+- The same Atlassian issue documents a separate Snyk-only finding in `@forge/api@8.6.0 -> @forge/manifest@13.10.0 -> cheerio@1.2.0 -> domutils@3.2.2`; it says the deployed Forge archive does not contain the Cheerio/DOMUtils code, but scanners still see it in the lockfile. This is **not one of the six npm-audit findings** in this repository. Do not suppress or mislabel it as an npm advisory.
+- Published `cheerio-select@2.1.0` still depends on `css-select@^5.1.0` and `css-what@^6.1.0`; the three current css-what advisories are fixed in `8.1.0`, not 6.x. Published `css-select@7.0.0` exists, but forcing it through the old published `cheerio-select` range is not a supported compatibility fix.
+- The css-what advisories are fixed in `css-what@8.1.0`; versions below 8.1.0 are affected by the three moderate advisories. See [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff).
+
+**Safe decision:** keep the dependency contract and audit gate fail-closed. Do not force css-what 8 through published css-select 5 / cheerio-select 2 ranges, do not force glob 14 through Forge Manifest 13's glob 13 range, do not assume manifest 13.10.0 fixes the glob range, and do not suppress audit. Verify a supported stable upstream chain before changing package files. Keep PR #84 draft and undeployed until compatible stable dependencies are proven and exact-head CI passes.
 
 
 ---
