@@ -1,21 +1,24 @@
-## Current status update — 14 December 2026, 22:27 IST
+## Current status update — 15 December 2026, 06:30 IST
 
-**Active candidate:** Draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`. Latest application/test head `81a29ad80e645a7c01e167a8a88ce9cffc32be86` adds balanced related-work term extraction, inverse-document-frequency-weighted ranking, evidence-receipt preservation/fingerprinting of the bounded score, and a visible relative-match explanation in both Jira UI presentations. Current branch head `187277d759402f4efca7e538a54f9e317a1c2893` contains subsequent demo-documentation changes only; no exact-head CI result is visible for that docs-only commit.
+**Active candidate:** Draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), branch `integration/receipt-validation-and-recall-2026-12-14`, current head `b7ce5105a32f865b7b00fdbbbf7dac4a1fc55069`. PR remains open, draft, unmerged and undeployed.
 
-Exact application/test head GitHub Actions [run #49340995656](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49340995656) completed:
-- **4,345 tests passed, 0 failed, 0 skipped.**
-- Synthetic incident regression: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; fixtures only, not real-world accuracy.
-- Lockfile/dependency-tree inspection, ProseMirror validation, syntax lint, frontend lint, and Forge CLI manifest/source validation — passed.
-- Dependency contract — **failed** because `glob@14.0.6` violates stable `@forge/manifest@13.9.1`'s declared `^13.0.0` range.
-- npm audit — **failed: 6 moderate, 0 high, 0 critical**.
+**Latest completed application/test head:** `bbe34198c5b65834a229fda8e9a95891f47e31dc`, GitHub Actions [run #49433364893](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49433364893):
+- **4,348 tests passed, 0 failed, 0 skipped.**
+- Synthetic incident regression: 20 scenarios, 17 TP, 0 FP, 0 FN, 0 priority mismatches; synthetic fixtures only, not real-world accuracy.
+- Lockfile/dependency-tree inspection, ProseMirror validation, syntax lint, frontend lint/build, and Forge CLI manifest/source validation passed.
+- Mandatory release gates failed: unsupported cross-major Forge `glob` contract and npm audit (**6 moderate, 0 high, 0 critical**).
 
-**Upstream finding:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; only prerelease `13.11.0-next.5` changes to `glob@^15.0.2`. Do not use a prerelease or cross-major override. The six css-what findings remain a separate unresolved audit issue. Keep both release gates enabled.
+**Latest application/test follow-up:** head `b1bb6dab28ecfaee7292e6ccb40ada0dbb1e70e2` adds an explicit “Why this evidence completeness level?” explanation to the Jira panel and a UI regression assertion. Workflow [#49433819969](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49433819969) has passed lockfile/dependency-tree, ProseMirror, unit tests, synthetic evaluation, syntax lint and frontend lint; Forge CLI validation and the two dependency gates are still in progress. The current branch head includes later documentation-only updates; no exact-head CI result is claimed for `b7ce5105...`.
 
-**Integration stack:** PR #84 is based on PR #69, which is based on PR #65's Custom UI branch. PR #69 is 40 commits ahead and 5 behind the current PR #65 head; reconcile on a fresh branch and rerun exact-head CI before release review. Do not force-push or merge around the stack.
+**Product-trust improvements:** the UI calls its source-coverage level “Evidence completeness”, not confidence, and lists the reasons for that level. The synthesis boundary says Jira/Teamwork Graph records alone cannot verify root cause without runtime telemetry, logs and traces. The Rovo skill explicitly treats the legacy `confidence` payload as source completeness only, and the IDF-weighted related-work value as a bounded relative ranking signal—not a probability or causal likelihood.
 
-**Live acceptance:** read-only Jira/Graph access to test issue TBTI-1 is verified, but the issue is synthetic and has no linked deployment, pull request, repository, service or goal records. Live Forge panel desktop/mobile acceptance, Rovo runtime invocation, MCP runtime invocation, real two-user isolation, qualifying held-out real-incident evaluation, install path and public demo video remain pending. No tenant changes or deployment occurred.
+**Dependency hold:** the stable Forge Manifest 13.10.0 still declares `glob@^13.0.0`; the `glob@^15.0.2` change is in a prerelease. The six css-what audit findings remain a separate unresolved issue. Do not use a prerelease, cross-major override, audit suppression or weakened dependency guard.
 
-PR #84 remains open, draft, unmerged and undeployed. The previous PR #62 references below are historical only; use this status block and exact-head run #49340995656 for current release decisions.
+**Integration stack:** PR #69's recorded head is eight commits behind PR #65's base. PR #65's head is the base of PR #84. Reconcile the stack deliberately before release review; do not force-push, retarget or merge around the mismatch.
+
+**Live acceptance:** test-site read access is verified, but TBTI-1 is synthetic and has no linked deployment, pull request, repository, service or goal records. Live Jira panel desktop/mobile acceptance, real Teamwork Graph evidence, Rovo runtime invocation, MCP runtime invocation, real two-user permission isolation, qualifying held-out real-incident evaluation, judge installation link and public demo video remain pending. No tenant changes or deployment occurred.
+
+The detailed tables below contain historical records unless explicitly updated against the current exact candidate. Do not copy an earlier green result into the current release status.
 
 
 # Codegeist 2026 submission and release checklist
