@@ -2,7 +2,7 @@
 >
 > **Product trust:** the panel calls its source-coverage level “Evidence completeness”, lists the reasons for that level, and explains that Jira/Teamwork Graph alone cannot verify root cause without telemetry, logs and traces. The Rovo skill interprets the legacy `confidence` payload as evidence completeness only and the IDF-weighted related-work value as a bounded relative ranking signal—not a probability or causal likelihood.
 >
-> **Integration blocker:** PR #84 is based on PR #65's head. PR #69's recorded head is eight commits behind PR #65's base; reconcile the stack deliberately before release review. Do not force-push, retarget, or merge around the mismatch.
+> **Integration blocker:** PR #65 head is `3b15d93482dc864bfc774aa74d725f57f636a5b`; PR #69 head is `fc72ff2514459a9474b2f566b550925012393b5b`. A direct compare shows PR #69 is **40 commits ahead and 5 behind** the current PR #65 head. PR #84 is based on PR #69's head and is 87 commits ahead of that base. The stack has diverged; reconcile it on a fresh branch and rerun exact-head CI before release review. Do not force-push, retarget, or merge around the mismatch.
 >
 > **Competitive position:** TraceBack should own the Atlassian-native evidence-to-next-check workflow, not imitate broad pager/telemetry platforms or generic issue triage. Its defensible differentiators are explicit evidence completeness, source-aware chronology, transparent related-work factors, falsifiable next checks, and a verifiable snapshot receipt. Public competitor claims and the execution strategy are documented in [competitive positioning](docs/COMPETITIVE_POSITIONING.md).
 >
