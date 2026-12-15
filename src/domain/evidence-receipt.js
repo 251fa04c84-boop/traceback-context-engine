@@ -125,11 +125,18 @@ function normalizeRelatedPastWork(value) {
     const factors = item?.factors && typeof item.factors === 'object' ? item.factors : {};
     const overlap = factors.textOverlap && typeof factors.textOverlap === 'object' ? factors.textOverlap : {};
     const recency = factors.recency && typeof factors.recency === 'object' ? factors.recency : {};
+    const matchedTerms = [...new Set(Array.isArray(overlap.matchedTerms)
+      ? overlap.matchedTerms.filter((term) => typeof term === 'string' && term.trim())
+      : [])].sort().slice(0, MAX_RELATED_TEXT_TERMS);
     normalized.factors = {
       textOverlap: {
-        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, MAX_RELATED_TEXT_TERMS) : [],
-        count: Number.isSafeInteger(overlap.count) && overlap.count >= 0 ? overlap.count : 0,
-        issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0,
+        matchedTerms, [...new Set(Array.isArray(overlap.matchedTerms)
+          ? overlap.matchedTerms.filter((term) => typeof term === 'string' && term.trim())
+          : [])].sort().slice(0, MAX_RELATED_TEXT_TERMS),
+        count: matchedTerms.length,
+        issueTermCount: Number.isSafeInteger(overlap.issueTermCount)
+          ? Math.min(MAX_RELATED_TEXT_TERMS, Math.max(matchedTerms.length, overlap.issueTermCount))
+          : matchedTerms.length,
         ...(overlap.weighting === 'inverse-document-frequency'
           && Number.isFinite(overlap.weightedScore)
           && overlap.weightedScore >= 0
