@@ -11,12 +11,14 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\
 
 test('Jira panel and Rovo action call the same shared investigation result builder', () => {
   const index = read('src/index.js');
+  const resolver = read('src/domain/jira-investigation-resolver.js');
   const rovo = read('src/domain/rovo-investigation-action.js');
-  assert.match(index, /require\('\.\/domain\/investigation-result'\)/);
+  assert.match(index, /require\('\.\/domain\/jira-investigation-resolver'\)/);
+  assert.match(resolver, /require\('\.\/investigation-result'\)/);
   assert.match(rovo, /require\('\.\/investigation-result'\)/);
-  assert.match(index, /return buildInvestigationResult\(/);
+  assert.match(resolver, /return buildInvestigationResult\(/);
   assert.match(rovo, /return buildInvestigationResult\(/);
-  assert.match(index, /api\.asUser\(\)\.requestJira/);
+  assert.match(resolver, /api\.asUser\(\)\.requestJira/);
   assert.match(rovo, /api\.asUser\(\)\.requestJira/);
 });
 
@@ -114,10 +116,10 @@ test('Rovo skill metadata, packaged playbook and agent attachment stay synchroni
 
 
 test('related past work retrieval is wired into both user-scoped surfaces', () => {
-  const index = read('src/index.js');
+  const resolver = read('src/domain/jira-investigation-resolver.js');
   const rovo = read('src/domain/rovo-investigation-action.js');
   const service = read('src/services/related-past-work.js');
-  assert.match(index, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
+  assert.match(resolver, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
   assert.match(rovo, /fetchRelatedPastWork\(api, route, normalizedIssue\)/);
   assert.match(service, /apiClient\.asUser\(\)\.requestJira/);
   assert.doesNotMatch(service, /\.asApp\(\)/);
