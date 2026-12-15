@@ -488,7 +488,7 @@ function assessInvestigationConfidence({ issue, teamworkGraph, changelog, relate
     level,
     label,
     reasons,
-    ceilingReason: 'Investigation confidence never reaches high certainty from Jira and Teamwork Graph records alone because runtime telemetry, logs, and traces are absent.'
+    ceilingReason: 'Jira and Teamwork Graph records alone cannot verify root cause; runtime telemetry, logs, and traces are not connected.'
   };
 }
 
