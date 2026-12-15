@@ -43,7 +43,7 @@ Use this playbook when a user asks to investigate a Jira issue, understand relat
 3. **Chronology** — timestamps and offsets relative to Jira issue creation.
 4. **Hypotheses & investigation leads** — observed fact, rationale, next check, falsifier and source link.
 5. **Contradictory signals & alternative explanations** — cross-source tensions (e.g. post-creation deploys, active issue vs successful deploys) and non-linked explanations.
-6. **Unknowns, limitations & confidence** — missing, partial, unavailable or permission-filtered sources and why confidence stays bounded.
+6. **Unknowns, limitations & evidence completeness** — missing, partial, unavailable or permission-filtered sources and why root-cause verification remains incomplete.
 7. **Receipt** — evidence digest, metadata digest, capture time and integrity caveat.
 
 ## Safety boundaries
