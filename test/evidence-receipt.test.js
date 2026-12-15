@@ -798,3 +798,24 @@ test('receipt marks Jira issue unavailable and drops linked issues for a blank i
   assert.equal(receipt.recordCounts.relatedJiraIssues, 0);
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
+
+test('verifier rejects forged record counts even when the receipt metadata digest is recomputed', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const forged = structuredClone(receipt);
+  forged.recordCounts.deployments += 1;
+  const metadata = {
+    schemaVersion: forged.schemaVersion,
+    algorithm: forged.algorithm,
+    evidenceDigest: forged.evidenceDigest,
+    capturedAt: forged.capturedAt,
+    issueKey: forged.issueKey,
+    sourceStates: forged.sourceStates,
+    recordCounts: forged.recordCounts,
+    truncated: forged.truncated,
+    integrityNote: forged.integrityNote
+  };
+  forged.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, forged), false);
+});
