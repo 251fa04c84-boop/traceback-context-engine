@@ -297,3 +297,66 @@ This pass checked public source repositories, not only Devpost descriptions. The
 2. Finish the same-input Jira/Rovo canonical evidence parity regression and require exact-head CI.
 3. Add MCP parity only when a real MCP invocation path is available; do not simulate it and call it runtime acceptance.
 4. Prioritize a clean judge install, one end-to-end incident walkthrough, and a defensible evaluation protocol. Codegeist's five rubric dimensions are equally weighted, and its official requirements include a working Forge installation path and a public demo video under five minutes.
+
+
+## User-nominated competitor source review — 15 December 2026
+
+This is a bounded repository review, not a census of all entrants and not an independent live-product audit. The user reports that the incident-lane field is now around 45 repositories; this review does not independently verify that count.
+
+### Change Suspects — `HyunsikParker/change-suspects`
+
+- Its README and manifest show a Jira issue panel plus project page, a Rovo agent and three MCP-exposed actions.
+- It ranks resolved/deployed changes before an incident using recency, shared labels/components, text overlap and recorded risk.
+- The panel supports recording deploy times and marking a suspected cause; its manifest includes `write:jira-work`. The README says the app does not read deployment events itself; deploy time is supplied by a Jira issue property or user entry.
+- Competitive implication: it has a strong focused “what changed just before this broke?” story and broader project-level workflow. TraceBack should differentiate on permission-aware evidence completeness, source-state provenance, immutable-style snapshot consistency checks and explicit falsifiers—not claim a unique recency/text ranking algorithm.
+
+### ResolveProof — `zcqsaz/resolveproof`
+
+- Its README and manifest describe a Jira issue panel, closure workflow validator, Rovo evidence agent, stored sign-off receipts and an hourly privacy-reporting trigger.
+- It checks recurring Jira issues and Confluence guidance, requires owner-entered verification, and validates receipt freshness/revisions at issue close. The README explains storage of signer identity and reviewed records, plus personal-data reporting/deletion behavior.
+- Competitive implication: this is a serious trust/evidence competitor, especially around auditable closure. TraceBack's distinct use case is incident investigation before root-cause confirmation, not enforcing a closure gate. We should show a live incident timeline, explicit source completeness, explainable leads and falsifiable next checks.
+
+### FireDrill — `Auenchanters/FireDrill`
+
+- Its README describes playable incident drills, an incident matcher over MCP, human-published drill generation from resolved incidents, a readiness view and an optional Jira trigger.
+- It advertises 240 passing tests and reports five live MCP matcher calls returning the same prior incident; those are project-authored claims and were not independently replayed in this review.
+- Competitive implication: its differentiator is incident preparedness and training, not live investigation provenance. TraceBack should not copy the simulation loop; it should make the evidence behind an active incident inspectable.
+
+### OpsProof — `tomyiyi/opsproof`
+
+- The checked-in root `manifest.yml` declares a native Jira issue panel and `read:jira-work`. A root README was not found in this inspection, so no further capability or live-status claim is made.
+- Competitive implication: a manifest alone is not proof of a working panel. TraceBack's submission must show a real browser-accepted app, not only its manifest and passing unit tests.
+
+### Incident Memory — `billmal071/incident-memory`
+
+- Its README says the app provides a Rovo incident-memory agent with similar-incident, runbook and recent-change searches, a judge installation link and a setup flow that loads fictional seed data.
+- The README explicitly labels the seed records fictional and includes a TODO for demo video/screenshots. The manifest exposes multiple read-only actions, while one investigation action description says it stores results in app storage.
+- Competitive implication: clear demo onboarding and an installation link help judges. TraceBack needs equally clear setup instructions, but must keep sample data visibly separate from real evidence.
+
+### FixMemory — `thiennp/fixmemory`
+
+- Its README and manifest describe a Jira issue panel, automatic capture trigger, Rovo agent/skills and MCP tools. The quickstart includes a judge install link and a sample incident walkthrough.
+- The workflow includes actions that can post Jira comments and create Confluence postmortem pages after user confirmation; it is therefore broader but not strictly read-only.
+- Competitive implication: past-fix reuse and polished judge onboarding are strengths. TraceBack's read-only boundary and provenance model should remain a deliberate product choice, not be weakened to match write-back breadth.
+
+### Breach Clock — `bastien509/breachclock`
+
+- Its README positions the project for Apps for Specialized Industries and documents deterministic legal-notice deadline calculations with linked statutory sources.
+- The README status table says the deadline engine is done with 31 tests, while the Jira panel is in progress and Rovo/MCP are planned.
+- Competitive implication: it is adjacent to incident response but targets regulatory notification deadlines, not engineering incident investigation.
+
+### ContextGuard — `Sealkeeper/contextguard-forge-rovo`
+
+- Its README advertises a live interactive console and a 2.5-minute demo video; its manifest declares a Rovo agent and multiple incident/risk/rollback actions.
+- The README claims a cross-product context graph, deterministic blast-radius scoring and database-safe rollback planning. These are repository claims, not independent verification of a live Forge install or actual rollback safety.
+- Competitive implication: it competes strongly on cross-product breadth and presentation. TraceBack should lead with the safer, narrower promise: read-only incident evidence, transparent source states, receipt integrity checks and next falsifiable checks—never executable rollback advice.
+
+### What TraceBack should do next
+
+1. **Prove the panel in Jira.** This is now the critical path. Unit tests and a Rovo manifest are not a substitute.
+2. **Keep read-only scope as a differentiator.** Several competitors include or advertise write-back actions; TraceBack's no-mutation boundary is a safety advantage if demonstrated clearly.
+3. **Make the evidence chain visible.** Show source-state, timestamps, source links, factor explanations, receipt fingerprint and one falsifier on the same real issue.
+4. **Make onboarding judge-ready.** A clear install link, setup steps, screenshots and a public demo under five minutes are table stakes.
+5. **Do not claim unique ranking or perfect accuracy.** Deterministic scores, text similarity and synthetic tests are crowded and easy to overstate.
+
+Sources reviewed: public repository README/manifest files linked from the competitor repository names above. Claims in those repositories are self-reported unless independently verified.
