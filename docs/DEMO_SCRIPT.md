@@ -63,12 +63,12 @@
 
 **Important:** If a category is empty, partial or unavailable, say exactly that. Do not imply that no evidence exists elsewhere. Never claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:20–2:50 — Jira history and timeline
+### 2:20–2:50 — Jira history, timeline and evidence completeness
 
-**On screen:** Show a real Jira status or priority change in the timeline. Show the changelog coverage state and any partial-history disclosure.
+**On screen:** Show a real Jira status or priority change in the timeline, the evidence-completeness badge, and the specific reasons shown beneath it (for example, missing operational telemetry or partial history).
 
 **Narration:**  
-“TraceBack also reads Jira's own change history as the signed-in user. Here we can see a real status or priority transition alongside linked delivery events. The history window is bounded, and TraceBack says when it is partial rather than pretending it has every historical change. Timeline offsets are anchored to issue creation, not assumed symptom onset.”
+“TraceBack does more than show a timeline: it explains how complete the available evidence is and why. Here we can see the Jira status transition, linked delivery events, and the remaining gap—operational telemetry is not connected. The history window is bounded, and timeline offsets are anchored to issue creation, not assumed symptom onset.”
 
 **Important:** Do not call the newest bounded page a complete history. Do not expose author identities or private data.
 
