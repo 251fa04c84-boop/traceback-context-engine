@@ -244,3 +244,20 @@ test('uses a valid fallback timestamp when the primary deployment or pull-reques
   assert.equal(deploymentFact.relevantTimestamp, '2026-12-01T10:20:00.000Z');
   assert.equal(pullRequestFact.relevantTimestamp, '2026-12-01T10:25:00.000Z');
 });
+
+test('provenance does not claim a Jira issue was available when its key is missing', () => {
+  const result = buildInvestigationResult(baseInput({
+    issue: { key: '', summary: '', relatedWorkItems: [] },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [], truncatedCategories: [] },
+    changelog: { status: 'unavailable', histories: [], total: 0, truncated: false },
+    relatedPastWork: { status: 'not_searched', items: [], total: 0, truncated: false }
+  }));
+  assert.equal(result.investigationSynthesis.provenance.sourceSystems.jiraIssue.evidenceStatus, 'unavailable');
+  assert.equal(result.investigationSynthesis.provenance.sourceSystems.jiraIssue.recordCount, 0);
+  assert.match(
+    result.investigationSynthesis.provenance.sourceSystems.jiraIssue.limitations.join(' '),
+    /Jira issue record was not supplied/
+  );
+  assert.equal(result.evidenceTimeline.coverage.jiraIssue.status, 'unavailable');
+  assert.equal(result.evidenceTimeline.coverage.jiraIssue.records, 0);
+});
