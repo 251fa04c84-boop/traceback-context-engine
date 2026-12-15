@@ -57,3 +57,17 @@ This record documents validation only. No dependency was changed, no CI gate was
 - Failed: the explicit dependency contract guard rejects `glob@14.0.6` because `@forge/manifest@13.9.1` declares `glob@^13.0.0`; the mandatory npm audit gate reports 6 moderate, 0 high, and 0 critical advisories.
 - This run does not show a Rovo/MCP live runtime acceptance. Existing Rovo action, MCP manifest, shared-result parity, and offline permission-isolation tests are automated contract evidence only.
 - No dependency, manifest, scope, tenant, deployment, or PR integration change was made during this recheck. Keep PR #84 draft and fail-closed.
+
+
+## Latest exact-head recheck — 15 December 2026, 06:05 UTC
+
+- Candidate branch: `integration/receipt-validation-and-recall-2026-12-14`.
+- Exact candidate head: `e074076900e9b0d850eb30aed6ec2073a982a7a1`.
+- Exact-head workflow: [#49476344632](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49476344632).
+- Result: **failed; not release-ready**.
+- Passed: committed-lockfile install; complete dependency-tree inspection; ProseMirror validation; audit report generation; `npm test`; labelled incident regression evaluation; syntax lint; frontend lint/build; Forge CLI manifest/source validation.
+- Failed: dependency contract check (`glob@14.0.6` violates `@forge/manifest@13.9.1`'s `^13.0.0` declaration) and mandatory npm audit gate (**6 moderate, 0 high, 0 critical**).
+- The audit log names three `css-what` advisories: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, and GHSA-9j36-46c5-8qff. The locked dependency is `css-what@6.2.2`; patched `8.1.0` is outside the published `cheerio-select@2.1.0` / `css-select@5.2.2` dependency ranges.
+- The build test confirms Cheerio/`css-what` are absent from the Custom UI bundle. This is useful runtime-boundary evidence, but it does not satisfy npm audit or justify suppressing the advisories.
+- No dependency or lockfile edit, gate bypass, PR merge, Forge deployment/installation/registration, manifest/scope change, or tenant mutation occurred.
+- Disposition: retain the fail-closed release gate and keep PR #84 draft/unmerged. A supported stable upstream dependency chain and a regenerated lockfile are still required before another release attempt.
