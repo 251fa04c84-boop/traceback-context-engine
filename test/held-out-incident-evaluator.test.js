@@ -79,6 +79,10 @@ test('evaluates only frozen held-out records and reports incident-clustered inte
   const result = evaluate(value, COMMIT);
   assert.equal(result.incidentCount, 2);
   assert.equal(result.evaluatedCommitSha, COMMIT);
+  assert.equal(result.declaredSourceManifestSha256, DIGEST);
+  assert.equal(result.sourceManifestDigestVerified, false);
+  assert.equal(Object.hasOwn(result, 'datasetDigest'), false);
+  assert.match(result.limitations[1], /does not recompute or independently verify/);
   assert.equal(result.byAvailability.available.incidents, 1);
   assert.equal(result.byAvailability.unavailable.incidents, 0);
   assert.equal(result.confidenceIntervals.f1.method, 'incident-cluster percentile bootstrap');
