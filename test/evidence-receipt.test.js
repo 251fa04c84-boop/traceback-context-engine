@@ -761,3 +761,18 @@ test('builder normalizes malformed timeline summaries so generated receipts veri
     assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
   }
 });
+
+test('receipt marks Jira issue unavailable and drops linked issues for a blank identity', () => {
+  const input = fixture();
+  input.issue.key = '   ';
+
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  assert.equal(snapshot.issue.key, null);
+  assert.deepEqual(snapshot.issue.relatedWorkItems, []);
+  assert.equal(receipt.issueKey, null);
+  assert.equal(receipt.sourceStates.jiraIssue, 'unavailable');
+  assert.equal(receipt.recordCounts.relatedJiraIssues, 0);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
