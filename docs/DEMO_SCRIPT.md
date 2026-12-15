@@ -4,7 +4,7 @@
 **Format:** screen recording of the actual Jira new-issue view, concise narration and accurate captions.  
 **Audio:** narration only is safest. Use no third-party clips or logos. Music is unnecessary.
 
-> **Recording gate — 14 December 2026:** Active integration candidate is draft PR #84. Exact application/test head `a07ba1c392f0e77be0e70bbe11e7c11394fdfcac` passed 4,344 tests, synthetic incident regression (20 scenarios: 17 TP, 0 FP, 0 FN, 0 priority mismatches), syntax/frontend lint and Forge validation in run [#49339951109](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49339951109). The run failed the unsupported cross-major dependency override and npm audit enforcement gates (six moderate findings). The application now ranks related work using bounded inverse-document-frequency-weighted overlap and fingerprints that ranking evidence in its receipt. Subsequent commits update documentation only and have no exact-head CI result. PR #84 also inherits a stacked PR #69 branch that is behind the current PR #65 branch; reconcile that stack before release review. This is **not a release-ready candidate**. The current candidate has not been installed or browser-accepted. The user has authorized a separate test-site deployment only after the exact candidate passes all safeguards and release gates; that condition is not met. Do not deploy, install or upgrade now. **Do not record the final video yet.** Record only after current-candidate live Jira, Teamwork Graph, Rovo/MCP (if claimed), two-user isolation and dependency acceptance. Never show mocked or fabricated delivery evidence as live tenant evidence.
+> **Recording gate — 15 December 2026:** Active candidate is draft PR #84. Latest checked application/test head `9d01fce4bc19e7f1cc5b41bbf73179d1f9881036` completed functional validation in [CI run #49341780299](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49341780299), including unit tests, synthetic incident evaluation, syntax/frontend lint and Forge CLI validation. It failed the cross-major Forge dependency contract and npm audit enforcement gates. The latest documentation-only head is `a71cce3dd2c8c4f1429adf27d8008f8f13e377cb` and has no exact-head CI result. PR #84 also remains stacked on PR #69, which is based on an older PR #65 branch state. This is **not a release-ready candidate**. The current candidate has not been installed or browser-accepted. Do not deploy, install, upgrade, or record the final video yet. Record only after dependency remediation, deliberate stack reconciliation, exact-head CI, live Jira/Teamwork Graph acceptance, Rovo/MCP invocation (if claimed), and two-user isolation. Never show mocked or fabricated delivery evidence as live tenant evidence.
 
 ## Pre-recording checklist
 
@@ -24,12 +24,12 @@
 
 ## Timed storyboard and narration
 
-### 0:00–0:20 — The problem
+### 0:00–0:20 — The problem and product boundary
 
 **On screen:** Title card: “TraceBack Context Engine — From fragmented Jira context to evidence-backed investigation.”
 
 **Narration:**  
-“When a software issue becomes an incident, the Jira issue is only one piece of the story. Engineers still need to connect related work, delivery changes and the goals behind that work. TraceBack brings the context already linked to the issue into one investigation view.”
+“When a software issue becomes an incident, the Jira issue is only one piece of the story. Engineers still need to connect related work, delivery changes and the goals behind that work. Unlike paging or telemetry platforms, TraceBack focuses on the Atlassian context already attached to the work: what is evidenced, what is missing, and what to verify next. It does not pretend a nearby change proves root cause.”
 
 ### 0:20–0:50 — Open a real Jira issue
 
@@ -45,7 +45,7 @@
 **Narration:**  
 “First, TraceBack shows Jira work already connected to this issue. Each relationship is labelled, and links stay within the same Jira site. A relationship is useful context; it is not proof that one issue caused another.”
 
-### 1:20–1:45 — Related past investigations
+### 1:15–1:50 — Related past investigations
 
 **On screen:** Show one or two genuine related Jira issues and their text-overlap, shared-label/component and recency factors. Open one same-site source link if safe.
 
@@ -54,7 +54,7 @@
 
 **Important:** Do not claim that a related issue is a duplicate or the same root cause. Show the actual search state and truncation warning.
 
-### 1:20–2:00 — Teamwork Graph evidence
+### 1:50–2:20 — Teamwork Graph evidence
 
 **On screen:** Show only the genuine Teamwork Graph categories returned by the accepted build: goal, external deployment and/or external pull request. Open one source link.
 
@@ -63,7 +63,7 @@
 
 **Important:** If a category is empty, partial or unavailable, say exactly that. Do not imply that no evidence exists elsewhere. Never claim a GitHub or deployment record is present unless it is visible in the live app and verified at its source.
 
-### 2:00–2:30 — Jira history and timeline
+### 2:20–2:50 — Jira history and timeline
 
 **On screen:** Show a real Jira status or priority change in the timeline. Show the changelog coverage state and any partial-history disclosure.
 
@@ -72,7 +72,7 @@
 
 **Important:** Do not call the newest bounded page a complete history. Do not expose author identities or private data.
 
-### 2:30–3:00 — Rovo investigation (conditional)
+### 2:50–3:20 — Rovo investigation (conditional)
 
 **On screen:** Only after live acceptance, open TraceBack Investigator. Ask it to investigate the same issue. Show the actual read-only action invocation and source-linked response.
 
@@ -81,14 +81,14 @@
 
 **Important:** If agent discovery or live action invocation has not passed, omit this segment entirely. Do not claim the Rovo bonus prize based on the manifest or automated tests.
 
-### 3:00–3:30 — Suggested next checks
+### 3:20–3:50 — Suggested next checks
 
 **On screen:** Show investigation leads and their rationale, source link, verification step and falsifier. Open one source record.
 
 **Narration:**  
 “TraceBack turns observations into suggested next checks. A failed production deployment is prioritized differently from a failed non-production deployment. Each suggestion explains what was observed, what to verify next, and what would weaken the lead. These are investigation prompts, not root-cause findings.”
 
-### 3:30–4:10 — Evidence receipt and offline verification
+### 3:50–4:20 — Evidence receipt and offline verification
 
 **On screen:** Show the evidence SHA-256, receipt metadata SHA-256, capture time, record counts and integrity disclaimer. If a full investigation JSON export is available, run:
 
@@ -101,7 +101,7 @@ Show the PASS output only for the exact export being checked.
 **Narration:**  
 “TraceBack fingerprints the normalized evidence snapshot and its receipt metadata. A reviewer can run the offline verifier against the investigation export to check that the receipt matches the supplied snapshot. These are unkeyed SHA-256 checks—not a digital signature, source-authenticity proof or immutable audit log. TraceBack does not invent telemetry, assign an uncalibrated confidence score or claim root cause from a link or timestamp.”
 
-### 4:10–4:35 — Close
+### 4:20–4:40 — Close
 
 **On screen:** Return to the full Jira panel and product name.
 
