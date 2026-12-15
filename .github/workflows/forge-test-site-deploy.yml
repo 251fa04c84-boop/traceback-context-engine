@@ -84,6 +84,10 @@ jobs:
               r"(?m)^\s*(?:run:\s*)?npx\s+--yes\s+@forge/cli@[^\s]+\s+(?:register|deploy|install)\b",
               dev_workflow,
           ), "Connected-site registration/deployment/installation commands are forbidden"
+          risk_input = workflow.split("      accept_known_dependency_risk:", 1)[1].split("      install_mode:", 1)[0]
+          assert "required: true" in risk_input and "default: false" in risk_input, "Staging dependency risk acknowledgement must be explicit and default false"
+          assert '[[ "$ACKNOWLEDGE_KNOWN_DEPENDENCY_RISK" == "true" ]]' in workflow, "Known-risk staging path must require explicit acknowledgement"
+          assert "npm audit --audit-level=moderate" in workflow, "Non-exception staging candidates must retain the strict audit gate"
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: validate-workflow",
