@@ -1,3 +1,17 @@
+## Updated staging workflow policy — 15 December 2026
+
+A proposed staging-only risk-acceptance path is being reviewed in [PR #85](https://github.com/251fa04c84-boop/traceback-context-engine/pull/85). It does **not** change the strict application CI/merge gate.
+
+For the exact already-allowlisted full Custom UI source snapshot `10b6eae52fad2e845b62bbdd2ccc8600e6991653`, the workflow will require an additional manual boolean acknowledgement (default false). If acknowledged, it accepts only the exact reviewed dependency state:
+- `glob@14.0.6` against `@forge/manifest` declared `^13.0.0` (unsupported cross-major contract; not vendor-cleared).
+- Six moderate npm audit package entries: `@forge/bridge`, `@forge/manifest`, `cheerio`, `cheerio-select`, `css-select`, and `css-what`.
+- Exactly three css-what advisories: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff.
+- Any high/critical finding, any additional package/advisory, changed package versions or changed dependency contract fails closed.
+
+This is a narrowly scoped exception for a manually authorized isolated Forge staging install only. It does not clear or suppress the advisories, establish compatibility, authorize production deployment, permit merging, or change the main PR CI gate. The workflow still requires exact source SHA, target-site allowlist, both non-production confirmations, and Forge staging environment. No `--confirm-scopes` is used.
+
+**Current state:** PR #85 is not yet approved or merged. No deployment or installation has been dispatched. The user must explicitly confirm the risk acknowledgement and test-site target before any staging run.
+
 # Deploy TraceBack to a separate free Atlassian test site from Android
 
 ## Current status — 10 December 2026
