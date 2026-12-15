@@ -31,7 +31,7 @@ const sampleMod = require('./sample-data');
     return 'default';
   }
 
-  function badgeAppearanceForConfidence(level) {
+  function badgeAppearanceForCompleteness(level) {
     if (level === 'moderate') return 'discovery';
     if (level === 'limited') return 'warning';
     return 'danger';
@@ -406,8 +406,8 @@ const sampleMod = require('./sample-data');
         const confidence = synthesis.confidence || {};
         const synthChildren = [
           el('div', { className: 'tb-inline' }, [
-            el('h2', { className: 'tb-h2', text: 'Investigation synthesis & confidence' }),
-            badge(`Confidence: ${confidence.level || 'low'}`, badgeAppearanceForConfidence(confidence.level))
+            el('h2', { className: 'tb-h2', text: 'Investigation synthesis & evidence completeness' }),
+            badge(`Evidence completeness: ${confidence.level || 'low'}`, badgeAppearanceForCompleteness(confidence.level))
           ]),
           el('p', { text: confidence.label || 'Bounded evidence completeness.' }),
           confidence.ceilingReason ? el('p', { className: 'tb-muted', text: confidence.ceilingReason }) : null
@@ -487,7 +487,7 @@ const sampleMod = require('./sample-data');
         rootElement.appendChild(
           el('section', {
             className: 'tb-card tb-stack-sm',
-            attrs: { id: 'tb-section-synthesis', 'aria-label': 'Investigation synthesis and confidence' }
+            attrs: { id: 'tb-section-synthesis', 'aria-label': 'Investigation synthesis and evidence completeness' }
           }, synthChildren)
         );
       }
