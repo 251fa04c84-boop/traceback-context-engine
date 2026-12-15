@@ -266,3 +266,34 @@ Potential bonus tracks: **Teamwork Graph**, **Rovo Agents**, and **Atlassian MCP
 - A successful synthetic benchmark is not real-world incident accuracy.
 - Empty Graph results may reflect missing relationships, permissions, scopes or retention; do not overstate absence.
 - No production install, deploy, upgrade, scope change, merge or tenant mutation is authorized by this strategy document.
+
+
+## Repository-level competitor verification — 15 December 2026
+
+This pass checked public source repositories, not only Devpost descriptions. The following are source-level observations; they do not independently prove the competitors' live installations or demo claims.
+
+### ShipCheck — `l0K1ngg/shipcheck`
+
+- Its checked-in Forge manifest declares a Jira issue panel, `rovo:agent`, `rovo:mcp`, and three shared actions: `get-triage`, `get-next-work`, and `draft-triage-summary`.
+- Its pure `src/triage.js` contains deterministic scoring, untrusted-issue-text handling, and a human-approval gate; its checked-in tests cover score bands, injection detection/filtering, and the approval gate.
+- The manifest includes `write:jira-work` for the panel's human-confirmed comment workflow, while the Rovo/MCP action descriptions are read-only. Its README states that Teamwork Graph is intentionally not targeted.
+- TraceBack response: retain our stricter investigation boundary and avoid competing on generic issue scores. Our differentiation is incident chronology, evidence completeness, cross-source provenance and falsifiable investigation leads.
+
+### MeetBrief — `Sourendas/ayra-meetbrief-forge`
+
+- Its checked-in manifest declares a Jira issue panel, Confluence global page, Rovo agent and three actions. Its README describes brief history in Forge KVS and user-triggered Jira comment write-back.
+- The repository explicitly says Teamwork Graph scopes were removed for the first deploy because they were restricted; this is a useful reminder not to treat a planned integration as a demonstrated one.
+- TraceBack response: demonstrate real linked delivery evidence and honest source-state reporting, rather than a general-purpose meeting brief.
+
+### Precedent — `softkleenex/precedent`
+
+- Its checked-in README describes a quote-backed decision registry from Confluence, Jira issue checks, a Rovo agent/skill and four MCP tools. It reports held-out evaluation sets and publishes precision/recall figures with domain-specific variation.
+- These metrics are the author's reported evaluation, not an independent audit. Nevertheless, the public write-up is stronger than a synthetic-only score because it explains frozen held-out sets and limitations.
+- TraceBack response: move beyond the current synthetic incident benchmark only with authorized, independently annotated real-incident cases; otherwise label results synthetic and make no real-world accuracy claim.
+
+### What this changes in TraceBack priorities
+
+1. Do not add a generic scoring feature. It is already crowded and adds little differentiation.
+2. Finish the same-input Jira/Rovo canonical evidence parity regression and require exact-head CI.
+3. Add MCP parity only when a real MCP invocation path is available; do not simulate it and call it runtime acceptance.
+4. Prioritize a clean judge install, one end-to-end incident walkthrough, and a defensible evaluation protocol. Codegeist's five rubric dimensions are equally weighted, and its official requirements include a working Forge installation path and a public demo video under five minutes.
