@@ -1,3 +1,68 @@
+# Competitive strategy refresh — 15 December 2026
+
+**Scope:** public Codegeist 2026 submissions and current commercial incident-investigation products. Competitor feature statements below are self-published claims, not independently verified product tests. This is positioning research, not a prediction of judging results.
+
+## What the strongest adjacent products are proving
+
+### Commercial incident-investigation platforms
+
+| Product | Publicly described strength | Implication for TraceBack |
+|---|---|---|
+| [incident.io Investigations](https://incident.io/) | Connects telemetry, code changes and past incidents; returns sourced findings/confidence and can draft a pull request for human review. | Do not compete on generic AI root-cause claims or remediation automation. Win on Atlassian-native provenance, bounded evidence and transparent missing/partial states. |
+| [Rootly AI SRE](https://rootly.com/ai-sre) | Markets parallel investigation across alerts, telemetry, deploys and past incidents, with ranked hypotheses, evidence and suggested fixes. | Related-issue ranking alone is not enough. TraceBack must show the exact Jira/Teamwork Graph records, source state, timeline boundaries and falsifiers. |
+| [PagerDuty SRE Agent](https://www.pagerduty.com/) | Strong incident response/on-call ecosystem with agent-led investigation and diagnostics. | TraceBack should complement—not imitate—paging, alert routing and broad operational automation. |
+| [Datadog](https://www.datadoghq.com/) / [Better Stack](https://betterstack.com/) | Investigation tied to observability telemetry such as metrics, logs, traces and events. | TraceBack must explicitly disclose that it does not currently ingest telemetry; never imply it has observability-grade root-cause evidence. |
+
+These vendors have broader commercial integrations and mature incident workflows. TraceBack is not a like-for-like replacement for their incident response platforms. Its narrower opportunity is to make Atlassian's Jira and Teamwork Graph context more inspectable and reproducible for an engineer already working in Jira. Sources: [2026 market overview](https://www.ciopages.com/state-of-play/incident-management/2026), [incident.io 2026 comparison](https://incident.io/blog/5-best-ai-powered-incident-management-platforms-2026), [Rootly AI SRE](https://rootly.com/ai-sre).
+
+### Codegeist 2026 public submission signals
+
+| Public submission | Publicly described workflow | What TraceBack must prove to stand apart |
+|---|---|---|
+| [GhostGeist](https://devpost.com/software/ghostgeist) | Finds untracked GitHub PRs, uses AI to triage and reconcile work through Jira, Rovo and MCP. | Show incident investigation over a source-aware timeline, not just cross-tool reconciliation. |
+| [ReleasePulse](https://devpost.com/software/releasepulse-codegeist-2026) | Release confidence scoring, Jira/Confluence/PR context, Rovo actions, MCP bridge and a live sandbox. | Avoid an arbitrary 0–100 score. Show evidence completeness, caveats, receipt verification and actionable next checks. |
+| [TriagePilot](https://devpost.com/software/triagepilot-zb760l) | Explainable issue triage, duplicate detection and consistent Rovo/Forge workflows. | Make recurrence matches explicitly non-causal and show chronology plus Teamwork Graph delivery evidence. |
+| [Support Clock](https://devpost.com/software/support-clock) | Governance-focused Jira app using Forge, Rovo, MCP and Teamwork Graph. | Deliver a similarly crisp, judge-friendly path, but centered on incident context and verification. |
+| [Retrace](https://devpost.com/software/retrace-6i7jep) | Publicly claims the panel, Rovo and MCP return the same deterministic trace hash. | This is a direct challenge to TraceBack's cross-surface consistency story. Demonstrate the same evidence classes, state semantics and receipt across all three surfaces on the same live issue and caller identity. |
+
+These descriptions are taken from public Devpost pages and are not independent verification of their claims. The official [Codegeist challenge](https://codegeist2026.devpost.com/) gives equal 20% weight to technological implementation, design, potential impact, innovation and presentation. It also requires a working Forge app and a judge-accessible installation path; bonus modules do not substitute for a working end-to-end demonstration.
+
+## Strategic decision: own the evidence-to-next-check loop
+
+**Positioning statement:** *TraceBack turns fragmented Jira and Teamwork Graph records into a permission-respecting, source-linked incident investigation that shows what is known, what is missing, and what to verify next—without pretending correlation is causation.*
+
+This is a deliberately narrower claim than “AI root-cause analysis.” It is credible against commercial observability-first agents and adjacent Codegeist triage/release tools.
+
+### Highest-value execution priorities
+
+1. **Prove one live investigation end to end.** Use a real, authorized test issue with genuine linked delivery records. Show issue links, changelog coverage, Teamwork Graph states, related past work, next-check falsifiers and source links. The existing TBTI-1 fixture is synthetic and currently lacks linked deployment/PR/service/goal records; it cannot prove this.
+2. **Prove surface parity.** Invoke the same investigation from the Jira panel, Rovo and MCP under the same authorized user. Compare evidence classes, timestamps, source states, links, caveats and receipt. Do not claim any bonus category from manifest declarations alone.
+3. **Prove permission isolation.** Use two separate accounts with deliberately different Jira visibility. Demonstrate that restricted Jira and Graph evidence never crosses user boundaries.
+4. **Make evidence quality visible in the first screen.** Keep “available / empty / partial / unavailable” distinct, show the evidence window and truncation, and separate observed facts, relationships, hypotheses and unknowns.
+5. **Make receipt verification understandable.** Demonstrate unchanged export passes and a changed export fails. State plainly that unkeyed SHA-256 detects changes to the supplied snapshot; it does not authenticate a source, signer or immutable audit history.
+6. **Finish product reliability before feature expansion.** Resolve the supported dependency tree and PR stack, then validate the accepted exact head. Do not add a generic AI chat box, uncalibrated confidence ring, automatic remediation or new external dependency just to match competitor feature lists.
+7. **Reduce judge friction.** Provide a public, under-five-minute video, a verified judge installation link, clear setup instructions and a synthetic sample path that cannot be confused with live tenant evidence.
+
+### What not to build now
+
+- A pager/on-call scheduler, Slack incident command center or telemetry platform.
+- A causal root-cause score without telemetry and independently labelled evidence.
+- Automatic Jira/production writes; the current read-only boundary is a trust differentiator.
+- More integrations before the current Jira, Teamwork Graph, Rovo and MCP paths are proven.
+- A second unmaintained sandbox or duplicate scoring engine.
+
+## Honest current competitive position — 15 December 2026
+
+**Strong foundations:** non-causal investigation synthesis, explicit evidence states, bounded chronology, Jira-only related-past-work factors, snapshot receipt/verifier, read-only as-user design, Rovo/MCP/Teamwork Graph implementation surfaces, and broad automated regression coverage.
+
+**Not yet demonstrated:** current candidate live panel acceptance, live linked Teamwork Graph records, Rovo runtime invocation, MCP runtime invocation, two-account isolation, measured investigation-time impact, independent held-out incident evaluation, public demo and judge installation path.
+
+**Release blockers:** latest checked application/test head `9d01fce4bc19e7f1cc5b41bbf73179d1f9881036` passed the functional validation steps in CI [#49341780299](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49341780299), but failed the cross-major Forge dependency contract and npm audit gates. Latest documentation-only head `6e55241ffdb1da358ac923bf2f3cae72cc575b8a` has no exact-head CI result. PR #84 remains draft and unmerged; its stacked base must be reconciled deliberately.
+
+**Competitive verdict:** TraceBack has a defensible niche, not a proven lead. The path to a stronger submission is live evidence, consistent cross-surface behavior, permission isolation and a frictionless judge demonstration—not more claims or more feature breadth.
+
+---
+
 # Competitive positioning — Codegeist 2026
 
 **Research snapshot:** 14 December 2026  
