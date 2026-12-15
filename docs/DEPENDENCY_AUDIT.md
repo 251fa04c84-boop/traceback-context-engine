@@ -1,3 +1,15 @@
+## Current dependency-gate snapshot — 15 December 2026, 06:11 IST
+
+**Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), exact head `9d01fce4bc19e7f1cc5b41bbf73179d1f9881036`. Exact-head CI [#49341780299](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49341780299) completed and failed two mandatory gates:
+- The committed lockfile resolves `glob@14.0.6`, while locked `@forge/manifest@13.9.1` declares `glob@^13.0.0`. The repository's cross-major contract check correctly rejects this override.
+- npm audit enforcement remains failed with six moderate findings in the Cheerio/css-what dependency chain (zero high and zero critical in the latest recorded report).
+
+The same workflow completed lockfile installation/tree inspection, ProseMirror validation, `npm test`, synthetic incident evaluation, syntax lint, frontend lint, and Forge CLI validation successfully. This is not a green workflow: the two failed release gates remain mandatory.
+
+**Safe decision:** do not weaken the dependency guard, suppress audit, force css-what 8 through published css-select 5 / cheerio-select 2 ranges, or force glob 14 through Forge Manifest 13's glob 13 range. The published stable Forge Manifest 13.10.0 still declares glob 13; the documented glob 15 change is in a prerelease and is not a submission-safe dependency. No supported stable dependency chain resolving both blockers has been established. Keep PR #84 draft and undeployed until a compatible stable upstream release is available and exact-head CI passes.
+
+---
+
 ## Exact-head release-gate update — 14 December 2026, 16:35 UTC
 
 The active integration candidate is draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), current head `8daf3799bbf64ee13e0641bc7d6295ae55f09f9f`. Exact-head workflow [#49336525401](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49336525401) completed unit tests, synthetic incident evaluation, syntax lint, frontend build, and Forge CLI validation. It then failed the release gates:
