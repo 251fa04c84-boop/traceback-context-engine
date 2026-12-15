@@ -87,7 +87,7 @@ function baseInput(overrides = {}) {
   };
 }
 
-test('buildInvestigationResult exposes structured facts, relationships, hypotheses, contradictions, alternatives, unknowns, provenance, and bounded confidence', () => {
+test('buildInvestigationResult exposes structured facts, relationships, hypotheses, contradictions, alternatives, unknowns, provenance, and bounded evidence completeness', () => {
   const input = baseInput();
   const result = buildInvestigationResult(input);
   const syn = result.investigationSynthesis;
@@ -108,7 +108,7 @@ test('buildInvestigationResult exposes structured facts, relationships, hypothes
   assert.ok(syn.alternativeExplanations.length >= 3);
   assert.ok(syn.unknownsAndMissingEvidence.some((u) => /telemetry.*not connected/i.test(u)));
   assert.equal(syn.confidence.level, 'limited');
-  assert.match(syn.confidence.ceilingReason, /never reaches high certainty/i);
+  assert.match(syn.confidence.ceilingReason, /cannot verify root cause/i);
 
   assert.equal(syn.provenance.retrievedAt, '2026-12-01T11:00:00.000Z');
   assert.equal(syn.provenance.executionModel, 'read-only-asUser');
