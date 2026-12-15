@@ -65,7 +65,7 @@ This is a deliberately narrower claim than “AI root-cause analysis.” It is c
 
 # Competitive positioning — Codegeist 2026
 
-**Research snapshot:** 14 December 2026  
+**Research snapshot:** 15 December 2026  
 **Candidate reviewed:** PR #84, branch `integration/receipt-validation-and-recall-2026-12-14`; application/test changes include receipt/recall validation plus duplicate-handling fix `67adb1dc355a6b1305982ff4878d697eba0b51d9` and regression test `47f7324b5d595f527769f424546a5ab787d51bde`. CI run #49338307804 on the subsequent documentation head passed 4,340 tests and functional checks but failed the dependency contract and audit gates; later documentation-only commits have no exact-head CI result.  
 **Purpose:** identify a defensible product position from publicly visible competitor claims. This is not a ranking, private judging feedback, or independent verification of competitor implementations.
 
@@ -126,6 +126,26 @@ Public Devpost description: https://devpost.com/software/decision-debt-radar
 The submission describes a seeded demo that works on empty sites, a separate bounded live scan, evidence excerpts, deterministic risk scoring, and a read-only Rovo agent. It explicitly distinguishes seeded findings from live workspace evidence.
 
 **Competitive lesson:** TraceBack's sample mode should be clearly separated from live evidence, with no possibility that synthetic records appear to be tenant data. Its current sample banner is a good foundation; the judge instructions should explicitly show how to switch between sample and live modes and how to identify each.
+
+### ShipCheck — release readiness and triage
+
+Public GitHub description: https://github.com/darendrarp/codegeist-2026-shipcheck
+
+ShipCheck presents a release-readiness dashboard across Jira, Bitbucket and Confluence, with a deterministic 0–100 release score, hard blocker rules, a Rovo agent, MCP tools and Teamwork Graph owners. Its public description includes a live interactive demo and explains the scoring rules.
+
+**Competitive lesson:** a deterministic score is attractive when every deduction maps to a named blocker, but TraceBack should not compete by inventing a second generic readiness number. Its product value is the investigation path: what evidence exists, what is missing, which events are temporally related, and what an engineer should verify next.
+
+### TriagePilot — multi-surface triage execution
+
+Public Devpost description: https://devpost.com/software/triagepilot-zyvtbg
+
+Its current public write-up describes a shared deterministic engine across Jira panel, Rovo agent and five read-only MCP tools, with Teamwork Graph persisted queries and a documented authenticated MCP client flow using OAuth authorization-code + PKCE. It claims a verified live demo across all three surfaces.
+
+**Competitive lesson:** the gap is concrete. TraceBack's manifest declares the Rovo agent and MCP modules, but the current connected Atlassian tools do not expose an operation to invoke this custom app's Rovo agent or MCP endpoint. A manifest declaration is not runtime proof. TraceBack must close that proof gap before claiming the corresponding bonus tracks.
+
+### ShipCheck and QualityTrace change the scoring strategy
+
+QualityTrace publicly describes TF-IDF recurrence matching, and ShipCheck publicly describes explainable deterministic release scoring. Therefore, the new IDF-weighted related-work ranking is useful product quality, but it is **not unique differentiation**. TraceBack's defensible innovation must be the complete evidence investigation chain: source completeness, timestamped cross-source chronology, verifiable normalized receipt, transparent next-check rationale and explicit falsifiers. The product should avoid a generic similarity score or a generic release score unless one is necessary to the investigation workflow.
 
 ## TraceBack's defensible distinction
 
