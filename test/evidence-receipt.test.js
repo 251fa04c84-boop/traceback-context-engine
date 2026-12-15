@@ -443,6 +443,21 @@ test('receipt derives overlap counts from unique retained evidence terms', () =>
   assert.equal(capped.issueTermCount, 12);
 });
 
+test('receipt canonicalizes related-work terms and shared metadata', () => {
+  const input = fixture();
+  const item = input.relatedPastWork.items[0];
+  item.factors.textOverlap.matchedTerms = [
+    ' Payment ', 'payment', 'RETRY', 're try', 'x', 'queue'
+  ];
+  item.factors.sharedLabels = [' payments ', 'payments', '', 'incident'];
+  item.factors.sharedComponents = [' Retry Engine ', 'Retry Engine', ''];
+  const normalized = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors;
+  assert.deepEqual(normalized.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.equal(normalized.textOverlap.count, 3);
+  assert.deepEqual(normalized.sharedLabels, ['incident', 'payments']);
+  assert.deepEqual(normalized.sharedComponents, ['Retry Engine']);
+});
+
 test('receipt preserves all twelve bounded related-work text matches and fingerprints them', () => {
   const matchedTerms = [
     'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
