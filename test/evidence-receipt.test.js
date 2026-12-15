@@ -426,6 +426,23 @@ test('related-past-work factor arrays are canonicalized before the five-value ca
   assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
 });
 
+test('receipt derives overlap counts from unique retained evidence terms', () => {
+  const input = fixture();
+  const overlap = input.relatedPastWork.items[0].factors.textOverlap;
+  overlap.matchedTerms = ['payment', 'retry', 'payment', '', 42, 'queue'];
+  overlap.count = 999;
+  overlap.issueTermCount = 1;
+
+  const normalized = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors.textOverlap;
+  assert.deepEqual(normalized.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.equal(normalized.count, 3);
+  assert.equal(normalized.issueTermCount, 3);
+
+  overlap.issueTermCount = 999;
+  const capped = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors.textOverlap;
+  assert.equal(capped.issueTermCount, 12);
+});
+
 test('receipt preserves all twelve bounded related-work text matches and fingerprints them', () => {
   const matchedTerms = [
     'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
