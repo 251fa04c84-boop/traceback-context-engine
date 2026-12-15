@@ -1,93 +1,81 @@
 # TraceBack Context Engine — Devpost submission draft
 
-> **Draft only. Do not submit until the final checklist is complete.** The text below describes implemented design and automated validation. Live Teamwork Graph, Rovo/MCP, judge installation and public video claims must be updated only after those capabilities are demonstrated on the final build.
+> **Draft only — not submitted.** Replace every placeholder only after the final candidate has passed live acceptance. Do not claim a feature because it exists in the manifest or passes a mock test.
 
 ## Project title
-
 TraceBack Context Engine
 
-## One-line description
-
-Start incident investigations with more of the context already linked to your Jira issue.
+## Tagline
+From fragmented Jira context to evidence-backed incident investigation.
 
 ## Short description
-
-TraceBack is a read-only Atlassian Forge app that brings Jira issue context, related Jira work and linked delivery evidence into one investigation view. It queries Atlassian Teamwork Graph for linked goals, external deployments and pull requests, then suggests source-linked next checks without pretending that correlation proves root cause.
+TraceBack is a read-only Atlassian Forge app that brings Jira issue context, related Jira work, change history and linked Teamwork Graph delivery evidence into one investigation view. It explains what is observed, what is missing and what to verify next—without treating a relationship or timestamp as proof of root cause.
 
 ## The problem
-
-When an incident is tracked in Jira, the issue rarely contains the whole investigation context. Related work may live in other Jira issues, delivery systems, pull requests and organizational goals. Engineers spend time switching between tools and manually reconstructing what is connected to the affected work item. Missing permissions or incomplete integrations can also make an apparently empty search misleading.
+An incident recorded in Jira rarely contains the full investigation context. Related work, change history, deployments, pull requests and organizational goals are spread across records and tools. Engineers must reconstruct those connections manually, while missing permissions and incomplete integrations can make an empty result misleading.
 
 ## The solution
+TraceBack adds an Investigate panel to the Jira issue view. It reads the active issue as the signed-in user, retrieves bounded Jira history and related work, and queries Atlassian Teamwork Graph for linked goals, external deployments and pull requests when available. It labels each source as available, empty, partial or unavailable, links observations to original records, and suggests explainable next checks with falsifiers.
 
-TraceBack adds an **Investigate** panel to the Jira issue view. It:
-- reads the active issue and existing linked Jira work items as the signed-in user;
-- retrieves linked Atlassian goals, external deployments and external pull requests through curated Teamwork Graph queries when those records are available;
-- follows bounded pagination, deduplicates records and reports available, empty, partial or unavailable evidence states;
-- shows source links and record status so engineers can verify each item;
-- ranks deterministic next checks from observed record states and timestamps;
-- explicitly separates observations from hypotheses and never claims root cause from a relationship or timestamp alone.
+The app is read-only. It does not edit Jira issues, trigger deployments, roll back services or change feature flags. It does not invent telemetry, logs, traces or delivery records. Correlation is not presented as causation.
 
-The app does not fabricate telemetry, logs, traces, deployments or metrics. It does not execute rollbacks, change feature flags, trigger deployments or modify Jira issues.
-
-## What makes it different
-
-TraceBack focuses on evidence integrity rather than an impressive but unsupported diagnosis. It makes missing and partial context visible, links findings to original records, and keeps investigation suggestions explainable. The goal is to help engineers decide what to inspect next while preserving their existing permissions and production controls.
+## Main features
+- Evidence-state-aware Jira issue and linked-work view.
+- Bounded changelog and cross-source chronology.
+- Explainable related-past-work ranking.
+- Teamwork Graph evidence for goals, deployments and pull requests.
+- Normalized SHA-256 evidence snapshot receipt and offline verifier.
+- Deterministic investigation leads with rationale, next checks and falsifiers.
+- Candidate Rovo agent, reusable investigation skill and `rovo:mcp` action surface.
 
 ## Technology
+Atlassian Forge, Jira REST APIs invoked as the current user, Atlassian Teamwork Graph GraphQL, Node.js 24, React-based Forge UI, bounded pagination/timeouts, deterministic evidence normalization and offline receipt verification.
 
-- Atlassian Forge Jira issue-context module and resolver.
-- Node.js 24 runtime.
-- Forge UI Kit React frontend.
-- Jira REST reads as the invoking user.
-- Atlassian Teamwork Graph curated GraphQL relationships for Jira work items, goals, external deployments and external pull requests.
-- Bounded pagination, response validation, source URL allowlisting and deterministic investigation-lead ranking.
-- Optional candidate integration: a read-only Forge Rovo Agent and `rovo:mcp` tool exposing one GET action, **Get Jira investigation evidence**.
+## What is verified today
+- Exact application/test head: `f6e03d6539a85b533163563250043f1eeba6dd31`.
+- Automated suite: **4,354 passed, 0 failed, 0 skipped**.
+- Jira resolver handler and Rovo action: same-input canonical evidence snapshot and SHA-256 digest parity regression passed.
+- Synthetic incident regression, syntax checks, frontend build/lint and Forge CLI validation passed.
+- Exact-head CI: [run #49465988830](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49465988830). The workflow is **not green for release**: dependency-contract guard rejects `glob@14.0.6` against Forge Manifest's declared `^13.0.0`, and npm audit reports six moderate findings.
 
-## Current validation evidence
+## What is not yet verified
+- Live Jira panel rendering on the developer site.
+- Real Teamwork Graph deployment/pull-request evidence and administrator consent.
+- Live Rovo agent discovery/action invocation.
+- Live MCP exposure and external client invocation.
+- Two-user permission isolation.
+- Held-out real-incident evaluation.
+- Judge installation link and public demo.
 
-- Core build: **4,143 automated tests passed, 0 failed, 0 skipped** on 18 November 2026.
-- Refreshed Rovo/MCP candidate: **4,159 automated tests passed, 0 failed, 0 skipped** on its exact app implementation head; authenticated Forge CLI lint reported no issues.
-- Guarded staging workflow [#44271541973](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44271541973) successfully deployed Forge app version **2.0.0** to staging and installed it on the separate Jira site `Atlassian tenant domain withheld`. This verifies deployment and installation, not browser-level feature acceptance.
-- Latest recorded exact-head CI for Rovo/MCP commit `4f49465f032104316127f1bcf45fbcdfb4157c7a` completed successfully in [run #44316210598](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44316210598). Unit tests, lockfile install, audit reporting, syntax lint and frontend lint passed. Forge CLI validation was skipped on this documentation-only head; the earlier authenticated Forge lint result applies to the app implementation head, not this documentation-only run.
-- The npm audit still reports **9 high and 4 moderate** findings in the current core dependency tree; see the dependency audit and upstream escalation packet.
+Do not claim bonus prize acceptance for Rovo, MCP or Teamwork Graph until the relevant runtime checks pass.
 
-## Live demo and integration claims — fill only after acceptance
+## Category
+Apps for Software Teams.
 
-- Test-site Jira inventory: **independently checked on 18 November 2026**; the connected Atlassian integration can access `Atlassian tenant domain withheld` and sees Jira Software project **KAN / My Kanban Space**, but that project currently has **zero issues**. No genuine staging issue has been inspected.
-- Verified linked Jira issue: **not yet verified**; KAN currently has no issues.
-- Verified Teamwork Graph records: **none verified on the test site**; the staging install workflow did not auto-consent to the four requested Graph scopes.
-- Rovo Agent discovery/invocation: **not yet live-verified**.
-- Rovo MCP Studio visibility: **not yet live-verified**.
-- External MCP invocation: **not yet live-verified**.
-- Judge installation URL: `[OFFICIAL FORGE DISTRIBUTION LINK]`
-- Public demo video: `[PUBLIC YOUTUBE URL, UNDER FIVE MINUTES]`
+## Bonus categories
+Candidates only; select only those whose live acceptance evidence is complete at submission time:
+- Best Agents — Rovo.
+- Best app with Atlassian MCP.
+- Best apps with Teamwork Graph integration.
 
-Do not replace these placeholders with sample or fabricated data.
+## Links to fill before submission
+- Public source branch: https://github.com/251fa04c84-boop/traceback-context-engine/tree/submission/codegeist-app-2026-12-15
+- Judge installation link: **NOT AVAILABLE**
+- Public YouTube demo (under five minutes): **NOT AVAILABLE**
+- Live acceptance evidence: **PENDING**
 
-## Category and bonus
+## Demo plan
+1. Open a real Jira incident and show the Investigate panel.
+2. Show linked Jira work and bounded change history.
+3. Show real Teamwork Graph records or explicitly empty/partial/unavailable states.
+4. Explain evidence completeness and a falsifiable next check.
+5. Verify an exported receipt offline.
+6. Show Rovo and MCP only if their live invocations have passed.
 
-- Main category candidate: **Apps for Software Teams**.
-- Do not claim the **Best Agents**, **Teamwork Graph**, or **Atlassian MCP** bonus until the corresponding live acceptance checklist passes.
-- Select at most one optional bonus category under the current rules.
-
-## Links to complete before submission
-
-- Source repository: https://github.com/251fa04c84-boop/traceback-context-engine
-- Core draft PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/1
-- Refreshed Rovo/MCP draft PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/9
-- Judge installation and acceptance: [JUDGE_INSTALLATION.md](JUDGE_INSTALLATION.md)
-- Demo storyboard: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
-- Submission checklist: [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)
-- Dependency audit: [DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md)
-
-## Final pre-submit conditions
-
-1. Resolve the dependency security release gate or obtain written Atlassian mitigation/extension.
-2. Complete separate test-site installation and browser acceptance.
-3. Verify genuine Teamwork Graph records and source links.
-4. Verify Rovo Agent discovery and action invocation; verify MCP separately if selected.
-5. Deploy and distribute the approved build, then verify the official judge installation link with a clean account.
-6. Record the actual app UI and narration in a public YouTube video under five minutes.
-7. Recheck official Codegeist rules, eligibility, deadline and submission fields.
-8. Submit and retain Devpost's receipt.
+## Entrant checks before submitting
+- Confirm eligibility, conflict-of-interest answers and ownership/sole-rights requirements under the official rules.
+- Review third-party licenses and choose a project license.
+- Complete the live installation and acceptance plan.
+- Publish the public YouTube video under five minutes.
+- Test the official judge installation link with a clean account.
+- Complete and submit the Devpost form yourself; this document is only draft copy.
