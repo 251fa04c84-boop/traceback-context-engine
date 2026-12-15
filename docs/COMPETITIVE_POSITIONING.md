@@ -171,6 +171,20 @@ The following are self-published Devpost descriptions, so the capabilities and l
 
 This sweep reinforces that implementation breadth is no longer enough. Competitors increasingly describe working Rovo/MCP surfaces, clean installs, external-client testing and security reviews. TraceBack's highest-value work is to close the live proof gap while preserving its differentiator, not to add more speculative feature modules.
 
+### Judge-rubric implications
+
+The current organizer rubric assigns equal weight (20% each) to technological implementation, design, potential impact, innovation/idea and presentation. This changes the optimization order:
+
+| Criterion | Current TraceBack evidence | Highest-value improvement |
+|---|---|---|
+| Technological implementation | 4,350-test prior code head; exact latest code head pending CI; mandatory dependency gates still fail; runtime integration unproven. | Resolve supported dependencies, reconcile the stack, then pass exact-head CI and live runtime acceptance. |
+| Design | Custom UI code and mobile-oriented regression coverage exist; no accepted live panel/browser walkthrough. | One polished incident journey, explicit source states, readable chronology, clear next checks, desktop + mobile browser proof. |
+| Potential impact | Credible software incident-investigation problem; no measured user outcome or real-incident validation. | Obtain authorized engineer feedback and a qualifying de-identified real-incident evaluation; do not invent MTTR savings. |
+| Innovation/idea | Evidence receipt, bounded source coverage, falsifiable leads and causality guardrails are meaningful; TF-IDF/IDF itself is not novel. | Demonstrate how source completeness + chronology + receipts + falsifiers solve an investigation gap that generic triage scores do not. |
+| Presentation | Timed demo storyboard exists, but no accepted live recording or judge install. | Record one honest under-five-minute end-to-end flow from the accepted build; show real sources and visibly label synthetic fallback data. |
+
+**Execution priority:** do not spend the remaining time adding decorative features. The biggest rubric gain comes from moving design, impact and presentation from code/documentation claims to independently observable live proof, while removing the dependency/security release blocker.
+
 ## TraceBack's defensible distinction
 
 TraceBack should own the **evidence-first incident investigation** problem rather than imitate a general-purpose Jira copilot:
