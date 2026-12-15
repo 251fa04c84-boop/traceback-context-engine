@@ -21,6 +21,10 @@ const PULL_REQUEST_FIELDS = [
 ];
 const MAX_RELATED_TEXT_TERMS = 12;
 
+function hasIssueIdentity(issue) {
+  return typeof issue?.key === 'string' && issue.key.trim().length > 0;
+}
+
 const TIMELINE_EVENT_FIELDS = [
   'id', 'sourceType', 'sourceId', 'sourceLabel', 'eventType', 'title', 'detail',
   'timestamp', 'timestampField', 'relationToIncident', 'relativeToIncident', 'deltaMs', 'url'
@@ -186,9 +190,11 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
   const graph = teamworkGraph && typeof teamworkGraph === 'object' ? teamworkGraph : {};
   const timeline = evidenceTimeline && typeof evidenceTimeline === 'object' ? evidenceTimeline : {};
   const normalizedIssue = pickFields(issue, ISSUE_FIELDS);
-  normalizedIssue.relatedWorkItems = stableRecords(
-    issue.relatedWorkItems, RELATED_ISSUE_FIELDS, ['key']
-  );
+  const issueAvailable = hasIssueIdentity(issue);
+  normalizedIssue.key = issueAvailable ? issue.key : null;
+  normalizedIssue.relatedWorkItems = issueAvailable
+    ? stableRecords(issue.relatedWorkItems, RELATED_ISSUE_FIELDS, ['key'])
+    : [];
   const changelog = issue.changelog && typeof issue.changelog === 'object'
     ? issue.changelog
     : {};
@@ -292,9 +298,9 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
     algorithm: 'SHA-256',
     evidenceDigest,
     capturedAt: captureTime,
-    issueKey: typeof issue.key === 'string' ? issue.key : null,
+    issueKey: hasIssueIdentity(issue) ? issue.key : null,
     sourceStates: {
-      jiraIssue: 'available',
+      jiraIssue: hasIssueIdentity(issue) ? 'available' : 'unavailable',
       jiraChangelog: changelog.status,
       teamworkGraph: graph.status,
       relatedPastWork: related.status
@@ -379,7 +385,7 @@ function verifyEvidenceReceipt(snapshot, receipt) {
 
   const related = snapshot.schemaVersion === 3 ? (snapshot.relatedPastWork || {}) : null;
   const expectedCounts = {
-    relatedJiraIssues: Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
+    relatedJiraIssues: hasIssueIdentity(snapshot.issue) && Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
     ...(snapshot.schemaVersion === 3 ? {
       relatedPastWorkMatches: Array.isArray(related?.items) ? related.items.length : 0,
       relatedPastWorkTotal: Number.isSafeInteger(related?.total) ? related.total : 0
@@ -392,7 +398,7 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     timelineEvents: Array.isArray(timeline.events) ? timeline.events.length : 0
   };
   const expectedStates = {
-    jiraIssue: 'available',
+    jiraIssue: hasIssueIdentity(snapshot.issue) ? 'available' : 'unavailable',
     jiraChangelog: changelog.status || 'unavailable',
     teamworkGraph: graph.status || 'unavailable',
     ...(snapshot.schemaVersion === 3 ? { relatedPastWork: related?.status || 'unavailable' } : {})
@@ -401,7 +407,7 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     || (Array.isArray(graph.truncatedCategories) && graph.truncatedCategories.length > 0)
     || (snapshot.schemaVersion === 3 && related?.truncated === true);
   if (
-    receipt.issueKey !== (typeof snapshot.issue?.key === 'string' ? snapshot.issue.key : null)
+    receipt.issueKey !== (hasIssueIdentity(snapshot.issue) ? snapshot.issue.key : null)
     || canonicalJSON(receipt.sourceStates) !== canonicalJSON(expectedStates)
     || canonicalJSON(receipt.recordCounts) !== canonicalJSON(expectedCounts)
     || receipt.truncated !== expectedTruncated
