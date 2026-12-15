@@ -121,7 +121,7 @@ function normalizeEvidenceTerms(values) {
   return [...new Set((Array.isArray(values) ? values : [])
     .filter((term) => typeof term === 'string')
     .map((term) => term.normalize('NFKC').trim().toLowerCase())
-    .filter((term) => term.length >= 3 && term.length <= 120 && /^[\\p{L}\\p{N}]+$/u.test(term)))]
+    .filter((term) => term.length >= 3 && term.length <= 120 && /^[\p{L}\p{N}]+$/u.test(term)))]
     .sort()
     .slice(0, MAX_RELATED_TEXT_TERMS);
 }
