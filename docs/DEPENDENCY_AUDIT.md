@@ -1,3 +1,17 @@
+## Stable-upstream dependency recheck — 15 December 2026, 12:xx IST
+
+A fresh upstream check does not identify a safe stable dependency update that clears both release gates:
+
+- The current lockfile resolves `@forge/api@8.5.1` → `@forge/manifest@13.9.1` → `glob@^13.0.0`, while the project overrides the resolved package to `glob@14.0.6`. This remains a cross-major contract violation.
+- Atlassian's public Forge package index lists stable `@forge/api@8.6.0` and `@forge/manifest@13.10.0`. Atlassian's public issue [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) independently documents that `@forge/api@8.6.0` depends on `@forge/manifest@^13.10.0` and that this chain still includes Cheerio. The previously inspected stable `@forge/manifest@13.10.0` dependency contract remains `glob@^13.0.0`; upgrading only the Forge API package therefore does not authorize retaining glob 14.
+- `@forge/manifest@13.11.0-next.5` is a prerelease with a different glob dependency contract. It is not a stable release and is not accepted as a submission fix.
+- The lockfile's CSS selector chain is `cheerio@1.2.0` → `cheerio-select@2.1.0` → `css-select@5.2.2` → `css-what@6.2.2`. Published `cheerio-select@2.1.0` declares the 5.x/6.x family. The patched `css-what@8.1.0` and `css-select@7.0.0` exist, but forcing these major versions through the published consumer ranges is not a verified compatibility fix. The upstream development manifest has moved, but no compatible published `cheerio-select` release was established in this check.
+- Atlassian's [ECO-2011](https://jira.atlassian.com/browse/ECO-2011) also discusses a separate Snyk-only domutils finding and states the relevant packages are not in the deployed Forge archive. That does not clear this repository's npm audit findings for css-what, and it is not an exemption from our CI policy.
+
+**Decision:** no package or lockfile mutation is justified by the available stable upstream metadata. Keep the dependency guard and `npm audit --audit-level=moderate` fail-closed. Do not downgrade to vulnerable glob 13, force unsupported major overrides, use prerelease Forge packages, or suppress findings. Revisit when Atlassian publishes a stable Forge Manifest line supporting a secure glob version and the Cheerio selector chain publishes a compatible patched release.
+
+Sources: [Atlassian Forge package index](https://www.npmjs.com/org/forge), [ECO-2011](https://jira.atlassian.com/browse/ECO-2011), [css-what 8.1.0](https://www.npmjs.com/package/css-what), [css-select 7.0.0](https://www.npmjs.com/package/css-select), [cheerio-select 2.1.0](https://www.npmjs.com/package/cheerio-select), and [upstream cheerio-select development manifest](https://github.com/cheeriojs/cheerio-select/blob/master/package.json).
+
 ## Current dependency-gate snapshot — 15 December 2026, 06:55 IST
 
 **Candidate:** draft PR [#84](https://github.com/251fa04c84-boop/traceback-context-engine/pull/84), current branch head `59079aedebb56a0409b4d420c449ef22053aa157`. Latest validated application/test head `830a9a789c989db77013725f066dd12d38fc5646`, workflow [#49436030119](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436030119): **4,350 passed, 0 failed, 0 skipped**; labelled synthetic regression 20 scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches); lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation passed. Only two mandatory release gates failed:
