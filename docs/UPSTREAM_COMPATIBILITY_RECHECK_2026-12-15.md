@@ -31,3 +31,12 @@ Keep `package.json`, `package-lock.json`, the dependency-contract guard, and the
 - glob security/version index: https://security.snyk.io/package/npm/glob
 
 No dependency files were changed, no advisory was suppressed, no workflow was bypassed, and no tenant operation occurred.
+
+## Additional registry/security cross-check — 15 December 2026
+
+- The Forge npm organization currently lists stable @forge/api@8.6.0 and @forge/manifest@13.10.0. The newer API release still depends on the 13.x manifest line; the reviewed manifest contract remains glob@^13.0.0. Upgrading only @forge/api therefore does not establish a supported route to patched glob@14.0.9 or 15.0.5.
+- The latest published glob 13.x is 13.0.7; the current security index identifies it as affected by two moderate advisories fixed only in the 14.x line. glob@14.0.9 and 15.0.5 show no known advisories in the checked index, but both are outside the Forge manifest's declared 13.x range.
+- The current npm registry still identifies cheerio-select@2.1.0 as latest published. Its published package dependency contract is still css-select@^5.1.0 / css-what@^6.1.0; the upstream GitHub default-branch manifest's css-select@^7 / css-what@^8 dependencies are not a published release.
+- Distinguish the six npm-audit moderate findings in the locked Cheerio/css-what chain from the separate six Snyk-only domutils findings discussed in Atlassian issue ECO-2011. The latter issue says the Forge dependency chain is not present in the deployed runtime archive and cautions against forcing domutils@4 into Cheerio's older contract. Do not present ECO-2011 as proof that the npm-audit findings are false positives or resolved.
+
+**Updated decision:** no stable supported Forge dependency contract or published selector-chain release has been identified that resolves both current npm-audit blockers. Keep the lockfile, override policy and fail-closed gates unchanged; do not upgrade packages speculatively.
