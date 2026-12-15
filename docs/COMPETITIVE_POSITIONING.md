@@ -51,15 +51,19 @@ This is a deliberately narrower claim than “AI root-cause analysis.” It is c
 - More integrations before the current Jira, Teamwork Graph, Rovo and MCP paths are proven.
 - A second unmaintained sandbox or duplicate scoring engine.
 
-## Honest current competitive position — 15 December 2026
+## Honest current competitive position — 15 December 2026, 06:50 IST
 
-**Strong foundations:** non-causal investigation synthesis, explicit evidence states, bounded chronology, Jira-only related-past-work factors, snapshot receipt/verifier, read-only as-user design, Rovo/MCP/Teamwork Graph implementation surfaces, and broad automated regression coverage.
+**Strong foundations:** evidence-first investigation synthesis; explicit available/empty/partial/unavailable states; bounded Jira history and source-aware chronology; deterministic related-past-work ranking with visible matched terms and shared metadata; canonicalized evidence receipts; falsifiable next checks; read-only as-user design; static Jira/Rovo/MCP/Teamwork Graph integration surfaces; and broad automated regression coverage.
 
-**Not yet demonstrated:** current candidate live panel acceptance, live linked Teamwork Graph records, Rovo runtime invocation, MCP runtime invocation, two-account isolation, measured investigation-time impact, independent held-out incident evaluation, public demo and judge installation path.
+**Latest validated engineering evidence:** code/test head `830a9a789c989db77013725f066dd12d38fc5646`, workflow [#49436030119](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49436030119), passed **4,350 tests**, the 20-scenario synthetic regression (17 TP, 0 FP, 0 FN, 0 priority mismatches), lockfile/tree checks, ProseMirror validation, syntax/frontend lint and Forge CLI validation. It failed only the mandatory cross-major Forge dependency contract and npm audit gates (six moderate findings). Later documentation head `3c186826819aca05400085bcefa0524e1bc06ae5` passed the same functional checks in [#49437086013](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49437086013), with the same two dependency gates failing.
 
-**Release blockers:** latest checked application/test head `9d01fce4bc19e7f1cc5b41bbf73179d1f9881036` passed the functional validation steps in CI [#49341780299](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/49341780299), but failed the cross-major Forge dependency contract and npm audit gates. Latest documentation-only head `6e55241ffdb1da358ac923bf2f3cae72cc575b8a` has no exact-head CI result. PR #84 remains draft and unmerged; its stacked base must be reconciled deliberately.
+**Not yet demonstrated:** live Jira panel acceptance on the current candidate; genuine linked Teamwork Graph deployment/PR evidence; Rovo runtime invocation; MCP runtime invocation; real two-account isolation; independent held-out real-incident evaluation; measured investigation-time impact; judge installation path; and public demo video. The connected TBTI-1 issue is synthetic and currently has no issue links or linked deployment/PR/repository/service/goal records.
 
-**Competitive verdict:** TraceBack has a defensible niche, not a proven lead. The path to a stronger submission is live evidence, consistent cross-surface behavior, permission isolation and a frictionless judge demonstration—not more claims or more feature breadth.
+**Integration blocker:** PR #84 is based on PR #69 head `fc72ff2514459a9474b2f566b550925012393b5b`. Direct comparison with PR #65 current head `3b15d93482dc864bfc774aa74d725f57f636a5b5` is diverged by 40 commits ahead and 5 behind. Reconcile on a fresh branch and rerun exact-head CI before release review.
+
+**Dependency blocker:** stable `@forge/manifest@13.10.0` still declares `glob@^13.0.0`; the prerelease `13.11.0-next.5` changes to `glob@^15.0.2` but is not a stable fix. Published `cheerio-select@2.1.0` remains on `css-select@^5.1.0` / `css-what@^6.1.0`, while the current css-what advisories are fixed in 8.1.0. Keep the dependency and audit gates closed until a supported stable chain exists.
+
+**Competitive verdict:** TraceBack has a credible niche, not a proven lead. Its strongest path is observable proof of the end-to-end auditable investigation—source completeness, chronology, receipts, transparent match reasons and falsifiers—plus cross-surface consistency and a frictionless judge demonstration. Do not compete on similarity scores alone, and do not claim bonus categories based only on manifest declarations.
 
 ---
 
