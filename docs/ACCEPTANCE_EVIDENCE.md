@@ -284,3 +284,16 @@ PR #62 remains open, draft and unmerged. No installation, deployment, upgrade, r
 PR #62 head `43bf037319ef4515626065c89ad63d720bac46fb` passed exact-head GitHub Actions [run #47852568204](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47852568204). All 13 substantive `unit-tests` job steps succeeded, including automated tests, labelled synthetic incident regression evaluation, syntax/frontend lint, dependency checks and Forge CLI manifest/source validation. The retrieved job summary does not expose a numeric test count or audit vulnerability count; neither is asserted for this run.
 
 The evaluator regression fixes inconsistent annotator-pair orientation when annotation input order differs and confirms the expected two-rater disagreement fixture. This is evaluator correctness coverage only. It is not a held-out incident result, real-world RCA accuracy, or live product acceptance. The human observation tables above remain blank until directly observed on an authorized test site. PR #62 remains open, draft and unmerged; no install, deployment or tenant mutation occurred.
+
+
+## Authorized test-tenant recheck — 15 December 2026, 11:34 IST
+
+A fresh read-only Jira issue read was performed against the authorized site `traceback-dev-2026.atlassian.net` (project `TBTI`) for TBTI-1, TBTI-2 and TBTI-3.
+
+- All three issue descriptions explicitly label their scenarios as synthetic test data; none represents a real production incident.
+- All three currently have empty Jira `issuelinks` arrays.
+- TBTI-1 describes a fictional API latency scenario; TBTI-2 a fictional background queue scenario; TBTI-3 a fictional authentication/configuration scenario. Their metrics and details are explicitly illustrative.
+- This connector read verifies only that the connected account can read these Jira issues. It does not exercise the TraceBack Forge resolver, installed Jira panel, Rovo action, MCP tool, Teamwork Graph runtime, or second-user isolation.
+- No Jira issue, link, permission, app installation, or tenant setting was changed.
+
+**Acceptance decision:** retain all live app, Rovo/MCP, genuine linked-delivery-evidence, and two-user acceptance rows as unaccepted. Do not use these three synthetic fixtures as held-out real-incident evaluation data.
