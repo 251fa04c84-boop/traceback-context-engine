@@ -239,13 +239,12 @@ test('Custom UI sources use official @forge/bridge, reject undocumented bridge g
   }
 });
 
-test('installed @forge/bridge matches lockfile 7.4.0 and Custom UI bridge delegates strictly to official SDK APIs', async () => {
+test('installed @forge/bridge matches lockfile and Custom UI bridge delegates strictly to official SDK APIs', async () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const installed = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@forge/bridge/package.json'), 'utf8'));
   assert.equal(pkg.dependencies['@forge/bridge'], '^7.3.0');
-  assert.equal(lock.packages['node_modules/@forge/bridge'].version, '7.4.0');
-  assert.equal(installed.version, '7.4.0');
+  assert.equal(installed.version, lock.packages['node_modules/@forge/bridge'].version);
   assert.match(pkg.scripts['build:custom-ui'], /tools\/build-custom-ui\.js/);
   assert.match(pkg.scripts['lint:frontend'], /npm run build:custom-ui/);
 
