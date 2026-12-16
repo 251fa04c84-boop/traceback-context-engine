@@ -83,7 +83,7 @@ jobs:
               "github.ref == 'refs/heads/main'",
               "needs: validate-workflow",
               "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
-              "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
+              "expected_source=\"709e3e5c35ca7ac694fd374ac361cc9f2dee0d9d\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
@@ -148,7 +148,7 @@ jobs:
               expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
               ;;
             work/restore-full-ui-2026-12-09)
-              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
+              expected_source="709e3e5c35ca7ac694fd374ac361cc9f2dee0d9d"
               ;;
             *)
               echo "::error title=Unapproved source branch::Only explicitly pinned CI-reviewed snapshots are selectable."
