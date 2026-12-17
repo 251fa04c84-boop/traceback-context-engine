@@ -11,6 +11,18 @@ function fail(message) {
   throw new Error('Held-out evaluation rejected: ' + message);
 }
 
+function hasValidISO8601CalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
 function uniqueById(items, label) {
   if (!Array.isArray(items)) fail(label + ' must be an array');
   const ids = new Set();
@@ -37,11 +49,11 @@ function validateDataset(dataset, expectedCommit) {
   const incidentIds = new Set();
   const datasetAnnotatorIds = new Set();
   for (const incident of dataset.incidents) {
-    if (!incident || typeof incident.incidentId !== 'string' || !incident.incidentId.trim()) fail('incidentId is required');
+    if (!incident || typeof incident.incidentId !== 'string' || !incident.incidentId.trim() || incident.incidentId !== incident.incidentId.trim()) fail('incidentId is required and must not contain surrounding whitespace');
     if (incidentIds.has(incident.incidentId)) fail('incidentId values must be unique; group evidence within an incident');
     incidentIds.add(incident.incidentId);
     if (!AVAILABILITY.includes(incident.sourceAvailability)) fail('invalid sourceAvailability for ' + incident.incidentId);
-    if (!incident.input || typeof incident.input !== 'object') fail('input is required for ' + incident.incidentId);
+    if (!incident.input || typeof incident.input !== 'object' || Array.isArray(incident.input)) fail('input must be an object for ' + incident.incidentId);
     const expected = incident.expectedLeads;
     uniqueById(expected, 'expectedLeads for ' + incident.incidentId);
     if (typeof incident.annotationRubricVersion !== 'string' || incident.annotationRubricVersion !== meta.rubricVersion) fail('annotation rubric mismatch for ' + incident.incidentId);
@@ -70,12 +82,23 @@ function validateDataset(dataset, expectedCommit) {
 
     const adjudication = incident.adjudicationRecord;
     if (!adjudication || !['third_adjudicator', 'documented_consensus'].includes(adjudication.method)) fail('an explicit third-adjudicator or documented-consensus record is required for ' + incident.incidentId);
-    if (typeof adjudication.completedAt !== 'string' || !Number.isFinite(Date.parse(adjudication.completedAt))) fail('adjudication completedAt must be a valid timestamp for ' + incident.incidentId);
+    if (
+      typeof adjudication.completedAt !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(adjudication.completedAt)
+      || !hasValidISO8601CalendarDate(adjudication.completedAt)
+      || !Number.isFinite(Date.parse(adjudication.completedAt))
+    ) fail('adjudication completedAt must be an ISO 8601 timestamp with an explicit timezone for ' + incident.incidentId);
     if (typeof adjudication.notes !== 'string' || !adjudication.notes.trim()) fail('adjudication notes are required for ' + incident.incidentId);
     if (adjudication.method === 'third_adjudicator') {
       if (typeof adjudication.adjudicatorId !== 'string' || !adjudication.adjudicatorId.trim() || annotationIds.has(adjudication.adjudicatorId)) fail('third adjudicator must be identified separately from the annotators for ' + incident.incidentId);
-    } else if (!Array.isArray(adjudication.participants) || incident.annotatorIds.some(id => !adjudication.participants.includes(id))) {
-      fail('documented consensus must identify all annotators who participated for ' + incident.incidentId);
+    } else if (
+      !Array.isArray(adjudication.participants)
+      || adjudication.participants.some(id => typeof id !== 'string' || !id.trim())
+      || new Set(adjudication.participants).size !== adjudication.participants.length
+      || adjudication.participants.length !== incident.annotatorIds.length
+      || incident.annotatorIds.some(id => !adjudication.participants.includes(id))
+    ) {
+      fail('documented consensus must identify each annotator exactly once for ' + incident.incidentId);
     }
 
     const adjudicatedLabels = incident.adjudicatedLabels;
@@ -102,6 +125,7 @@ function validateDataset(dataset, expectedCommit) {
 }
 
 function countsFor(rows) {
+  if (!Array.isArray(rows)) fail('metric rows must be an array');
   let tp = 0, fp = 0, fn = 0, priorityMismatches = 0, falseHigh = 0;
   const confusion = Object.fromEntries(PRIORITIES.map(p => [p, Object.fromEntries(PRIORITIES.map(q => [q, 0]))]));
   let predictedHigh = 0;
@@ -149,7 +173,7 @@ function countsFor(rows) {
     incidents: n, truePositives: tp, falsePositives: fp, falseNegatives: fn, priorityMismatches,
     precision, recall, f1,
     precisionDenominator, recallDenominator,
-    precisionAt1: at1 / n, precisionAt3: at3 / (3 * n), recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
+    precisionAt1: n ? at1 / n : null, precisionAt3: n ? at3 / (3 * n) : null, recallAt3: recall3Eligible ? recall3 / recall3Eligible : null,
     precisionAt1Denominator: n, precisionAt3Denominator: 3 * n, recallAt3EligibleIncidents: recall3Eligible,
     falseHighRate: predictedHigh ? highNotExpected / predictedHigh : null,
     priorityConfusion: confusion,
@@ -159,8 +183,17 @@ function countsFor(rows) {
   };
 }
 
+function validBootstrapConfig(rows, seed, iterations) {
+  return Array.isArray(rows)
+    && rows.length >= 2
+    && Number.isSafeInteger(seed)
+    && Number.isSafeInteger(iterations)
+    && iterations >= 1
+    && iterations <= 100000;
+}
+
 function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
-  if (rows.length < 2) return null;
+  if (!validBootstrapConfig(rows, seed, iterations)) return null;
   let state = seed >>> 0;
   const random = () => {
     state = (1664525 * state + 1013904223) >>> 0;
@@ -180,7 +213,7 @@ function intervalByIncident(rows, metric, seed = 20261204, iterations = 2000) {
 
 
 function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
-  if (rows.length < 2) return null;
+  if (!validBootstrapConfig(rows, seed, iterations)) return null;
   let state = seed >>> 0;
   const random = () => {
     state = (1664525 * state + 1013904223) >>> 0;
@@ -191,7 +224,10 @@ function pairedDeltaInterval(rows, metric, seed = 20261204, iterations = 2000) {
     const sample = Array.from({ length: rows.length }, () => rows[Math.floor(random() * rows.length)]);
     const model = countsFor(sample)[metric];
     const baseline = countsFor(sample.map(row => ({ ...row, predicted: row.recencyPredicted })))[metric];
-    if (model !== null && baseline !== null) values.push(model - baseline);
+    // Undefined, null, and non-finite metrics are not valid bootstrap samples.
+    // Keep model/baseline pairing intact by discarding the same sampled cluster
+    // whenever either side cannot estimate the requested metric.
+    if (Number.isFinite(model) && Number.isFinite(baseline)) values.push(model - baseline);
   }
   if (!values.length) return null;
   values.sort((a, b) => a - b);
@@ -324,7 +360,8 @@ function evaluate(dataset, commit) {
     benchmark: 'TraceBack held-out incident investigation leads',
     schemaVersion: 1,
     evaluatedCommitSha: commit,
-    datasetDigest: dataset.metadata.sourceManifestSha256,
+    declaredSourceManifestSha256: dataset.metadata.sourceManifestSha256,
+    sourceManifestDigestVerified: false,
     rubricVersion: dataset.metadata.rubricVersion,
     incidentCount: rows.length,
     overall,
@@ -345,7 +382,7 @@ function evaluate(dataset, commit) {
     byAvailability,
     limitations: [
       'This evaluator does not independently verify source authorization, provenance, annotation independence, or the truth of dataset metadata.',
-      'The supplied source-manifest digest is an integrity reference, not proof of origin or authenticity.',
+      'sourceManifestSha256 is reported as a dataset-declared value only; this evaluator does not recompute or independently verify the source-manifest digest.',
       'The recency-only baseline reorders the same candidate set using source timestamps; it is not an independent candidate-generation system.',
       'Annotator agreement is calculated separately for each stable annotator pair; it is not a substitute for adjudication or a measure of annotator expertise.',
       'Results measure agreement with next-check annotations, not root-cause accuracy or causal attribution.'
