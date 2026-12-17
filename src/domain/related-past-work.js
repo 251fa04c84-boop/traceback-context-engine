@@ -5,12 +5,13 @@ const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
-  'between', 'could', 'does', 'from', 'have', 'into', 'issue', 'issues',
+  'between', 'could', 'does', 'during', 'from', 'have', 'into', 'issue', 'issues',
   'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
   'which', 'while', 'with', 'would', 'your'
 ]);
-const MAX_TERMS = 5;
+const MAX_TEXT_TERMS = 12;
+const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
 function tokenize(value) {
@@ -22,9 +23,39 @@ function tokenize(value) {
     if (STOP_WORDS.has(token) || seen.has(token)) continue;
     seen.add(token);
     unique.push(token);
-    if (unique.length >= MAX_TERMS) break;
+    if (unique.length >= MAX_TEXT_TERMS) break;
   }
   return unique;
+}
+
+function tokenizeIssueText(summary, description) {
+  const sources = [
+    tokenize(summary),
+    tokenize(description)
+  ];
+  const positions = [0, 0];
+  const selected = [];
+  const seen = new Set();
+  let sourceIndex = 0;
+
+  while (selected.length < MAX_TEXT_TERMS) {
+    const tokens = sources[sourceIndex];
+    const token = tokens[positions[sourceIndex]];
+    if (token === undefined) {
+      const otherIndex = 1 - sourceIndex;
+      if (positions[otherIndex] >= sources[otherIndex].length) break;
+      sourceIndex = otherIndex;
+      continue;
+    }
+    positions[sourceIndex] += 1;
+    if (!seen.has(token)) {
+      seen.add(token);
+      selected.push(token);
+    }
+    sourceIndex = 1 - sourceIndex;
+  }
+
+  return selected;
 }
 
 function escapeJqlString(value) {
@@ -41,7 +72,7 @@ function safeNames(values) {
   return [...new Set(values
     .filter((value) => typeof value === 'string')
     .map((value) => sanitizeEvidenceText(value.trim(), MAX_JQL_VALUE_LENGTH))
-    .filter(Boolean))].slice(0, MAX_TERMS);
+    .filter(Boolean))].slice(0, MAX_METADATA_VALUES);
 }
 
 function buildRelatedPastWorkJql(issue) {
@@ -51,7 +82,7 @@ function buildRelatedPastWorkJql(issue) {
     : '';
   if (!projectKey) return '';
 
-  const terms = tokenize([issue.summary, issue.description].filter(Boolean).join(' '));
+  const terms = tokenizeIssueText(issue.summary, issue.description);
   const labels = safeNames(issue.labels);
   const components = safeNames(issue.components);
   const clauses = [
@@ -93,14 +124,14 @@ function relativeRecency(updatedAt, issueCreated) {
 }
 
 function candidateTokens(candidate) {
-  return new Set(tokenize([
+  return new Set(tokenizeIssueText(
     candidate?.fields?.summary,
     plainText(candidate?.fields?.description)
-  ].filter(Boolean).join(' ')));
+  ));
 }
 
 function rankRelatedPastWork(issue, candidates) {
-  const issueTerms = tokenize([issue?.summary, issue?.description].filter(Boolean).join(' '));
+  const issueTerms = tokenizeIssueText(issue?.summary, issue?.description);
   const issueTermSet = new Set(issueTerms);
   const issueLabels = new Set(safeNames(issue?.labels));
   const issueComponents = new Set(safeNames(issue?.components));
@@ -110,7 +141,6 @@ function rankRelatedPastWork(issue, candidates) {
   for (const candidate of Array.isArray(candidates) ? candidates : []) {
     const key = typeof candidate?.key === 'string' ? candidate.key.trim() : '';
     if (!isValidIssueKey(key) || key === issue?.key || seen.has(key)) continue;
-    seen.add(key);
     const fields = candidate.fields && typeof candidate.fields === 'object' ? candidate.fields : {};
     const matchedTerms = [...candidateTokens(candidate)].filter((term) => issueTermSet.has(term)).sort();
     const labels = safeNames(fields.labels);
@@ -118,6 +148,10 @@ function rankRelatedPastWork(issue, candidates) {
     const sharedLabels = labels.filter((label) => issueLabels.has(label));
     const sharedComponents = components.filter((component) => issueComponents.has(component));
     if (!matchedTerms.length && !sharedLabels.length && !sharedComponents.length) continue;
+
+    // Do not let an earlier malformed/irrelevant duplicate suppress a later
+    // duplicate that actually carries searchable evidence for this issue.
+    seen.add(key);
 
     const updatedAt = typeof fields.updated === 'string' ? fields.updated : null;
     const recency = relativeRecency(updatedAt, issue?.created);
@@ -139,6 +173,7 @@ function rankRelatedPastWork(issue, candidates) {
         sharedComponents,
         recency
       },
+      _terms: [...candidateTokens(candidate)],
       _rank: {
         textOverlap: matchedTerms.length,
         sharedSignals: sharedLabels.length + sharedComponents.length,
@@ -148,14 +183,50 @@ function rankRelatedPastWork(issue, candidates) {
     });
   }
 
+  // Weight terms by how distinctive they are within this bounded candidate set.
+  // This is a relative ranking signal, not a probability or confidence estimate.
+  const documentFrequency = new Map();
+  for (const item of ranked) {
+    for (const term of item._terms) {
+      documentFrequency.set(term, (documentFrequency.get(term) || 0) + 1);
+    }
+  }
+  const documentCount = ranked.length;
+  const inverseDocumentFrequency = (term) => (
+    Math.log((documentCount + 1) / ((documentFrequency.get(term) || 0) + 1)) + 1
+  );
+  const queryNorm = Math.sqrt(issueTerms.reduce((sum, term) => {
+    const weight = inverseDocumentFrequency(term);
+    return sum + weight * weight;
+  }, 0));
+
+  for (const item of ranked) {
+    const candidateNorm = Math.sqrt(item._terms.reduce((sum, term) => {
+      const weight = inverseDocumentFrequency(term);
+      return sum + weight * weight;
+    }, 0));
+    const matchedWeight = item.factors.textOverlap.matchedTerms.reduce((sum, term) => {
+      const weight = inverseDocumentFrequency(term);
+      return sum + weight * weight;
+    }, 0);
+    const weightedScore = queryNorm && candidateNorm
+      ? matchedWeight / (queryNorm * candidateNorm)
+      : 0;
+    item.factors.textOverlap.weightedScore = Number(weightedScore.toFixed(4));
+    item.factors.textOverlap.weighting = 'inverse-document-frequency';
+    item.factors.textOverlap.scoreMeaning = 'Relative ranking signal only; not a probability or confidence estimate.';
+    item._rank.weightedOverlap = weightedScore;
+  }
+
   ranked.sort((a, b) => (
-    b._rank.textOverlap - a._rank.textOverlap
+    b._rank.weightedOverlap - a._rank.weightedOverlap
+    || b._rank.textOverlap - a._rank.textOverlap
     || b._rank.sharedSignals - a._rank.sharedSignals
     || a._rank.distance - b._rank.distance
     || b._rank.updated - a._rank.updated
     || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   ));
-  return ranked.slice(0, 10).map(({ _rank, ...item }) => item);
+  return ranked.slice(0, 10).map(({ _rank, _terms, ...item }) => item);
 }
 
 module.exports = { tokenize, escapeJqlString, buildRelatedPastWorkJql, rankRelatedPastWork };
