@@ -188,7 +188,14 @@ function makeIssueResult(overrides = {}) {
         status: 'Done',
         url: '/browse/OPS-12',
         factors: {
-          textOverlap: { count: 2, issueTermCount: 4, matchedTerms: ['checkout', 'latency'] },
+          textOverlap: {
+            count: 2,
+            issueTermCount: 4,
+            matchedTerms: ['checkout', 'latency'],
+            weightedScore: 0.57231,
+            weighting: 'inverse-document-frequency',
+            scoreMeaning: 'Relative ranking signal only; not a probability or confidence estimate.'
+          },
           sharedLabels: ['checkout'],
           sharedComponents: ['payments'],
           recency: { description: '14d before issue creation' }
@@ -509,6 +516,7 @@ test('UI transitions: initial loading, live success, receipt download, and safe 
   assert.match(text, /What would lower relevance:/);
   assert.match(text, /Related Jira work \(1\)/);
   assert.match(text, /Related past work \(1\)/);
+  assert.match(text, /IDF-weighted relative match: 0\.572 \(not a confidence score\)/);
   assert.match(text, /Linked Atlassian goals \(1\)/);
   assert.match(text, /Linked deployments \(1\)/);
   assert.match(text, /Related pull requests \(1\)/);
@@ -955,11 +963,14 @@ test('UI renders investigation synthesis, handles client-side timeline filtering
   assert.equal(invokeCount, 1);
 
   const text = rootElement.textContent;
-  assert.match(text, /Investigation synthesis & confidence/);
+  assert.match(text, /Investigation synthesis & evidence completeness/);
+  assert.match(text, /Evidence completeness: (low|limited|moderate)/);
+  assert.match(text, /Why this evidence completeness level\?/);
+  assert.match(text, /Operational telemetry \(logs, metrics, traces\) is not connected/);
   assert.match(text, /Verified observed facts/);
   assert.match(text, /Alternative explanations/);
   assert.match(text, /Unknowns & missing evidence/);
-  assert.match(text, /never reaches high certainty/i);
+  assert.match(text, /cannot verify root cause/i);
 
   const deployFilterBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
     .find((b) => b.textContent.startsWith('Deployments ('));
