@@ -29,7 +29,7 @@ function graphConnection(nodes) {
   };
 }
 
-function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph = false }) {
+function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph = false, denyJira = false }) {
   const calls = { jira: [], graph: [], asUser: 0, asApp: 0 };
   const issue = {
     id: issueId,
@@ -65,6 +65,13 @@ function makeCaller({ label, issueKey, issueId, cloudId, deploymentId, denyGraph
               ok: true,
               status: 200,
               async json() { return { total: 0, issues: [] }; }
+            };
+          }
+          if (denyJira) {
+            return {
+              ok: false,
+              status: 403,
+              async json() { return { errorMessages: ['Issue access denied'] }; }
             };
           }
           return {
@@ -187,6 +194,7 @@ test('full Rovo pipeline isolates concurrent callers and their Jira/Graph eviden
     [callerA, 'ALPHA-101', '101', CLOUD_A],
     [callerB, 'BETA-202', '202', CLOUD_B]
   ]) {
+    assert.ok(caller.calls.asUser > 0, 'each caller must execute the evidence reads in its own user context');
     assert.equal(caller.calls.asApp, 0);
     assert.equal(caller.calls.jira.some((req) => req.url.includes(`/issue/${expectedIssueKey}?`)), true);
     assert.equal(caller.calls.graph.length, 1);
@@ -222,6 +230,9 @@ test('panel resolver enforces active issue context and isolates concurrent calle
     handlerRestricted({ payload: { issueKey: 'SHARED-7' }, context: { cloudId: CLOUD_A, extension: { issue: { key: 'SHARED-7' } } } })
   ]);
 
+  assert.ok(userWithGraph.calls.asUser > 0);
+  assert.ok(userWithoutGraph.calls.asUser > 0);
+  assert.equal(userWithGraph.calls.asApp + userWithoutGraph.calls.asApp, 0);
   assert.equal(resPrivileged.teamworkGraph.status, 'available');
   assert.equal(resPrivileged.teamworkGraph.deployments[0].id, 'dep-secret-7');
 
@@ -230,6 +241,82 @@ test('panel resolver enforces active issue context and isolates concurrent calle
   assert.doesNotMatch(JSON.stringify(resRestricted), /dep-secret-7/);
   assert.equal(userWithGraph.calls.asApp, 0);
   assert.equal(userWithoutGraph.calls.asApp, 0);
+});
+
+test('same issue key in separate Atlassian tenants never crosses Graph object identity', async () => {
+  const tenantA = makeCaller({
+    label: 'TENANT_ALPHA',
+    issueKey: 'OPS-9',
+    issueId: '9009',
+    cloudId: CLOUD_A,
+    deploymentId: 'tenant-alpha-deployment'
+  });
+  const tenantB = makeCaller({
+    label: 'TENANT_BETA',
+    issueKey: 'OPS-9',
+    issueId: '8008',
+    cloudId: CLOUD_B,
+    deploymentId: 'tenant-beta-deployment'
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    tenantA.invokeRovo('OPS-9'),
+    tenantB.invokeRovo('OPS-9')
+  ]);
+
+  assert.equal(resultA.key, 'OPS-9');
+  assert.equal(resultB.key, 'OPS-9');
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'tenant-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'tenant-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /tenant-beta-deployment|TENANT_BETA/);
+  assert.doesNotMatch(JSON.stringify(resultB), /tenant-alpha-deployment|TENANT_ALPHA/);
+  assert.equal(
+    tenantA.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_A}:issue/9009`
+  );
+  assert.equal(
+    tenantB.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_B}:issue/8008`
+  );
+  assert.equal(tenantA.calls.asApp + tenantB.calls.asApp, 0);
+});
+
+test('Jira issue permission denial stops before Teamwork Graph evidence is requested', async () => {
+  const restrictedCaller = makeCaller({
+    label: 'RESTRICTED_JIRA_USER',
+    issueKey: 'ALPHA-101',
+    issueId: '101',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read',
+    denyJira: true
+  });
+
+  await assert.rejects(restrictedCaller.invokeRovo('ALPHA-101'), /403|forbidden|access denied/i);
+  assert.equal(restrictedCaller.calls.jira.some((request) => request.url.includes('/issue/ALPHA-101?')), true);
+  assert.equal(restrictedCaller.calls.graph.length, 0);
+  assert.equal(restrictedCaller.calls.asApp, 0);
+});
+
+test('panel resolver does not request Graph data after the invoking user is denied Jira issue access', async () => {
+  const restrictedUser = makeCaller({
+    label: 'PANEL_RESTRICTED_USER',
+    issueKey: 'SHARED-7',
+    issueId: '7007',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read-by-panel',
+    denyJira: true
+  });
+  const handler = loadPanelResolver(restrictedUser.api);
+
+  await assert.rejects(
+    handler({
+      payload: { issueKey: 'SHARED-7' },
+      context: { cloudId: CLOUD_A, extension: { issue: { key: 'SHARED-7' } } }
+    }),
+    /403|forbidden|access denied/i
+  );
+  assert.equal(restrictedUser.calls.graph.length, 0);
+  assert.equal(restrictedUser.calls.asApp, 0);
 });
 
 test('active Jira context mismatch is rejected before either Atlassian API is called', async () => {
@@ -246,4 +333,162 @@ test('active Jira context mismatch is rejected before either Atlassian API is ca
   assert.equal(caller.calls.asApp, 0);
   assert.equal(caller.calls.jira.length, 0);
   assert.equal(caller.calls.graph.length, 0);
+});
+
+
+test('panel resolver scopes identical issue keys to each tenant cloud and Jira issue identity', async () => {
+  const tenantA = makeCaller({
+    label: 'PANEL_TENANT_ALPHA',
+    issueKey: 'OPS-9',
+    issueId: '9009',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-alpha-deployment'
+  });
+  const tenantB = makeCaller({
+    label: 'PANEL_TENANT_BETA',
+    issueKey: 'OPS-9',
+    issueId: '8008',
+    cloudId: CLOUD_B,
+    deploymentId: 'panel-beta-deployment'
+  });
+  const handlerA = loadPanelResolver(tenantA.api);
+  const handlerB = loadPanelResolver(tenantB.api);
+  const invoke = (handler, cloudId) => handler({
+    payload: { issueKey: 'OPS-9' },
+    context: { cloudId, extension: { issue: { key: 'OPS-9' } } }
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    invoke(handlerA, CLOUD_A),
+    invoke(handlerB, CLOUD_B)
+  ]);
+
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'panel-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'panel-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /panel-beta-deployment|PANEL_TENANT_BETA/);
+  assert.doesNotMatch(JSON.stringify(resultB), /panel-alpha-deployment|PANEL_TENANT_ALPHA/);
+  assert.equal(
+    tenantA.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_A}:issue/9009`
+  );
+  assert.equal(
+    tenantB.calls.graph[0].variables.id,
+    `ari:cloud:jira:${CLOUD_B}:issue/8008`
+  );
+  assert.equal(tenantA.calls.asApp + tenantB.calls.asApp, 0);
+});
+
+test('panel resolver keeps concurrent same-tenant issue evidence separated', async () => {
+  const issueA = makeCaller({
+    label: 'PANEL_ISSUE_ALPHA',
+    issueKey: 'OPS-11',
+    issueId: '11011',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-issue-alpha-deployment'
+  });
+  const issueB = makeCaller({
+    label: 'PANEL_ISSUE_BETA',
+    issueKey: 'OPS-12',
+    issueId: '12012',
+    cloudId: CLOUD_A,
+    deploymentId: 'panel-issue-beta-deployment'
+  });
+  const handlerA = loadPanelResolver(issueA.api);
+  const handlerB = loadPanelResolver(issueB.api);
+  const invoke = (handler, issueKey) => handler({
+    payload: { issueKey },
+    context: { cloudId: CLOUD_A, extension: { issue: { key: issueKey } } }
+  });
+
+  const [resultA, resultB] = await Promise.all([
+    invoke(handlerA, 'OPS-11'),
+    invoke(handlerB, 'OPS-12')
+  ]);
+
+  assert.equal(resultA.key, 'OPS-11');
+  assert.equal(resultB.key, 'OPS-12');
+  assert.equal(resultA.teamworkGraph.deployments[0].id, 'panel-issue-alpha-deployment');
+  assert.equal(resultB.teamworkGraph.deployments[0].id, 'panel-issue-beta-deployment');
+  assert.doesNotMatch(JSON.stringify(resultA), /OPS-12|panel-issue-beta-deployment/);
+  assert.doesNotMatch(JSON.stringify(resultB), /OPS-11|panel-issue-alpha-deployment/);
+  assert.equal(issueA.calls.asApp + issueB.calls.asApp, 0);
+});
+
+
+test('panel resolver rejects a requested issue that differs from the active Jira issue', async () => {
+  const caller = makeCaller({
+    label: 'PANEL_CONTEXT_BOUNDARY',
+    issueKey: 'OPS-11',
+    issueId: '11011',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read'
+  });
+  const handler = loadPanelResolver(caller.api);
+
+  await assert.rejects(
+    handler({
+      payload: { issueKey: 'OPS-12' },
+      context: { cloudId: CLOUD_A, extension: { issue: { key: 'OPS-11' } } }
+    }),
+    /currently open/i
+  );
+  assert.equal(caller.calls.asUser, 0);
+  assert.equal(caller.calls.jira.length, 0);
+  assert.equal(caller.calls.graph.length, 0);
+  assert.equal(caller.calls.asApp, 0);
+});
+
+
+test('panel resolver preserves Jira issue context when cloud identity is unavailable', async () => {
+  const caller = makeCaller({
+    label: 'PANEL_NO_CLOUD_ID',
+    issueKey: 'OPS-13',
+    issueId: '13013',
+    cloudId: CLOUD_A,
+    deploymentId: 'must-not-be-read-without-cloud-id'
+  });
+  const handler = loadPanelResolver(caller.api);
+  const result = await handler({
+    payload: { issueKey: 'OPS-13' },
+    context: { extension: { issue: { key: 'OPS-13' } } }
+  });
+
+  assert.equal(result.key, 'OPS-13');
+  assert.equal(result.summary, 'PANEL_NO_CLOUD_ID private incident');
+  // The resolver also performs the bounded changelog and related-work Jira
+  // reads; assert the issue read explicitly instead of assuming one total call.
+  assert.equal(
+    caller.calls.jira.filter(({ url }) => url.includes('/issue/OPS-13?')).length,
+    1
+  );
+  assert.equal(caller.calls.jira.some(({ url }) => url.includes('/changelog')), true);
+  assert.equal(caller.calls.jira.some(({ url }) => url.includes('/search')), true);
+  assert.equal(caller.calls.graph.length, 0);
+  assert.equal(caller.calls.asApp, 0);
+  assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-without-cloud-id/);
+});
+
+test('panel resolver fails closed for absent, null, and empty cloud identities', async () => {
+  for (const cloudId of [undefined, null, '']) {
+    const caller = makeCaller({
+      label: 'PANEL_INVALID_CLOUD_ID',
+      issueKey: 'OPS-14',
+      issueId: '14014',
+      cloudId: CLOUD_A,
+      deploymentId: 'must-not-be-read-with-invalid-cloud-id'
+    });
+    const handler = loadPanelResolver(caller.api);
+    const result = await handler({
+      payload: { issueKey: 'OPS-14' },
+      context: {
+        cloudId,
+        extension: { issue: { key: 'OPS-14' } }
+      }
+    });
+
+    assert.equal(result.key, 'OPS-14');
+    assert.equal(caller.calls.graph.length, 0);
+    assert.equal(caller.calls.asApp, 0);
+    assert.doesNotMatch(JSON.stringify(result), /must-not-be-read-with-invalid-cloud-id/);
+  }
 });
