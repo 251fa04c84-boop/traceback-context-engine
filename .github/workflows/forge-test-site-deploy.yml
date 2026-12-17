@@ -147,7 +147,7 @@ jobs:
           const missing = problems.filter((item) => /missing/i.test(item));
           const invalid = problems.filter((item) => /invalid/i.test(item));
           const extraneous = problems.filter((item) => /extraneous/i.test(item));
-          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\\.3\\.1 .*node_modules\\/react$/.test(item));
+          const knownReactPeer = invalid.filter((item) => item.includes('invalid: react@18.3.1 ') && item.endsWith('node_modules/react'));
           const unexpectedInvalid = invalid.filter((item) => !knownReactPeer.includes(item));
           if (!report.dependencies || missing.length || extraneous.length || unexpectedInvalid.length) {
             console.error(JSON.stringify({ missing, extraneous, unexpectedInvalid }, null, 2));
