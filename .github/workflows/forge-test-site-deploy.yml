@@ -15,10 +15,8 @@ on:
         required: true
         type: choice
         options:
-          - release/codegeist-clean-mainline-2026-12-02
-          - work/restore-full-ui-2026-12-09
           - integration/traceback-release-candidate-2026-12-17
-        default: work/restore-full-ui-2026-12-09
+        default: integration/traceback-release-candidate-2026-12-17
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
@@ -83,9 +81,7 @@ jobs:
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: [validate-workflow, unit-tests]",
-              "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
-              "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
-              "expected_source=\"3d45da5bd8ed0c99f7235485abcd8911057945c1\"",
+              "expected_source=\"8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
@@ -98,7 +94,7 @@ jobs:
               assert item in workflow, f"Missing staging safety invariant: {item}"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
           assert "  deploy-to-test-site:\n    needs: [validate-workflow, unit-tests]" in workflow, "Deployment must wait for validation and unit tests"
-          assert "ref: 3d45da5bd8ed0c99f7235485abcd8911057945c1" in workflow, "Unit tests must use the exact approved candidate"
+          assert "ref: 8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29" in workflow, "Unit tests must use the exact approved candidate"
           assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
           forge_commands = [
               line for line in workflow.splitlines()
@@ -129,7 +125,7 @@ jobs:
       - name: Check out the exact CI-validated application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3d45da5bd8ed0c99f7235485abcd8911057945c1
+          ref: 8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Node.js 24
@@ -141,6 +137,24 @@ jobs:
         run: npm ci
       - name: Validate the ProseMirror dependency tree
         run: npm ls prosemirror-view --all
+      - name: Validate the complete locked dependency tree
+        shell: bash
+        run: |
+          npm ls --all --json > /tmp/traceback-dependency-tree.json || true
+          node - <<'NODE'
+          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-dependency-tree.json', 'utf8'));
+          const problems = Array.isArray(report.problems) ? report.problems : [];
+          const missing = problems.filter((item) => /missing/i.test(item));
+          const invalid = problems.filter((item) => /invalid/i.test(item));
+          const extraneous = problems.filter((item) => /extraneous/i.test(item));
+          const knownReactPeer = invalid.filter((item) => /^invalid: react@18\\.3\\.1 .*node_modules\\/react$/.test(item));
+          const unexpectedInvalid = invalid.filter((item) => !knownReactPeer.includes(item));
+          if (!report.dependencies || missing.length || extraneous.length || unexpectedInvalid.length) {
+            console.error(JSON.stringify({ missing, extraneous, unexpectedInvalid }, null, 2));
+            process.exit(1);
+          }
+          if (knownReactPeer.length) console.warn('Known upstream react-scrolllock peer-range mismatch only.');
+          NODE
       - name: Run complete test suite
         run: npm test
       - name: Evaluate labelled incident regression fixtures
@@ -149,6 +163,8 @@ jobs:
         run: npm run lint:syntax
       - name: Build and lint frontend
         run: npm run lint:frontend
+      - name: Validate Forge manifest and source with CLI
+        run: npx --yes @forge/cli@15.1.0 lint
       - name: Enforce dependency audit gate
         run: npm audit --audit-level=moderate
 
@@ -178,17 +194,11 @@ jobs:
         run: |
           set -euo pipefail
           case "$SOURCE_BRANCH" in
-            release/codegeist-clean-mainline-2026-12-02)
-              expected_source="65698605a17a16ed4c450f0c84bbb4bb01317a49"
-              ;;
-            work/restore-full-ui-2026-12-09)
-              expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
-              ;;
             integration/traceback-release-candidate-2026-12-17)
-              expected_source="3d45da5bd8ed0c99f7235485abcd8911057945c1"
+              expected_source="8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29"
               ;;
             *)
-              echo "::error title=Unapproved source branch::Only explicitly pinned CI-reviewed snapshots are selectable."
+              echo "::error title=Unapproved source branch::Only the current exact CI-reviewed application snapshot is selectable."
               exit 1
               ;;
           esac
