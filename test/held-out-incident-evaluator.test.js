@@ -79,6 +79,10 @@ test('evaluates only frozen held-out records and reports incident-clustered inte
   const result = evaluate(value, COMMIT);
   assert.equal(result.incidentCount, 2);
   assert.equal(result.evaluatedCommitSha, COMMIT);
+  assert.equal(result.declaredSourceManifestSha256, DIGEST);
+  assert.equal(result.sourceManifestDigestVerified, false);
+  assert.equal(Object.hasOwn(result, 'datasetDigest'), false);
+  assert.match(result.limitations[1], /does not recompute or independently verify/);
   assert.equal(result.byAvailability.available.incidents, 1);
   assert.equal(result.byAvailability.unavailable.incidents, 0);
   assert.equal(result.confidenceIntervals.f1.method, 'incident-cluster percentile bootstrap');
@@ -201,6 +205,38 @@ test('rejects annotators who omit candidate labels or use invalid relevance clas
   assert.throws(() => validateDataset(invalid, COMMIT), /relevance must be/);
 });
 
+test('requires adjudication timestamps to include an explicit ISO 8601 timezone', () => {
+  const timezoneLess = dataset();
+  timezoneLess.incidents[0].adjudicationRecord.completedAt = '2026-12-06T10:00:00';
+  assert.throws(() => validateDataset(timezoneLess, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+
+  const dateOnly = dataset();
+  dateOnly.incidents[0].adjudicationRecord.completedAt = '2026-12-06';
+  assert.throws(() => validateDataset(dateOnly, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+
+  const offset = dataset();
+  offset.incidents[0].adjudicationRecord.completedAt = '2026-12-06T15:30:00+05:30';
+  assert.doesNotThrow(() => validateDataset(offset, COMMIT));
+});
+
+test('rejects impossible ISO 8601 adjudication calendar dates', () => {
+  for (const completedAt of ['2026-02-29T10:00:00Z', '2026-04-31T10:00:00Z', '2026-13-01T10:00:00Z']) {
+    const value = dataset();
+    value.incidents[0].adjudicationRecord.completedAt = completedAt;
+    assert.throws(() => validateDataset(value, COMMIT), /ISO 8601 timestamp with an explicit timezone/);
+  }
+
+  const leapDay = dataset();
+  leapDay.incidents[0].adjudicationRecord.completedAt = '2024-02-29T10:00:00Z';
+  assert.doesNotThrow(() => validateDataset(leapDay, COMMIT));
+});
+
+test('rejects incident identifiers with surrounding whitespace', () => {
+  const value = dataset();
+  value.incidents[0].incidentId = ' inc-1 ';
+  assert.throws(() => validateDataset(value, COMMIT), /surrounding whitespace/);
+});
+
 test('accepts documented consensus when all annotators are identified', () => {
   const value = dataset();
   value.incidents[0].adjudicationRecord = {
@@ -264,6 +300,16 @@ test('does not turn undefined denominators into zero or perfect overall metrics'
   assert.equal(noExpected.f1, null);
 });
 
+test('paired bootstrap returns no interval for undefined or non-finite metrics', () => {
+  const rows = [
+    { predicted: [], expected: [], recencyPredicted: [] },
+    { predicted: [], expected: [], recencyPredicted: [] }
+  ];
+
+  assert.equal(pairedDeltaInterval(rows, 'unknownMetric'), null);
+  assert.equal(pairedDeltaInterval(rows, 'recallAt3'), null);
+});
+
 test('paired baseline interval resamples the same incidents for both systems', () => {
   const rows = [
     { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
@@ -275,4 +321,74 @@ test('paired baseline interval resamples the same incidents for both systems', (
   assert.ok(Math.abs(interval.upper - (1 / 3)) < 1e-12);
   assert.equal(interval.iterations, 1490);
   assert.equal(interval.requestedIterations, 2000);
+});
+
+
+test('rejects array-shaped incident inputs and malformed consensus participant rosters', () => {
+  const arrayInput = dataset();
+  arrayInput.incidents[0].input = [];
+  assert.throws(() => validateDataset(arrayInput, COMMIT), /input must be an object/);
+
+  const duplicateParticipants = dataset();
+  duplicateParticipants.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-a', 'ann-a', 'ann-b'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.throws(() => validateDataset(duplicateParticipants, COMMIT), /identify each annotator exactly once/);
+
+  const extraParticipant = dataset();
+  extraParticipant.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-a', 'ann-b', 'unlisted-reviewer'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.throws(() => validateDataset(extraParticipant, COMMIT), /identify each annotator exactly once/);
+
+  const exactRoster = dataset();
+  exactRoster.incidents[0].adjudicationRecord = {
+    method: 'documented_consensus',
+    participants: ['ann-b', 'ann-a'],
+    completedAt: '2026-12-06T10:30:00Z',
+    notes: 'Consensus reached after reviewing the frozen rubric.'
+  };
+  assert.doesNotThrow(() => validateDataset(exactRoster, COMMIT));
+});
+
+
+test('empty metric collections return null for undefined top-k metrics', () => {
+  const result = countsFor([]);
+  assert.equal(result.incidents, 0);
+  assert.equal(result.precision, null);
+  assert.equal(result.recall, null);
+  assert.equal(result.f1, null);
+  assert.equal(result.precisionAt1, null);
+  assert.equal(result.precisionAt3, null);
+  assert.equal(result.recallAt3, null);
+  assert.equal(result.falseHighRate, null);
+  assert.equal(result.precisionAt1Denominator, 0);
+  assert.equal(result.precisionAt3Denominator, 0);
+});
+
+test('bootstrap helpers reject invalid or excessive iteration configuration', () => {
+  const rows = [
+    { predicted: [{ id: 'a', priority: 'high' }], expected: [{ id: 'a', priority: 'high' }], recencyPredicted: [{ id: 'a', priority: 'high' }] },
+    { predicted: [{ id: 'b', priority: 'low' }], expected: [{ id: 'b', priority: 'low' }], recencyPredicted: [{ id: 'b', priority: 'low' }] }
+  ];
+  for (const iterations of [0, -1, 1.5, Number.MAX_SAFE_INTEGER, 100001]) {
+    assert.equal(intervalByIncident(rows, 'f1', 20261204, iterations), null);
+    assert.equal(pairedDeltaInterval(rows, 'f1', 20261204, iterations), null);
+  }
+  for (const seed of [NaN, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(intervalByIncident(rows, 'f1', seed, 10), null);
+    assert.equal(pairedDeltaInterval(rows, 'f1', seed, 10), null);
+  }
+  assert.equal(intervalByIncident([], 'f1'), null);
+  assert.equal(pairedDeltaInterval([], 'f1'), null);
+  assert.equal(intervalByIncident(rows, 'f1', 20261204, 10).requestedIterations, 10);
+  assert.equal(pairedDeltaInterval(rows, 'f1', 20261204, 10).requestedIterations, 10);
+  assert.equal(intervalByIncident(rows, 'f1', 0, 10).requestedIterations, 10);
+  assert.equal(pairedDeltaInterval(rows, 'f1', 0, 10).requestedIterations, 10);
 });
