@@ -31,7 +31,7 @@ const sampleMod = require('./sample-data');
     return 'default';
   }
 
-  function badgeAppearanceForConfidence(level) {
+  function badgeAppearanceForCompleteness(level) {
     if (level === 'moderate') return 'discovery';
     if (level === 'limited') return 'warning';
     return 'danger';
@@ -403,15 +403,26 @@ const sampleMod = require('./sample-data');
 
       // Investigation synthesis: Facts vs Hypotheses vs Contradictions vs Alternatives vs Unknowns
       if (synthesis) {
-        const confidence = synthesis.confidence || {};
+        const evidenceCompleteness = synthesis.confidence || {};
+        const completenessReasons = Array.isArray(evidenceCompleteness.reasons)
+          ? evidenceCompleteness.reasons.filter((reason) => typeof reason === 'string' && reason.trim())
+          : [];
         const synthChildren = [
           el('div', { className: 'tb-inline' }, [
-            el('h2', { className: 'tb-h2', text: 'Investigation synthesis & confidence' }),
-            badge(`Confidence: ${confidence.level || 'low'}`, badgeAppearanceForConfidence(confidence.level))
+            el('h2', { className: 'tb-h2', text: 'Investigation synthesis & evidence completeness' }),
+            badge(`Evidence completeness: ${evidenceCompleteness.level || 'low'}`, badgeAppearanceForCompleteness(evidenceCompleteness.level))
           ]),
-          el('p', { text: confidence.label || 'Bounded evidence completeness.' }),
-          confidence.ceilingReason ? el('p', { className: 'tb-muted', text: confidence.ceilingReason }) : null
+          el('p', { text: evidenceCompleteness.label || 'Bounded evidence completeness.' }),
+          evidenceCompleteness.ceilingReason ? el('p', { className: 'tb-muted', text: evidenceCompleteness.ceilingReason }) : null
         ];
+        if (completenessReasons.length > 0) {
+          synthChildren.push(el('h3', { className: 'tb-h3', text: 'Why this evidence completeness level?' }));
+          const reasonList = el('ul', { className: 'tb-list' });
+          for (const reason of completenessReasons) {
+            reasonList.appendChild(el('li', { text: reason }));
+          }
+          synthChildren.push(reasonList);
+        }
 
         const contradictions = Array.isArray(synthesis.contradictorySignals) ? synthesis.contradictorySignals : [];
         synthChildren.push(el('h3', { className: 'tb-h3', text: `Contradictory & conflicting signals (${contradictions.length})` }));
@@ -487,7 +498,7 @@ const sampleMod = require('./sample-data');
         rootElement.appendChild(
           el('section', {
             className: 'tb-card tb-stack-sm',
-            attrs: { id: 'tb-section-synthesis', 'aria-label': 'Investigation synthesis and confidence' }
+            attrs: { id: 'tb-section-synthesis', 'aria-label': 'Investigation synthesis and evidence completeness' }
           }, synthChildren)
         );
       }
@@ -722,6 +733,9 @@ const sampleMod = require('./sample-data');
           const matchedTerms = Array.isArray(overlap.matchedTerms) && overlap.matchedTerms.length
             ? overlap.matchedTerms.join(', ')
             : 'none';
+          const weightedScore = Number.isFinite(overlap.weightedScore)
+            ? overlap.weightedScore.toFixed(3)
+            : null;
           const sharedLabels = Array.isArray(item.factors?.sharedLabels) && item.factors.sharedLabels.length
             ? item.factors.sharedLabels.join(', ')
             : 'none';
@@ -739,6 +753,12 @@ const sampleMod = require('./sample-data');
                 className: 'tb-muted',
                 text: `Text overlap: ${overlap.count ?? 0}/${overlap.issueTermCount ?? 0} terms (${matchedTerms})`
               }),
+              weightedScore !== null
+                ? el('p', {
+                  className: 'tb-muted',
+                  text: `IDF-weighted relative match: ${weightedScore} (not a confidence score)`
+                })
+                : null,
               el('p', {
                 className: 'tb-muted',
                 text: `Shared labels: ${sharedLabels} · Shared components: ${sharedComponents}`
