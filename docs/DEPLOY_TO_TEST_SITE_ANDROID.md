@@ -2,14 +2,14 @@
 
 ## Current verified status — 17 December 2026
 
-**Do not dispatch the Forge staging workflow yet.** The current `main` version of `.github/workflows/forge-test-site-deploy.yml` does not yet allowlist the integrated application candidate. PR #90 proposes that change and is still open and unmerged.
+**Do not dispatch the Forge staging workflow yet.** The current `main` version of `.github/workflows/forge-test-site-deploy.yml` does not yet allowlist the integrated application candidate. PR #90 proposes that change and is still open and unmerged. Its latest exact-head workflow validation passed, but the required independent approving review remains outstanding.
 
-- Integrated app candidate: `3d45da5bd8ed0c99f7235485abcd8911057945c1`, on [PR #89](https://github.com/251fa04c84-boop/traceback-context-engine/pull/89).
-- Candidate CI: [run #50027199559](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50027199559) — 4,318 tests passed, no failures or skips; dependency checks, frontend checks/build, and Forge CLI lint passed.
-- Workflow candidate: [PR #90](https://github.com/251fa04c84-boop/traceback-context-engine/pull/90), exact head `7ba8efc525df736d5bf491676fa3e54818e68a52`.
-- PR #90 exact-head validation: [run #50066825820](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50066825820) — `validate-workflow` and `unit-tests` passed; `deploy-to-test-site` was skipped as expected on a pull-request event.
+- Integrated app candidate: `8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29`, on [PR #89](https://github.com/251fa04c84-boop/traceback-context-engine/pull/89).
+- Candidate CI: [run #50076267183](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50076267183) — 4,355 tests passed, zero failures, zero npm vulnerabilities, dependency-contract checks, frontend validation, and Forge CLI lint passed.
+- Workflow candidate: [PR #90](https://github.com/251fa04c84-boop/traceback-context-engine/pull/90), exact head `d36343b1d676b7452dad0fb3782903eebedb2be4`; only the current candidate branch and exact SHA are allowed.
+- PR #90 exact-head validation: [run #50078710547](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50078710547) — `validate-workflow` and `unit-tests` passed; the unit-tests job ran the exact candidate and passed all 4,355 tests with zero npm vulnerabilities; `deploy-to-test-site` was skipped as expected on a pull-request event.
 - PR #90 remains unmerged. The main-branch ruleset requires one approving review and the required `unit-tests` check. Do not weaken or bypass those protections.
-- The secondary connected GitHub account currently has read-only repository permission. Its comments are not an approving review and do not satisfy the review gate.
+- The secondary connected GitHub account currently has read-only repository permission. Its earlier COMMENT review was on a previous PR head, is not an approval, and does not satisfy the review gate.
 - The accessible Atlassian test site `traceback-dev-2026.atlassian.net` currently contains only synthetic TBTI incident fixtures. Live Jira panel, genuine Teamwork Graph records, Rovo invocation, MCP invocation, and two-user permission isolation remain unverified.
 
 ## Why an isolated site is required
@@ -25,7 +25,7 @@ Atlassian developer-site information:
 Before any staging dispatch, all of the following must be true:
 
 1. PR #90 has been reviewed and merged through the protected `main` branch; do not bypass the repository ruleset.
-2. The merged workflow still pins the application candidate to the exact SHA `3d45da5bd8ed0c99f7235485abcd8911057945c1`. A branch name alone is not sufficient.
+2. The merged workflow still pins the application candidate to the exact SHA `8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29`. A branch name alone is not sufficient.
 3. The exact candidate still passes its required CI checks.
 4. The target site is separately verified as a disposable developer/test site and its domain exactly matches the configured test-site allowlist secret.
 5. `FORGE_EMAIL`, `FORGE_API_TOKEN`, `FORGE_PRODUCTION_SITE_DOMAIN`, and `FORGE_TEST_SITE_DOMAIN` are correctly configured in GitHub Actions. Never paste credentials into chat or commit them.
