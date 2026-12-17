@@ -87,7 +87,7 @@ function baseInput(overrides = {}) {
   };
 }
 
-test('buildInvestigationResult exposes structured facts, relationships, hypotheses, contradictions, alternatives, unknowns, provenance, and bounded confidence', () => {
+test('buildInvestigationResult exposes structured facts, relationships, hypotheses, contradictions, alternatives, unknowns, provenance, and bounded evidence completeness', () => {
   const input = baseInput();
   const result = buildInvestigationResult(input);
   const syn = result.investigationSynthesis;
@@ -108,7 +108,7 @@ test('buildInvestigationResult exposes structured facts, relationships, hypothes
   assert.ok(syn.alternativeExplanations.length >= 3);
   assert.ok(syn.unknownsAndMissingEvidence.some((u) => /telemetry.*not connected/i.test(u)));
   assert.equal(syn.confidence.level, 'limited');
-  assert.match(syn.confidence.ceilingReason, /never reaches high certainty/i);
+  assert.match(syn.confidence.ceilingReason, /cannot verify root cause/i);
 
   assert.equal(syn.provenance.retrievedAt, '2026-12-01T11:00:00.000Z');
   assert.equal(syn.provenance.executionModel, 'read-only-asUser');
@@ -243,4 +243,52 @@ test('uses a valid fallback timestamp when the primary deployment or pull-reques
   const pullRequestFact = syn.verifiedFacts.find((fact) => fact.sourceId === 'pr-fallback');
   assert.equal(deploymentFact.relevantTimestamp, '2026-12-01T10:20:00.000Z');
   assert.equal(pullRequestFact.relevantTimestamp, '2026-12-01T10:25:00.000Z');
+});
+
+test('provenance does not claim a Jira issue was available when its key is missing', () => {
+  const result = buildInvestigationResult(baseInput({
+    issue: {
+      key: '',
+      summary: '',
+      relatedWorkItems: [{
+        key: 'ORPHAN-1',
+        summary: 'Unanchored linked issue',
+        relationship: 'blocks',
+        url: '/browse/ORPHAN-1'
+      }]
+    },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [], truncatedCategories: [] },
+    changelog: { status: 'unavailable', histories: [], total: 0, truncated: false },
+    relatedPastWork: { status: 'not_searched', items: [], total: 0, truncated: false }
+  }));
+  assert.equal(result.investigationSynthesis.provenance.sourceSystems.jiraIssue.evidenceStatus, 'unavailable');
+  assert.equal(result.investigationSynthesis.provenance.sourceSystems.jiraIssue.recordCount, 0);
+  assert.match(
+    result.investigationSynthesis.provenance.sourceSystems.jiraIssue.limitations.join(' '),
+    /Jira issue record was not supplied/
+  );
+  assert.equal(result.evidenceTimeline.coverage.jiraIssue.status, 'unavailable');
+  assert.equal(result.evidenceTimeline.coverage.jiraIssue.records, 0);
+  assert.equal(
+    result.investigationSynthesis.evidenceBackedRelationships.some((relationship) => relationship.sourceType === 'jiraIssue'),
+    false
+  );
+});
+
+test('blank whitespace Jira key is unavailable and produces no source references', () => {
+  const result = buildInvestigationResult(baseInput({
+    issue: { key: '   ', summary: '', relatedWorkItems: [] },
+    teamworkGraph: { status: 'unavailable', goals: [], deployments: [], pullRequests: [], truncatedCategories: [] },
+    changelog: { status: 'unavailable', histories: [], total: 0, truncated: false },
+    relatedPastWork: { status: 'not_searched', items: [], total: 0, truncated: false }
+  }));
+  const sources = result.investigationSynthesis.provenance.sourceSystems;
+  assert.equal(sources.jiraIssue.evidenceStatus, 'unavailable');
+  assert.equal(sources.jiraIssue.sourceId, null);
+  assert.equal(sources.jiraIssue.originalReference, '');
+  assert.equal(sources.jiraChangelog.sourceId, null);
+  assert.equal(sources.jiraChangelog.originalReference, '');
+  assert.equal(sources.teamworkGraph.sourceId, null);
+  assert.equal(result.investigationSynthesis.verifiedFacts.some((fact) => fact.sourceType === 'jiraIssue'), false);
+  assert.equal(result.investigationSynthesis.evidenceBackedRelationships.some((relationship) => relationship.sourceType === 'jiraIssue'), false);
 });
