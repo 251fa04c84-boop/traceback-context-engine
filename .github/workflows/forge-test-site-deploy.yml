@@ -82,7 +82,7 @@ jobs:
           ), "Connected-site registration/deployment/installation commands are forbidden"
           required = [
               "github.ref == 'refs/heads/main'",
-              "needs: validate-workflow",
+              "needs: [validate-workflow, unit-tests]",
               "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
               "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
               "expected_source=\"3d45da5bd8ed0c99f7235485abcd8911057945c1\"",
@@ -97,6 +97,8 @@ jobs:
           for item in required:
               assert item in workflow, f"Missing staging safety invariant: {item}"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
+          assert re.search(r"(?m)^  deploy-to-test-site:\n    needs: \\[validate-workflow, unit-tests\\]$", workflow), "Deployment must wait for validation and unit tests"
+          assert "ref: 3d45da5bd8ed0c99f7235485abcd8911057945c1" in workflow, "Unit tests must use the exact approved candidate"
           assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
           forge_commands = [
               line for line in workflow.splitlines()
@@ -120,8 +122,40 @@ jobs:
           print("Workflow safety invariants present. This validation job performs no deployment.")
           PY
 
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact CI-validated application candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3d45da5bd8ed0c99f7235485abcd8911057945c1
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install the committed dependency lockfile
+        run: npm ci
+      - name: Validate the ProseMirror dependency tree
+        run: npm ls prosemirror-view --all
+      - name: Run complete test suite
+        run: npm test
+      - name: Evaluate labelled incident regression fixtures
+        run: npm run evaluate:incidents
+      - name: Run syntax checks
+        run: npm run lint:syntax
+      - name: Build and lint frontend
+        run: npm run lint:frontend
+      - name: Enforce dependency audit gate
+        run: npm audit --audit-level=moderate
+      - name: Validate Forge manifest and source
+        run: npx --yes @forge/cli@15.1.0 lint
+
   deploy-to-test-site:
-    needs: validate-workflow
+    needs: [validate-workflow, unit-tests]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
