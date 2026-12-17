@@ -7,7 +7,7 @@ const path = require('node:path');
 const { buildInvestigationResult } = require('../src/domain/investigation-result');
 
 const root = path.join(__dirname, '..');
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
 test('Jira panel and Rovo action call the same shared investigation result builder', () => {
   const index = read('src/index.js');
@@ -124,11 +124,15 @@ test('related past work retrieval is wired into both user-scoped surfaces', () =
 });
 
 
-test('live Jira panel offers a complete JSON export for offline receipt verification', () => {
+test('live Jira panel exports only the canonical snapshot and receipt for offline verification', () => {
   const frontend = read('src/frontend/index.jsx');
   assert.ok(frontend.includes('FileCard'));
   assert.ok(frontend.includes('fileType="application/json"'));
-  assert.ok(frontend.includes('JSON.stringify(displayedIncident, null, 2)'));
+  assert.ok(frontend.includes('schemaVersion: 1'));
+  assert.ok(frontend.includes('evidenceSnapshot: displayedIncident.evidenceSnapshot'));
+  assert.ok(frontend.includes('evidenceReceipt: displayedIncident.evidenceReceipt'));
+  assert.ok(frontend.includes('Evidence snapshot unavailable; export is disabled.'));
+  assert.doesNotMatch(frontend, /JSON\.stringify\(displayedIncident, null, 2\)/);
   assert.ok(frontend.includes('new Blob'));
   assert.ok(frontend.includes('{!sampleCase ?'));
 });

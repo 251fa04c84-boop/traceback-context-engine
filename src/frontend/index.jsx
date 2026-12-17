@@ -260,15 +260,21 @@ function App() {
             <Text>{displayedIncident.evidenceReceipt.integrityNote}</Text>
             {!sampleCase ? (
               <>
-                <Text>Download the complete normalized investigation response to verify this receipt offline. The export contains Jira issue details and linked evidence visible to your account; store it securely.</Text>
-                <FileCard
-                  fileName={`${displayedIssueKey}-traceback-evidence.json`}
-                  fileType="application/json"
-                  onDownload={() => Promise.resolve(new Blob(
-                    [JSON.stringify(displayedIncident, null, 2)],
-                    { type: 'application/json' }
-                  ))}
-                />
+                <Text>Download the normalized evidence snapshot and its receipt to verify the fingerprint offline. The export contains allowlisted Jira and linked-evidence fields visible to your account; store it securely.</Text>
+                {displayedIncident.evidenceSnapshot ? (
+                  <FileCard
+                    fileName={`${displayedIssueKey}-traceback-evidence.json`}
+                    fileType="application/json"
+                    onDownload={() => Promise.resolve(new Blob(
+                      [JSON.stringify({
+                        schemaVersion: 1,
+                        evidenceSnapshot: displayedIncident.evidenceSnapshot,
+                        evidenceReceipt: displayedIncident.evidenceReceipt
+                      }, null, 2)],
+                      { type: 'application/json' }
+                    ))}
+                  />
+                ) : <Text>Evidence snapshot unavailable; export is disabled.</Text>}
               </>
             ) : null}
           </>
@@ -327,6 +333,9 @@ function App() {
               <Badge appearance="default">{item.status}</Badge>
             </Inline>
             <Text>Text overlap: {item.factors.textOverlap.count}/{item.factors.textOverlap.issueTermCount} terms ({item.factors.textOverlap.matchedTerms.join(', ') || 'none'})</Text>
+            {Number.isFinite(item.factors.textOverlap.weightedScore) ? (
+              <Text>IDF-weighted relative match: {item.factors.textOverlap.weightedScore.toFixed(3)} (not a confidence score)</Text>
+            ) : null}
             <Text>Shared labels: {item.factors.sharedLabels.join(', ') || 'none'} · Shared components: {item.factors.sharedComponents.join(', ') || 'none'}</Text>
             <Text>Recency: {item.factors.recency.description}</Text>
             <Link href={item.url}>Open related past work</Link>

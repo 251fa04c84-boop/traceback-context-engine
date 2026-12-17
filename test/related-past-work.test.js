@@ -29,9 +29,9 @@ test('ranks related past work by text overlap, shared metadata and recency', () 
     candidate('PAY-102', { summary: 'Payment retry handler timeout', updated: '2026-11-29T10:00:00Z' }),
     candidate('PAY-101', { summary: 'Unrelated checkout', updated: '2026-12-01T09:00:00Z', components: [{ name: 'Checkout' }] })
   ]);
-  assert.deepEqual(results.map((item) => item.key), ['PAY-103', 'PAY-102', 'PAY-101']);
-  assert.deepEqual(results[0].factors.sharedLabels, ['payments']);
-  assert.deepEqual(results[0].factors.sharedComponents, ['Retry Engine']);
+  assert.deepEqual(results.map((item) => item.key), ['PAY-102', 'PAY-103', 'PAY-101']);
+  assert.deepEqual(results[1].factors.sharedLabels, ['payments']);
+  assert.deepEqual(results[1].factors.sharedComponents, ['Retry Engine']);
   assert.equal(results[0].relationship, 'related past work');
   assert.match(results[0].factors.recency.description, /before Jira issue creation/);
 });
@@ -44,6 +44,44 @@ test('uses deterministic lexical tie-breaking and removes duplicate/current issu
     candidate('PAY-100', { summary: 'payment retry queue' })
   ];
   assert.deepEqual(rankRelatedPastWork(issue, records).map((item) => item.key), ['PAY-101', 'PAY-102']);
+});
+
+test('does not let an irrelevant duplicate suppress a later evidence-bearing record', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-201', { summary: 'warehouse printer calibration' }),
+    candidate('PAY-201', { summary: 'payment retry queue timeout' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.equal(results[0].key, 'PAY-201');
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'timeout']);
+});
+
+test('weights distinctive overlap terms more than common terms across candidates', () => {
+  const detailedIssue = { ...issue, summary: 'payment retry queue timeout', description: '' };
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-301', { summary: 'payment retry' }),
+    candidate('PAY-302', { summary: 'payment retry' }),
+    candidate('PAY-303', { summary: 'payment retry' }),
+    candidate('PAY-304', { summary: 'payment retry' }),
+    candidate('PAY-305', { summary: 'timeout' })
+  ]);
+  assert.equal(results[0].key, 'PAY-305');
+  assert.ok(results[0].factors.textOverlap.weightedScore > results[1].factors.textOverlap.weightedScore);
+  assert.equal(results[0].factors.textOverlap.weighting, 'inverse-document-frequency');
+  assert.match(results[0].factors.textOverlap.scoreMeaning, /not a probability or confidence estimate/);
+});
+
+test('IDF-weighted ranking is deterministic across candidate retrieval order', () => {
+  const candidates = [
+    candidate('PAY-401', { summary: 'payment retry' }),
+    candidate('PAY-402', { summary: 'payment retry' }),
+    candidate('PAY-403', { summary: 'timeout' }),
+    candidate('PAY-404', { summary: 'queue timeout' }),
+    candidate('PAY-405', { summary: 'checkout rollout' })
+  ];
+  const forward = rankRelatedPastWork(issue, candidates);
+  const reversed = rankRelatedPastWork(issue, [...candidates].reverse());
+  assert.deepEqual(forward, reversed);
 });
 
 test('returns no matches when there is no text or metadata overlap', () => {
@@ -80,6 +118,60 @@ test('tokenization is Unicode-aware, bounded and deterministic', () => {
 });
 
 
+test('uses twelve bounded text terms while keeping metadata clauses capped at five', () => {
+  const terms = [
+    'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
+    'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima',
+    'mango', 'nectar', 'orange'
+  ];
+  const detailedIssue = {
+    ...issue,
+    summary: terms.join(' '),
+    description: '',
+    labels: ['label-one', 'label-two', 'label-three', 'label-four', 'label-five', 'label-six'],
+    components: ['component-one', 'component-two', 'component-three', 'component-four', 'component-five', 'component-six']
+  };
+  assert.deepEqual(tokenize(detailedIssue.summary), terms.slice(0, 12));
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.equal((query.match(/text ~ "/g) || []).length, 12);
+  assert.equal((query.match(/labels = "/g) || []).length, 5);
+  assert.equal((query.match(/component = "/g) || []).length, 5);
+  assert.ok(query.length < 2000);
+});
+
+test('balances the bounded search terms across summary and description', () => {
+  const detailedIssue = {
+    ...issue,
+    summary: 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima',
+    description: 'distinctive failover saturation'
+  };
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.match(query, /text ~ "alpha"/);
+  assert.match(query, /text ~ "distinctive"/);
+  assert.match(query, /text ~ "failover"/);
+
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-107', { summary: 'Distinctive failover saturation' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'distinctive', 'failover', 'saturation'
+  ]);
+});
+
+test('balances candidate summary and description terms before ranking', () => {
+  const results = rankRelatedPastWork(issue, [
+    candidate('PAY-306', {
+      summary: 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima',
+      description: 'Payment retry queue saturation'
+    })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'payment', 'queue', 'retry', 'saturation'
+  ]);
+});
+
 test('extracts text from Jira rich-text descriptions for overlap factors', () => {
   const results = rankRelatedPastWork(issue, [
     candidate('PAY-105', {
@@ -94,5 +186,25 @@ test('extracts text from Jira rich-text descriptions for overlap factors', () =>
     })
   ]);
   assert.equal(results.length, 1);
-  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['payment', 'queue', 'retry', 'saturation']);
+});
+
+
+test('includes distinctive description terms when the summary already contains five or more unique terms', () => {
+  const detailedIssue = {
+    ...issue,
+    summary: 'Payment retry queue timeout checkout rollout gateway errors',
+    description: 'Handler saturation during regional failover'
+  };
+  const query = buildRelatedPastWorkJql(detailedIssue);
+  assert.match(query, /text ~ "handler"/);
+  assert.match(query, /text ~ "failover"/);
+
+  const results = rankRelatedPastWork(detailedIssue, [
+    candidate('PAY-106', { summary: 'Handler saturation during regional failover' })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, [
+    'failover', 'handler', 'regional', 'saturation'
+  ]);
 });

@@ -23,7 +23,7 @@ test('empty category copy distinguishes no returned records from proof of absenc
 test('available category copy reports a category-level empty result without overstating it', () => {
   assert.equal(
     getCategoryEmptyStateMessage('available', 'Goal'),
-    'No linked goal records were returned for this issue.'
+    'No linked goal records were returned to the current user. Teamwork Graph scopes or source permissions may filter this category; this does not prove that no related goal evidence exists.'
   );
 });
 

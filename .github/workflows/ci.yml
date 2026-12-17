@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "codegeist/**"]
+    branches: [main, "codegeist/**", "work/restore-full-ui-2026-12-09"]
   pull_request:
   workflow_dispatch:
 
@@ -69,6 +69,7 @@ jobs:
       - name: Validate patched ProseMirror dependency tree
         run: npm ls prosemirror-view --all
       - name: Report dependency audit findings without applying automatic upgrades
+        continue-on-error: true
         shell: bash
         run: |
           npm audit --json > /tmp/traceback-npm-audit.json || true
@@ -106,6 +107,52 @@ jobs:
         run: npm run evaluate:incidents
       - run: npm run lint:syntax
       - run: npm run lint:frontend
+      - name: Reject unsupported cross-major Forge dependency overrides
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const guarded = ['glob', 'css-what'];
+          const failures = [];
+
+          for (const name of guarded) {
+            const resolved = lock.packages?.[`node_modules/${name}`]?.version;
+            if (!resolved) {
+              console.log(`${name}: absent from the dependency tree; check not applicable.`);
+              continue;
+            }
+            const resolvedMajor = Number(resolved.split('.')[0]);
+            const declarations = [];
+
+            for (const [parent, metadata] of Object.entries(lock.packages || {})) {
+              const range = metadata.dependencies?.[name]
+                ?? metadata.optionalDependencies?.[name]
+                ?? metadata.devDependencies?.[name];
+              if (range) declarations.push({ parent: parent || '(root)', range });
+            }
+
+            if (declarations.length === 0) {
+              failures.push(`${name}: no parent dependency contract was found`);
+              continue;
+            }
+
+            for (const { parent, range } of declarations) {
+              const match = String(range).match(/^(?:\^|~|>=|>|=)?\s*(\d+)\./);
+              if (match && Number(match[1]) !== resolvedMajor) {
+                failures.push(`${name}@${resolved} violates ${parent}'s declared range ${range}`);
+              }
+            }
+          }
+
+          if (failures.length) {
+            console.error('Unsupported cross-major dependency override(s):');
+            for (const failure of failures) console.error(` - ${failure}`);
+            process.exitCode = 1;
+          } else {
+            console.log('Forge Manifest/Cheerio dependency overrides remain within declared major ranges.');
+          }
+          NODE
       - name: Disable interactive Forge CLI analytics prompt
         run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Validate Forge manifest and source with CLI
@@ -123,3 +170,26 @@ jobs:
           else
             echo "::warning title=Forge registration required::Forge CLI lint is skipped because manifest.yml has no app.id. Register this Forge app once with 'forge register' before deployment and judge installation."
           fi
+
+      - name: Enforce dependency audit gate after all validations
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f /tmp/traceback-npm-audit.json ]]; then
+            echo "::error title=Dependency audit unavailable::The audit report is missing; the release gate remains closed."
+            exit 1
+          fi
+          node - <<'NODE'
+          const report = JSON.parse(require('node:fs').readFileSync('/tmp/traceback-npm-audit.json', 'utf8'));
+          const summary = report.metadata?.vulnerabilities;
+          if (!summary) {
+            console.error('::error title=Dependency audit incomplete::No vulnerability summary was returned.');
+            process.exit(1);
+          }
+          console.log(JSON.stringify(summary, null, 2));
+          if ((summary.critical || 0) > 0 || (summary.high || 0) > 0 || (summary.moderate || 0) > 0) {
+            console.error('::error title=Dependency release gate blocked::The full test and lint suite has run, but high/moderate/critical advisories remain.');
+            process.exit(1);
+          }
+          NODE

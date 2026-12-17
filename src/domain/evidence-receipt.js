@@ -19,6 +19,12 @@ const DEPLOYMENT_FIELDS = [
 const PULL_REQUEST_FIELDS = [
   'id', 'title', 'displayId', 'status', 'provider', 'url', 'createdAt', 'updatedAt'
 ];
+const MAX_RELATED_TEXT_TERMS = 12;
+
+function hasIssueIdentity(issue) {
+  return typeof issue?.key === 'string' && issue.key.trim().length > 0;
+}
+
 const TIMELINE_EVENT_FIELDS = [
   'id', 'sourceType', 'sourceId', 'sourceLabel', 'eventType', 'title', 'detail',
   'timestamp', 'timestampField', 'relationToIncident', 'relativeToIncident', 'deltaMs', 'url'
@@ -115,6 +121,24 @@ function normalizeCoverage(value) {
   return coverage;
 }
 
+function normalizeEvidenceTerms(values) {
+  return [...new Set((Array.isArray(values) ? values : [])
+    .filter((term) => typeof term === 'string')
+    .map((term) => term.normalize('NFKC').trim().toLowerCase())
+    .filter((term) => term.length >= 3 && term.length <= 120 && /^[\p{L}\p{N}]+$/u.test(term)))]
+    .sort()
+    .slice(0, MAX_RELATED_TEXT_TERMS);
+}
+
+function normalizeEvidenceNames(values) {
+  return [...new Set((Array.isArray(values) ? values : [])
+    .filter((item) => typeof item === 'string')
+    .map((item) => item.normalize('NFKC').trim())
+    .filter(Boolean))]
+    .sort()
+    .slice(0, 5);
+}
+
 function normalizeRelatedPastWork(value) {
   const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const status = ['available', 'empty', 'partial', 'unavailable', 'not_searched'].includes(input.status) ? input.status : 'unavailable';
@@ -123,14 +147,27 @@ function normalizeRelatedPastWork(value) {
     const factors = item?.factors && typeof item.factors === 'object' ? item.factors : {};
     const overlap = factors.textOverlap && typeof factors.textOverlap === 'object' ? factors.textOverlap : {};
     const recency = factors.recency && typeof factors.recency === 'object' ? factors.recency : {};
+    const matchedTerms = normalizeEvidenceTerms(overlap.matchedTerms);
     normalized.factors = {
       textOverlap: {
-        matchedTerms: Array.isArray(overlap.matchedTerms) ? overlap.matchedTerms.filter((term) => typeof term === 'string').sort().slice(0, 5) : [],
-        count: Number.isSafeInteger(overlap.count) && overlap.count >= 0 ? overlap.count : 0,
-        issueTermCount: Number.isSafeInteger(overlap.issueTermCount) && overlap.issueTermCount >= 0 ? overlap.issueTermCount : 0
+        matchedTerms,
+        count: matchedTerms.length,
+        issueTermCount: Number.isSafeInteger(overlap.issueTermCount)
+          ? Math.min(MAX_RELATED_TEXT_TERMS, Math.max(matchedTerms.length, overlap.issueTermCount))
+          : matchedTerms.length,
+        ...(overlap.weighting === 'inverse-document-frequency'
+          && Number.isFinite(overlap.weightedScore)
+          && overlap.weightedScore >= 0
+          && overlap.weightedScore <= 1
+          ? {
+            weightedScore: Number(overlap.weightedScore.toFixed(4)),
+            weighting: 'inverse-document-frequency',
+            scoreMeaning: 'Relative ranking signal only; not a probability or confidence estimate.'
+          }
+          : {})
       },
-      sharedLabels: Array.isArray(factors.sharedLabels) ? factors.sharedLabels.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
-      sharedComponents: Array.isArray(factors.sharedComponents) ? factors.sharedComponents.filter((item) => typeof item === 'string').sort().slice(0, 5) : [],
+      sharedLabels: normalizeEvidenceNames(factors.sharedLabels),
+      sharedComponents: normalizeEvidenceNames(factors.sharedComponents),
       recency: {
         updatedAt: typeof recency.updatedAt === 'string' ? recency.updatedAt : null,
         distanceMs: Number.isSafeInteger(recency.distanceMs) && recency.distanceMs >= 0 ? recency.distanceMs : null,
@@ -153,9 +190,11 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
   const graph = teamworkGraph && typeof teamworkGraph === 'object' ? teamworkGraph : {};
   const timeline = evidenceTimeline && typeof evidenceTimeline === 'object' ? evidenceTimeline : {};
   const normalizedIssue = pickFields(issue, ISSUE_FIELDS);
-  normalizedIssue.relatedWorkItems = stableRecords(
-    issue.relatedWorkItems, RELATED_ISSUE_FIELDS, ['key']
-  );
+  const issueAvailable = hasIssueIdentity(issue);
+  normalizedIssue.key = issueAvailable ? issue.key : null;
+  normalizedIssue.relatedWorkItems = issueAvailable
+    ? stableRecords(issue.relatedWorkItems, RELATED_ISSUE_FIELDS, ['key'])
+    : [];
   const changelog = issue.changelog && typeof issue.changelog === 'object'
     ? issue.changelog
     : {};
@@ -169,6 +208,7 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
     })
     .sort((a, b) => compareText(String(a.id || ''), String(b.id || ''))
       || compareText(canonicalJSON(a), canonicalJSON(b)));
+  const normalizedTimelineEvents = stableTimelineEvents(timeline.events);
 
   return {
     schemaVersion: schemaVersion === 2 ? 2 : 3,
@@ -212,9 +252,16 @@ function buildEvidenceSnapshot({ issue = {}, teamworkGraph = {}, evidenceTimelin
       status: ['available', 'empty', 'partial', 'unavailable'].includes(timeline.status)
         ? timeline.status
         : 'unavailable',
-      incidentTimestamp: timeline.incidentTimestamp || null,
-      events: stableTimelineEvents(timeline.events),
-      eventCount: Number.isInteger(timeline.eventCount) ? timeline.eventCount : 0,
+      incidentTimestamp: typeof timeline.incidentTimestamp === 'string'
+        && Number.isFinite(Date.parse(timeline.incidentTimestamp))
+        ? new Date(Date.parse(timeline.incidentTimestamp)).toISOString()
+        : null,
+      events: normalizedTimelineEvents,
+      eventCount: timeline.truncated === true
+        ? (Number.isSafeInteger(timeline.eventCount) && timeline.eventCount > normalizedTimelineEvents.length
+          ? timeline.eventCount
+          : normalizedTimelineEvents.length + 1)
+        : normalizedTimelineEvents.length,
       truncated: timeline.truncated === true,
       coverage: normalizeCoverage(timeline.coverage)
     }
@@ -251,9 +298,9 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
     algorithm: 'SHA-256',
     evidenceDigest,
     capturedAt: captureTime,
-    issueKey: typeof issue.key === 'string' ? issue.key : null,
+    issueKey: hasIssueIdentity(issue) ? issue.key : null,
     sourceStates: {
-      jiraIssue: 'available',
+      jiraIssue: hasIssueIdentity(issue) ? 'available' : 'unavailable',
       jiraChangelog: changelog.status,
       teamworkGraph: graph.status,
       relatedPastWork: related.status
@@ -278,11 +325,20 @@ function buildEvidenceReceipt({ issue = {}, teamworkGraph = {}, evidenceTimeline
   return receipt;
 }
 
+const RECEIPT_FIELDS = new Set([
+  'schemaVersion', 'algorithm', 'evidenceDigest', 'capturedAt', 'issueKey',
+  'sourceStates', 'recordCounts', 'truncated', 'integrityNote', 'metadataDigest'
+]);
+
 function verifyEvidenceReceipt(snapshot, receipt) {
+  if (
+    !receipt || typeof receipt !== 'object' || Array.isArray(receipt)
+    || Object.keys(receipt).some((field) => !RECEIPT_FIELDS.has(field))
+  ) return false;
+
   if (
     !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
     || ![2, 3].includes(snapshot.schemaVersion)
-    || !receipt || typeof receipt !== 'object'
     || ![3, 4].includes(receipt.schemaVersion)
     || (snapshot.schemaVersion === 2 && receipt.schemaVersion !== 3)
     || (snapshot.schemaVersion === 3 && receipt.schemaVersion !== 4)
@@ -308,9 +364,28 @@ function verifyEvidenceReceipt(snapshot, receipt) {
   const graph = snapshot.teamworkGraph || {};
   const changelog = snapshot.jiraChangelog || {};
   const timeline = snapshot.timeline || {};
+  // Timeline summary fields are part of the canonical receipt schema. Reject
+  // malformed values instead of normalizing them into a digestable snapshot.
+  if (
+    !Number.isSafeInteger(timeline.eventCount)
+    || timeline.eventCount < 0
+    || (timeline.incidentTimestamp !== null && (
+      typeof timeline.incidentTimestamp !== 'string'
+      || !Number.isFinite(Date.parse(timeline.incidentTimestamp))
+      || new Date(Date.parse(timeline.incidentTimestamp)).toISOString() !== timeline.incidentTimestamp
+    ))
+  ) return false;
+  const retainedTimelineEvents = Array.isArray(timeline.events) ? timeline.events.length : 0;
+  if (
+    timeline.eventCount < retainedTimelineEvents
+    || (timeline.truncated === true
+      ? timeline.eventCount <= retainedTimelineEvents
+      : timeline.eventCount !== retainedTimelineEvents)
+  ) return false;
+
   const related = snapshot.schemaVersion === 3 ? (snapshot.relatedPastWork || {}) : null;
   const expectedCounts = {
-    relatedJiraIssues: Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
+    relatedJiraIssues: hasIssueIdentity(snapshot.issue) && Array.isArray(snapshot.issue?.relatedWorkItems) ? snapshot.issue.relatedWorkItems.length : 0,
     ...(snapshot.schemaVersion === 3 ? {
       relatedPastWorkMatches: Array.isArray(related?.items) ? related.items.length : 0,
       relatedPastWorkTotal: Number.isSafeInteger(related?.total) ? related.total : 0
@@ -323,7 +398,7 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     timelineEvents: Array.isArray(timeline.events) ? timeline.events.length : 0
   };
   const expectedStates = {
-    jiraIssue: 'available',
+    jiraIssue: hasIssueIdentity(snapshot.issue) ? 'available' : 'unavailable',
     jiraChangelog: changelog.status || 'unavailable',
     teamworkGraph: graph.status || 'unavailable',
     ...(snapshot.schemaVersion === 3 ? { relatedPastWork: related?.status || 'unavailable' } : {})
@@ -332,7 +407,7 @@ function verifyEvidenceReceipt(snapshot, receipt) {
     || (Array.isArray(graph.truncatedCategories) && graph.truncatedCategories.length > 0)
     || (snapshot.schemaVersion === 3 && related?.truncated === true);
   if (
-    receipt.issueKey !== (typeof snapshot.issue?.key === 'string' ? snapshot.issue.key : null)
+    receipt.issueKey !== (hasIssueIdentity(snapshot.issue) ? snapshot.issue.key : null)
     || canonicalJSON(receipt.sourceStates) !== canonicalJSON(expectedStates)
     || canonicalJSON(receipt.recordCounts) !== canonicalJSON(expectedCounts)
     || receipt.truncated !== expectedTruncated

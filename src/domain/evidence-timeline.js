@@ -52,9 +52,10 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     return true;
   }
 
-  const issueId = issue.key || 'current-issue';
+  const issueAvailable = typeof issue.key === 'string' && issue.key.trim().length > 0;
+  const issueId = issueAvailable ? issue.key : 'current-issue';
   let issueTimestamped = 0;
-  if (addEvent({
+  if (issueAvailable && addEvent({
     sourceType: 'jiraIssue',
     sourceId: issueId,
     sourceLabel: issue.key || 'Current Jira issue',
@@ -66,7 +67,8 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
     url: issue.key ? `/browse/${issue.key}` : ''
   })) issueTimestamped += 1;
   if (
-    issue.updated
+    issueAvailable
+    && issue.updated
     && issue.updated !== issue.created
     && addEvent({
       sourceType: 'jiraIssue',
@@ -82,10 +84,10 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   ) issueTimestamped += 1;
 
   coverage.jiraIssue = {
-    status: 'available',
-    records: 1,
-    timestampedEvents: issueTimestamped,
-    untimedRecords: issueTimestamped === 0 ? 1 : 0
+    status: issueAvailable ? 'available' : 'unavailable',
+    records: issueAvailable ? 1 : 0,
+    timestampedEvents: issueAvailable ? issueTimestamped : 0,
+    untimedRecords: issueAvailable && issueTimestamped === 0 ? 1 : 0
   };
 
   const changelog = issue.changelog && typeof issue.changelog === 'object'
@@ -98,8 +100,12 @@ function buildEvidenceTimeline({ issue = {}, relatedWorkItems = [], teamworkGrap
   const changelogMalformedRecords = Number.isSafeInteger(changelog.malformedRecords) && changelog.malformedRecords >= 0
     ? changelog.malformedRecords
     : 0;
-  const changelogUnobservedRecords = Number.isSafeInteger(changelog.total) && changelog.total >= histories.length + changelogMalformedRecords
-    ? changelog.total - histories.length - changelogMalformedRecords
+  const changelogDuplicateRecords = Number.isSafeInteger(changelog.duplicateRecords) && changelog.duplicateRecords >= 0
+    ? changelog.duplicateRecords
+    : 0;
+  const changelogUnobservedRecords = Number.isSafeInteger(changelog.total)
+    && changelog.total >= histories.length + changelogMalformedRecords + changelogDuplicateRecords
+    ? changelog.total - histories.length - changelogMalformedRecords - changelogDuplicateRecords
     : 0;
   let changelogUntimed = 0;
   for (const [index, history] of histories.entries()) {

@@ -324,6 +324,62 @@ test('canonicalizes Jira changelog history and field-item order while preserving
 });
 
 
+test('receipt preserves bounded IDF ranking evidence and rejects invalid score values', () => {
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      items: fixture().relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: {
+            ...item.factors.textOverlap,
+            weightedScore: 0.73129,
+            weighting: 'inverse-document-frequency',
+            scoreMeaning: 'attacker-controlled text'
+          }
+        }
+      }))
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const overlap = snapshot.relatedPastWork.items[0].factors.textOverlap;
+  assert.equal(overlap.weightedScore, 0.7313);
+  assert.equal(overlap.weighting, 'inverse-document-frequency');
+  assert.equal(overlap.scoreMeaning, 'Relative ranking signal only; not a probability or confidence estimate.');
+  const originalDigest = buildEvidenceReceipt(input).evidenceDigest;
+  const changedScore = {
+    ...input,
+    relatedPastWork: {
+      ...input.relatedPastWork,
+      items: input.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { ...item.factors.textOverlap, weightedScore: 0.9 }
+        }
+      }))
+    }
+  };
+  assert.notEqual(originalDigest, buildEvidenceReceipt(changedScore).evidenceDigest);
+
+  const invalid = buildEvidenceSnapshot({
+    ...input,
+    relatedPastWork: {
+      ...input.relatedPastWork,
+      items: input.relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { ...item.factors.textOverlap, weightedScore: 0.5, weighting: 'custom' }
+        }
+      }))
+    }
+  });
+  assert.equal('weightedScore' in invalid.relatedPastWork.items[0].factors.textOverlap, false);
+  assert.equal('weighting' in invalid.relatedPastWork.items[0].factors.textOverlap, false);
+});
+
 test('related-past-work content, ranking factors and partial status are fingerprinted', () => {
   const original = fixture();
   const digest = buildEvidenceReceipt(original).evidenceDigest;
@@ -368,6 +424,66 @@ test('related-past-work factor arrays are canonicalized before the five-value ca
   reordered.factors.sharedComponents = [...item.factors.sharedComponents].reverse();
 
   assert.equal(buildEvidenceReceipt(one).evidenceDigest, buildEvidenceReceipt(two).evidenceDigest);
+});
+
+test('receipt derives overlap counts from unique retained evidence terms', () => {
+  const input = fixture();
+  const overlap = input.relatedPastWork.items[0].factors.textOverlap;
+  overlap.matchedTerms = ['payment', 'retry', 'payment', '', 42, 'queue'];
+  overlap.count = 999;
+  overlap.issueTermCount = 1;
+
+  const normalized = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors.textOverlap;
+  assert.deepEqual(normalized.matchedTerms, ['payment', 'queue', 'retry']);
+  assert.equal(normalized.count, 3);
+  assert.equal(normalized.issueTermCount, 3);
+
+  overlap.issueTermCount = 999;
+  const capped = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors.textOverlap;
+  assert.equal(capped.issueTermCount, 12);
+});
+
+test('receipt canonicalizes related-work terms and shared metadata', () => {
+  const input = fixture();
+  const item = input.relatedPastWork.items[0];
+  item.factors.textOverlap.matchedTerms = [
+    ' Payment ', 'payment', 'RETRY', 're try', 'x', 'queue', 'Café'
+  ];
+  item.factors.sharedLabels = [' payments ', 'payments', '', 'incident'];
+  item.factors.sharedComponents = [' Retry Engine ', 'Retry Engine', ''];
+  const normalized = buildEvidenceSnapshot(input).relatedPastWork.items[0].factors;
+  assert.deepEqual(normalized.textOverlap.matchedTerms, ['café', 'payment', 'queue', 'retry']);
+  assert.equal(normalized.textOverlap.count, 4);
+  assert.deepEqual(normalized.sharedLabels, ['incident', 'payments']);
+  assert.deepEqual(normalized.sharedComponents, ['Retry Engine']);
+});
+
+test('receipt preserves all twelve bounded related-work text matches and fingerprints them', () => {
+  const matchedTerms = [
+    'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot',
+    'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima'
+  ];
+  const input = fixture({
+    relatedPastWork: {
+      ...fixture().relatedPastWork,
+      items: fixture().relatedPastWork.items.map((item) => ({
+        ...item,
+        factors: {
+          ...item.factors,
+          textOverlap: { matchedTerms, count: matchedTerms.length, issueTermCount: matchedTerms.length }
+        }
+      }))
+    }
+  });
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.deepEqual(snapshot.relatedPastWork.items[0].factors.textOverlap.matchedTerms, matchedTerms.slice().sort());
+  assert.equal(snapshot.relatedPastWork.items[0].factors.textOverlap.count, 12);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+
+  const changed = structuredClone(snapshot);
+  changed.relatedPastWork.items[0].factors.textOverlap.matchedTerms[11] = 'zulu';
+  assert.equal(verifyEvidenceReceipt(changed, receipt), false);
 });
 
 test('related-past-work snapshot allowlist excludes unknown fields', () => {
@@ -490,6 +606,7 @@ test('malformed receipt metadata and non-normalized snapshot sections fail close
   const receipt = buildEvidenceReceipt(input);
 
   for (const malformedReceipt of [
+    { ...receipt, signatureVerified: true },
     { ...receipt, sourceStates: null },
     { ...receipt, recordCounts: null },
     { ...receipt, sourceStates: [] },
@@ -532,3 +649,195 @@ test('preserves not-searched related-past-work state in the canonical snapshot a
   assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
 });
 
+
+
+test('rejects invalid timeline summary fields even when the snapshot is otherwise canonical', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const malformedTimeline of [
+    { ...snapshot.timeline, eventCount: -1 },
+    { ...snapshot.timeline, eventCount: 1.5 },
+    { ...snapshot.timeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...snapshot.timeline, incidentTimestamp: 123 },
+    { ...snapshot.timeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...snapshot.timeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ]) {
+    const malformed = { ...snapshot, timeline: malformedTimeline };
+    assert.doesNotThrow(() => verifyEvidenceReceipt(malformed, receipt));
+    assert.equal(verifyEvidenceReceipt(malformed, receipt), false);
+  }
+
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
+test('verifier rejects timeline event counts inconsistent with retained events', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const eventCount of [0, 2, -1, 1.5]) {
+    const malformed = {
+      ...snapshot,
+      timeline: { ...snapshot.timeline, eventCount }
+    };
+    assert.equal(verifyEvidenceReceipt(malformed, receipt), false);
+  }
+
+  const falselyTruncated = {
+    ...snapshot,
+    timeline: { ...snapshot.timeline, truncated: true, eventCount: snapshot.timeline.events.length }
+  };
+  assert.equal(verifyEvidenceReceipt(falselyTruncated, receipt), false);
+});
+
+test('verifier accepts a truncated timeline whose total exceeds retained events', () => {
+  const base = fixture();
+  const events = Array.from({ length: 400 }, (_, index) => ({
+    id: 'event-' + index,
+    sourceType: 'deployment',
+    sourceId: 'deployment-' + index,
+    timestamp: new Date(Date.UTC(2026, 11, 1, 0, 0, index)).toISOString(),
+    title: 'Deployment event ' + index
+  }));
+  const input = {
+    ...base,
+    evidenceTimeline: {
+      ...base.evidenceTimeline,
+      events,
+      eventCount: 401,
+      truncated: true
+    }
+  };
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  assert.equal(snapshot.timeline.events.length, 400);
+  assert.equal(snapshot.timeline.eventCount, 401);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
+test('builder preserves truncation truth when the supplied total is invalid or inconsistent', () => {
+  const base = fixture();
+  for (const eventCount of [-1, 1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const input = {
+      ...base,
+      evidenceTimeline: {
+        ...base.evidenceTimeline,
+        eventCount,
+        truncated: true
+      }
+    };
+    const snapshot = buildEvidenceSnapshot(input);
+    const receipt = buildEvidenceReceipt(input);
+    assert.equal(snapshot.timeline.eventCount, snapshot.timeline.events.length + 1);
+    assert.equal(snapshot.timeline.truncated, true);
+    assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+  }
+});
+
+test('builder normalizes malformed timeline summaries so generated receipts verify', () => {
+  const base = fixture();
+  const malformedTimelines = [
+    { ...base.evidenceTimeline, eventCount: -1 },
+    { ...base.evidenceTimeline, eventCount: 1.5 },
+    { ...base.evidenceTimeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...base.evidenceTimeline, incidentTimestamp: 123 },
+    { ...base.evidenceTimeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...base.evidenceTimeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ];
+
+  for (const evidenceTimeline of malformedTimelines) {
+    const input = { ...base, evidenceTimeline };
+    const snapshot = buildEvidenceSnapshot(input);
+    const receipt = buildEvidenceReceipt(input);
+    assert.equal(Number.isSafeInteger(snapshot.timeline.eventCount), true);
+    assert.equal(snapshot.timeline.eventCount >= 0, true);
+    assert.equal(
+      snapshot.timeline.incidentTimestamp === null
+        || new Date(snapshot.timeline.incidentTimestamp).toISOString() === snapshot.timeline.incidentTimestamp,
+      true
+    );
+    assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+  }
+});
+
+test('verifier rejects a forged available Jira source even when metadata digest is recomputed', () => {
+  const input = fixture();
+  input.issue.key = '   ';
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const forged = structuredClone(receipt);
+  forged.sourceStates.jiraIssue = 'available';
+  const metadata = {
+    schemaVersion: forged.schemaVersion,
+    algorithm: forged.algorithm,
+    evidenceDigest: forged.evidenceDigest,
+    capturedAt: forged.capturedAt,
+    issueKey: forged.issueKey,
+    sourceStates: forged.sourceStates,
+    recordCounts: forged.recordCounts,
+    truncated: forged.truncated,
+    integrityNote: forged.integrityNote
+  };
+  forged.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, forged), false);
+});
+
+test('receipt marks Jira issue unavailable and drops linked issues for a blank identity', () => {
+  const input = fixture();
+  input.issue.key = '   ';
+
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  assert.equal(snapshot.issue.key, null);
+  assert.deepEqual(snapshot.issue.relatedWorkItems, []);
+  assert.equal(receipt.issueKey, null);
+  assert.equal(receipt.sourceStates.jiraIssue, 'unavailable');
+  assert.equal(receipt.recordCounts.relatedJiraIssues, 0);
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});
+
+test('verifier rejects forged record counts even when the receipt metadata digest is recomputed', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+  const forged = structuredClone(receipt);
+  forged.recordCounts.deployments += 1;
+  const metadata = {
+    schemaVersion: forged.schemaVersion,
+    algorithm: forged.algorithm,
+    evidenceDigest: forged.evidenceDigest,
+    capturedAt: forged.capturedAt,
+    issueKey: forged.issueKey,
+    sourceStates: forged.sourceStates,
+    recordCounts: forged.recordCounts,
+    truncated: forged.truncated,
+    integrityNote: forged.integrityNote
+  };
+  forged.metadataDigest = createHash('sha256').update(canonicalJSON(metadata), 'utf8').digest('hex');
+  assert.equal(verifyEvidenceReceipt(snapshot, forged), false);
+});
+
+
+test('rejects invalid timeline summary fields even when the snapshot digest is recomputed', () => {
+  const input = fixture();
+  const snapshot = buildEvidenceSnapshot(input);
+  const receipt = buildEvidenceReceipt(input);
+
+  for (const malformedTimeline of [
+    { ...snapshot.timeline, eventCount: -1 },
+    { ...snapshot.timeline, eventCount: 1.5 },
+    { ...snapshot.timeline, eventCount: Number.MAX_SAFE_INTEGER + 1 },
+    { ...snapshot.timeline, incidentTimestamp: 123 },
+    { ...snapshot.timeline, incidentTimestamp: 'not-a-timestamp' },
+    { ...snapshot.timeline, incidentTimestamp: '2026-12-01T10:00:00Z' }
+  ]) {
+    const malformed = { ...snapshot, timeline: malformedTimeline };
+    assert.doesNotThrow(() => verifyEvidenceReceipt(malformed, receipt));
+    assert.equal(verifyEvidenceReceipt(malformed, receipt), false);
+  }
+
+  assert.equal(verifyEvidenceReceipt(snapshot, receipt), true);
+});

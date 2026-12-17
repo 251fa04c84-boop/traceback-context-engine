@@ -2,7 +2,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fetchTeamworkGraphEvidence } = require('../src/services/teamwork-graph');
+const { fetchTeamworkGraphEvidence, TEAMWORK_GRAPH_QUERY, MAX_RATE_LIMIT_RETRIES } = require('../src/services/teamwork-graph');
+
+test('uses a company_operation GraphQL operation name for Teamwork Graph', () => {
+  const match = TEAMWORK_GRAPH_QUERY.match(/^\s*query\s+([A-Za-z][A-Za-z0-9_]*)/);
+  assert.ok(match, 'Teamwork Graph query must declare an operation name');
+  assert.match(match[1], /^[A-Za-z][A-Za-z0-9]{2,}_[A-Za-z][A-Za-z0-9]{3,}$/);
+  assert.equal(match[1], 'traceback_issueEvidence');
+});
 
 test('queries all curated issue-context relationships as the current Atlassian user', async () => {
   let capturedQuery = '';
@@ -117,6 +124,66 @@ test('preserves safe failure state and does not parse non-2xx backend HTTP respo
   assert.match(result.warning, /Teamwork Graph/i);
 });
 
+test('retries boundedly on HTTP 429 rate limits and recovers when a retry succeeds', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          if (attempts === 1) {
+            return { ok: false, status: 429, async json() { return {}; } };
+          }
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalDeployments: {
+                edges: [{ node: { id: 'dep-retry-1', displayName: 'Prod rollout', state: 'SUCCESSFUL' } }],
+                pageInfo: { hasNextPage: false, endCursor: null }
+              },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, 2);
+  assert.equal(result.status, 'available');
+  assert.equal(result.deployments[0].id, 'dep-retry-1');
+});
+
+test('stops retrying after MAX_RATE_LIMIT_RETRIES when HTTP 429 persists', async () => {
+  let attempts = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          attempts += 1;
+          return { ok: false, status: 429, async json() { return {}; } };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(attempts, MAX_RATE_LIMIT_RETRIES + 1);
+  assert.equal(result.status, 'unavailable');
+  assert.match(result.warning, /Teamwork Graph/i);
+});
+
 test('returns safe unavailable evidence when a backend HTTP response body is not valid JSON', async () => {
   const apiClient = {
     asUser() {
@@ -160,6 +227,170 @@ test('returns unavailable evidence without making a request when the issue ident
   assert.equal(requestCount, 0);
   assert.equal(result.status, 'unavailable');
   assert.match(result.warning, /issue/i);
+});
+
+test('paginates each evidence category independently up to its per-category page limit', async () => {
+  let requestCount = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph(_query, variables) {
+          requestCount += 1;
+          const data = {};
+          const categories = [
+            ['goals', 'jiraWorkItemGoals', 'goalsAfter', (page) => ({ id: `goal-${page}`, name: `Goal ${page}` })],
+            ['deployments', 'jiraWorkItemLinkedExternalDeployments', 'deploymentsAfter', (page) => ({ id: `deployment-${page}`, displayName: `Deployment ${page}`, state: 'SUCCESSFUL' })],
+            ['pullRequests', 'jiraWorkItemLinkedExternalPullRequests', 'pullRequestsAfter', (page) => ({ id: `pr-${page}`, title: `Pull request ${page}`, status: 'MERGED' })]
+          ];
+          for (const [key, field, cursorField, makeNode] of categories) {
+            const includeField = key === 'goals' ? 'includeGoals'
+              : key === 'deployments' ? 'includeDeployments' : 'includePullRequests';
+            if (!variables[includeField]) continue;
+            const cursor = variables[cursorField];
+            const page = cursor ? Number(cursor.split('-')[1]) : 0;
+            data[field] = {
+              edges: [{ node: makeNode(page) }],
+              pageInfo: { hasNextPage: page < 2, endCursor: page < 2 ? `${key}-${page + 1}` : null }
+            };
+          }
+          return { data };
+        }
+      };
+    }
+  };
+
+  const result = await fetchTeamworkGraphEvidence(
+    apiClient,
+    '10006',
+    'c0e47565-a2b1-472f-bd30-5c1e3684bb1e'
+  );
+
+  assert.equal(requestCount, 3);
+  assert.equal(result.goals.length, 3);
+  assert.equal(result.deployments.length, 3);
+  assert.equal(result.pullRequests.length, 3);
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.truncatedCategories, []);
+});
+
+test('deduplicates repeated evidence IDs across pages without dropping distinct records', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          const goalEdges = calls === 1
+            ? [
+              { node: { id: 'goal-shared', name: 'First version' } },
+              { node: { id: 'goal-unique-1', name: 'Unique one' } },
+              { node: { name: 'Missing identifier' } }
+            ]
+            : [
+              { node: { id: 'goal-shared', name: 'Conflicting later version' } },
+              { node: { id: 'goal-unique-2', name: 'Unique two' } }
+            ];
+          return {
+            data: {
+              jiraWorkItemGoals: {
+                edges: goalEdges,
+                pageInfo: { hasNextPage: calls === 1, endCursor: calls === 1 ? 'goals-page-2' : null }
+              },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.goals.map((goal) => goal.id), ['goal-shared', 'goal-unique-1', 'goal-unique-2']);
+  assert.equal(result.goals[0].name, 'First version');
+});
+
+test('marks a category partial when pagination metadata is missing after receiving records', async () => {
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          return {
+            data: {
+              jiraWorkItemGoals: { edges: [{ node: { id: 'goal-metadata-1', name: 'Goal' } }] },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 1);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /could not be loaded|pagination/i);
+});
+
+test('marks a category partial when the server repeats a pagination cursor', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          const edges = [{ node: { id: `goal-repeat-${calls}`, name: 'Goal' } }];
+          return {
+            data: {
+              jiraWorkItemGoals: { edges, pageInfo: { hasNextPage: true, endCursor: 'same-cursor' } },
+              jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+            }
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 2);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /Pagination could not be completed/i);
+});
+
+test('marks a category partial when a later page returns a permission error', async () => {
+  let calls = 0;
+  const apiClient = {
+    asUser() {
+      return {
+        async requestTeamworkGraph() {
+          calls += 1;
+          if (calls === 1) {
+            return {
+              data: {
+                jiraWorkItemGoals: { edges: [{ node: { id: 'goal-before-denial', name: 'Visible goal' } }], pageInfo: { hasNextPage: true, endCursor: 'next-goal' } },
+                jiraWorkItemLinkedExternalDeployments: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+                jiraWorkItemLinkedExternalPullRequests: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } }
+              }
+            };
+          }
+          return {
+            data: null,
+            errors: [{ message: 'Forbidden', extensions: { code: 'PERMISSION_DENIED' } }]
+          };
+        }
+      };
+    }
+  };
+  const result = await fetchTeamworkGraphEvidence(apiClient, '10006', 'c0e47565-a2b1-472f-bd30-5c1e3684bb1e');
+  assert.equal(calls, 2);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.goals.length, 1);
+  assert.deepEqual(result.truncatedCategories, ['goals']);
+  assert.match(result.warning, /could not be loaded/i);
 });
 
 test('does not fail the Jira resolver when Teamwork Graph denies access', async () => {

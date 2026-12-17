@@ -263,3 +263,32 @@ test('does not treat priority downgrades or unknown priority labels as escalatio
   });
   assert.equal(leads.filter((item) => item.sourceType === 'jiraChangelog').length, 0);
 });
+
+test('falls back to valid secondary timestamps when primary deployment or pull request timestamp is invalid', () => {
+  const leads = buildInvestigationLeads({
+    issue: { created: '2026-12-01T10:00:00Z' },
+    teamworkGraph: {
+      status: 'available',
+      deployments: [{
+        id: 'dep-fallback',
+        title: 'Fallback deployment',
+        state: 'FAILED',
+        environmentType: 'PRODUCTION',
+        createdAt: 'not-a-timestamp',
+        updatedAt: '2026-12-01T09:30:00Z'
+      }],
+      pullRequests: [{
+        id: 'pr-fallback',
+        title: 'Fallback PR',
+        status: 'MERGED',
+        updatedAt: 'not-a-timestamp',
+        createdAt: '2026-12-01T09:15:00Z'
+      }],
+      goals: []
+    }
+  });
+  const depLead = leads.find((lead) => lead.sourceId === 'dep-fallback');
+  const prLead = leads.find((lead) => lead.sourceId === 'pr-fallback');
+  assert.equal(depLead?.priority, 'high');
+  assert.equal(prLead?.priority, 'medium');
+});

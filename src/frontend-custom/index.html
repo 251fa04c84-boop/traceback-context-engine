@@ -4,24 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TraceBack Context Engine</title>
-  <style>
-    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { margin: 0; padding: 24px; color: #172b4d; background: #fff; }
-    main { max-width: 720px; margin: 0 auto; }
-    h1 { font-size: 20px; margin: 0 0 12px; }
-    p { line-height: 1.5; }
-    .status { border: 1px solid #b3bac5; border-radius: 8px; padding: 16px; background: #f7f8f9; }
-    .label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #44546f; }
-  </style>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main>
-    <h1>TraceBack Context Engine</h1>
-    <section class="status" role="status" aria-live="polite">
-      <p class="label">Custom UI render check</p>
-      <p><strong>The TraceBack Custom UI resource loaded successfully.</strong></p>
-      <p>This is a temporary diagnostic screen. It confirms the Custom UI resource can render independently of the native UI Kit frontend. Investigation data is not loaded on this screen.</p>
+  <main id="app" class="tb-shell" aria-live="polite">
+    <section class="tb-card tb-loading-card" role="status">
+      <div class="tb-spinner" aria-hidden="true"></div>
+      <div class="tb-stack-xs">
+        <p class="tb-kicker">TraceBack Context Engine</p>
+        <p class="tb-muted">Initializing Jira issue context…</p>
+      </div>
     </section>
   </main>
+  <noscript>
+    <main class="tb-shell">
+      <section class="tb-banner tb-banner-error">
+        <strong>JavaScript is required</strong>
+        <p>Enable JavaScript to inspect Jira issue context and linked evidence.</p>
+      </section>
+    </main>
+  </noscript>
+  <script src="./app.bundle.js" defer></script>
 </body>
 </html>
