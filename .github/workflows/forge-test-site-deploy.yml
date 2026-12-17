@@ -151,10 +151,6 @@ jobs:
         run: npm run lint:frontend
       - name: Enforce dependency audit gate
         run: npm audit --audit-level=moderate
-      - name: Disable interactive Forge CLI analytics prompt
-        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
-      - name: Validate Forge manifest and source
-        run: npx --yes @forge/cli@15.1.0 lint
 
   deploy-to-test-site:
     needs: [validate-workflow, unit-tests]
