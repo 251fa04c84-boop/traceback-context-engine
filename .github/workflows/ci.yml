@@ -154,7 +154,6 @@ jobs:
           }
           NODE
       - name: Disable interactive Forge CLI analytics prompt
-        if: github.event_name != 'pull_request'
         run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Validate Forge manifest and source with CLI
         env:
