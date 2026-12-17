@@ -89,7 +89,39 @@
     if (status === 'empty') {
       return `No linked ${plural} records were returned for this issue to the current user. This does not prove no related evidence exists elsewhere.`;
     }
-    return `No linked ${plural} records were returned for this issue.`;
+    return `No linked ${plural} records were returned to the current user. Teamwork Graph scopes or source permissions may filter this category; this does not prove that no related ${plural} evidence exists.`;
+  }
+
+  function filterTimelineEvents(evidenceTimeline, sourceFilter = 'all') {
+    const events = Array.isArray(evidenceTimeline?.events) ? evidenceTimeline.events : [];
+    const normalizedFilter = typeof sourceFilter === 'string' && sourceFilter ? sourceFilter : 'all';
+    if (normalizedFilter === 'all') {
+      return selectVisibleTimelineEvents(evidenceTimeline);
+    }
+    const filteredEvents = events.filter((event) => event && event.sourceType === normalizedFilter);
+    return selectVisibleTimelineEvents({
+      ...evidenceTimeline,
+      events: filteredEvents,
+      eventCount: filteredEvents.length
+    });
+  }
+
+  function countTimelineSources(evidenceTimeline) {
+    const events = Array.isArray(evidenceTimeline?.events) ? evidenceTimeline.events : [];
+    const counts = {
+      all: events.length,
+      deployment: 0,
+      pullRequest: 0,
+      jiraChangelog: 0,
+      jiraIssue: 0,
+      goal: 0
+    };
+    for (const event of events) {
+      if (event && Object.prototype.hasOwnProperty.call(counts, event.sourceType)) {
+        counts[event.sourceType] += 1;
+      }
+    }
+    return counts;
   }
 
   function selectVisibleTimelineEvents(evidenceTimeline) {
@@ -162,14 +194,23 @@
   }
 
   function buildEvidenceReceiptDownload(displayedIncident, displayedIssueKey) {
-    if (!displayedIncident || typeof displayedIncident !== 'object') {
+    if (
+      !displayedIncident || typeof displayedIncident !== 'object'
+      || !displayedIncident.evidenceSnapshot || typeof displayedIncident.evidenceSnapshot !== 'object'
+      || !displayedIncident.evidenceReceipt || typeof displayedIncident.evidenceReceipt !== 'object'
+    ) {
       return null;
     }
     const safeKey = isValidIssueKey(displayedIssueKey) ? displayedIssueKey : 'traceback-issue';
+    const exportPayload = {
+      schemaVersion: 1,
+      evidenceSnapshot: displayedIncident.evidenceSnapshot,
+      evidenceReceipt: displayedIncident.evidenceReceipt
+    };
     return {
       fileName: `${safeKey}-traceback-evidence.json`,
       fileType: 'application/json',
-      content: JSON.stringify(displayedIncident, null, 2)
+      content: JSON.stringify(exportPayload, null, 2)
     };
   }
 
@@ -181,6 +222,8 @@ module.exports = {
   getSiteBaseUrl,
   sanitizeUrl,
   getCategoryEmptyStateMessage,
+  filterTimelineEvents,
+  countTimelineSources,
   selectVisibleTimelineEvents,
   formatCoverageSummary,
   formatRecordCounts,

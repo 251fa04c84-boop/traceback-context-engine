@@ -1,5 +1,6 @@
 'use strict';
 
+  const { buildInvestigationSynthesis } = require('../domain/investigation-synthesis');
   const SAMPLE_BANNER = 'SAMPLE, not your site’s data.';
 
   const BASE_ISSUE = {
@@ -377,20 +378,33 @@
           ...clone(RELATED_LEADS)
         ];
 
+    const baseIssue = clone(BASE_ISSUE);
+    const relatedPastWork = {
+      source: 'Jira related past work',
+      status: 'unavailable',
+      items: [],
+      total: 0,
+      truncated: false,
+      warning: 'Related past work is not included in this local sample.'
+    };
+    const investigationSynthesis = buildInvestigationSynthesis({
+      issue: baseIssue,
+      teamworkGraph,
+      changelog: baseIssue.changelog,
+      relatedPastWork,
+      evidenceTimeline,
+      investigationLeads,
+      capturedAt: '2026-12-02T10:00:00.000Z'
+    });
+
     return {
-      ...clone(BASE_ISSUE),
+      ...baseIssue,
       teamworkGraph,
       evidenceTimeline,
       investigationLeads,
+      investigationSynthesis,
       evidenceReceipt: null,
-      relatedPastWork: {
-        source: 'Jira related past work',
-        status: 'unavailable',
-        items: [],
-        total: 0,
-        truncated: false,
-        warning: 'Related past work is not included in this local sample.'
-      },
+      relatedPastWork,
       isSample: true,
       sampleCase: mode,
       sampleBanner: SAMPLE_BANNER,
