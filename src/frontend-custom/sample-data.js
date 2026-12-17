@@ -1,6 +1,7 @@
 'use strict';
 
   const { buildInvestigationSynthesis } = require('../domain/investigation-synthesis');
+  const { rankRelatedPastWork } = require('../domain/related-past-work');
   const SAMPLE_BANNER = 'SAMPLE, not your site’s data.';
 
   const BASE_ISSUE = {
@@ -13,8 +14,8 @@
     created: '2026-12-01T10:00:00.000Z',
     updated: '2026-12-01T11:15:00.000Z',
     projectKey: 'SAMPLE',
-    labels: [],
-    components: [],
+    labels: ['checkout', 'payments'],
+    components: ['Payment Service'],
     evidenceSources: ['Jira issue fields'],
     relatedWorkItems: [
       {
@@ -60,6 +61,37 @@
       warning: 'Sample history is deliberately partial; older synthetic entries are omitted.'
     }
   };
+
+  const SAMPLE_PAST_WORK_CANDIDATES = [
+    {
+      key: 'SAMPLE-38',
+      fields: {
+        summary: 'Payment retries increase after checkout rollout — queue saturation',
+        description: 'Synthetic past incident involving payment retry queue growth after a checkout rollout.',
+        status: { name: 'Done' },
+        issuetype: { name: 'Bug' },
+        priority: { name: 'High' },
+        labels: ['checkout', 'payments'],
+        components: [{ name: 'Payment Service' }],
+        created: '2026-11-28T09:00:00.000Z',
+        updated: '2026-11-30T16:00:00.000Z'
+      }
+    },
+    {
+      key: 'SAMPLE-35',
+      fields: {
+        summary: 'Checkout timeout after payment gateway retry change',
+        description: 'Synthetic past incident involving gateway timeout behavior and retry handling.',
+        status: { name: 'Resolved' },
+        issuetype: { name: 'Incident' },
+        priority: { name: 'Medium' },
+        labels: ['checkout'],
+        components: [{ name: 'Checkout API' }],
+        created: '2026-11-25T12:00:00.000Z',
+        updated: '2026-11-29T10:00:00.000Z'
+      }
+    }
+  ];
 
   const PARTIAL_GRAPH = {
     source: 'Atlassian Teamwork Graph',
@@ -381,11 +413,11 @@
     const baseIssue = clone(BASE_ISSUE);
     const relatedPastWork = {
       source: 'Jira related past work',
-      status: 'unavailable',
-      items: [],
-      total: 0,
+      status: 'available',
+      items: rankRelatedPastWork(baseIssue, SAMPLE_PAST_WORK_CANDIDATES),
+      total: SAMPLE_PAST_WORK_CANDIDATES.length,
       truncated: false,
-      warning: 'Related past work is not included in this local sample.'
+      warning: 'Synthetic related past-work records are included only to demonstrate the ranking.'
     };
     const investigationSynthesis = buildInvestigationSynthesis({
       issue: baseIssue,
