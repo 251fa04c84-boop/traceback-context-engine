@@ -17,6 +17,7 @@ on:
         options:
           - release/codegeist-clean-mainline-2026-12-02
           - work/restore-full-ui-2026-12-09
+          - integration/traceback-release-candidate-2026-12-17
         default: work/restore-full-ui-2026-12-09
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
@@ -84,6 +85,7 @@ jobs:
               "needs: validate-workflow",
               "expected_source=\"65698605a17a16ed4c450f0c84bbb4bb01317a49\"",
               "expected_source=\"10b6eae52fad2e845b62bbdd2ccc8600e6991653\"",
+              "expected_source=\"3d45da5bd8ed0c99f7235485abcd8911057945c1\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
@@ -149,6 +151,9 @@ jobs:
               ;;
             work/restore-full-ui-2026-12-09)
               expected_source="10b6eae52fad2e845b62bbdd2ccc8600e6991653"
+              ;;
+            integration/traceback-release-candidate-2026-12-17)
+              expected_source="3d45da5bd8ed0c99f7235485abcd8911057945c1"
               ;;
             *)
               echo "::error title=Unapproved source branch::Only explicitly pinned CI-reviewed snapshots are selectable."
