@@ -163,6 +163,8 @@ jobs:
         run: npm run lint:syntax
       - name: Build and lint frontend
         run: npm run lint:frontend
+      - name: Disable interactive Forge CLI analytics prompt
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Validate Forge manifest and source with CLI
         run: npx --yes @forge/cli@15.1.0 lint
       - name: Enforce dependency audit gate
