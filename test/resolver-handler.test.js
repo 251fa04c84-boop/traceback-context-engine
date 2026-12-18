@@ -95,7 +95,7 @@ test('resolver handler fetches only the active Jira issue and returns normalized
   const jiraPaths = calls.jira.map(({ url }) => new URL(url, 'https://jira.example').pathname);
   assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/issue/DEMO-9')));
   assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/issue/DEMO-9/changelog')));
-  assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/search')));
+  assert.ok(jiraPaths.some((pathname) => pathname.endsWith('/search/jql')));
   const issueRequest = calls.jira.find(({ url }) =>
     new URL(url, 'https://jira.example').pathname.endsWith('/issue/DEMO-9')
   );

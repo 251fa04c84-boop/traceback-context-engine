@@ -4,6 +4,7 @@ const { buildInvestigationResult } = require('./investigation-result');
 
 async function runTracebackInvestigationAction({
   payload = {},
+  context = {},
   api,
   route,
   fetchJiraIssue,
@@ -16,12 +17,24 @@ async function runTracebackInvestigationAction({
   fetchRelatedPastWork,
   buildInvestigationLeads
 }) {
-  const actionContext = payload.context || {};
+  const actionContext = payload?.context && typeof payload.context === 'object' ? payload.context : {};
+  const invocationContext = context && typeof context === 'object' ? context : {};
+  const invocationIssueKey = invocationContext.extension?.issue?.key || invocationContext.platformContext?.issueKey;
+  if (
+    typeof actionContext.jira?.issueKey === 'string'
+    && actionContext.jira.issueKey.trim()
+    && typeof invocationIssueKey === 'string'
+    && invocationIssueKey.trim()
+    && actionContext.jira.issueKey.trim() !== invocationIssueKey.trim()
+  ) {
+    throw new Error('The active Jira issue context is inconsistent.');
+  }
   const issueKey = resolveActionIssueKey(
-    payload.issueKey,
-    actionContext.jira?.issueKey,
+    payload?.issueKey,
+    actionContext.jira?.issueKey ?? invocationIssueKey,
     actionContext.jira?.url
   );
+  const effectiveCloudId = actionContext.cloudId || invocationContext.cloudId;
 
   const issue = await fetchJiraIssue(
     () => api.asUser().requestJira(
@@ -32,7 +45,7 @@ async function runTracebackInvestigationAction({
   );
   const normalizedIssue = normalizeIssue(issue);
   const [teamworkGraph, jiraChangelog, relatedPastWork] = await Promise.all([
-    fetchTeamworkGraphEvidence(api, issue.id, actionContext.cloudId),
+    fetchTeamworkGraphEvidence(api, issue.id, effectiveCloudId),
     typeof fetchJiraChangelog === 'function'
       ? fetchJiraChangelog(
         (startAt = 0, maxResults = 50) => api.asUser().requestJira(

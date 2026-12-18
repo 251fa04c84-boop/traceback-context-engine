@@ -20,7 +20,7 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     // once headers arrive while response.json() is still waiting on the body.
     const { response, body } = await withTimeout(async () => {
       const response = await apiClient.asUser().requestJira(
-        route`/rest/api/3/search?jql=${jql}&fields=summary,description,status,issuetype,priority,created,updated,labels,components&maxResults=${MAX_RESULTS}`,
+        route`/rest/api/3/search/jql?jql=${jql}&fields=summary,description,status,issuetype,priority,created,updated,labels,components&maxResults=${MAX_RESULTS}`,
         { headers: { Accept: 'application/json' } }
       );
       const statusCode = Number(response?.status);
@@ -42,8 +42,9 @@ async function fetchRelatedPastWork(apiClient, route, issue, options = {}) {
     }
     const candidates = Array.isArray(body?.issues) ? body.issues : [];
     const items = rankRelatedPastWork(issue, candidates);
+    const hasNextPageToken = typeof body?.nextPageToken === 'string' && body.nextPageToken.trim().length > 0;
     const total = Number.isSafeInteger(body?.total) && body.total >= 0 ? body.total : candidates.length;
-    const truncated = total > MAX_RESULTS;
+    const truncated = body?.isLast === false || hasNextPageToken || total > MAX_RESULTS;
     return {
       source: 'Jira related past work',
       status: truncated ? 'partial' : items.length ? 'available' : 'empty',

@@ -55,8 +55,9 @@ resolver.define('getIssueContext', async ({ payload, context }) => {
 
 // Rovo action: all reads run as the invoking user; action input never grants
 // authorization. Active issue context is authoritative when Atlassian supplies it.
-exports.getTracebackInvestigation = (payload = {}) => runTracebackInvestigationAction({
+exports.getTracebackInvestigation = (payload = {}, context = {}) => runTracebackInvestigationAction({
   payload,
+  context,
   api,
   route,
   fetchJiraIssue,
