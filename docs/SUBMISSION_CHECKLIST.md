@@ -1,3 +1,40 @@
+# CURRENT RELEASE STATUS — 18 DECEMBER 2026
+
+This section is authoritative and supersedes historical candidate references below.
+
+- Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `7fde50f869331f8bec699fbe02eb090b492efeee`.
+- Exact-head CI: [run #1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672) succeeded: 4,375 tests passed; 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN); syntax lint, frontend build and Forge lint passed; npm audit reported zero vulnerabilities. Synthetic benchmark is fixture regression consistency, not real-world RCA accuracy.
+- Live Jira panel: manually observed working on isolated test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0. See `docs/ACCEPTANCE_EVIDENCE.md`.
+- PR #94 remains open and draft. Independent human review is outstanding. Do not merge without it.
+
+## Remaining release gates
+
+| Gate | Status |
+|---|---|
+| Exact-head automated CI | PASS |
+| Jira panel on isolated synthetic test tenant | PASS, limited manual acceptance |
+| Related-work filtering | PASS on synthetic fixtures and observed test behavior |
+| Independent human review | PENDING — qualified human review required |
+| Rovo agent discovery/invocation | UNVERIFIED — deferred due to account/admin access |
+| MCP visibility/client invocation | UNVERIFIED — requires admin enablement and client test |
+| Two-user permission isolation | UNVERIFIED — requires two distinct test accounts |
+| Genuine linked Teamwork Graph delivery records | UNVERIFIED — current panel Graph categories were empty |
+| Installed-panel export/receipt round-trip | UNVERIFIED |
+| Public demo under five minutes | PENDING — entrant must record, caption and publish |
+| Official judge installation URL | PENDING — entrant/admin must generate and verify |
+| Devpost form and entrant declarations | PENDING — entrant must complete personally |
+
+## Safety and claims
+
+- No production deployment, installation, upgrade, registration, scope expansion or production tenant mutation.
+- Do not use `--confirm-scopes`; do not change manifest scopes without explicit authorization.
+- The current DEV install is limited to the isolated test tenant. All test issues and metrics are synthetic.
+- Do not claim Rovo, MCP, two-user isolation, genuine Graph delivery records, real-world RCA accuracy or measured business impact as verified.
+- A truthful product walkthrough can show the current Jira panel if the synthetic data is clearly labelled and evidence gaps are explained.
+- The entrant must personally complete legal eligibility, project provenance, AI disclosure, YouTube publication, judge installation-link verification and Devpost submission.
+
+---
+
 # Codegeist 2026 submission and release checklist
 
 **Current feature/release candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, targeting the protected release candidate branch. PR #62 remains open, draft and unmerged.  
