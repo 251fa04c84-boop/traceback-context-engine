@@ -221,6 +221,24 @@ test('preserves negation outside the known synthetic-fixture disclaimer', () => 
   assert.deepEqual(tokenize('gateway is not healthy after timeout'), ['gateway', 'not', 'healthy', 'timeout']);
 });
 
+test('excludes generic observed/reports wording from related-work matching', () => {
+  assert.deepEqual(tokenize('observed reports elevated response latency'), ['elevated', 'response', 'latency']);
+  const syntheticIssue = {
+    ...issue,
+    summary: 'API latency spike after deployment',
+    description: 'Observed signals: the service reports elevated response latency.',
+    labels: [],
+    components: []
+  };
+  const results = rankRelatedPastWork(syntheticIssue, [
+    candidate('PAY-703', {
+      summary: 'Background job failures',
+      description: 'Observed signals: the worker reports elevated response latency.'
+    })
+  ]);
+  assert.deepEqual(results, []);
+});
+
 test('does not rank candidates that overlap only on synthetic incident boilerplate', () => {
   const syntheticIssue = {
     ...issue,
