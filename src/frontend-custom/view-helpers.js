@@ -193,6 +193,77 @@
     return raw.slice(0, 300);
   }
 
+  function buildMarkdownIncidentBrief(displayedIncident, displayedIssueKey) {
+    if (!displayedIncident || typeof displayedIncident !== 'object') {
+      return '';
+    }
+    const key = isValidIssueKey(displayedIssueKey) ? displayedIssueKey : (displayedIncident.key || 'Unknown issue');
+    const syn = displayedIncident.investigationSynthesis || {};
+    const completeness = syn.confidence || {};
+    const facts = Array.isArray(syn.verifiedFacts) ? syn.verifiedFacts.slice(0, 6) : [];
+    const rels = Array.isArray(syn.evidenceBackedRelationships) ? syn.evidenceBackedRelationships.slice(0, 6) : [];
+    const leads = Array.isArray(displayedIncident.investigationLeads) ? displayedIncident.investigationLeads.slice(0, 6) : [];
+    const contradictions = Array.isArray(syn.contradictorySignals) ? syn.contradictorySignals : [];
+    const unknowns = Array.isArray(syn.unknownsAndMissingEvidence) ? syn.unknownsAndMissingEvidence : [];
+    const receipt = displayedIncident.evidenceReceipt;
+
+    const lines = [
+      `# TraceBack Investigation Brief — ${key}`,
+      `**Summary:** ${displayedIncident.summary || 'Untitled Jira issue'}`,
+      `**Status / Priority:** ${displayedIncident.status || 'Unknown'} | ${displayedIncident.priority || 'Unspecified'}`,
+      `**Evidence Completeness:** ${completeness.level || 'unknown'} — ${completeness.label || 'Bounded evidence completeness.'}`,
+      '',
+      `> **Evidence Boundary:** ${displayedIncident.evidenceBoundary || 'Linked records and timing are investigation leads, not proof of causation.'}`,
+      ''
+    ];
+
+    if (facts.length) {
+      lines.push('## Verified Observed Facts');
+      for (const f of facts) {
+        lines.push(`- ${f.statement} (${f.sourceSystem}${f.relevantTimestamp ? `, ${f.relevantTimestamp}` : ''})`);
+      }
+      lines.push('');
+    }
+
+    if (rels.length) {
+      lines.push('## Evidence-Backed Relationships');
+      for (const r of rels) {
+        lines.push(`- ${r.relationship}: ${r.targetSummary || r.sourceId} [${r.sourceSystem}] — *${r.limitations}*`);
+      }
+      lines.push('');
+    }
+
+    if (contradictions.length) {
+      lines.push('## Contradictory & Conflicting Signals');
+      for (const c of contradictions) {
+        lines.push(`- **${c.title}:** ${c.detail}`);
+      }
+      lines.push('');
+    }
+
+    if (leads.length) {
+      lines.push('## Suggested Next Checks (Unverified Hypotheses)');
+      for (const lead of leads) {
+        lines.push(`- **[${String(lead.priority || 'low').toUpperCase()}] ${lead.title}** (${lead.sourceLabel || lead.sourceType}): ${lead.rationale} | *Verify:* ${lead.verificationStep} | *Falsifier:* ${lead.falsifier}`);
+      }
+      lines.push('');
+    }
+
+    if (unknowns.length) {
+      lines.push('## Unknowns & Missing Evidence');
+      for (const u of unknowns) {
+        lines.push(`- ${u}`);
+      }
+      lines.push('');
+    }
+
+    if (receipt?.evidenceDigest) {
+      lines.push(`**Evidence SHA-256:** \`${receipt.evidenceDigest}\` (captured ${receipt.capturedAt || 'unknown'})`);
+    }
+
+    return lines.join('\n').trim();
+  }
+
   function buildEvidenceReceiptDownload(displayedIncident, displayedIssueKey) {
     if (
       !displayedIncident || typeof displayedIncident !== 'object'
@@ -228,5 +299,6 @@ module.exports = {
   formatCoverageSummary,
   formatRecordCounts,
   classifyError,
+  buildMarkdownIncidentBrief,
   buildEvidenceReceiptDownload
 };

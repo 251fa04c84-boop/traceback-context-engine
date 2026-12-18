@@ -1034,3 +1034,36 @@ test('evidence receipt export contains the exact normalized snapshot and verifie
 test('evidence receipt export refuses incomplete legacy payloads', () => {
   assert.equal(helpers.buildEvidenceReceiptDownload({ key: 'OPS-42' }, 'OPS-42'), null);
 });
+
+test('UI renders evidence-backed relationships and generates non-causal Markdown incident brief', async () => {
+  const { doc, rootElement, walk } = createDomShim();
+  const payload = makeIssueResult();
+  const controller = createAppController({
+    rootElement,
+    doc,
+    bridge: {
+      isAvailable: () => true,
+      getContext: async () => ({ extension: { issue: { key: 'OPS-42' } } }),
+      invoke: async () => payload
+    }
+  });
+
+  await controller.initialize();
+  assert.match(rootElement.textContent, /Evidence-backed relationships \(5\)/);
+  assert.match(rootElement.textContent, /operational causality is not established/i);
+
+  const briefBtn = walk(rootElement, (n) => n.tagName === 'BUTTON')
+    .find((b) => b.textContent === 'Copy incident brief (Markdown)');
+  assert.ok(briefBtn, 'Copy incident brief button should render');
+  briefBtn.click();
+  assert.match(rootElement.textContent, /Clipboard|JSON/i);
+
+  const md = helpers.buildMarkdownIncidentBrief(payload, 'OPS-42');
+  assert.match(md, /# TraceBack Investigation Brief — OPS-42/);
+  assert.match(md, /## Verified Observed Facts/);
+  assert.match(md, /## Evidence-Backed Relationships/);
+  assert.match(md, /## Suggested Next Checks \(Unverified Hypotheses\)/);
+  assert.match(md, /Falsifier:/);
+  assert.match(md, /Evidence SHA-256:/);
+  assert.doesNotMatch(md, /\broot cause is\b|\bcaused the incident\b/i);
+});

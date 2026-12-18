@@ -201,16 +201,16 @@ const sampleMod = require('./sample-data');
       render();
     }
 
-    function copyReceiptDigest(digest) {
-      if (!digest) {
-        state.copyNote = 'SHA-256 digest is unavailable.';
+    function copyTextToClipboard(text, successNote, emptyNote) {
+      if (!text) {
+        state.copyNote = emptyNote;
         render();
         return;
       }
       const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : null;
       if (clipboard && typeof clipboard.writeText === 'function') {
-        Promise.resolve(clipboard.writeText(digest)).then(() => {
-          state.copyNote = 'Copied SHA-256 digest to clipboard.';
+        Promise.resolve(clipboard.writeText(text)).then(() => {
+          state.copyNote = successNote;
           render();
         }).catch(() => {
           state.copyNote = 'Clipboard write was blocked in this frame; download the JSON export to verify offline.';
@@ -220,6 +220,15 @@ const sampleMod = require('./sample-data');
       }
       state.copyNote = 'Clipboard API unavailable in this frame; select the SHA-256 hash above or download JSON.';
       render();
+    }
+
+    function copyReceiptDigest(digest) {
+      copyTextToClipboard(digest, 'Copied SHA-256 digest to clipboard.', 'SHA-256 digest is unavailable.');
+    }
+
+    function copyIncidentBrief(displayedIncident, displayedIssueKey) {
+      const brief = helpers.buildMarkdownIncidentBrief(displayedIncident, displayedIssueKey);
+      copyTextToClipboard(brief, 'Copied Markdown incident brief to clipboard.', 'Incident brief is unavailable.');
     }
 
     function render() {
@@ -461,6 +470,28 @@ const sampleMod = require('./sample-data');
           synthChildren.push(factList);
         }
 
+        const relationships = Array.isArray(synthesis.evidenceBackedRelationships)
+          ? synthesis.evidenceBackedRelationships
+          : [];
+        synthChildren.push(el('h3', { className: 'tb-h3', text: `Evidence-backed relationships (${relationships.length})` }));
+        if (relationships.length > 0) {
+          for (const rel of relationships) {
+            synthChildren.push(
+              el('article', { className: 'tb-item-card tb-stack-xs' }, [
+                el('div', { className: 'tb-inline' }, [
+                  el('strong', { text: `${rel.relationship || 'Linked record'}: ${rel.targetSummary || rel.sourceId || 'Unknown'}` }),
+                  badge(rel.sourceSystem || rel.sourceType || 'Source')
+                ]),
+                rel.limitations ? el('p', { className: 'tb-muted', text: rel.limitations }) : null
+              ])
+            );
+          }
+        } else {
+          synthChildren.push(
+            el('p', { className: 'tb-muted', text: 'No cross-issue or Teamwork Graph relationships were returned to the current user.' })
+          );
+        }
+
         const alternatives = Array.isArray(synthesis.alternativeExplanations) ? synthesis.alternativeExplanations : [];
         if (alternatives.length > 0) {
           synthChildren.push(el('h3', { className: 'tb-h3', text: `Alternative explanations (${alternatives.length})` }));
@@ -633,6 +664,9 @@ const sampleMod = require('./sample-data');
               }),
               button('Copy SHA-256 digest', () => {
                 copyReceiptDigest(receipt.evidenceDigest);
+              }, { variant: 'subtle' }),
+              button('Copy incident brief (Markdown)', () => {
+                copyIncidentBrief(displayedIncident, displayedIssueKey);
               }, { variant: 'subtle' })
             ]),
             state.copyNote ? el('p', { className: 'tb-muted', text: state.copyNote }) : null,

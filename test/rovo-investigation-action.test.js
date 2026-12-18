@@ -210,3 +210,22 @@ test('includes related past work in the Rovo response and receipt', async () => 
   assert.equal(result.evidenceReceipt.recordCounts.relatedPastWorkTotal, 1);
   assert.equal(calls.asApp, 0);
 });
+
+test('uses second-argument Forge invocation context cloudId and rejects conflicting active issue context', async () => {
+  const { dependencies: deps, calls } = dependencies();
+  await runTracebackInvestigationAction({
+    ...deps,
+    payload: { issueKey: 'PAY-123' },
+    context: { cloudId: 'cloud-from-arg2', extension: { issue: { key: 'PAY-123' } } }
+  });
+  assert.equal(calls.graph[0].cloudId, 'cloud-from-arg2');
+
+  await assert.rejects(
+    runTracebackInvestigationAction({
+      ...deps,
+      payload: { issueKey: 'PAY-123', context: { jira: { issueKey: 'PAY-123' } } },
+      context: { extension: { issue: { key: 'PAY-999' } } }
+    }),
+    /inconsistent/i
+  );
+});
