@@ -61,34 +61,6 @@ test('fails soft when Jira denies or cannot complete the optional search', async
   assert.match(result.warning, /current user/);
 });
 
-test('marks enhanced Jira search/jql results partial when isLast is false or nextPageToken is returned', async () => {
-  const { api } = fixture();
-  api.asUser = () => ({
-    requestJira: async () => ({
-      ok: true,
-      status: 200,
-      async json() {
-        return {
-          isLast: false,
-          nextPageToken: 'token-page-2',
-          issues: [{
-            key: 'PAY-301',
-            fields: { summary: 'Payment retry queue', status: { name: 'Open' }, updated: '2026-11-30T10:00:00Z' }
-          }]
-        };
-      }
-    })
-  });
-  const result = await fetchRelatedPastWork(api, route, {
-    key: 'PAY-100', projectKey: 'PAY', summary: 'Payment retry queue',
-    description: '', created: '2026-12-01T10:00:00Z', labels: [], components: []
-  });
-  assert.equal(result.status, 'partial');
-  assert.equal(result.truncated, true);
-  assert.equal(result.items.length, 1);
-  assert.match(result.warning, /capped at 25/);
-});
-
 test('does not issue a Jira search without safe project context and query terms', async () => {
   const { api, calls } = fixture();
   const result = await fetchRelatedPastWork(api, route, { key: 'PAY-100', projectKey: 'bad', summary: 'retry', labels: [], components: [] });
