@@ -5,6 +5,7 @@ const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
+  'and', 'not',
   // Generic incident and synthetic-fixture boilerplate is not a technical signal.
   'data', 'evidence', 'fabricated', 'fictional', 'incident', 'production',
   'real', 'sample', 'scenario', 'signals', 'synthetic', 'test',
