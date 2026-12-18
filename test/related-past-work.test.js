@@ -217,6 +217,10 @@ test('excludes generic incident and synthetic-fixture boilerplate from technical
   );
 });
 
+test('preserves negation outside the known synthetic-fixture disclaimer', () => {
+  assert.deepEqual(tokenize('gateway is not healthy after timeout'), ['gateway', 'not', 'healthy', 'timeout']);
+});
+
 test('does not rank candidates that overlap only on synthetic incident boilerplate', () => {
   const syntheticIssue = {
     ...issue,
