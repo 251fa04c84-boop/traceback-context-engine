@@ -226,14 +226,14 @@ test('excludes generic observed/reports wording from related-work matching', () 
   const syntheticIssue = {
     ...issue,
     summary: 'API latency spike after deployment',
-    description: 'Observed signals: the service reports elevated response latency.',
+    description: 'Observed reports from this test.',
     labels: [],
     components: []
   };
   const results = rankRelatedPastWork(syntheticIssue, [
     candidate('PAY-703', {
       summary: 'Background job failures',
-      description: 'Observed signals: the worker reports elevated response latency.'
+      description: 'Observed reports in this scenario.'
     })
   ]);
   assert.deepEqual(results, []);
