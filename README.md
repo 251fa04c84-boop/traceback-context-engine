@@ -1,3 +1,9 @@
+# CURRENT PROJECT STATUS — 18 DECEMBER 2026
+
+Current candidate: PR #94, head `7fde50f869331f8bec699fbe02eb090b492efeee`. Exact-head CI run [#1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672) passed (4,375 tests; 20 synthetic benchmark cases with 17 TP, 0 FP, 0 FN; syntax/frontend lint; Forge lint; zero reported npm audit vulnerabilities). The Jira issue-context panel was manually observed working on isolated test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0. All issue data and benchmark scenarios are synthetic. Rovo/MCP invocation, two-user isolation, genuine linked Graph delivery records, and real-world RCA accuracy are not verified. PR #94 remains open/draft pending independent human review. No production deployment or mutation occurred.
+
+---
+
 # TraceBack Context Engine
 
 **From fragmented Jira context to evidence-backed incident investigation.**
