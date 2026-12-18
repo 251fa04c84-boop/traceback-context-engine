@@ -6,6 +6,12 @@ function isValidIssueKey(value) {
   return typeof value === 'string' && /^[A-Z][A-Z0-9_]*-[1-9]\d{0,9}$/.test(value.trim());
 }
 
+function normalizeProjectKey(value) {
+  if (typeof value !== 'string') return null;
+  const key = value.trim();
+  return /^[A-Z][A-Z0-9_]{0,63}$/.test(key) ? key : null;
+}
+
 function getIssueKeyFromProductContext(context) {
   const candidate = context?.extension?.issue?.key || context?.platformContext?.issueKey;
   if (typeof candidate !== 'string') return null;
@@ -108,7 +114,7 @@ function normalizeIssue(issue) {
     priority: sanitizeEvidenceText(fields.priority?.name || 'Unspecified', 120),
     created: typeof fields.created === 'string' ? sanitizeEvidenceText(fields.created, 100) : null,
     updated: typeof fields.updated === 'string' ? sanitizeEvidenceText(fields.updated, 100) : null,
-    projectKey: fields.project?.key ? sanitizeEvidenceText(fields.project.key, 64) : null,
+    projectKey: normalizeProjectKey(fields.project?.key),
     labels: Array.isArray(fields.labels) ? fields.labels.filter((label) => typeof label === 'string').map((label) => sanitizeEvidenceText(label, 120)) : [],
     components: Array.isArray(fields.components) ? fields.components.map((component) => sanitizeEvidenceText(component?.name || '', 120)).filter(Boolean) : [],
     evidenceSources: ['Jira issue fields'],
