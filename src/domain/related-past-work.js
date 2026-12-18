@@ -20,7 +20,7 @@ const MAX_JQL_VALUE_LENGTH = 120;
 
 function tokenize(value) {
   const text = typeof value === 'string'
-    ? value.normalize('NFKC').toLowerCase().replace(/\\bnot\\s+a\\s+real\\s+production\\s+incident\\b/gu, ' ')
+    ? value.normalize('NFKC').toLowerCase().replace(/\bnot\s+a\s+real\s+production\s+incident\b/gu, ' ')
     : '';
   const matches = text.match(/[\p{L}\p{N}]{3,}/gu) || [];
   const unique = [];
