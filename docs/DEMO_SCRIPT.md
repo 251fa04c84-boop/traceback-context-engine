@@ -1,3 +1,11 @@
+# CURRENT DEMO GUIDANCE — 18 DECEMBER 2026
+
+The Jira issue-context panel has been manually observed working on the isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0. PR #94 latest head `7fde50f869331f8bec699fbe02eb090b492efeee` passed exact-head CI run [#1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672): 4,375 tests, synthetic benchmark 17 TP/0 FP/0 FN across 20 cases, frontend build, Forge lint and zero reported npm audit vulnerabilities.
+
+A truthful under-five-minute walkthrough may show the working Jira panel, but clearly label all sample issues and metrics as synthetic. Explain that the panel currently has no linked Graph goals/deployments/PRs. Do not include or claim live Rovo/MCP invocation, two-user isolation, real-world RCA accuracy, MTTR improvement, or genuine external delivery records. The entrant must record, caption and publish the video and verify it is public. No video has been created or published by this update.
+
+---
+
 # TraceBack Context Engine — Codegeist 2026 demo script
 
 **Target runtime:** 4:25–4:40 (hard limit: under 5:00)  
