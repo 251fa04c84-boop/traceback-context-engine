@@ -7,8 +7,8 @@ const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
   'and',
   // Generic incident and synthetic-fixture boilerplate is not a technical signal.
-  'data', 'evidence', 'fabricated', 'fictional', 'incident', 'production',
-  'real', 'sample', 'scenario', 'signals', 'synthetic', 'test',
+  'data', 'evidence', 'fabricated', 'fictional', 'incident', 'observed', 'production',
+  'real', 'reports', 'sample', 'scenario', 'signals', 'synthetic', 'test',
   'between', 'could', 'does', 'during', 'from', 'have', 'into', 'issue', 'issues',
   'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
