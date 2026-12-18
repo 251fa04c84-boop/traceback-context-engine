@@ -1,3 +1,13 @@
+# CURRENT ACCEPTANCE STATUS — 18 DECEMBER 2026
+
+Latest PR #94 head `7fde50f869331f8bec699fbe02eb090b492efeee` passed exact-head CI run [#1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672): 4,375 tests passed; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN); syntax lint, frontend build and Forge lint passed; npm audit reported zero vulnerabilities. These benchmark results measure fixture regression consistency only.
+
+The Jira issue-context panel was manually observed working on isolated test tenant `traceback-dev-2026.atlassian.net`, Forge DEV environment `traceback-day2-2026`, app v2.4.0. The panel displayed TBTI-1, bounded Jira history, explicit TBTI-2 relationship, and synthetic related-work candidate TBTI-4. TBTI-2/TBTI-3 boilerplate-only similarity matches were excluded. Graph goal/deployment/pull-request categories were empty. All sample issues and metrics are synthetic.
+
+Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, and installed-panel export/receipt round-trip remain UNVERIFIED. PR #94 remains open/draft and needs independent human review. No production deployment or mutation occurred.
+
+---
+
 # Live acceptance evidence — human-run record
 
 **Current app candidate:** PR #94 branch `fix/related-work-boilerplate-filter-2026-12-18`, application commit `307ab676c6e788d1fbf13ff68cd04e976432ab59`, plus subsequent documentation-only commits. Exact-head application CI run #1866 passed: 4,375 tests, 20 synthetic incident benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches), syntax lint, frontend build, Forge lint and zero reported npm audit vulnerabilities. Synthetic benchmark results are fixture regression consistency only, not real-world RCA accuracy.
