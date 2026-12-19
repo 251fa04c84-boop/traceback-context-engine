@@ -2,13 +2,16 @@
 
 This section is authoritative and supersedes historical candidate references below.
 
-- Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `e09b162fbecddcf0fd47a2531c494a330220b207`.
-- Exact-head CI: [run #1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835) succeeded; all 15 validation steps passed.
+- Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `a28ad7db11a6615e3afe7933703ab6d45b099c24`.
+- Latest exact-head CI: [run #1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987) succeeded on this exact head. The `unit-tests` job completed all 15 substantive validation steps, including dependency-tree and patched ProseMirror checks, npm audit gate, tests, labelled incident regression evaluation, syntax/frontend lint, and Forge manifest/source validation.
+- Earlier application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed and 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN). That benchmark is fixture regression consistency, not real-world RCA accuracy. Do not infer numeric test/audit counts from run #1877; its job summary does not expose them.
 - Application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. This benchmark is fixture regression consistency, not real-world RCA accuracy.
 - Live Jira panel: manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The latest PR #94 head has not been redeployed there.
 - PR #94 remains open, draft and unmerged. Independent human review is outstanding. Do not merge without it.
 
 ## Remaining release gates
+
+Latest checks on 19 December: PR #94 is still open, draft and unmerged; GitHub currently returns no submitted reviews. Exact-head CI is green, but review and live acceptance remain separate gates.
 
 | Gate | Status |
 |---|---|
