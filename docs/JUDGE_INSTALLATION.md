@@ -1,14 +1,14 @@
 # Current judge-installation status — 19 December 2026
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94 is the current candidate. The application source passed CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) with 4,375 tests, build/lint and dependency audit gates. Last CI-validated PR commit `0e2de30a725ddbdef9004d1b3d5060a713d2f082` passed all 15 substantive steps in exact-head CI [#1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251). Subsequent commits only correct documentation status; they do not change application code, tests, dependencies, manifest, scopes or workflows, and no new CI run is available for the docs-only tip.
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94's exact CI-validated candidate is `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`; CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed 4,376 tests, the 20-case synthetic regression evaluator, build/lint, Forge CLI lint and strict npm audit (0 vulnerabilities). Synthetic benchmark consistency is not real-world RCA accuracy.
 
-The Jira panel was manually observed on isolated synthetic DEV tenant `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. PR #94's latest application candidate has not been redeployed there. This observation is not a judge installation.
+The Jira panel was manually observed on isolated synthetic DEV tenant `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. PR #94's current candidate has not been redeployed there. This is not a judge installation.
 
 ## Current blockers
 
 - No public Forge judge installation/share URL has been generated or verified.
 - No clean judge account has completed an end-to-end install.
-- Latest candidate has not been redeployed and browser-accepted on the isolated DEV tenant.
+- Current candidate has not been redeployed and browser-accepted on isolated DEV.
 - Independent human review of PR #94 is outstanding; the PR remains draft and unmerged.
 - Rovo/MCP invocation, two-user permission isolation, genuine linked Teamwork Graph records and installed-panel export/receipt round-trip remain unverified.
 - Public demo video under five minutes has not been recorded and published.
