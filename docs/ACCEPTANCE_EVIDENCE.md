@@ -1,10 +1,13 @@
-# CURRENT ACCEPTANCE STATUS — 18 DECEMBER 2026
+# CURRENT ACCEPTANCE STATUS — 19 DECEMBER 2026
 
-Latest PR #94 head `7fde50f869331f8bec699fbe02eb090b492efeee` passed exact-head CI run [#1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672): 4,375 tests passed; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN); syntax lint, frontend build and Forge lint passed; npm audit reported zero vulnerabilities. These benchmark results measure fixture regression consistency only.
+PR #94 application-code CI [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN), successful syntax/frontend/Forge lint and zero reported npm audit vulnerabilities. Exact PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24` passed all 15 substantive validation steps in [CI #1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987). New documentation commit CI #1879 is queued and has not yet passed.
 
-The Jira issue-context panel was manually observed working on isolated test tenant `traceback-dev-2026.atlassian.net`, Forge DEV environment `traceback-day2-2026`, app v2.4.0. The panel displayed TBTI-1, bounded Jira history, explicit TBTI-2 relationship, and synthetic related-work candidate TBTI-4. TBTI-2/TBTI-3 boilerplate-only similarity matches were excluded. Graph goal/deployment/pull-request categories were empty. All sample issues and metrics are synthetic.
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, Forge DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. This is limited manual acceptance of that installed build only; the latest PR #94 application candidate has not been redeployed there.
 
-Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, and installed-panel export/receipt round-trip remain UNVERIFIED. PR #94 remains open/draft and needs independent human review. No production deployment or mutation occurred.
+The observed panel displayed TBTI-1, bounded Jira history, an explicit TBTI-2 relationship, and synthetic related-work candidate TBTI-4. TBTI-2/TBTI-3 boilerplate-only similarity matches were excluded. Graph goal/deployment/pull-request categories were empty. All sample issues and metrics are synthetic.
+
+Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, installed-panel export/receipt round-trip, final judge installation access and public demo remain UNVERIFIED or PENDING. PR #94 remains open/draft/unmerged; independent human review is outstanding. No production deployment or mutation occurred.
+
 
 ---
 
