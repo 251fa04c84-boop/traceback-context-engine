@@ -37,9 +37,10 @@ TraceBack treats evidence quality as a first-class product feature. Rather than 
 - Manifest also contains Rovo agent/skill/action and MCP modules; their live discovery and invocation are not yet verified and are not claimed as demonstrated functionality in this submission draft.
 
 ## Current evidence and limitations
-- PR #94 application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency, not real-world RCA accuracy.
-- Last exact-head CI run [#1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251) passed on PR #94 commit `0e2de30a725ddbdef9004d1b3d5060a713d2f082`; all 15 substantive `unit-tests` job steps succeeded. Subsequent branch commits are documentation-only and have no new CI run. The run summary does not expose a numeric test count or audit vulnerability count, so none are claimed for this run.
-- The Jira panel was manually observed on isolated synthetic DEV site `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. The latest PR #94 head has not been redeployed to that site.
+
+- Exact-head PR #94 CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed on commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives, 0 priority mismatches; F1 1.0); successful dependency checks, build/lint, Forge CLI lint and zero npm audit vulnerabilities.
+- The benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact.
+- The Jira panel was manually observed on isolated synthetic DEV site `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. The latest PR #94 candidate has not been redeployed there.
 - The test panel showed Jira issue/history and an explicit related Jira issue. Graph goal/deployment/pull-request result categories were empty in the observed run.
 - All test issues and benchmark scenarios are synthetic. No production incident, real operational telemetry, real-world RCA accuracy or measured MTTR reduction is claimed.
 - Rovo agent invocation, external MCP client invocation, two-user live isolation, genuine linked Graph delivery records, installed-panel export/receipt round-trip and final-build judge installation are unverified.
