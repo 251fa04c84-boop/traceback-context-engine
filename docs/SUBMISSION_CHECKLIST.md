@@ -1,41 +1,29 @@
-# CURRENT RELEASE STATUS — 19 DECEMBER 2026
+# CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-This section is authoritative and supersedes historical candidate references below.
+PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
 
-- Last CI-validated PR #94 commit: `0e2de30a725ddbdef9004d1b3d5060a713d2f082`; branch `fix/related-work-boilerplate-filter-2026-12-18` has subsequent documentation-only status commits.
-- Exact-head CI: [run #1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251) succeeded on commit `0e2de30a725ddbdef9004d1b3d5060a713d2f082`. The `unit-tests` job completed all 15 substantive validation steps, including dependency-tree and patched ProseMirror checks, npm audit gate, tests, labelled incident regression evaluation, syntax/frontend lint, and Forge manifest/source validation. No CI run is currently available for the later docs-only branch tip.
-- Earlier application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed and 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN). That benchmark is fixture regression consistency, not real-world RCA accuracy. Do not infer numeric test/audit counts from run #1877; its job summary does not expose them.
-- Application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. This benchmark is fixture regression consistency, not real-world RCA accuracy.
-- Live Jira panel: manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The latest PR #94 head has not been redeployed there.
-- PR #94 remains open, draft and unmerged. GitHub currently returns no submitted reviews. Independent human review is outstanding. Do not merge without it.
+The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
 
-## Remaining release gates
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
 
-Latest checks on 19 December: PR #94 is still open, draft and unmerged; GitHub currently returns no submitted reviews. Exact-head CI #1883 is green on the current head, but review and live acceptance remain separate gates.
+No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
 
-| Gate | Status |
-|---|---|
-| Exact-head automated CI | PASS |
-| Jira panel on isolated synthetic test tenant | PASS, limited manual acceptance |
-| Related-work filtering | PASS on synthetic fixtures and observed test behavior |
-| Independent human review | PENDING — qualified human review required |
-| Rovo agent discovery/invocation | UNVERIFIED — deferred due to account/admin access |
-| MCP visibility/client invocation | UNVERIFIED — requires admin enablement and client test |
-| Two-user permission isolation | UNVERIFIED — requires two distinct test accounts |
-| Genuine linked Teamwork Graph delivery records | UNVERIFIED — current panel Graph categories were empty |
-| Installed-panel export/receipt round-trip | UNVERIFIED |
-| Public demo under five minutes | PENDING — entrant must record, caption and publish |
-| Official judge installation URL | PENDING — entrant/admin must generate and verify |
-| Devpost form and entrant declarations | PENDING — entrant must complete personally |
+## Release gates
 
-## Safety and claims
+- [x] Exact-head CI on PR #94 application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` (run #1890).
+- [x] Related-work boilerplate and production-context regression coverage.
+- [ ] Independent human review and approved merge.
+- [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
+- [ ] Two-user permission-isolation test with distinct authorized Atlassian accounts.
+- [ ] Rovo agent discovery and invocation.
+- [ ] MCP visibility and external-client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records and permission checks.
+- [ ] Installed-panel export/receipt round-trip.
+- [ ] Public demo under five minutes and verified judge installation instructions/link.
+- [ ] Entrant's personal eligibility/provenance declarations and Devpost submission.
 
-- No production deployment, installation, upgrade, registration, scope expansion or production tenant mutation.
-- Do not use `--confirm-scopes`; do not change manifest scopes without explicit authorization.
-- The current DEV install is limited to the isolated test tenant. All test issues and metrics are synthetic.
-- Do not claim Rovo, MCP, two-user isolation, genuine Graph delivery records, real-world RCA accuracy or measured business impact as verified.
-- A truthful product walkthrough can show the current Jira panel if the synthetic data is clearly labelled and evidence gaps are explained.
-- The entrant must personally complete legal eligibility, project provenance, AI disclosure, YouTube publication, judge installation-link verification and Devpost submission.
+Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
+
 
 ---
 
