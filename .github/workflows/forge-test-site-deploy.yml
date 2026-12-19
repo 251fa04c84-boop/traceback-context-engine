@@ -10,13 +10,13 @@ on:
       - .github/workflows/forge-test-site-deploy.yml
   workflow_dispatch:
     inputs:
-      source_branch:
-        description: Exact CI-reviewed app candidate branch (workflow itself must be dispatched from main)
+      source_snapshot:
+        description: Exact CI-validated application snapshot label (workflow itself must be dispatched from main)
         required: true
         type: choice
         options:
-          - integration/traceback-release-candidate-2026-12-17
-        default: integration/traceback-release-candidate-2026-12-17
+          - PR94-CI-validated-0e2de30a725ddbdef9004d1b3d5060a713d2f082
+        default: PR94-CI-validated-0e2de30a725ddbdef9004d1b3d5060a713d2f082
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
@@ -81,7 +81,7 @@ jobs:
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: [validate-workflow, unit-tests]",
-              "expected_source=\"8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29\"",
+              "expected_source=\"0e2de30a725ddbdef9004d1b3d5060a713d2f082\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
@@ -94,7 +94,7 @@ jobs:
               assert item in workflow, f"Missing staging safety invariant: {item}"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
           assert "  deploy-to-test-site:\n    needs: [validate-workflow, unit-tests]" in workflow, "Deployment must wait for validation and unit tests"
-          assert "ref: 8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29" in workflow, "Unit tests must use the exact approved candidate"
+          assert "ref: 0e2de30a725ddbdef9004d1b3d5060a713d2f082" in workflow, "Unit tests must use the exact approved candidate"
           assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
           forge_commands = [
               line for line in workflow.splitlines()
@@ -125,7 +125,7 @@ jobs:
       - name: Check out the exact CI-validated application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29
+          ref: 0e2de30a725ddbdef9004d1b3d5060a713d2f082
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Node.js 24
@@ -172,7 +172,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SOURCE_BRANCH: ${{ inputs.source_branch }}
+      SOURCE_SNAPSHOT: ${{ inputs.source_snapshot }}
       TARGET_SITE: ${{ inputs.target_site }}
       PRODUCTION_SITE_DOMAIN: ${{ secrets.FORGE_PRODUCTION_SITE_DOMAIN }}
       ALLOWED_TEST_SITE_DOMAIN: ${{ secrets.FORGE_TEST_SITE_DOMAIN }}
@@ -183,7 +183,7 @@ jobs:
       - name: Check out only the selected application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: 0e2de30a725ddbdef9004d1b3d5060a713d2f082
           fetch-depth: 0
           persist-credentials: false
 
@@ -191,12 +191,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "$SOURCE_BRANCH" in
-            integration/traceback-release-candidate-2026-12-17)
-              expected_source="8a59b6b9e4b9ecd7624a840d7f76b24253ccdd29"
+          case "$SOURCE_SNAPSHOT" in
+            PR94-CI-validated-0e2de30a725ddbdef9004d1b3d5060a713d2f082)
+              expected_source="0e2de30a725ddbdef9004d1b3d5060a713d2f082"
               ;;
             *)
-              echo "::error title=Unapproved source branch::Only the current exact CI-reviewed application snapshot is selectable."
+              echo "::error title=Unapproved source branch::Only the exact CI-validated PR #94 application snapshot is selectable."
               exit 1
               ;;
           esac
@@ -205,7 +205,7 @@ jobs:
             echo "::error title=Candidate is not the exact reviewed snapshot::Deployment requires the exact pinned commit, not a descendant with potentially unreviewed files."
             exit 1
           fi
-          echo "Selected application source is the exact CI-reviewed snapshot $expected_source."
+          echo "Selected application source is the exact CI-validated snapshot $expected_source."
           echo "The workflow executing this job is loaded from main; the candidate checkout is used only as application input."
 
       - name: Verify credentials, target allowlist and explicit confirmations
