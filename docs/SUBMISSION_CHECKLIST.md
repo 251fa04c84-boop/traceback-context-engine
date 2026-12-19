@@ -1,11 +1,12 @@
-# CURRENT RELEASE STATUS — 18 DECEMBER 2026
+# CURRENT RELEASE STATUS — 19 DECEMBER 2026
 
 This section is authoritative and supersedes historical candidate references below.
 
-- Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `7fde50f869331f8bec699fbe02eb090b492efeee`.
-- Exact-head CI: [run #1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672) succeeded: 4,375 tests passed; 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN); syntax lint, frontend build and Forge lint passed; npm audit reported zero vulnerabilities. Synthetic benchmark is fixture regression consistency, not real-world RCA accuracy.
-- Live Jira panel: manually observed working on isolated test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0. See `docs/ACCEPTANCE_EVIDENCE.md`.
-- PR #94 remains open and draft. Independent human review is outstanding. Do not merge without it.
+- Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `e09b162fbecddcf0fd47a2531c494a330220b207`.
+- Exact-head CI: [run #1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835) succeeded; all 15 validation steps passed.
+- Application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. This benchmark is fixture regression consistency, not real-world RCA accuracy.
+- Live Jira panel: manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The latest PR #94 head has not been redeployed there.
+- PR #94 remains open, draft and unmerged. Independent human review is outstanding. Do not merge without it.
 
 ## Remaining release gates
 
