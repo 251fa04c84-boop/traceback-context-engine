@@ -63,6 +63,10 @@ The isolated DEV tenant URL is not a judge installation link. Do not publish it 
 - Current code candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`.
 - Current candidate PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/94
 
+## Project start-date evidence — entrant confirmation required
+
+The repository's earliest located record for TraceBack Context Engine is **16 November 2026**: the repository creation timestamp and a dated initial design artifact. This is an evidence-supported earliest located date, not proof that no earlier sketches, prototypes or uncommitted work existed. The entrant should use 16 November 2026 only if it accurately reflects the actual start of this Codegeist project and disclose any earlier work if applicable. Do not use the 29 October 2026 creation date of the separate TraceBack AI repository as the start date for this project.
+
 ## Entrant-only fields to complete in Devpost
 The Devpost form requires the entrant to provide or confirm:
 - Submitter type and country of residence.
