@@ -273,3 +273,10 @@ test('preserves meaningful technical symptom overlap after boilerplate filtering
   assert.equal(results.length, 1);
   assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['gateway', 'retry', 'saturation', 'timeout']);
 });
+
+test('preserves production as a meaningful deployment-environment term', () => {
+  assert.deepEqual(
+    tokenize('production API service reports elevated latency'),
+    ['production', 'api', 'service', 'elevated', 'latency']
+  );
+});
