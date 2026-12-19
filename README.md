@@ -1,5 +1,29 @@
 # CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
+Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`. Latest verified CI run #1877 passed on commit `a28ad7db11a6615e3afe7933703ab6d45b099c24`; all 15 substantive validation steps in the `unit-tests` job succeeded. This run does not cover later documentation commits. No CI run has yet been observed for the latest documentation updates.
+
+Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency only, not real-world RCA accuracy.
+
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot; PR #94's latest application candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
+
+No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
+
+## Release gates
+
+- [x] CI on application candidate and PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24`.
+- [ ] Fresh CI on the latest documentation-only commits.
+- [ ] Independent human review and approved merge.
+- [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
+- [ ] Two-user permission-isolation test with distinct authorized accounts.
+- [ ] Rovo agent discovery and invocation.
+- [ ] MCP visibility and external-client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records and permission checks.
+- [ ] Installed-panel export/receipt round-trip.
+- [ ] Public demo under five minutes and verified judge installation instructions/link.
+- [ ] Entrant's personal eligibility/provenance declarations and Devpost submission.
+
+Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
+
 Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `e09b162fbecddcf0fd47a2531c494a330220b207`. Exact-head CI run [#1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835) completed successfully; all 15 validation steps passed. Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture consistency only, not real-world RCA accuracy.
 
 The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from the earlier application source snapshot; the latest PR #94 head has not been redeployed to that tenant. Rovo/MCP invocation, two-user isolation, genuine linked Graph delivery records, receipt export round-trip and real-world RCA accuracy remain unverified. PR #94 is open, draft and unmerged; independent human review is outstanding. No production deployment or mutation occurred.
