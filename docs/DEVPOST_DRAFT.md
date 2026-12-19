@@ -38,7 +38,7 @@ TraceBack treats evidence quality as a first-class product feature. Rather than 
 
 ## Current evidence and limitations
 - PR #94 application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency, not real-world RCA accuracy.
-- Exact-head CI run [#1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835) passed all 15 validation steps on commit `e09b162fbecddcf0fd47a2531c494a330220b207`. Subsequent commits update documentation only; a fresh CI run for the newest documentation head must be checked before release.
+- Latest exact-head CI run [#1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987) passed on PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24`; all 15 substantive `unit-tests` job steps succeeded. The run summary does not expose a numeric test count or audit vulnerability count, so none are claimed for this run.
 - The Jira panel was manually observed on isolated synthetic DEV site `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. The latest PR #94 head has not been redeployed to that site.
 - The test panel showed Jira issue/history and an explicit related Jira issue. Graph goal/deployment/pull-request result categories were empty in the observed run.
 - All test issues and benchmark scenarios are synthetic. No production incident, real operational telemetry, real-world RCA accuracy or measured MTTR reduction is claimed.
@@ -84,7 +84,7 @@ Development involved AI-assisted coding and review workflows, including ChatGPT,
 TraceBack belongs in Apps for Software Teams because it helps software engineers investigate Jira incidents by bringing related work and available delivery context into one read-only workflow. It emphasizes traceable evidence, explicit unknowns and verifiable next checks rather than unsupported root-cause claims.
 
 ## Final pre-submit checklist
-- [ ] Fresh CI passes on the final exact PR head.
+- [x] Fresh exact-head CI passes on PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24` (run #1877).
 - [ ] Independent human review is complete; merge only through the approved review process.
 - [ ] Entrant/admin completes release and distribution approvals; no production action is implied by this draft.
 - [ ] Official Forge sharing/install link is generated and tested with a clean judge account.
