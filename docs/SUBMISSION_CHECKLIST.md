@@ -2,8 +2,8 @@
 
 This section is authoritative and supersedes historical candidate references below.
 
-- Current PR #94 head: `3e3b3e278014fc305af0300361672e275e42c1c2` (README-only documentation correction); branch `fix/related-work-boilerplate-filter-2026-12-18`.
-- Latest observed exact-head CI: [run #1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987) succeeded on preceding head `a28ad7db11a6615e3afe7933703ab6d45b099c24`. The `unit-tests` job completed all 15 substantive validation steps, including dependency-tree and patched ProseMirror checks, npm audit gate, tests, labelled incident regression evaluation, syntax/frontend lint, and Forge manifest/source validation. The later README-only commit changes no application code, tests, dependencies, manifest, scopes or workflows; no CI run was returned for that documentation-only commit.
+- Current PR #94 head: `0e2de30a725ddbdef9004d1b3d5060a713d2f082`; branch `fix/related-work-boilerplate-filter-2026-12-18`.
+- Latest exact-head CI: [run #1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251) succeeded on the current head `0e2de30a725ddbdef9004d1b3d5060a713d2f082`. The `unit-tests` job completed all 15 substantive validation steps, including dependency-tree and patched ProseMirror checks, npm audit gate, tests, labelled incident regression evaluation, syntax/frontend lint, and Forge manifest/source validation.
 - Earlier application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed and 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN). That benchmark is fixture regression consistency, not real-world RCA accuracy. Do not infer numeric test/audit counts from run #1877; its job summary does not expose them.
 - Application-code CI: [run #1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. This benchmark is fixture regression consistency, not real-world RCA accuracy.
 - Live Jira panel: manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The latest PR #94 head has not been redeployed there.
@@ -11,7 +11,7 @@ This section is authoritative and supersedes historical candidate references bel
 
 ## Remaining release gates
 
-Latest checks on 19 December: PR #94 is still open, draft and unmerged; GitHub currently returns no submitted reviews. Exact-head CI is green, but review and live acceptance remain separate gates.
+Latest checks on 19 December: PR #94 is still open, draft and unmerged; GitHub currently returns no submitted reviews. Exact-head CI #1883 is green on the current head, but review and live acceptance remain separate gates.
 
 | Gate | Status |
 |---|---|
