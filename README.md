@@ -1,6 +1,6 @@
 # CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`. Latest verified CI run #1877 passed on commit `a28ad7db11a6615e3afe7933703ab6d45b099c24`; all 15 substantive validation steps in the `unit-tests` job succeeded. This run does not cover later documentation commits. No CI run has yet been observed for the latest documentation updates.
+Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`. Latest exact-head CI run [#1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987) passed on commit `a28ad7db11a6615e3afe7933703ab6d45b099c24`; all 15 substantive validation steps in the `unit-tests` job succeeded. The run validates that exact PR head; it does not establish live Forge acceptance or verify any later commits if the branch advances.
 
 Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency only, not real-world RCA accuracy.
 
