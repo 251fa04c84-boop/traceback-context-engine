@@ -1,3 +1,15 @@
+# CURRENT DEPENDENCY STATUS — 19 DECEMBER 2026
+
+**Current PR #94 application/test snapshot:** `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed dependency-tree validation, patched ProseMirror validation, all 4,376 tests, incident regression fixtures, syntax/frontend lint, Forge CLI 15.1.0 lint (`No issues found`) and the strict npm audit gate.
+
+**Audit result:** 0 critical, 0 high, 0 moderate, 0 low (0 total).
+
+**Current declared override:** `prosemirror-view@1.42.9`. The current PR #94 `package.json` does not declare the older `glob` or `minimatch` overrides described in the historical sections below. The CI still reports the documented upstream `react@18.3.1` / `react-scrolllock@5.0.1` peer-range mismatch as a warning; the complete dependency tree otherwise passed the configured guard.
+
+The sections below are retained as historical dependency investigation records from earlier candidate branches. Do not treat their older package versions, advisory counts, or Forge app versions as the current PR #94 dependency state.
+
+---
+
 ## Exact-head zero-audit dependency validation — 2 December 2026
 
 **Current candidate snapshot:** `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` on PR #59 passed exact-head CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): **4,166 tests passed, 0 failed, 0 skipped**, complete locked-tree checks, syntax checks and frontend compilation. The exact CI npm audit summary is **0 critical, 0 high, 0 moderate, 0 low (0 total)**. This source/dependency snapshot was deployed to Forge staging and upgraded on the separate developer site as app version **2.5.0** in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235); this is not live browser acceptance of Jira, Teamwork Graph, Rovo or MCP.
