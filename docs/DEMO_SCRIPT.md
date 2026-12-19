@@ -1,8 +1,8 @@
-# CURRENT DEMO GUIDANCE — 18 DECEMBER 2026
+# CURRENT DEMO GUIDANCE — 19 DECEMBER 2026
 
-The Jira issue-context panel has been manually observed working on the isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0. PR #94 latest head `7fde50f869331f8bec699fbe02eb090b492efeee` passed exact-head CI run [#1871](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50303281672): 4,375 tests, synthetic benchmark 17 TP/0 FP/0 FN across 20 cases, frontend build, Forge lint and zero reported npm audit vulnerabilities.
+The Jira issue-context panel was manually observed on the isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The latest PR #94 head `e09b162fbecddcf0fd47a2531c494a330220b207` passed exact-head CI run [#1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835); all 15 validation steps passed. Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests and a 20-case synthetic benchmark (17 TP, 0 FP, 0 FN), plus build/lint and zero npm audit vulnerabilities.
 
-A truthful under-five-minute walkthrough may show the working Jira panel, but clearly label all sample issues and metrics as synthetic. Explain that the panel currently has no linked Graph goals/deployments/PRs. Do not include or claim live Rovo/MCP invocation, two-user isolation, real-world RCA accuracy, MTTR improvement, or genuine external delivery records. The entrant must record, caption and publish the video and verify it is public. No video has been created or published by this update.
+A truthful under-five-minute walkthrough may show the DEV Jira panel only with a clear synthetic-data disclaimer. The observed panel returned no linked Graph goal/deployment/pull-request records. The PDF evidence pack is supporting documentation, not a substitute for a live screen recording. Do not claim live Rovo/MCP invocation, two-user isolation, real-world RCA accuracy, MTTR improvement, or genuine external delivery records. The entrant must record, caption and publish the video and verify it is public. No video has been created or published.
 
 ---
 
