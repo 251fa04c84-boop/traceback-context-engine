@@ -1,20 +1,20 @@
 # CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; last CI-validated commit `0e2de30a725ddbdef9004d1b3d5060a713d2f082`. Exact-head CI run [#1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251) passed on that commit; all 15 substantive validation steps in the `unit-tests` job succeeded. Later branch commits are documentation-only status corrections; no new CI run is available for the docs-only tip. This does not establish live Forge acceptance or prove the latest application code has been redeployed.
+PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
 
-Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency only, not real-world RCA accuracy.
+The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
 
-The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot; PR #94's latest application candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
 
 No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
 
 ## Release gates
 
-- [x] CI on application candidate and exact current PR #94 head `0e2de30a725ddbdef9004d1b3d5060a713d2f082` (run #1883).
-- [ ] Fresh CI on the latest documentation-only commits.
+- [x] Exact-head CI on PR #94 application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` (run #1890).
+- [x] Related-work boilerplate and production-context regression coverage.
 - [ ] Independent human review and approved merge.
 - [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
-- [ ] Two-user permission-isolation test with distinct authorized accounts.
+- [ ] Two-user permission-isolation test with distinct authorized Atlassian accounts.
 - [ ] Rovo agent discovery and invocation.
 - [ ] MCP visibility and external-client invocation.
 - [ ] Genuine linked Teamwork Graph delivery records and permission checks.
@@ -24,8 +24,6 @@ No production deployment/install/upgrade, scope expansion, registration or submi
 
 Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
 
-
-> Historical release notes follow; the current authoritative release gates are listed above.
 
 ## The problem
 
