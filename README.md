@@ -1,8 +1,29 @@
-# TraceBack Context Engine
+# CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-**From fragmented Jira context to evidence-backed incident investigation.**
+PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
 
-TraceBack is a read-only Atlassian Forge app for software teams investigating incidents recorded in Jira.
+The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
+
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
+
+No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
+
+## Release gates
+
+- [x] Exact-head CI on PR #94 application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` (run #1890).
+- [x] Related-work boilerplate and production-context regression coverage.
+- [ ] Independent human review and approved merge.
+- [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
+- [ ] Two-user permission-isolation test with distinct authorized Atlassian accounts.
+- [ ] Rovo agent discovery and invocation.
+- [ ] MCP visibility and external-client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records and permission checks.
+- [ ] Installed-panel export/receipt round-trip.
+- [ ] Public demo under five minutes and verified judge installation instructions/link.
+- [ ] Entrant's personal eligibility/provenance declarations and Devpost submission.
+
+Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
+
 
 ## The problem
 
@@ -55,15 +76,15 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 
 ## Honest limits — not yet proven
 
-- **Live acceptance is unproven.** PR #62 application/test source commit `67b02e24e2e9d401698841f5f5ffc3f5d1c407e9` and documentation-only heads `4182b2bdd486660675e9b02ac70074ea71f89f89`, `22fd0056a4779ed6256c6fa961b6dc637dca792c`, and earlier documentation head `9068f91a5977e740e7b1af665847a5074a526b02` passed exact-head CI runs [#47839773623](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47839773623), [#47841012529](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47841012529), [#47841621175](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47841621175) and [#47842564793](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47842564793). No current candidate has been deployed, installed or browser-accepted. An earlier app version 2.5.0 was installed from an older source snapshot; that is not acceptance of this candidate.
+- **Jira panel live acceptance:** Forge app version 2.4.0 was deployed to the isolated `traceback-day2-2026` development environment and installed on `traceback-dev-2026.atlassian.net`. Human browser acceptance on synthetic issue TBTI-1 confirmed the issue panel, Jira history, linked Jira relationship, evidence receipt, and explicit empty Teamwork Graph states. A positive similarity check created synthetic TBTI-4; TBTI-1 then returned TBTI-4 as related past work with five meaningful matched terms (`5xx`, `api`, `deployment`, `latency`, `p95`), while generic boilerplate candidates remained excluded. This is test-tenant acceptance only, not production use, customer validation, or proof of root cause. Exact-head CI for PR #94 head `307ab676c6e788d1fbf13ff68cd04e976432ab59` passed run #1866: 4,375 tests, 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches), lint/build, and zero reported npm audit vulnerabilities. The synthetic benchmark measures fixture consistency only.
+
 - **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
 - **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
 - **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
 - **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
 - **Receipt v4 and chronology hardening passed exact-head automated CI** on 3 December 2026 (run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808), commit `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`): 4,241 tests passed, 0 failed, 0 skipped. The regression suite covers legacy full-result CLI reconstruction with a schema-v3 receipt, canonical ranking-factor ordering before the five-value cap, and chronology rules that prevent unknown-time or post-incident failures from receiving high priority. The implementation fingerprints related-past-work result state, total/truncation, returned matches and allowlisted ranking factors, while retaining schema-v2/v3 verification. Live tenant acceptance remains unproven.
 - **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
-- **Dependency compatibility risk remains:** the glob@14.0.6 and minimatch@11.0.10 overrides cross the upstream Forge manifest's declared major range. Passing tests do not eliminate that compatibility risk.
-- **React peer warning remains:** react@18.3.1 does not satisfy react-scrolllock@5.0.1's declared react@^16.3.0 peer range.
+- **Dependency validation:** the current branch declares only a `prosemirror-view` override; exact-head CI run #1866 reported zero npm audit vulnerabilities and passed the repository's Forge override guard. This is not a substitute for future compatibility checks when dependencies change.
 - **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
 - **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
 

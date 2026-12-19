@@ -1,9 +1,42 @@
+# CURRENT ACCEPTANCE STATUS — 19 DECEMBER 2026
+
+PR #94 exact-head CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed on commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint and strict npm audit (0 vulnerabilities). These synthetic benchmark results are fixture regression consistency only, not real-world RCA accuracy.
+
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, Forge DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there.
+
+The observed panel displayed TBTI-1, bounded Jira history, an explicit TBTI-2 relationship, and synthetic related-work candidate TBTI-4. TBTI-2/TBTI-3 boilerplate-only similarity matches were excluded. Graph goal/deployment/pull-request categories were empty. All sample issues and metrics are synthetic.
+
+Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, installed-panel export/receipt round-trip, final judge installation access and public demo remain UNVERIFIED or PENDING. PR #94 remains open/draft/unmerged; independent human review is outstanding. No production deployment or mutation occurred.
+
+
+---
+
 # Live acceptance evidence — human-run record
 
-**Current application/test candidate:** PR #62 head `f1d80b59846a01b529fab4b51aefe13a03f2787e` passed exact-head GitHub Actions run [#47843660490](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843660490) on 7 December 2026. Local Termux validation on this same commit completed successfully: 4,274 tests passed, 0 failed, 0 skipped; incident benchmark, syntax lint, frontend lint and receipt demo all exited 0. The synthetic receipt demo verified the unchanged export and rejected deliberately mutated evidence. The exact-head CI workflow completed successfully, including dependency checks, tests, incident regression evaluation, both lint checks and Forge CLI manifest/source validation. These checks are automated and synthetic only, not held-out or real-world RCA accuracy, source authentication or live app acceptance. The candidate has not been deployed, installed or browser-accepted. Earlier records below are historical snapshots, not acceptance of this candidate.
+**Current app candidate:** PR #94 branch `fix/related-work-boilerplate-filter-2026-12-18`, application commit `307ab676c6e788d1fbf13ff68cd04e976432ab59`, plus subsequent documentation-only commits. Exact-head application CI run #1866 passed: 4,375 tests, 20 synthetic incident benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches), syntax lint, frontend build, Forge lint and zero reported npm audit vulnerabilities. Synthetic benchmark results are fixture regression consistency only, not real-world RCA accuracy.
 
-**Environment:** separate authorized Atlassian developer/test site only. Never use the production tenant. No current candidate has been deployed or accepted; leave all observation fields blank until a human-run test is completed.  
-**Instructions:** perform each check manually. Keep every result field blank until observed. Attach sanitized screenshots with secrets, personal data and customer details removed.
+**Environment:** isolated development/test tenant `traceback-dev-2026.atlassian.net`, Forge environment `traceback-day2-2026`. App version **2.4.0** deployed successfully and installed on this test tenant. No production deployment, install, upgrade, or mutation occurred.
+
+## Human-run acceptance observations — 18 December 2026
+
+| Check | Observed result | Interpretation |
+|---|---|---|
+| Jira issue-context panel | TBTI-1 panel rendered after refresh on app v2.4.0 | Pass for this isolated test tenant |
+| Jira issue snapshot | TBTI-1 summary, Open status, Medium priority displayed | Pass |
+| Jira change history/timeline | 3 timeline events; Jira history available; one history record | Pass for available bounded sample; not full history guarantee |
+| Explicit linked Jira work | TBTI-2 shown as a `relates to` link | Pass; relationship is not proof of causation |
+| Empty Teamwork Graph state | 0 linked goals, deployments, pull requests; UI labels Graph as empty and explains limitations | Empty-state rendering pass; actual linked delivery data and admin consent remain unverified |
+| Evidence receipt | v4 SHA-256 evidence and receipt metadata digests displayed | Pass for normalized snapshot consistency; not signature or source-authenticity proof |
+| Boilerplate similarity filtering | TBTI-2 and TBTI-3 not returned as text-similarity matches after v2.4.0 | Pass for this synthetic fixture set |
+| Positive text similarity | Synthetic TBTI-4 returned for TBTI-1 with 5/12 matched terms: `5xx`, `api`, `deployment`, `latency`, `p95`; IDF-weighted relative match 0.288 | Pass; ranking signal only, not confidence or causation |
+| Rovo agent discovery/action | Not yet tested in the live Rovo UI | Unverified |
+| MCP visibility/client invocation | Not yet tested with Rovo Studio or an external MCP client | Unverified |
+| Two-user permission isolation | No two-account live comparison yet | Unverified |
+| Real linked Teamwork Graph delivery records | No genuine linked deployment, PR, or goal shown in panel | Unverified |
+
+**Important evidence boundary:** TBTI-1 through TBTI-4 are explicitly synthetic test issues. TBTI-4 was created solely to validate positive Jira text similarity. No Jira issue links were added to TBTI-4. TBTI-1's explicit TBTI-2 relationship is separate from the TBTI-4 text-similarity result. No real telemetry, logs, traces, deployments, pull requests, goals, customer impact, or root cause were demonstrated.
+
+**Instructions:** retain sanitized screenshots of the accepted panel and keep all unverified checks labelled as such. Never use the synthetic sample as live customer evidence.
 
 ## Jira issue-context panel
 

@@ -1,3 +1,32 @@
+# CURRENT PROJECT STATUS — 19 DECEMBER 2026
+
+PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
+
+The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
+
+The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there. PR #94 remains open, draft and unmerged. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
+
+No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
+
+## Release gates
+
+- [x] Exact-head CI on PR #94 application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` (run #1890).
+- [x] Related-work boilerplate and production-context regression coverage.
+- [ ] Independent human review and approved merge.
+- [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
+- [ ] Two-user permission-isolation test with distinct authorized Atlassian accounts.
+- [ ] Rovo agent discovery and invocation.
+- [ ] MCP visibility and external-client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records and permission checks.
+- [ ] Installed-panel export/receipt round-trip.
+- [ ] Public demo under five minutes and verified judge installation instructions/link.
+- [ ] Entrant's personal eligibility/provenance declarations and Devpost submission.
+
+Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
+
+
+---
+
 # Codegeist 2026 submission and release checklist
 
 **Current feature/release candidate:** PR #62, branch `codex/receipt-related-past-work-v4-2026-12-02`, targeting the protected release candidate branch. PR #62 remains open, draft and unmerged.  

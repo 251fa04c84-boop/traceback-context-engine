@@ -208,3 +208,75 @@ test('includes distinctive description terms when the summary already contains f
     'failover', 'handler', 'regional', 'saturation'
   ]);
 });
+
+
+test('excludes generic incident and synthetic-fixture boilerplate from technical tokens', () => {
+  assert.deepEqual(
+    tokenize('SYNTHETIC TEST DATA — not a real production incident. Scenario: fictional sample signals. API latency spike after deployment'),
+    ['api', 'latency', 'spike', 'deployment']
+  );
+});
+
+test('preserves negation outside the known synthetic-fixture disclaimer', () => {
+  assert.deepEqual(tokenize('gateway is not healthy after timeout'), ['gateway', 'not', 'healthy', 'timeout']);
+});
+
+test('excludes generic observed/reports wording from related-work matching', () => {
+  assert.deepEqual(tokenize('observed reports elevated response latency'), ['elevated', 'response', 'latency']);
+  const syntheticIssue = {
+    ...issue,
+    summary: 'API latency spike after deployment',
+    description: 'Observed reports from this test.',
+    labels: [],
+    components: []
+  };
+  const results = rankRelatedPastWork(syntheticIssue, [
+    candidate('PAY-703', {
+      summary: 'Background job failures',
+      description: 'Observed reports in this scenario.'
+    })
+  ]);
+  assert.deepEqual(results, []);
+});
+
+test('does not rank candidates that overlap only on synthetic incident boilerplate', () => {
+  const syntheticIssue = {
+    ...issue,
+    summary: 'API latency spike after deployment',
+    description: 'SYNTHETIC TEST DATA — not a real production incident. Scenario: fictional sample.',
+    labels: [],
+    components: []
+  };
+  const results = rankRelatedPastWork(syntheticIssue, [
+    candidate('PAY-701', {
+      summary: '[SYNTHETIC TEST] Background job failures',
+      description: 'This is sample data for a fictional incident in a test environment.'
+    })
+  ]);
+  assert.deepEqual(results, []);
+});
+
+test('preserves meaningful technical symptom overlap after boilerplate filtering', () => {
+  const syntheticIssue = {
+    ...issue,
+    summary: 'API latency spike after deployment',
+    description: 'SYNTHETIC TEST DATA — not a real production incident. Elevated gateway timeout and retry saturation.',
+    labels: [],
+    components: []
+  };
+  const results = rankRelatedPastWork(syntheticIssue, [
+    candidate('PAY-702', {
+      summary: '[SYNTHETIC TEST] Gateway timeout and retry saturation',
+      description: 'Sample incident data.'
+    })
+  ]);
+  assert.equal(results.length, 1);
+  assert.deepEqual(results[0].factors.textOverlap.matchedTerms, ['gateway', 'retry', 'saturation', 'timeout']);
+});
+
+test('preserves production as a meaningful deployment-environment term', () => {
+  assert.deepEqual(
+    tokenize('production API service reports elevated latency'),
+    ['production', 'api', 'service', 'elevated', 'latency']
+  );
+});

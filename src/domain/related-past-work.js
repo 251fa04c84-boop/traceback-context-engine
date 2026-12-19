@@ -5,6 +5,10 @@ const { sanitizeEvidenceText } = require('./evidence-text');
 
 const STOP_WORDS = new Set([
   'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
+  'and',
+  // Generic incident and synthetic-fixture boilerplate is not a technical signal.
+  'data', 'evidence', 'fabricated', 'fictional', 'incident', 'observed',
+  'real', 'reports', 'sample', 'scenario', 'signals', 'synthetic', 'test',
   'between', 'could', 'does', 'during', 'from', 'have', 'into', 'issue', 'issues',
   'more', 'other', 'same', 'should', 'that', 'their', 'there', 'these',
   'this', 'those', 'through', 'under', 'using', 'were', 'when', 'where',
@@ -15,7 +19,9 @@ const MAX_METADATA_VALUES = 5;
 const MAX_JQL_VALUE_LENGTH = 120;
 
 function tokenize(value) {
-  const text = typeof value === 'string' ? value.normalize('NFKC').toLowerCase() : '';
+  const text = typeof value === 'string'
+    ? value.normalize('NFKC').toLowerCase().replace(/\bnot\s+a\s+real\s+production\s+incident\b/gu, ' ')
+    : '';
   const matches = text.match(/[\p{L}\p{N}]{3,}/gu) || [];
   const unique = [];
   const seen = new Set();

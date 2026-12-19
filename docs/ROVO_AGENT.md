@@ -1,5 +1,7 @@
 # TraceBack Rovo Agent and MCP
 
+> **Current acceptance status (19 December 2026):** PR #94 exact application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` passed exact-head CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266): 4,376 tests, 20 synthetic benchmark scenarios, build/lint, Forge CLI lint and zero npm audit vulnerabilities. The synthetic benchmark is fixture regression consistency only. The Jira issue-context panel was manually exercised on synthetic TBTI-1 with app v2.4.0 from an earlier source snapshot; the current candidate has not been redeployed. PR #94 remains open and draft, with no independent human review. Live Rovo agent discovery/action invocation, MCP tool visibility/client invocation, two-user permission isolation and genuine linked Teamwork Graph delivery records remain unverified.
+
 ## What this adds
 
 The Forge app declares:
@@ -39,7 +41,7 @@ The action reuses the app's existing Jira and Teamwork Graph read services. Jira
 - For third-party MCP clients, Atlassian documents a further `asUser()` prerequisite: the invoking user needs an app consent entry for this app in Connected apps. Without it, Jira `asUser()` requests can fail. Keep the action user-scoped; do not silently switch to `asApp()` to hide this authorization limitation. Verify the consent path on the target test site before claiming external MCP acceptance.
 - App-based agents and tools are limited to data in the workspace where the app is installed. Multi-product access requires appropriate Forge app compatibility.
 - The existing four granular Teamwork Graph scopes remain unchanged and still require relevant organization-admin approval.
-- An earlier app snapshot (version 2.5.0) was deployed/installed on a separate test site in run [#46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235). That snapshot predates the current PR #62 candidate and is not evidence that the current candidate is deployed or accepted. The current PR #62 candidate has not been deployed, installed, or browser-accepted. Agent discovery, MCP connection, live action invocation, and Teamwork Graph runtime behavior remain unverified.
+- Current app version **2.4.0** was deployed to the isolated `traceback-day2-2026` development environment and installed on `traceback-dev-2026.atlassian.net`. The Jira issue-context panel was manually exercised on synthetic TBTI-1, including Jira history, linked Jira work, empty Graph categories, receipt generation, boilerplate filtering, and a positive related-past-work match against synthetic TBTI-4. This proves the Forge Jira panel path on that test tenant only. **Live Rovo agent discovery/action invocation, MCP tool visibility/client invocation, two-user permission isolation, and real linked Teamwork Graph delivery records remain unverified.**
 
 
 
@@ -49,7 +51,7 @@ The current Forge Rovo Action reference documents action inputs in `payload` and
 
 Reference: [Forge Rovo Action module](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/).
 
-## Automated validation coverage
+## Automated validation coverage (historical context; see current acceptance status at top)
 
 The focused action-context tests cover valid explicit keys, active-context fallback, malformed and URL-shaped keys, active-context mismatch, invalid active context, and missing keys. The extracted action-orchestration tests additionally verify invoking-user-only Jira access, the documented action payload context, mismatch/missing-key rejection before network calls, and no Teamwork Graph request after a Jira read failure. Repository CI also runs the existing Jira and Teamwork Graph domain and service tests. Automated tests do not replace Forge manifest lint, MCP connection validation, or live Rovo invocation.
 
@@ -57,7 +59,7 @@ The exact action-contract revision `c8e24b438279df8f26944246e5109ea79864fedf` pa
 
 An earlier candidate head `767259e10ae5fce58615d2b60f03b751b4d18d35` passed push validation [#619](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44098195787): **4,146 tests passed, 0 failed, 0 skipped**, syntax checks and frontend compilation passed, and authenticated Forge CLI manifest lint reported **No issues found**. The feature-branch deployment step was skipped by workflow design. No separate-site deployment or live Rovo/MCP acceptance is implied.
 
-The latest synchronized candidate head `474b08d370954abdbeaa2971fb9f40c371701e47` merges the current core acceptance and CI documentation. It passed push validation [#44104635601](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44104635601) and PR validation [#44104646064](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44104646064): **4,146 tests passed, 0 failed, 0 skipped** in both runs; syntax checks and frontend compilation passed, and authenticated Forge CLI manifest lint reported **No issues found** on push. The feature-branch deployment step was skipped by design; this confirms exact-head CI and synchronization but does not imply live Rovo/MCP acceptance.
+A historical synchronized candidate head `474b08d370954abdbeaa2971fb9f40c371701e47` merges the current core acceptance and CI documentation. It passed push validation [#44104635601](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44104635601) and PR validation [#44104646064](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/44104646064): **4,146 tests passed, 0 failed, 0 skipped** in both runs; syntax checks and frontend compilation passed, and authenticated Forge CLI manifest lint reported **No issues found** on push. The feature-branch deployment step was skipped by design; this confirms exact-head CI and synchronization but does not imply live Rovo/MCP acceptance.
 
 ## Reproducible validation commands
 
@@ -111,6 +113,6 @@ The playbook instructs the Agent to:
 The `rovo:skill` module and `app.rovo` metadata follow Atlassian's current Forge manifest reference. Skills are Preview functionality; packaging and lint do not prove live discovery or invocation. See [Rovo Skill module reference](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/) and [Rovo Agent module reference](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/).
 
 
-## Current PR #62 validation — 6 December 2026
+## Historical PR #62 validation — 6 December 2026 (superseded; not current candidate)
 
 PR #62 application/test candidate head `c53a41a7641f915e70ee0b503da5a500337ab37b` passed exact-head GitHub Actions run [#47843180313](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47843180313): 4,274 tests passed, 0 failed, 0 skipped; npm audit reported 0 vulnerabilities; syntax/frontend lint and Forge CLI 15.1.0 manifest/source validation passed (`No issues found`). The 20 synthetic incident fixtures passed (17 TP, 0 FP, 0 FN, 0 priority mismatches). This is automated validation only; it does not establish live Rovo/MCP invocation, Graph access or two-user permission isolation. Subsequent documentation-only head `dc34fd657b4df275b807bf476246212ceee018f4` refreshes this evidence and has not yet been independently validated by a completed exact-head run.
