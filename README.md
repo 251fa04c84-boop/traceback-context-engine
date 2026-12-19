@@ -1,6 +1,6 @@
 # CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`. Latest exact-head CI run [#1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987) passed on commit `a28ad7db11a6615e3afe7933703ab6d45b099c24`; all 15 substantive validation steps in the `unit-tests` job succeeded. The run validates that exact PR head; it does not establish live Forge acceptance or verify any later commits if the branch advances.
+Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, current head `0e2de30a725ddbdef9004d1b3d5060a713d2f082`. Exact-head CI run [#1883](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50466741251) passed on this exact head; all 15 substantive validation steps in the `unit-tests` job succeeded. This validates the current PR head, but does not establish live Forge acceptance or prove the latest application code has been redeployed.
 
 Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture regression consistency only, not real-world RCA accuracy.
 
@@ -10,7 +10,7 @@ No production deployment/install/upgrade, scope expansion, registration or submi
 
 ## Release gates
 
-- [x] CI on application candidate and PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24`.
+- [x] CI on application candidate and exact current PR #94 head `0e2de30a725ddbdef9004d1b3d5060a713d2f082` (run #1883).
 - [ ] Fresh CI on the latest documentation-only commits.
 - [ ] Independent human review and approved merge.
 - [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
