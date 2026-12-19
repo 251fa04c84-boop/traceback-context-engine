@@ -1,13 +1,26 @@
-# Current judge-installation status — 2 December 2026
+# Current judge-installation status — 19 December 2026
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The timestamp-hardened application snapshot `b8bb3aa5943b32e417e3a72b92e1ba3f6528bc36` passed exact source CI [#46792443951](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46792443951): 4,166 tests, 0 failures, 0 skips, syntax/frontend checks, and npm audit with 0 vulnerabilities. App version **2.5.0** was deployed to Forge staging and successfully upgraded on the separate developer site `separate Atlassian test/production tenant (domain withheld)` in [run #46793463235](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/46793463235).
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94 is the current candidate. The application source passed CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) with 4,375 tests, build/lint and dependency audit gates; PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24` passed all 15 substantive steps in CI run [#1877](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50465662987). A newer documentation commit has triggered CI run #1879; it is currently queued, so do not call that newest commit validated until the run completes successfully.
 
-The staging deployment/installation is an engineering milestone, **not** browser acceptance or a public judge installation. The Jira panel has not yet been browser-accepted. The Jira panel, live Teamwork Graph evidence/scope access, Rovo discovery/action invocation, MCP visibility/invocation, and two-user permission isolation still need live acceptance. The official judge installation URL and public demo video are not ready.
+The Jira panel was manually observed on isolated synthetic DEV tenant `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. PR #94's latest application candidate has not been redeployed there. This observation is not a judge installation.
 
-- Connected production tenant `separate Atlassian test/production tenant (domain withheld)` remains excluded.
-- No `--confirm-scopes` flag was used. The CLI listed the requested read scopes, but effective Teamwork Graph administrator approval/access is not verified.
-- PR #59 remains draft/open/unmerged; PR #57's separate guarded manual workflow has not been dispatched.
-- The staging site must not be presented as a judge install URL.
+## Current blockers
+
+- No public Forge judge installation/share URL has been generated or verified.
+- No clean judge account has completed an end-to-end install.
+- Latest candidate has not been redeployed and browser-accepted on the isolated DEV tenant.
+- Independent human review of PR #94 is outstanding; the PR remains draft and unmerged.
+- Rovo/MCP invocation, two-user permission isolation, genuine linked Teamwork Graph records and installed-panel export/receipt round-trip remain unverified.
+- Public demo video under five minutes has not been recorded and published.
+
+## Safety and distribution
+
+- Do not use the isolated DEV tenant URL as a public judge install link.
+- No production deployment, install, upgrade, public sharing or Marketplace distribution is authorized by this document.
+- Do not use `--confirm-scopes`; do not expand manifest scopes.
+- A successful Forge deployment/installation is not proof of browser acceptance, effective Graph access, or public judge access.
+- The entrant/admin must personally generate and test the official judge installation URL and provide the required setup instructions.
+
 
 ---
 
