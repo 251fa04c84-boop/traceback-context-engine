@@ -24,17 +24,8 @@ No production deployment/install/upgrade, scope expansion, registration or submi
 
 Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
 
-Current candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`, head `e09b162fbecddcf0fd47a2531c494a330220b207`. Exact-head CI run [#1873](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50310472835) completed successfully; all 15 validation steps passed. Application-code CI run [#1866](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50259696131) reported 4,375 tests passed, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN), successful build/lint and zero npm audit vulnerabilities. The benchmark measures fixture consistency only, not real-world RCA accuracy.
 
-The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from the earlier application source snapshot; the latest PR #94 head has not been redeployed to that tenant. Rovo/MCP invocation, two-user isolation, genuine linked Graph delivery records, receipt export round-trip and real-world RCA accuracy remain unverified. PR #94 is open, draft and unmerged; independent human review is outstanding. No production deployment or mutation occurred.
-
----
-
-# TraceBack Context Engine
-
-**From fragmented Jira context to evidence-backed incident investigation.**
-
-TraceBack is a read-only Atlassian Forge app for software teams investigating incidents recorded in Jira.
+> Historical release notes follow; the current authoritative release gates are listed above.
 
 ## The problem
 
