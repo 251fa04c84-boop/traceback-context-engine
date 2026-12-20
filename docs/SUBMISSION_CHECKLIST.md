@@ -1,30 +1,32 @@
-# AUTHORITATIVE PROJECT STATUS — 20 DECEMBER 2026 (LATEST RECHECK)
+# AUTHORITATIVE PROJECT STATUS — 20 DECEMBER 2026 (LATEST LIVE RECHECK)
 
 This section supersedes conflicting older status blocks below; historical entries are retained for audit trail.
 
-- **Merged:** PR #95 and PR #96. Mainline merge for PR #96: `f251d61c62c1bda964459fd3272ed728ef9ecba8`. Main branch protection restored to one required approval.
-- **Guarded staging deployment:** [workflow #50608372324](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50608372324) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall occurred. No production environment was touched.
-- **Browser acceptance:** TBTI-1 panel renders; the separate STG Investigate action renders investigation summary, timeline, fingerprint and JSON download action. TBTI-1 and its related test records are synthetic.
-- **Receipt verifier:** PR #97 [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97) accepts the exact Jira panel export envelope and adds pass/tamper regression coverage. Exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed every job step, including unit tests, synthetic incident evaluation, syntax/frontend lint, Forge CLI lint (“No issues found”) and dependency gate. npm audit: 0 vulnerabilities. Actual downloaded browser JSON has not yet been run through the corrected verifier.
-- **Review blocker:** PR #97 has no reviews or review threads. Repository Settings → Collaborators reports zero collaborators and “Only you can contribute to this repository.” A genuinely independent reviewer with repository write access is required; do not self-approve or bypass branch protection.
-- **Rovo/MCP:** manifest declarations and automated contracts exist, but no live Rovo agent invocation or TraceBack MCP-client invocation has been proven.
-- **Teamwork Graph:** TBTI-1 query returned Jira relationships but no deployment, pull request, repository, service or goal records. Do not claim external DevOps Graph acceptance.
-- **Two-user isolation:** still pending; only one distinct Atlassian account ID has been confirmed. Requires a second distinct authorized account with deliberately different permissions.
-- **Judge distribution/demo:** no official public Forge judge install URL and no public YouTube demo are verified. Entrant must personally complete distribution approval, eligibility/provenance declarations and Devpost submission.
+- **Merged:** PR #95 and PR #96. Branch protection remains restored.
+- **Staging deployment:** guarded workflow [#50608372324](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50608372324) deployed Forge staging app version 2.8.0; install step reported the app was already installed. No production environment was touched.
+- **Live Jira panel:** TBTI-1 renders with 3 timeline events, 2 next checks, 0 contradictions, 0 returned Graph records, 2 related Jira items and visible evidence/fingerprint controls. TBTI-1 and TBTI-2 are synthetic.
+- **Actual export click:** a fresh browser run clicked “Download TBTI-1-traceback-evidence.json” and the panel displayed its successful-download confirmation. The page exposed evidence snapshot SHA-256 `fd74cfaa205cb732c73d5a6825edf25f48dcb4bf195e673c1631eb80d717504a` and receipt SHA-256 `635ca6a0ab2059b8d32f0aada2af7518b41d0fb55c508755b79c7bd13de54a6c`. Browser automation could not access the downloaded bytes or Chrome's internal Downloads page; the exact file has **not** been run through the corrected CLI verifier. Do not report this as a completed round-trip.
+- **PR #97:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), head `0990dadf5a10ad2c70aee5447756ae1aeaba9e47`; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all workflow steps. Review API returns zero reviews; no reviewer is assigned. Required independent approval blocks merge.
+- **PR #98:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98), latest head `3d99abeefb8dab4f5188992e5e2e4675c920b2a5`; exact-head CI [#50632049158](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50632049158) passed all workflow steps. Review API returns zero reviews; no reviewer is assigned. Required independent approval blocks merge.
+- **Rovo:** live DEV browser check returned 404 for five Rovo/agent/settings routes; the app switcher and Jira sidebar showed no Rovo entry. TraceBack Investigator was not discoverable and no invocation was possible. This does not identify whether the cause is organization enablement, licensing or provisioning; an authorized site/org administrator must verify.
+- **MCP:** manifest declares the TraceBack Tools `rovo:mcp` module and read-only GET action. No external MCP client connection, OAuth consent, tool discovery or client invocation has been captured. External exposure/admin enablement remains unverified.
+- **Teamwork Graph:** a fresh TBTI-1 context query returned a Jira link to synthetic TBTI-2 and user identity relationships, but no external deployment, PR, repository, service or goal relationships in the returned context. This does not prove such records do not exist elsewhere.
+- **Two-user isolation:** pending; only one distinct Atlassian identity has been verified.
+- **Judge distribution/demo:** no official public Forge judge-install URL or public YouTube demo is verified. Entrant must personally complete legal/provenance declarations and final Devpost submission.
 
 ## Current release gates
 
 - [x] PR #95 and PR #96 merged; branch protection restored.
-- [x] Guarded Forge staging deployment completed (version 2.8.0); install step correctly reported existing installation.
-- [x] Live TBTI-1 Jira panel and separate STG Investigate action browser-observed.
-- [x] Panel JSON download action confirmed.
-- [x] PR #97 exact-head CI passed, including zero-vulnerability npm audit.
-- [ ] Independent review and merge of PR #97.
-- [ ] Verify the actual downloaded panel JSON using the corrected verifier; verify a separately tampered copy is rejected.
+- [x] Guarded Forge staging deployment completed (version 2.8.0); install step reported existing installation.
+- [x] Live TBTI-1 Jira panel render and panel export-download confirmation observed.
+- [x] PR #97 exact-head CI passed.
+- [x] PR #98 latest-head CI passed.
+- [ ] Independent review and merge of PR #97 and PR #98.
+- [ ] Obtain exact downloaded JSON bytes and run the corrected verifier; verify a separately tampered copy is rejected.
 - [ ] Confirm exact deployed/installed source snapshot for the panel build.
 - [ ] Genuine two-user permission test with distinct Atlassian identities.
-- [ ] Live Rovo discovery and invocation.
-- [ ] Live MCP visibility and client invocation.
+- [ ] Admin-enabled live Rovo discovery and successful agent invocation.
+- [ ] Admin-enabled external MCP visibility, OAuth consent, tool discovery and client invocation.
 - [ ] Genuine linked Teamwork Graph delivery records, if available.
 - [ ] Independently labelled held-out real-incident evaluation, or explicitly keep claims synthetic-only.
 - [ ] Public judge installation link and clean-account install acceptance.
