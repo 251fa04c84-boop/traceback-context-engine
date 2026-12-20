@@ -32,7 +32,9 @@
 - [MCP judge setup](docs/MCP_JUDGE_SETUP.md)
 - [Submission checklist](docs/SUBMISSION_CHECKLIST.md)
 - [PR #97 — panel export verifier fix](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97)
-- [PR #98 — refreshed acceptance documentation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98)\n- [PR #99 — schemaVersion validation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99)\n- [PR #100 — envelope hardening](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100)
+- [PR #98 — refreshed acceptance documentation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98)
+- [PR #99 — schemaVersion validation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99)
+- [PR #100 — envelope hardening](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100)
 - [PR #101 — malformed export shape rejection](https://github.com/251fa04c84-boop/traceback-context-engine/pull/101)
 
 ## The problem
