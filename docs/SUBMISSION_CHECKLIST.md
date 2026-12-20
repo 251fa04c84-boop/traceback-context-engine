@@ -1,6 +1,6 @@
 # CURRENT PROJECT STATUS — 19 DECEMBER 2026
 
-PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
+PR #94 application candidate: branch `fix/related-work-boilerplate-filter-2026-12-18`; exact CI-validated application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Exact-head CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
 
 The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
 
@@ -10,7 +10,7 @@ No production deployment/install/upgrade, scope expansion, registration or submi
 
 ## Release gates
 
-- [x] Exact-head CI on PR #94 application/test commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c` (run #1890).
+- [x] Exact-head CI on PR #94 application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4` (run #1899).
 - [x] Related-work boilerplate and production-context regression coverage.
 - [ ] Independent human review and approved merge.
 - [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
