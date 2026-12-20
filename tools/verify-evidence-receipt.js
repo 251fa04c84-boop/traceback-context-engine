@@ -34,10 +34,9 @@ async function main() {
     && Object.prototype.hasOwnProperty.call(payload, 'receipt')) {
     snapshot = payload.snapshot;
     receipt = payload.receipt;
-  } else if (Object.prototype.hasOwnProperty.call(payload, 'evidenceSnapshot')
-    || Object.prototype.hasOwnProperty.call(payload, 'schemaVersion')) {
-    // Treat either panel-specific marker as an envelope candidate. This prevents
-    // malformed/extended panel exports from falling through to the legacy result path.
+  } else if (Object.prototype.hasOwnProperty.call(payload, 'schemaVersion')) {
+    // schemaVersion is the panel-export discriminator. Full investigation results
+    // may also contain evidenceSnapshot/evidenceReceipt alongside teamworkGraph.
     const allowedPanelKeys = new Set(['schemaVersion', 'evidenceSnapshot', 'evidenceReceipt']);
     if (Object.keys(payload).some((key) => !allowedPanelKeys.has(key))) {
       process.stderr.write('INVALID: unexpected field in Jira panel export envelope.\\n');
