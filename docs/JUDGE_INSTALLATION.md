@@ -1,6 +1,6 @@
 # Current judge-installation status — 19 December 2026
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94's exact CI-validated candidate is `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`; CI [run #1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed 4,376 tests, the 20-case synthetic regression evaluator, build/lint, Forge CLI lint and strict npm audit (0 vulnerabilities). Synthetic benchmark consistency is not real-world RCA accuracy.
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94's exact CI-validated candidate is `ff630a40bcf884c3e1085549ef48298191c4e9d4`; CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed 4,376 tests, the 20-case synthetic regression evaluator, build/lint, Forge CLI lint and strict npm audit (0 vulnerabilities). Synthetic benchmark consistency is not real-world RCA accuracy.
 
 The Jira panel was manually observed on isolated synthetic DEV tenant `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. PR #94's current candidate has not been redeployed there. This is not a judge installation.
 
