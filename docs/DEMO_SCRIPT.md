@@ -1,0 +1,87 @@
+# TraceBack Context Engine — Codegeist 2026 demo script
+
+**Target runtime:** 3:30–4:15 (hard limit: under 5:00).  
+**Recording:** capture the actual Jira new-issue view on the isolated synthetic DEV tenant.  
+**Data:** TBTI-1 through TBTI-4 are synthetic test issues. Keep that disclaimer visible.  
+**Important (20 December 2026):** the observed panel was app v2.4.0 from an earlier application source snapshot. The current PR #95 application candidate (`ff630a40bcf884c3e1085549ef48298191c4e9d4`) has passed CI but has **not** been deployed or installed on the DEV tenant. Do not imply any recording or screenshot from v2.4.0 shows the PR #95 candidate. Record the latest candidate only after its guarded non-production deployment, installation and live panel acceptance are complete.
+
+## Recording gates
+- [ ] Freeze the exact application commit intended for judging.
+- [ ] Run fresh exact-head CI and preserve its URL.
+- [ ] Deploy/install only after the app owner explicitly authorizes the appropriate release action. No production deployment is authorized by this script.
+- [ ] Verify the exact build in the isolated test site before recording.
+- [ ] Do not show private information, credentials, tokens or real customer data.
+- [ ] Do not claim Rovo/MCP invocation, two-user isolation or genuine linked delivery records unless independently demonstrated.
+- [ ] Record under five minutes, upload to YouTube as Public, and verify the URL opens without sign-in.
+
+## Timed storyboard and narration
+
+### 0:00–0:20 — Opening
+**On screen:** Title card.
+
+**Narration:**  
+“When an incident lands in Jira, the issue rarely contains the whole story. Engineers still need to understand related work, inspect the history, and decide what to verify next. TraceBack brings the available investigation context into the Jira issue itself.”
+
+### 0:20–0:55 — The incident
+**On screen:** Open synthetic Jira issue TBTI-1. Keep the synthetic-data banner/disclaimer visible. Open the TraceBack Investigate panel.
+
+**Narration:**  
+“This is a synthetic incident created only for product testing—not a real customer or production incident. TraceBack opens from the Jira issue and reads the active issue context as the signed-in user. The goal is to help an engineer start an investigation without leaving the work item.”
+
+### 0:55–1:35 — Jira history and linked work
+**On screen:** Show the issue summary, status, priority, timeline and the explicit TBTI-2 `relates to` relationship. Open the Jira source issue only if useful.
+
+**Narration:**  
+“Here TraceBack shows the issue details and the available Jira history. It also surfaces an explicit relationship to another synthetic Jira issue. That relationship is useful context, but it is not proof that the related issue caused the incident. TraceBack keeps the source relationship visible so the engineer can inspect it.”
+
+### 1:35–2:15 — Related-work relevance
+**On screen:** Show the related-work section. Point out that boilerplate-only candidates are filtered and the synthetic TBTI-4 candidate is matched on meaningful technical terms. Do not enlarge the numeric score as if it were confidence.
+
+**Narration:**  
+“Related work is not selected just because two issue descriptions both say ‘incident’ or ‘deployment’. TraceBack filters generic boilerplate and looks for meaningful technical overlap. In this synthetic example, the candidate matches terms such as API, latency, p95 and 5xx. The relevance value is a ranking signal—not a probability, root-cause confidence or causal conclusion.”
+
+### 2:15–2:55 — Evidence gaps and next checks
+**On screen:** Show the empty Graph sections and the next-check suggestions. Keep the zero-record state visible.
+
+**Narration:**  
+“TraceBack also checks for linked Teamwork Graph context. In this test run, no linked goals, deployments or pull requests were returned. Empty means no records were returned to this query and user; it does not prove those records do not exist elsewhere. The panel makes that gap visible instead of inventing delivery evidence. The suggested checks are prompts for verification, not a diagnosis.”
+
+### 2:55–3:30 — Evidence integrity
+**On screen:** Show the evidence snapshot/receipt hashes if visible in the installed panel. If demonstrating offline verification, show the exact synthetic export and verifier output separately; clearly label it as a local synthetic demonstration.
+
+**Narration:**  
+“TraceBack also fingerprints the normalized evidence snapshot and receipt metadata. The offline verifier can detect changes to the supplied snapshot. These are unkeyed SHA-256 hashes, not a digital signature, proof of source authenticity or an immutable audit log.”
+
+### 3:30–3:55 — Close
+**On screen:** Return to the Jira panel, then product title and repository URL.
+
+**Narration:**  
+“TraceBack helps software teams investigate with the context that is actually available, see what is missing, and choose what to verify next. It is designed to keep evidence and uncertainty visible—because correlation is not causation.”
+
+## Optional segments — include only after live acceptance
+
+### Rovo
+Only include if a judge-facing user can discover TraceBack Investigator and invoke the actual investigation action on the exact final build. Show the real tool invocation and source-linked response. Otherwise omit the entire segment and do not claim the Best Agents bonus.
+
+### MCP
+Only include if the app's MCP tools are enabled and an authorized Rovo Studio or external MCP client successfully invokes the tool. Show the actual client and response. Otherwise omit the segment and do not claim the MCP bonus.
+
+### Teamwork Graph
+The current observed panel had zero returned Graph goal/deployment/pull-request records. Do not stage or fabricate records. If genuine linked records become available and are returned by the final build, show their original source links and clearly identify what was actually observed.
+
+## Claims prohibited unless separately measured and proven
+- Real-world RCA accuracy, MTTR reduction, incident-duration reduction or engineering-time savings.
+- Root cause found, causal relationship proven, or guaranteed diagnosis.
+- Complete organizational context or all deployments/pull requests.
+- Production-ready or judge-installable before final distribution acceptance.
+- Live Rovo/MCP runtime, two-user isolation or bonus eligibility without direct evidence.
+- Signed, immutable or source-authenticated evidence receipts.
+
+## Final export checklist
+- [ ] The recording shows the exact final build intended for judging.
+- [ ] Synthetic data is clearly disclosed throughout.
+- [ ] Captions match the narration and actual UI.
+- [ ] Video is under five minutes.
+- [ ] YouTube visibility is Public; test the URL in a signed-out/private browser.
+- [ ] No private data, tokens, secrets or unauthorized third-party content appears.
+- [ ] Add the public video URL to Devpost and the final submission checklist.

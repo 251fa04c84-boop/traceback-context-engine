@@ -1,0 +1,10 @@
+node_modules/
+.atlassian/
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+artifacts/
+.traceback-ui.js
+dist/
