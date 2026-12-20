@@ -6,6 +6,13 @@ const CLOUD_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-
 const ISSUE_ID_PATTERN = /^[1-9][0-9]{0,19}$/;
 const TRUNCATABLE_CATEGORIES = new Set(['goals', 'deployments', 'pullRequests']);
 
+function hasPermissionDeniedError(errors) {
+  return Array.isArray(errors) && errors.some((error) => {
+    const code = String(error?.extensions?.code || error?.code || '').toUpperCase();
+    return code === 'PERMISSION_DENIED' || code === 'FORBIDDEN' || code === 'UNAUTHORIZED';
+  });
+}
+
 function buildJiraIssueAri(cloudId, issueId) {
   const normalizedCloudId = typeof cloudId === 'string' ? cloudId.trim() : '';
   if (!CLOUD_ID_PATTERN.test(normalizedCloudId)) {
@@ -120,6 +127,7 @@ function normalizeTeamworkGraphResponse(response) {
 
   const hasItems = goals.length > 0 || deployments.length > 0 || pullRequests.length > 0;
   const hasErrors = Array.isArray(response.errors) && response.errors.length > 0;
+  const reason = hasPermissionDeniedError(response.errors) ? 'permission-denied' : null;
   const truncatedCategories = Array.isArray(response.truncatedCategories)
     ? [...new Set(response.truncatedCategories.filter((category) => TRUNCATABLE_CATEGORIES.has(category)))]
     : [];
@@ -152,6 +160,7 @@ function normalizeTeamworkGraphResponse(response) {
   return {
     source: 'Atlassian Teamwork Graph',
     status,
+    ...(reason ? { reason } : {}),
     goals,
     deployments,
     pullRequests,
