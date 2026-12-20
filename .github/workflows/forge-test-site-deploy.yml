@@ -236,6 +236,8 @@ jobs:
         run: npm run lint:frontend
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
+      - name: Set explicit Forge CLI analytics preference for non-interactive CI
+        run: npx --yes @forge/cli@15.1.0 settings set usage-analytics false
       - name: Deploy reviewed application to Forge staging
         env:
           FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
