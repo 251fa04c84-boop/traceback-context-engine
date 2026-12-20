@@ -1,6 +1,6 @@
 # CURRENT ACCEPTANCE STATUS — 19 DECEMBER 2026
 
-PR #94 exact-head CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed on commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint and strict npm audit (0 vulnerabilities). These synthetic benchmark results are fixture regression consistency only, not real-world RCA accuracy.
+PR #94 exact-head CI [#1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed on commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint and strict npm audit (0 vulnerabilities). These synthetic benchmark results are fixture regression consistency only, not real-world RCA accuracy.
 
 The Jira issue-context panel was manually observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net`, Forge DEV environment `traceback-day2-2026`, app v2.4.0 from an earlier application source snapshot. The current PR #94 candidate has not been redeployed there.
 
@@ -257,3 +257,11 @@ PR #62 remains open, draft and unmerged. No installation, deployment, upgrade, r
 PR #62 head `43bf037319ef4515626065c89ad63d720bac46fb` passed exact-head GitHub Actions [run #47852568204](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47852568204). All 13 substantive `unit-tests` job steps succeeded, including automated tests, labelled synthetic incident regression evaluation, syntax/frontend lint, dependency checks and Forge CLI manifest/source validation. The retrieved job summary does not expose a numeric test count or audit vulnerability count; neither is asserted for this run.
 
 The evaluator regression fixes inconsistent annotator-pair orientation when annotation input order differs and confirms the expected two-rater disagreement fixture. This is evaluator correctness coverage only. It is not a held-out incident result, real-world RCA accuracy, or live product acceptance. The human observation tables above remain blank until directly observed on an authorized test site. PR #62 remains open, draft and unmerged; no install, deployment or tenant mutation occurred.
+
+
+### Exact-head follow-up — 20 December 2026
+
+- Candidate application/test commit: `ff630a40bcf884c3e1085549ef48298191c4e9d4`; GitHub Actions [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed: **4,376 tests, 0 failures, 0 skipped**, 20 synthetic regression scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0), dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`) and strict npm audit (0 vulnerabilities).
+- Added a field-level Teamwork Graph permission-denial regression: readable deployment evidence remains available as `partial`, the result carries `reason: permission-denied`, and the warning does not expose restricted upstream error details.
+- Removed one duplicated Jira `search/jql` pagination regression test while retaining the remaining test.
+- These are deterministic service/fixture checks only. They do not establish live Teamwork Graph records, real-user authorization isolation, Rovo/MCP runtime acceptance, or real-world RCA accuracy.
