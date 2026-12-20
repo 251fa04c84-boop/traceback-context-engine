@@ -1,3 +1,21 @@
+# AUTHORITATIVE ACCEPTANCE STATUS — 20 DECEMBER 2026
+
+This update supersedes earlier status statements below where they conflict; historical records remain for audit trail.
+
+- **Staging deployment:** guarded workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge Staging 2.8.0 to the isolated DEV target. The install step reported the app was already installed; no reinstall occurred. No production environment was touched.
+- **Live Jira panel:** synthetic issue TBTI-1 rendered with 3 timeline events, 2 next checks, 0 contradictions, 0 returned Teamwork Graph records, 2 related Jira items, evidence summary/unknowns, snapshot fingerprint, copy actions and JSON download. The exact installed source binding has not been independently surfaced. TBTI-1 through TBTI-4 are synthetic.
+- **Actual downloaded export:** the panel download produced a 7,922-byte JSON file retrieved on the user's Android device. The corrected PR #101 CLI verifier returned PASS for internal snapshot/receipt consistency. A separately tampered temporary copy was rejected (exit code 1); the original file was not modified. This unkeyed SHA-256 check does not authenticate source, creator, or origin and is not a digital signature.
+- **Rovo:** no Chat/Ask Rovo entry was visible on checked Jira/JSM/Confluence surfaces; live agent discovery and invocation remain unverified.
+- **MCP:** Staging external exposure is enabled and the manifest declares a read-only tool; external OAuth consent, client discovery and invocation remain unverified.
+- **Teamwork Graph:** the fresh TBTI-1 query returned Jira issue links/user relationships but no external deployment, pull-request, repository, service or goal records. This does not prove those records do not exist elsewhere.
+- **Two-user isolation:** only one live assignable Atlassian identity was verified; distinct-user runtime isolation remains unverified.
+- **Code review:** PRs #97–#101 and documentation PR #98 remain open/unmerged pending genuine independent review. Do not treat self-review or green CI as approval.
+- **Judge distribution:** no verified public Forge installation URL or public YouTube demo is recorded. The entrant must complete the public demo, installation/distribution, legal/provenance declarations and Devpost submission personally.
+
+No production deployment/install/upgrade, scope expansion, excluded-tenant access, review bypass, fabricated evidence or Devpost submission occurred.
+
+---
+
 # CURRENT ACCEPTANCE STATUS — 20 DECEMBER 2026
 
 Application source candidate `ff630a40bcf884c3e1085549ef48298191c4e9d4` passed [CI #50569020298](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298): 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint and strict npm audit (0 vulnerabilities). The mainline snapshot PR #95 then passed [CI #50572411253](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411253): 4,385 tests, 0 failures, 0 skipped, with the same synthetic benchmark and zero audit findings. Its guarded staging workflow [#50572411239](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411239) passed validation; deployment was skipped on the PR event. These synthetic results are fixture regression consistency only, not real-world RCA accuracy.
@@ -6,7 +24,7 @@ The Jira issue-context panel was manually observed on isolated synthetic test te
 
 The observed panel displayed TBTI-1, bounded Jira history, an explicit TBTI-2 relationship, and synthetic related-work candidate TBTI-4. TBTI-2/TBTI-3 boilerplate-only similarity matches were excluded. Graph goal/deployment/pull-request categories were empty. All sample issues and metrics are synthetic.
 
-Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, installed-panel export/receipt round-trip, final judge installation access and public demo remain UNVERIFIED or PENDING. PR #95 is ready for independent review but remains unmerged; PR #94 is closed as superseded. Independent human review is outstanding. No production deployment or mutation occurred.
+Rovo agent invocation, MCP client invocation, two-user isolation, genuine linked Graph delivery records, final judge installation access and public demo remain UNVERIFIED or PENDING. The actual downloaded panel export and tamper check are now verified as an unkeyed internal-consistency check; see the authoritative update above. PR #95 is ready for independent review but remains unmerged; PR #94 is closed as superseded. Independent human review is outstanding. No production deployment or mutation occurred.
 
 
 ---
@@ -109,7 +127,7 @@ These observations were made through the connected Atlassian integration against
 
 The issue descriptions/comments explicitly preserve uncertainty: deployment is a hypothesis only, and no root cause is confirmed. Do not infer causation from temporal proximity.
 
-The human-run acceptance tables above remain blank. No current-candidate installation, deployment, browser-panel check, MCP client invocation, or second-user permission-isolation observation is claimed.
+The earlier human-run acceptance tables below are historical and remain blank. The 20 December 2026 Staging 2.8.0 panel and downloaded-export observations are recorded in the authoritative update at the top. MCP client invocation and second-user permission-isolation are still not claimed.
 
 
 ## Latest exact-head CI validation — 7 December 2026
