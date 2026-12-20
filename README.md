@@ -2,11 +2,11 @@
 
 **From fragmented Jira context to evidence-backed incident investigation.**
 
-> **Judge-facing status — 20 December 2026.** The isolated synthetic DEV site currently renders the TraceBack issue panel on TBTI-1. The deployed Staging installation is v2.8.0, based on main commit `f251d61c62c1bda964459fd3272ed728ef9ecba8`. The live panel displayed 3 timeline events, 2 next checks, 2 related Jira items, 0 returned Teamwork Graph records and explicit evidence gaps. Its JSON download control confirmed a download, but the actual downloaded bytes have not yet been retrieved for the corrected CLI verifier. The observed issue and related fixtures are synthetic.
+> **Judge-facing status — 20 December 2026.** The isolated synthetic DEV site currently renders the TraceBack issue panel on TBTI-1. The deployed Staging installation is v2.8.0, based on main commit `f251d61c62c1bda964459fd3272ed728ef9ecba8`. The live panel displayed 3 timeline events, 2 next checks, 2 related Jira items, 0 returned Teamwork Graph records and explicit evidence gaps. The downloaded 7,922-byte panel export was verified locally with the PR #100 verifier: PASS for internal snapshot/receipt consistency. A separately modified temporary copy was rejected with exit code 1. TBTI-1 and related fixtures are synthetic; this unkeyed SHA-256 check does not authenticate the source or creator.
 
-> **Automated engineering evidence.** Application candidate `ff630a40bcf884c3e1085549ef48298191c4e9d4` passed exact-head CI [run #50569020298](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) with 4,376 tests, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN, 0 priority mismatches), Forge CLI lint and zero npm audit vulnerabilities. The later mainline snapshot PR #95 passed [run #50572411253](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411253) with 4,385 tests. PR #97 adds panel-export envelope support and synthetic tamper regression coverage; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed. PR #98 refreshes documentation; exact-head CI [#50639134518](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50639134518) passed. PRs #97 and #98 remain open/unmerged pending genuine independent review.
+> **Automated engineering evidence.** Application candidate `ff630a40bcf884c3e1085549ef48298191c4e9d4` passed exact-head CI [run #50569020298](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) with 4,376 tests, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN, 0 priority mismatches), Forge CLI lint and zero npm audit vulnerabilities. The later mainline snapshot PR #95 passed [run #50572411253](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411253) with 4,385 tests. PR #97 adds panel-export envelope support and synthetic tamper regression coverage; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed. PR #98 refreshes documentation; latest exact-head CI [#50648228139](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648228139) passed. PR #99 validates schemaVersion 1 (CI [#50647576913](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50647576913)); PR #100 hardens malformed/extra-field handling (CI [#50648192293](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648192293)). PRs #97–#100 remain open/unmerged pending genuine independent review.
 
-> **Integration truth.** Rovo Agent discovery/invocation, external MCP OAuth/client invocation, two-user live permission isolation, genuine external Teamwork Graph delivery records, public judge installation access and the actual downloaded-file verifier round-trip remain unverified. Staging MCP exposure is enabled, but that is not proof of client invocation. Do not claim bonus-category acceptance or production readiness. No production deployment, excluded-tenant access, scope expansion, review bypass or fabricated evidence has occurred.
+> **Integration truth.** Rovo Agent discovery/invocation, external MCP OAuth/client invocation, two-user live permission isolation, genuine external Teamwork Graph delivery records and public judge installation access remain unverified. Staging MCP exposure is enabled, but that is not proof of client invocation. Do not claim bonus-category acceptance or production readiness. No production deployment, excluded-tenant access, scope expansion, review bypass or fabricated evidence has occurred.
 
 ## Release and judging status
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | Jira issue panel | Live synthetic TBTI-1 panel observed on isolated DEV | Verified for this test case |
 | Automated quality | Exact-head CI, tests, lint, Forge validation and dependency audit | Passed on cited commits |
-| Evidence receipt | UI download confirmation; corrected verifier regression tests | Real downloaded-file round-trip pending |
+| Evidence receipt | Actual downloaded 7,922-byte panel export passed PR #100 verifier; tampered copy rejected | Local integrity checks passed; source authenticity not established |
 | Rovo | Organization enabled; Chat/Ask entry point absent on checked Jira/Confluence surfaces | Runtime unverified |
 | Atlassian MCP | Staging exposure enabled; declared read-only tool | External OAuth/discovery/invocation pending |
 | Teamwork Graph | No external deployment/PR/goal records returned for TBTI-1 | No positive external-record proof |
@@ -32,7 +32,7 @@
 - [MCP judge setup](docs/MCP_JUDGE_SETUP.md)
 - [Submission checklist](docs/SUBMISSION_CHECKLIST.md)
 - [PR #97 — panel export verifier fix](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97)
-- [PR #98 — refreshed acceptance documentation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98)
+- [PR #98 — refreshed acceptance documentation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98)\n- [PR #99 — schemaVersion validation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99)\n- [PR #100 — envelope hardening](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100)
 
 ## The problem
 
@@ -90,7 +90,7 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - **MCP:** Staging external exposure is enabled and the deployed manifest declares one read-only tool. External OAuth consent, tool discovery and client invocation remain unverified.
 - **Teamwork Graph:** TBTI-1 returned Jira issue links/user relationships but no external deployment, pull-request, repository, service or goal records in the observed context. This does not prove such records do not exist elsewhere.
 - **Permissions:** automated tests cover mocked isolation. Only one live assignable Atlassian identity was found; two-user live isolation is unverified.
-- **Evidence receipt:** the panel download action confirmed a download, but the actual downloaded bytes have not yet been run through the corrected CLI verifier. The receipt is an unkeyed SHA-256 consistency check, not a signature or source-authenticity proof.
+- **Evidence receipt:** the actual downloaded panel JSON passed the PR #100 verifier locally; a tampered temporary copy was rejected. This confirms internal consistency and tamper detection, not source authenticity, creator identity or cryptographic signature.
 - **Real-world impact:** no held-out real-incident accuracy, MTTR reduction, investigation-time saving or customer impact has been measured. Synthetic benchmark results must not be presented as real-world performance.
 - **Judge access and presentation:** no official public Forge judge installation URL or public YouTube demo is verified. Both are required by the official competition rules.
 - **Entrant review:** the entrant must personally verify eligibility, project ownership/provenance, AI-tool disclosure, and Atlassian Developer Terms Section 6(f). This README is not a legal determination.
