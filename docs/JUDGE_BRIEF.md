@@ -28,13 +28,13 @@ TraceBack brings the context available to the signed-in user into the Jira issue
 
 ## What judges can inspect now
 
-The isolated DEV site currently displays a populated panel for synthetic issue **TBTI-1**. The observed panel showed 3 timeline events, 2 next checks, 2 related Jira items and 0 returned Teamwork Graph records. Treat the issue and related fixtures as synthetic test data.
+The isolated DEV site currently displays a populated panel for synthetic issue **TBTI-1** on the guarded Staging 2.8.0 installation. The observed panel showed 3 timeline events, 2 next checks, 2 related Jira items and 0 returned Teamwork Graph records. The downloaded 7,922-byte JSON passed the corrected PR #101 verifier; a tampered temporary copy was rejected. Treat the issue and related fixtures as synthetic test data. The exact installed source binding has not been independently surfaced.
 
 Automated validation on the application candidate reported 4,376 passing tests and 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches); the mainline snapshot later passed 4,385 tests. These are regression results on synthetic fixtures, not real-world root-cause accuracy or measured MTTR improvement.
 
 ## Acceptance boundaries
 
-The following are **not yet verified**: real downloaded-panel-file CLI round-trip; live Rovo agent discovery/invocation; external MCP OAuth, discovery and invocation; two-user live permission isolation; genuine external Teamwork Graph deployment/PR/goal records; public judge installation URL; public demo video.
+The following are **not yet verified**: live Rovo agent discovery/invocation; external MCP OAuth, discovery and invocation; two-user live permission isolation; genuine external Teamwork Graph deployment/PR/goal records; public judge installation URL; public demo video. The actual 7,922-byte panel export downloaded from the synthetic DEV Jira panel passed the corrected PR #101 CLI verifier, and a separately tampered temporary copy was rejected. This proves internal consistency/tamper detection only; the SHA-256 receipt is unkeyed and does not authenticate the source or creator.
 
 The app's Staging MCP exposure is enabled, but enabling exposure alone is not an MCP invocation. Rovo and MCP bonus eligibility must not be claimed without live runtime evidence. Primary category recommendation: **Apps for Software Teams**.
 
