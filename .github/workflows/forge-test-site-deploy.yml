@@ -15,8 +15,8 @@ on:
         required: true
         type: choice
         options:
-          - PR94-CI-validated-c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c
-        default: PR94-CI-validated-c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c
+          - PR94-CI-validated-ff630a40bcf884c3e1085549ef48298191c4e9d4
+        default: PR94-CI-validated-ff630a40bcf884c3e1085549ef48298191c4e9d4
       target_site:
         description: Exact allowlisted Atlassian developer/test site domain (no https://)
         required: true
@@ -81,7 +81,7 @@ jobs:
           required = [
               "github.ref == 'refs/heads/main'",
               "needs: [validate-workflow, unit-tests]",
-              "expected_source=\"c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c\"",
+              "expected_source=\"ff630a40bcf884c3e1085549ef48298191c4e9d4\"",
               'if [[ "$actual" != "$expected_source" ]]; then',
               "FORGE_TEST_SITE_DOMAIN",
               "FORGE_PRODUCTION_SITE_DOMAIN",
@@ -94,7 +94,7 @@ jobs:
               assert item in workflow, f"Missing staging safety invariant: {item}"
           assert "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'" in workflow
           assert "  deploy-to-test-site:\n    needs: [validate-workflow, unit-tests]" in workflow, "Deployment must wait for validation and unit tests"
-          assert "ref: c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c" in workflow, "Unit tests must use the exact approved candidate"
+          assert "ref: ff630a40bcf884c3e1085549ef48298191c4e9d4" in workflow, "Unit tests must use the exact approved candidate"
           assert not re.search(r"(?m)^\s*(?:npx\s+--yes\s+@forge/cli@[^\s]+\s+install|forge\s+install)\b[^\n]*--confirm-scopes\b", workflow)
           forge_commands = [
               line for line in workflow.splitlines()
@@ -125,7 +125,7 @@ jobs:
       - name: Check out the exact CI-validated application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c
+          ref: ff630a40bcf884c3e1085549ef48298191c4e9d4
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Node.js 24
@@ -183,7 +183,7 @@ jobs:
       - name: Check out only the selected application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c
+          ref: ff630a40bcf884c3e1085549ef48298191c4e9d4
           fetch-depth: 0
           persist-credentials: false
 
@@ -192,8 +192,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$SOURCE_SNAPSHOT" in
-            PR94-CI-validated-c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c)
-              expected_source="c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c"
+            PR94-CI-validated-ff630a40bcf884c3e1085549ef48298191c4e9d4)
+              expected_source="ff630a40bcf884c3e1085549ef48298191c4e9d4"
               ;;
             *)
               echo "::error title=Unapproved source branch::Only the exact CI-validated PR #94 application snapshot is selectable."
