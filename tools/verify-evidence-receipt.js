@@ -35,7 +35,8 @@ async function main() {
     snapshot = payload.snapshot;
     receipt = payload.receipt;
   } else if (Object.prototype.hasOwnProperty.call(payload, 'evidenceSnapshot')
-    && Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')) {
+    && Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')
+    && !Object.prototype.hasOwnProperty.call(payload, 'teamworkGraph')) {
     // Exact envelope emitted by the installed Jira panel's JSON download.
     snapshot = payload.evidenceSnapshot;
     receipt = payload.evidenceReceipt;
