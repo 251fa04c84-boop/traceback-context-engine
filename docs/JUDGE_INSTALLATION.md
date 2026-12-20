@@ -2,15 +2,15 @@
 
 **NOT READY FOR PUBLIC JUDGE INSTALLATION.** The guarded DEV workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall was attempted. Browser acceptance confirmed the TBTI-1 panel and separate STG Investigate action render, and the panel's JSON download action is available. This is isolated DEV acceptance, not a public judge installation.
 
-PR #97 [remains open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), awaiting independent review. Its exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all checks, including Forge CLI lint and zero-vulnerability npm audit. The actual downloaded 7,922-byte panel JSON passed the PR #100 verifier locally; a separately tampered temporary copy was rejected with exit code 1. This proves internal consistency/tamper detection only, not source authenticity.
+PR #97 [remains open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), awaiting independent review. Its exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all checks, including Forge CLI lint and zero-vulnerability npm audit. The actual downloaded 7,922-byte panel JSON passed the corrected PR #101 verifier locally; a separately tampered temporary copy was rejected with exit code 1. This proves internal consistency/tamper detection only, not source authenticity.
 
 ## Current blockers
 
 - No official public Forge judge installation/share URL has been generated or verified.
 - No clean judge account has completed an end-to-end install.
-- PRs #97, #98, #99 and #100 each still require genuine independent review; latest review checks returned zero reviews.
+- PRs #97, #98, #99, #100 and #101 remain open/unmerged. Latest review checks returned zero independent reviews; the code stack still requires genuine independent review before ordered integration.
 - The exact deployed/installed source snapshot has not been independently identified from the live panel.
-- The downloaded JSON verifier check is complete locally; source authenticity remains outside the unkeyed receipt's guarantees.
+- The downloaded JSON verifier check is complete locally using PR #101's corrected verifier; source authenticity remains outside the unkeyed receipt's guarantees.
 - Rovo invocation, external MCP-client invocation and two-user live permission isolation remain unverified.
 - TBTI-1 returned no external deployment, pull-request, repository, service or goal records in the scoped Graph query.
 - Held-out real-incident evaluation and public demo video under five minutes remain outstanding.
