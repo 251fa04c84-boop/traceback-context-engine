@@ -138,7 +138,7 @@ function normalizeTeamworkGraphResponse(response) {
   if (hasErrors) {
     status = hasItems ? 'partial' : 'unavailable';
     warning = reason === 'permission-denied'
-      ? 'Some connected evidence could not be loaded because access was denied. Check the app’s Teamwork Graph scopes and the user’s Jira access.'
+      ? 'Some connected evidence could not be loaded because permission was denied. Check the app’s Teamwork Graph scopes and the user’s Jira access.'
       : 'Some connected evidence could not be loaded. Check the app’s Teamwork Graph scopes and the user’s Jira access.';
   } else if (hasItems) {
     status = 'available';
