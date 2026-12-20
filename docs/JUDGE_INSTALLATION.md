@@ -1,6 +1,6 @@
 # Current judge-installation status — 20 December 2026
 
-**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The guarded DEV workflow [#50608372324](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50608372324) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall was attempted. Browser acceptance confirmed the TBTI-1 panel and separate STG Investigate action render, and the panel's JSON download action is available. This is isolated DEV acceptance, not a public judge installation.
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The guarded DEV workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall was attempted. Browser acceptance confirmed the TBTI-1 panel and separate STG Investigate action render, and the panel's JSON download action is available. This is isolated DEV acceptance, not a public judge installation.
 
 PR #97 [remains open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), awaiting independent review. Its exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all checks, including Forge CLI lint and zero-vulnerability npm audit. The corrected verifier has synthetic pass/tamper regression coverage, but the actual downloaded panel JSON has not yet been verified locally.
 
