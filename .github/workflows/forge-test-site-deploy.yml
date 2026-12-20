@@ -38,7 +38,7 @@ on:
         options:
           - install
           - upgrade
-        default: install
+        default: upgrade
 
 permissions:
   contents: read
