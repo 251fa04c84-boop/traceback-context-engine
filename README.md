@@ -1,33 +1,38 @@
-# CURRENT PROJECT STATUS — 20 DECEMBER 2026
+# TraceBack Context Engine
 
-Application source candidate (originated in PR #94 and included in PR #95): branch `fix/related-work-boilerplate-filter-2026-12-18`; exact application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Exact-head CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
+**From fragmented Jira context to evidence-backed incident investigation.**
 
-The synthetic benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact.
+> **Judge-facing status — 20 December 2026.** The isolated synthetic DEV site currently renders the TraceBack issue panel on TBTI-1. The deployed Staging installation is v2.8.0, based on main commit `f251d61c62c1bda964459fd3272ed728ef9ecba8`. The live panel displayed 3 timeline events, 2 next checks, 2 related Jira items, 0 returned Teamwork Graph records and explicit evidence gaps. Its JSON download control confirmed a download, but the actual downloaded bytes have not yet been retrieved for the corrected CLI verifier. The observed issue and related fixtures are synthetic.
 
-**Mainline snapshot validation — 20 December 2026:** Ready-for-review PR #95 is a single-commit snapshot based directly on `main` (1 ahead, 0 behind). Exact-head CI [run #50572411253](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411253) passed **4,385 tests, 0 failures, 0 skipped**, 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0), dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`) and strict npm audit (0 vulnerabilities). The guarded staging workflow [run #50572411239](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411239) passed workflow validation and candidate tests; deployment was skipped on the pull-request event. Additional deterministic tests cover seeded generated invariants, mocked two-user permission isolation, and shared investigation-result parity between the panel domain and Rovo action. These tests do **not** prove live two-user isolation, Rovo/MCP runtime invocation, or real-world RCA accuracy. The added related-work regression test preserves `production` as a meaningful deployment-environment term while the exact synthetic disclaimer remains filtered.
+> **Automated engineering evidence.** Application candidate `ff630a40bcf884c3e1085549ef48298191c4e9d4` passed exact-head CI [run #50569020298](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) with 4,376 tests, 20 synthetic benchmark cases (17 TP, 0 FP, 0 FN, 0 priority mismatches), Forge CLI lint and zero npm audit vulnerabilities. The later mainline snapshot PR #95 passed [run #50572411253](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50572411253) with 4,385 tests. PR #97 adds panel-export envelope support and synthetic tamper regression coverage; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed. PR #98 refreshes documentation; exact-head CI [#50639134518](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50639134518) passed. PRs #97 and #98 remain open/unmerged pending genuine independent review.
 
-The Jira issue-context panel was previously observed on isolated synthetic test tenant `traceback-dev-2026.atlassian.net` with DEV app v2.4.0 from an earlier application source snapshot. The current app candidate `ff630a40bcf884c3e1085549ef48298191c4e9d4` has not been redeployed there. Draft [PR #95](https://github.com/251fa04c84-boop/traceback-context-engine/pull/95) is now the single-commit mainline integration path, based directly on `main` (1 commit ahead, 0 behind). Earlier stacked PRs #89, #90, #91, #92 and #94 are closed as superseded; their source branches are preserved. Independent human review has not been submitted. Rovo/MCP runtime invocation, genuine linked Teamwork Graph records, two-user permission isolation, installed-panel export/receipt round-trip, final judge installation access and public demo remain unverified or pending.
+> **Integration truth.** Rovo Agent discovery/invocation, external MCP OAuth/client invocation, two-user live permission isolation, genuine external Teamwork Graph delivery records, public judge installation access and the actual downloaded-file verifier round-trip remain unverified. Staging MCP exposure is enabled, but that is not proof of client invocation. Do not claim bonus-category acceptance or production readiness. No production deployment, excluded-tenant access, scope expansion, review bypass or fabricated evidence has occurred.
 
-No production deployment/install/upgrade, scope expansion, registration or submission was performed. Do not claim live acceptance, real-world RCA accuracy, measured MTTR impact, or unverified bonus integrations.
+## Release and judging status
 
-## Release gates
+| Area | Current evidence | Status |
+|---|---|---|
+| Jira issue panel | Live synthetic TBTI-1 panel observed on isolated DEV | Verified for this test case |
+| Automated quality | Exact-head CI, tests, lint, Forge validation and dependency audit | Passed on cited commits |
+| Evidence receipt | UI download confirmation; corrected verifier regression tests | Real downloaded-file round-trip pending |
+| Rovo | Organization enabled; Chat/Ask entry point absent on checked Jira/Confluence surfaces | Runtime unverified |
+| Atlassian MCP | Staging exposure enabled; declared read-only tool | External OAuth/discovery/invocation pending |
+| Teamwork Graph | No external deployment/PR/goal records returned for TBTI-1 | No positive external-record proof |
+| Permission isolation | Automated mocked tests only; one live assignable user found | Two-user live test pending |
+| Judge access and demo | No verified public install URL or public demo video | Entrant action pending |
 
-- [x] Exact-head CI on PR #94 application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4` (run #1899).
-- [x] Mainline snapshot PR #95 created directly from `main` and marked ready for independent review; single-commit branch is 1 ahead / 0 behind and preserves the active branch ruleset.
-- [x] PR #95 staging workflow safety validation passed; deployment was skipped on the pull-request event.
-- [x] Related-work boilerplate and production-context regression coverage.
-- [ ] Independent human review and approved merge.
-- [ ] Redeploy final reviewed candidate to isolated DEV and repeat live Jira acceptance.
-- [ ] Two-user permission-isolation test with distinct authorized Atlassian accounts.
-- [ ] Rovo agent discovery and invocation.
-- [ ] MCP visibility and external-client invocation.
-- [ ] Genuine linked Teamwork Graph delivery records and permission checks.
-- [ ] Installed-panel export/receipt round-trip.
-- [ ] Public demo under five minutes and verified judge installation instructions/link.
-- [ ] Entrant's personal eligibility/provenance declarations and Devpost submission.
+**Primary competition category:** Apps for Software Teams. Do not select Rovo, MCP or Teamwork Graph bonus categories without their live acceptance evidence.
 
-Primary category recommendation: **Apps for Software Teams**. Select no bonus category until its live requirements are proven.
+## Quick links
 
+- [Repository](https://github.com/251fa04c84-boop/traceback-context-engine)
+- [Live demo storyboard](docs/DEMO_SCRIPT.md)
+- [Judge brief](docs/JUDGE_BRIEF.md)
+- [Rovo and MCP acceptance notes](docs/ROVO_AGENT.md)
+- [MCP judge setup](docs/MCP_JUDGE_SETUP.md)
+- [Submission checklist](docs/SUBMISSION_CHECKLIST.md)
+- [PR #97 — panel export verifier fix](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97)
+- [PR #98 — refreshed acceptance documentation](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98)
 
 ## The problem
 
