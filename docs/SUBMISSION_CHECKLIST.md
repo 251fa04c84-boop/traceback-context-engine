@@ -3,10 +3,12 @@
 This section supersedes conflicting older status blocks below; historical entries are retained for audit trail.
 
 - **Merged:** PR #95 and PR #96. Branch protection remains restored.
-- **Staging deployment:** guarded workflow [#50608372324](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50608372324) deployed Forge staging app version 2.8.0; install step reported the app was already installed. No production environment was touched.
+- **Staging deployment:** guarded workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0; install step reported the app was already installed. No production environment was touched.
 - **Live Jira panel:** TBTI-1 renders with 3 timeline events, 2 next checks, 0 contradictions, 0 returned Graph records, 2 related Jira items and visible evidence/fingerprint controls. TBTI-1 and TBTI-2 are synthetic.
 - **Actual export click:** a fresh browser run clicked “Download TBTI-1-traceback-evidence.json” and the panel displayed its successful-download confirmation. The page exposed evidence snapshot SHA-256 `fd74cfaa205cb732c73d5a6825edf25f48dcb4bf195e673c1631eb80d717504a` and latest visible receipt metadata SHA-256 `04ca99c97d312b6c6cc02503981de90116432bfefb7f3bc1ae81c78c9ac966a1`. Browser automation could not access the downloaded bytes or Chrome's internal Downloads page; the exact file has **not** been run through the corrected CLI verifier. Do not report this as a completed round-trip.
 - **PR #97:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), head `0990dadf5a10ad2c70aee5447756ae1aeaba9e47`; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all workflow steps. Review API returns zero reviews; no reviewer is assigned. Required independent approval blocks merge.
+- **PR #99:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99), stacked on PR #97; head `6751db518dd4df8e3586dfc93e3b340b636e898e`. Exact-head CI passed; schemaVersion must be exactly 1.
+- **PR #100:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100), stacked on PR #99; hardens malformed envelope handling and adds extra-key/null-object regression tests. Exact-head CI is required before review.
 - **PR #98:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98), current head `cf847a121ac9552c25bae161d3a3f6bbe57f858f`; exact-head CI [#50643178427](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50643178427) passed (run 1952). Earlier CI references below apply to earlier heads. Review API currently returns zero reviews; required independent approval remains outstanding.
 - **Rovo:** live DEV browser check returned 404 for five Rovo/agent/settings routes; the app switcher and Jira sidebar showed no Rovo entry. TraceBack Investigator was not discoverable and no invocation was possible. This does not identify whether the cause is organization enablement, licensing or provisioning; an authorized site/org administrator must verify.
 - **MCP:** manifest declares the TraceBack Tools `rovo:mcp` module and read-only GET action. No external MCP client connection, OAuth consent, tool discovery or client invocation has been captured. External exposure/admin enablement remains unverified.
@@ -35,7 +37,7 @@ This section supersedes conflicting older status blocks below; historical entrie
 - [x] Live TBTI-1 Jira panel render and panel export-download confirmation observed.
 - [x] PR #97 exact-head CI passed.
 - [x] PR #98 latest-head CI passed.
-- [ ] Independent review and merge of PR #97 and PR #98.
+- [ ] Independent review and ordered merge of PR #97, PR #99, PR #100, and PR #98 (after confirming each PR's base/head and exact-head CI).
 - [ ] Obtain exact downloaded JSON bytes and run the corrected verifier; verify a separately tampered copy is rejected.
 - [ ] Confirm exact deployed/installed source snapshot for the panel build.
 - [ ] Genuine two-user permission test with distinct Atlassian identities.
