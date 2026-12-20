@@ -79,6 +79,29 @@ test('offline receipt verifier accepts and detects tampering in the exact Jira p
   assert.equal(exported.evidenceSnapshot.issue.summary, 'Synthetic panel export issue');
 });
 
+test('offline receipt verifier rejects missing or unsupported Jira panel export schema versions', () => {
+  const investigation = buildInvestigationResult({
+    issue: { key: 'PAY-EXPORT-VERSION-1', summary: 'Synthetic schema version issue' },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] },
+    changelog: { status: 'empty', histories: [], total: 0, truncated: false },
+    capturedAt: '2026-12-20T09:00:00.000Z'
+  });
+  const exported = {
+    schemaVersion: 1,
+    evidenceSnapshot: investigation.evidenceSnapshot,
+    evidenceReceipt: investigation.evidenceReceipt
+  };
+
+  for (const schemaVersion of [undefined, 0, 2, '1', null]) {
+    const invalid = { ...exported };
+    if (schemaVersion === undefined) delete invalid.schemaVersion;
+    else invalid.schemaVersion = schemaVersion;
+    const result = runVerifier(invalid);
+    assert.equal(result.status, 2, `schemaVersion ${String(schemaVersion)} should be rejected`);
+    assert.match(result.stderr, /INVALID: unsupported Jira panel export schemaVersion/);
+  }
+});
+
 test('offline receipt verifier accepts a full Jira/Rovo investigation result shape', () => {
   const input = {
     issue: { key: 'PAY-2', summary: 'Synthetic investigation response' },

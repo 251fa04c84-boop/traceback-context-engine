@@ -38,6 +38,11 @@ async function main() {
     && Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')
     && !Object.prototype.hasOwnProperty.call(payload, 'teamworkGraph')) {
     // Exact envelope emitted by the installed Jira panel's JSON download.
+    if (payload.schemaVersion !== 1) {
+      process.stderr.write('INVALID: unsupported Jira panel export schemaVersion.\\n');
+      process.exitCode = 2;
+      return;
+    }
     snapshot = payload.evidenceSnapshot;
     receipt = payload.evidenceReceipt;
   } else if (Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')) {
