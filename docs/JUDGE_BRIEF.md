@@ -38,6 +38,29 @@ The following are **not yet verified**: real downloaded-panel-file CLI round-tri
 
 The app's Staging MCP exposure is enabled, but enabling exposure alone is not an MCP invocation. Rovo and MCP bonus eligibility must not be claimed without live runtime evidence. Primary category recommendation: **Apps for Software Teams**.
 
+## How the submission should score against the rubric
+
+The official Codegeist rubric weights each dimension equally (20%). The strongest honest case is:
+
+| Criterion | What the judge should see | Evidence / framing |
+|---|---|---|
+| Technological implementation | A working Jira issue panel that combines linked work, history, explainable ranking, next checks and a receipt | Show the live TBTI-1 journey; cite exact-head CI separately as engineering evidence |
+| Design | One coherent workflow inside the Jira issue, with source links, explicit gaps and readable evidence states | Keep the synthetic-data label visible; demonstrate how a user moves from issue to context to next check |
+| Potential impact | Less manual context assembly and a clearer, safer start to incident triage | Describe the target user (software/on-call engineer) and the task; do not claim measured time savings without a study |
+| Innovation | Uncertainty-aware, non-causal incident leads with falsifiers and a consistency-checkable evidence snapshot | Contrast this with generic ticket summarization; show that TraceBack distinguishes observed facts, relationships, unknowns and verification steps |
+| Presentation | A concise end-to-end story with a real working UI and a clear payoff | Public YouTube video under five minutes; start with the incident problem, show the workflow, end with what is known/missing/next |
+
+**Competitive positioning:** do not pitch TraceBack as “AI that finds root cause.” Pitch it as an evidence-first incident investigation workspace that reduces context fragmentation while preventing unsupported causal claims. That is the sharper product distinction and is directly visible in the current panel.
+
+## Mandatory submission assets
+
+- Public YouTube video under five minutes, showing the actual app functioning on the device/product surface.
+- Official Forge judge installation link and complete configuration instructions.
+- Project description, category and any bonus-prize write-up selected.
+- Entrant's own eligibility, ownership/provenance and legal declarations.
+
+The judge installation URL is not the DEV tenant URL. Do not enable public app sharing or distribute the app without the entrant/admin explicitly completing and authorizing the official Forge sharing flow.
+
 ## Suggested judge walkthrough
 
 1. Open synthetic Jira issue TBTI-1 and keep the synthetic-data disclaimer visible.
