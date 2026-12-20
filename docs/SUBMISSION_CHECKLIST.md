@@ -14,6 +14,12 @@ This section supersedes conflicting older status blocks below; historical entrie
 - **Two-user isolation:** pending; only one distinct Atlassian identity has been verified.
 - **Judge distribution/demo:** no official public Forge judge-install URL or public YouTube demo is verified. Entrant must personally complete legal/provenance declarations and final Devpost submission.
 
+### Admin-level Rovo/MCP verification — 20 December 2026
+- Organization admin access to `traceback-dev-2026` was confirmed read-only.
+- Rovo is enabled and has recent usage (1 active Rovo user, 125 credits in the last 7 days), but AI and Rovo → Agents is empty (0 agents); TraceBack Investigator is absent. Default access has no apps and Agent2Agent has no connections. No app-specific publish/deployment status appears. This points to the Forge agent module not being surfaced/registered as an org agent; exact cause remains undiagnosed. No agent was created or published.
+- The installed TraceBack app exposes an admin control “Expose tools to MCP-compatible apps”; current state is Disabled. No toggle was changed. This is the confirmed site-side blocker for external MCP discovery. External client OAuth consent, tool listing and tool invocation remain unverified.
+- The browser download action returned a success confirmation, but Chrome's internal `chrome://downloads/` page is inaccessible to the browser automation, so no downloaded bytes could be extracted. The real-file CLI verifier round-trip remains blocked on access to the exact file.
+
 ## Current release gates
 
 - [x] PR #95 and PR #96 merged; branch protection restored.
