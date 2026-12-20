@@ -20,6 +20,14 @@ This section supersedes conflicting older status blocks below; historical entrie
 - The installed TraceBack app exposes an admin control “Expose tools to MCP-compatible apps”; current state is Disabled. No toggle was changed. This is the confirmed site-side blocker for external MCP discovery. External client OAuth consent, tool listing and tool invocation remain unverified.
 - The browser download action returned a success confirmation, but Chrome's internal `chrome://downloads/` page is inaccessible to the browser automation, so no downloaded bytes could be extracted. The real-file CLI verifier round-trip remains blocked on access to the exact file.
 
+### Rovo and MCP runtime follow-up — 20 December 2026
+- The exact deployed Staging installation (2.8.0; installation ID `ix8QO5GDvno9hakJMS52tuRijCBsCURf`) now has **“Expose tools to MCP-compatible apps” enabled**. The older Development 2.4.0 installation was already enabled and left unchanged. No other site settings, scopes, sharing, installs, deployments or production resources were changed.
+- The deployed `main` manifest at `f251d61c62c1bda964459fd3272ed728ef9ecba8` declares one `rovo:mcp` module and one tool, `get-traceback-investigation`, backed by the read-only GET action. Admin UI hides tool names while app sharing is disabled; exact tool identity is therefore based on the deployed source manifest.
+- External MCP still needs a real client OAuth 2.1 consent, tool discovery and invocation. Site-specific endpoint: `https://mcp.atlassian.com/forge/b7cbb6a8-de78-4ba8-91fb-48733c1c2157`. No connected external client is available in this session, so runtime invocation is not claimed.
+- Organization Rovo is enabled, but the Jira Service Management site has no Chat/Ask Rovo entry in its top navigation; the Forge Rovo agent discovery flow could not be started. The admin Agents directory is empty, but that is not treated as proof of Forge agent absence. The deployed main manifest does contain `rovo:agent`; live discovery and invocation remain unverified.
+- The site has Staging 2.8.0 up to date and a separate older Development 2.4.0 installation marked outdated. No pending upgrade is shown.
+- The downloaded JSON export button returns a success confirmation, but Chrome's internal Downloads page is inaccessible to browser automation; exact downloaded bytes are still needed for real-file verifier round-trip.
+
 ## Current release gates
 
 - [x] PR #95 and PR #96 merged; branch protection restored.
