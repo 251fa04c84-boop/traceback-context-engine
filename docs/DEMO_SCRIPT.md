@@ -3,7 +3,7 @@
 **Target runtime:** 3:30–4:15 (hard limit: under 5:00).  
 **Recording:** capture the actual Jira new-issue view on the isolated synthetic DEV tenant.  
 **Data:** TBTI-1 through TBTI-4 are synthetic test issues. Keep that disclaimer visible.  
-**Important:** the observed panel was app v2.4.0 from an earlier application source snapshot. The latest PR #94 candidate has not been redeployed to the DEV tenant. Do not imply the recording shows the latest PR head unless it is deployed and re-accepted first.
+**Important (20 December 2026):** the observed panel was app v2.4.0 from an earlier application source snapshot. The current PR #95 application candidate (`ff630a40bcf884c3e1085549ef48298191c4e9d4`) has passed CI but has **not** been deployed or installed on the DEV tenant. Do not imply any recording or screenshot from v2.4.0 shows the PR #95 candidate. Record the latest candidate only after its guarded non-production deployment, installation and live panel acceptance are complete.
 
 ## Recording gates
 - [ ] Freeze the exact application commit intended for judging.
