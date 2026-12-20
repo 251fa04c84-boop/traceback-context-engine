@@ -83,19 +83,17 @@ TraceBack assembles the current user's Jira issue, linked Jira work, bounded cha
 - A relationship or timestamp is not proof of causation. Missing telemetry, logs, traces and alerts remain missing.
 - Receipt hashes are unkeyed consistency checks, not signatures or source-authenticity proofs.
 
-## Honest limits — not yet proven
+## Honest limits and acceptance boundaries
 
-- **Jira panel live acceptance:** Forge app version 2.4.0 was deployed to the isolated `traceback-day2-2026` development environment and installed on `traceback-dev-2026.atlassian.net`. Human browser acceptance on synthetic issue TBTI-1 confirmed the issue panel, Jira history, linked Jira relationship, evidence receipt, and explicit empty Teamwork Graph states. A positive similarity check created synthetic TBTI-4; TBTI-1 then returned TBTI-4 as related past work with five meaningful matched terms (`5xx`, `api`, `deployment`, `latency`, `p95`), while generic boilerplate candidates remained excluded. This is test-tenant acceptance only, not production use, customer validation, or proof of root cause. Exact-head CI for PR #94 head `307ab676c6e788d1fbf13ff68cd04e976432ab59` passed run #1866: 4,375 tests, 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches), lint/build, and zero reported npm audit vulnerabilities. The synthetic benchmark measures fixture consistency only.
-
-- **Live Rovo discovery and action invocation are unproven.** A manifest declaration and passing lint are not runtime proof.
-- **Live MCP visibility and invocation are unproven.** Administrator enablement and a real client call have not been evidenced.
-- **Two-user permission isolation is unproven.** Automated user-scoped tests do not replace two real accounts with different permissions.
-- **Real linked Teamwork Graph data is unproven** on the current candidate. Sample records are synthetic and clearly labelled.
-- **Receipt v4 and chronology hardening passed exact-head automated CI** on 3 December 2026 (run [#47104818808](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/47104818808), commit `77e2a43b54eed53f4dfcb3f5f889d5e9a146aa85`): 4,241 tests passed, 0 failed, 0 skipped. The regression suite covers legacy full-result CLI reconstruction with a schema-v3 receipt, canonical ranking-factor ordering before the five-value cap, and chronology rules that prevent unknown-time or post-incident failures from receiving high priority. The implementation fingerprints related-past-work result state, total/truncation, returned matches and allowlisted ranking factors, while retaining schema-v2/v3 verification. Live tenant acceptance remains unproven.
-- **No MTTR reduction, investigation-time saving, or customer impact has been measured.**
-- **Dependency validation:** the current branch declares only a `prosemirror-view` override; exact-head CI run #1866 reported zero npm audit vulnerabilities and passed the repository's Forge override guard. This is not a substitute for future compatibility checks when dependencies change.
-- **Atlassian Developer Terms Section 6(f) needs entrant review.** The entrant must confirm applicability to this complementary incident-investigation app; this README is not a legal determination.
-- **Judge installation URL and public video remain TODO.** Do not submit until these are real, accessible and match the accepted build.
+- **Jira panel:** the isolated synthetic DEV site currently renders the TraceBack panel on TBTI-1 after guarded Staging 2.8.0 deployment. The observed panel showed 3 timeline events, 2 next checks, 2 related Jira items and 0 returned Teamwork Graph records. The exact installed source binding has not been independently surfaced. This is a single synthetic test-tenant acceptance, not customer validation.
+- **Rovo:** the manifest declares the TraceBack Investigator agent and incident-investigation skill, but the checked Jira issue, Jira home and Confluence home surfaces lacked the Chat/Ask Rovo entry. Live discovery and invocation remain unverified.
+- **MCP:** Staging external exposure is enabled and the deployed manifest declares one read-only tool. External OAuth consent, tool discovery and client invocation remain unverified.
+- **Teamwork Graph:** TBTI-1 returned Jira issue links/user relationships but no external deployment, pull-request, repository, service or goal records in the observed context. This does not prove such records do not exist elsewhere.
+- **Permissions:** automated tests cover mocked isolation. Only one live assignable Atlassian identity was found; two-user live isolation is unverified.
+- **Evidence receipt:** the panel download action confirmed a download, but the actual downloaded bytes have not yet been run through the corrected CLI verifier. The receipt is an unkeyed SHA-256 consistency check, not a signature or source-authenticity proof.
+- **Real-world impact:** no held-out real-incident accuracy, MTTR reduction, investigation-time saving or customer impact has been measured. Synthetic benchmark results must not be presented as real-world performance.
+- **Judge access and presentation:** no official public Forge judge installation URL or public YouTube demo is verified. Both are required by the official competition rules.
+- **Entrant review:** the entrant must personally verify eligibility, project ownership/provenance, AI-tool disclosure, and Atlassian Developer Terms Section 6(f). This README is not a legal determination.
 
 ## Previously recorded automated validation — 7 December 2026
 
