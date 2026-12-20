@@ -53,6 +53,32 @@ test('offline receipt verifier accepts a matching normalized snapshot', () => {
   assert.match(result.stdout, /does not authenticate the source/);
 });
 
+test('offline receipt verifier accepts and detects tampering in the exact Jira panel export envelope', () => {
+  const investigation = buildInvestigationResult({
+    issue: { key: 'PAY-EXPORT-1', summary: 'Synthetic panel export issue' },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] },
+    changelog: { status: 'empty', histories: [], total: 0, truncated: false },
+    capturedAt: '2026-12-20T09:00:00.000Z'
+  });
+  const exported = {
+    schemaVersion: 1,
+    evidenceSnapshot: investigation.evidenceSnapshot,
+    evidenceReceipt: investigation.evidenceReceipt
+  };
+
+  const valid = runVerifier(exported);
+  assert.equal(valid.status, 0);
+  assert.match(valid.stdout, /PASS: receipt is internally consistent/);
+  assert.match(valid.stdout, /does not authenticate the source/);
+
+  const tampered = structuredClone(exported);
+  tampered.evidenceSnapshot.issue.summary = 'Tampered panel export issue';
+  const rejected = runVerifier(tampered);
+  assert.equal(rejected.status, 1);
+  assert.match(rejected.stderr, /FAIL: receipt does not match/);
+  assert.equal(exported.evidenceSnapshot.issue.summary, 'Synthetic panel export issue');
+});
+
 test('offline receipt verifier accepts a full Jira/Rovo investigation result shape', () => {
   const input = {
     issue: { key: 'PAY-2', summary: 'Synthetic investigation response' },
