@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceBack Context Engine</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="tb-shell" aria-live="polite">
+    <section class="tb-card tb-loading-card" role="status">
+      <div class="tb-spinner" aria-hidden="true"></div>
+      <div class="tb-stack-xs">
+        <p class="tb-kicker">TraceBack Context Engine</p>
+        <p class="tb-muted">Initializing Jira issue context…</p>
+      </div>
+    </section>
+  </main>
+  <noscript>
+    <main class="tb-shell">
+      <section class="tb-banner tb-banner-error">
+        <strong>JavaScript is required</strong>
+        <p>Enable JavaScript to inspect Jira issue context and linked evidence.</p>
+      </section>
+    </main>
+  </noscript>
+  <script src="./app.bundle.js" defer></script>
+</body>
+</html>
