@@ -10,7 +10,7 @@ This section supersedes conflicting older status blocks below; historical entrie
 - **PR #99:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99), stacked on PR #97; head `6751db518dd4df8e3586dfc93e3b340b636e898e`. Exact-head CI passed; schemaVersion must be exactly 1.
 - **PR #100:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100), stacked on PR #99; hardens malformed envelope handling and adds extra-key/null-object regression tests. Exact-head CI [#50648192293](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648192293) passed.
 - **PR #101:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/101), stacked on PR #100; corrected incomplete-envelope discriminator and diagnostic newline escapes in head `f8916a9a25507e1ebcbeb418039bcc54971f81c7`. Exact-head CI [#50650153645](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50650153645) passed. Independent review remains outstanding.
-- **PR #98:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98), current head `15897c915b15778ec174693ad288c4629e652f6d`; exact-head CI [#50649117232](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50649117232) passed. Review API returns zero reviews; independent approval remains outstanding.
+- **PR #98:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98), current head `589004aa448db2c250df6e5b96c9ab8c94604b58`; exact-head CI [#50650325216](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50650325216) passed. Review API returns zero reviews; independent approval remains outstanding.
 - **Rovo:** live DEV browser check returned 404 for five Rovo/agent/settings routes; the app switcher and Jira sidebar showed no Rovo entry. TraceBack Investigator was not discoverable and no invocation was possible. This does not identify whether the cause is organization enablement, licensing or provisioning; an authorized site/org administrator must verify.
 - **MCP:** Staging 2.8.0's “Expose tools to MCP-compatible apps” control is confirmed Enabled. The manifest declares the TraceBack Tools `rovo:mcp` module and read-only GET action. External client OAuth 2.1 consent, tool discovery and client invocation remain unverified.
 - **Teamwork Graph:** a fresh TBTI-1 context query returned a Jira link to synthetic TBTI-2 and user identity relationships, but no external deployment, PR, repository, service or goal relationships in the returned context. This does not prove such records do not exist elsewhere.
@@ -37,9 +37,9 @@ This section supersedes conflicting older status blocks below; historical entrie
 - [x] Guarded Forge staging deployment completed (version 2.8.0); install step reported existing installation.
 - [x] Live TBTI-1 Jira panel render and panel export-download confirmation observed.
 - [x] PR #97 exact-head CI passed.
-- [x] PR #98 latest-head CI passed.
+- [x] PR #98 current exact-head CI passed (#50650325216) for `589004aa448db2c250df6e5b96c9ab8c94604b58`.
 - [x] PR #101 corrected exact-head CI passed (#50650153645); no independent review yet.
-- [ ] Independent review and ordered merge of PR #97, PR #99, PR #100, and PR #98 (after confirming each PR's base/head and exact-head CI).
+- [ ] Independent review and ordered merge of PR #97, PR #99, PR #100, PR #101, and PR #98 (after confirming each PR's base/head and exact-head CI).
 - [ ] Obtain exact downloaded JSON bytes and run the corrected verifier; verify a separately tampered copy is rejected.
 - [ ] Confirm exact deployed/installed source snapshot for the panel build.
 - [ ] Genuine two-user permission test with distinct Atlassian identities.
