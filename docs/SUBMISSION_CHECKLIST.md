@@ -1,3 +1,39 @@
+# AUTHORITATIVE PROJECT STATUS — 20 DECEMBER 2026 (LATEST RECHECK)
+
+This section supersedes conflicting older status blocks below; historical entries are retained for audit trail.
+
+- **Merged:** PR #95 and PR #96. Mainline merge for PR #96: `f251d61c62c1bda964459fd3272ed728ef9ecba8`. Main branch protection restored to one required approval.
+- **Guarded staging deployment:** [workflow #50608372324](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50608372324) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall occurred. No production environment was touched.
+- **Browser acceptance:** TBTI-1 panel renders; the separate STG Investigate action renders investigation summary, timeline, fingerprint and JSON download action. TBTI-1 and its related test records are synthetic.
+- **Receipt verifier:** PR #97 [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97) accepts the exact Jira panel export envelope and adds pass/tamper regression coverage. Exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed every job step, including unit tests, synthetic incident evaluation, syntax/frontend lint, Forge CLI lint (“No issues found”) and dependency gate. npm audit: 0 vulnerabilities. Actual downloaded browser JSON has not yet been run through the corrected verifier.
+- **Review blocker:** PR #97 has no reviews or review threads. Repository Settings → Collaborators reports zero collaborators and “Only you can contribute to this repository.” A genuinely independent reviewer with repository write access is required; do not self-approve or bypass branch protection.
+- **Rovo/MCP:** manifest declarations and automated contracts exist, but no live Rovo agent invocation or TraceBack MCP-client invocation has been proven.
+- **Teamwork Graph:** TBTI-1 query returned Jira relationships but no deployment, pull request, repository, service or goal records. Do not claim external DevOps Graph acceptance.
+- **Two-user isolation:** still pending; only one distinct Atlassian account ID has been confirmed. Requires a second distinct authorized account with deliberately different permissions.
+- **Judge distribution/demo:** no official public Forge judge install URL and no public YouTube demo are verified. Entrant must personally complete distribution approval, eligibility/provenance declarations and Devpost submission.
+
+## Current release gates
+
+- [x] PR #95 and PR #96 merged; branch protection restored.
+- [x] Guarded Forge staging deployment completed (version 2.8.0); install step correctly reported existing installation.
+- [x] Live TBTI-1 Jira panel and separate STG Investigate action browser-observed.
+- [x] Panel JSON download action confirmed.
+- [x] PR #97 exact-head CI passed, including zero-vulnerability npm audit.
+- [ ] Independent review and merge of PR #97.
+- [ ] Verify the actual downloaded panel JSON using the corrected verifier; verify a separately tampered copy is rejected.
+- [ ] Confirm exact deployed/installed source snapshot for the panel build.
+- [ ] Genuine two-user permission test with distinct Atlassian identities.
+- [ ] Live Rovo discovery and invocation.
+- [ ] Live MCP visibility and client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records, if available.
+- [ ] Independently labelled held-out real-incident evaluation, or explicitly keep claims synthetic-only.
+- [ ] Public judge installation link and clean-account install acceptance.
+- [ ] Public demo under five minutes and entrant's final Devpost submission.
+
+Safety: no production deployment/install/upgrade, no `--confirm-scopes`, no manifest/scope changes, no excluded-tenant access, no fabricated evidence and no branch-protection bypass.
+
+---
+
 # CURRENT PROJECT STATUS — 20 DECEMBER 2026
 
 Application source candidate (originated in PR #94 and included in PR #95): branch `fix/related-work-boilerplate-filter-2026-12-18`; exact application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Exact-head CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
