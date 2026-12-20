@@ -38,7 +38,7 @@ TraceBack treats evidence quality as a first-class product feature. Rather than 
 
 ## Current evidence and limitations
 
-- Exact-head PR #94 CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed on commit `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives, 0 priority mismatches; F1 1.0); successful dependency checks, build/lint, Forge CLI lint and zero npm audit vulnerabilities.
+- Exact-head PR #94 CI [#1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed on commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives, 0 priority mismatches; F1 1.0); successful dependency checks, build/lint, Forge CLI lint and zero npm audit vulnerabilities.
 - The benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact.
 - The Jira panel was manually observed on isolated synthetic DEV site `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. The latest PR #94 candidate has not been redeployed there.
 - The test panel showed Jira issue/history and an explicit related Jira issue. Graph goal/deployment/pull-request result categories were empty in the observed run.
