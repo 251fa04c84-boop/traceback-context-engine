@@ -39,7 +39,21 @@ async function main() {
     && !Object.prototype.hasOwnProperty.call(payload, 'teamworkGraph')) {
     // Exact envelope emitted by the installed Jira panel's JSON download.
     if (payload.schemaVersion !== 1) {
-      process.stderr.write('INVALID: unsupported Jira panel export schemaVersion.\\n');
+      process.stderr.write('INVALID: unsupported Jira panel export schemaVersion.\n');
+      process.exitCode = 2;
+      return;
+    }
+    const allowedPanelKeys = new Set(['schemaVersion', 'evidenceSnapshot', 'evidenceReceipt']);
+    if (Object.keys(payload).some((key) => !allowedPanelKeys.has(key))) {
+      process.stderr.write('INVALID: unexpected field in Jira panel export envelope.\n');
+      process.exitCode = 2;
+      return;
+    }
+    if (!payload.evidenceSnapshot || typeof payload.evidenceSnapshot !== 'object'
+      || Array.isArray(payload.evidenceSnapshot)
+      || !payload.evidenceReceipt || typeof payload.evidenceReceipt !== 'object'
+      || Array.isArray(payload.evidenceReceipt)) {
+      process.stderr.write('INVALID: Jira panel export snapshot and receipt must be JSON objects.\n');
       process.exitCode = 2;
       return;
     }
