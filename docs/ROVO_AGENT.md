@@ -6,7 +6,7 @@
 
 # TraceBack Rovo Agent and MCP
 
-> **Current acceptance status (20 December 2026):** PR #94 exact application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4` passed exact-head CI [#1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298): 4,376 tests, 20 synthetic benchmark scenarios, build/lint, Forge CLI lint and zero npm audit vulnerabilities. The synthetic benchmark is fixture regression consistency only. The Jira issue-context panel was manually exercised on synthetic TBTI-1 with app v2.4.0 from an earlier source snapshot; the current candidate has not been redeployed. PR #94 remains open and draft, with no independent human review. Live Rovo agent discovery/action invocation, MCP tool visibility/client invocation, two-user permission isolation and genuine linked Teamwork Graph delivery records remain unverified.
+> **Implementation vs. runtime:** The manifest declares the TraceBack Investigator agent, the `incident-investigation-playbook` skill and a read-only GET action. This proves the app package contains those declarations; it does not prove the agent is discoverable or invokable in the tenant. The 20 December 2026 live check found no Chat/Ask Rovo entry on the checked Jira issue, Jira home or Confluence home surfaces. Live discovery and invocation remain unverified. See the authoritative recheck above.
 
 ## What this adds
 
