@@ -1,6 +1,6 @@
 # CURRENT DEPENDENCY STATUS — 19 DECEMBER 2026
 
-**Current PR #94 application/test snapshot:** `c5e3ba89e5ada3b67aeb6f973c8b67b510b2467c`. Exact-head CI [#1890](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50497926266) passed dependency-tree validation, patched ProseMirror validation, all 4,376 tests, incident regression fixtures, syntax/frontend lint, Forge CLI 15.1.0 lint (`No issues found`) and the strict npm audit gate.
+**Current PR #94 application/test snapshot:** `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Exact-head CI [#1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed dependency-tree validation, patched ProseMirror validation, all 4,376 tests, incident regression fixtures, syntax/frontend lint, Forge CLI 15.1.0 lint (`No issues found`) and the strict npm audit gate.
 
 **Audit result:** 0 critical, 0 high, 0 moderate, 0 low (0 total).
 
