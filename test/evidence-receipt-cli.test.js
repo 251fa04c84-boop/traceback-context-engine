@@ -128,6 +128,40 @@ test('offline receipt verifier rejects extra fields and null panel export object
   assert.match(nullReceipt.stderr, /INVALID: Jira panel export snapshot and receipt/);
 });
 
+test('offline receipt verifier rejects partial or extended Jira panel envelope candidates', () => {
+  const investigation = buildInvestigationResult({
+    issue: { key: 'PAY-EXPORT-SHAPE-1', summary: 'Synthetic envelope shape issue' },
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] },
+    changelog: { status: 'empty', histories: [], total: 0, truncated: false },
+    capturedAt: '2026-12-20T09:00:00.000Z'
+  });
+  const exported = {
+    schemaVersion: 1,
+    evidenceSnapshot: investigation.evidenceSnapshot,
+    evidenceReceipt: investigation.evidenceReceipt
+  };
+
+  const withTeamworkGraph = {
+    ...exported,
+    teamworkGraph: { status: 'empty', goals: [], deployments: [], pullRequests: [] }
+  };
+  const extended = runVerifier(withTeamworkGraph);
+  assert.equal(extended.status, 2);
+  assert.match(extended.stderr, /INVALID: unexpected field/);
+
+  const missingSnapshot = { ...exported };
+  delete missingSnapshot.evidenceSnapshot;
+  const noSnapshot = runVerifier(missingSnapshot);
+  assert.equal(noSnapshot.status, 2);
+  assert.match(noSnapshot.stderr, /INVALID: Jira panel export snapshot and receipt/);
+
+  const missingReceipt = { ...exported };
+  delete missingReceipt.evidenceReceipt;
+  const noReceipt = runVerifier(missingReceipt);
+  assert.equal(noReceipt.status, 2);
+  assert.match(noReceipt.stderr, /INVALID: Jira panel export snapshot and receipt/);
+});
+
 test('offline receipt verifier accepts a full Jira/Rovo investigation result shape', () => {
   const input = {
     issue: { key: 'PAY-2', summary: 'Synthetic investigation response' },

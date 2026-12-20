@@ -34,18 +34,20 @@ async function main() {
     && Object.prototype.hasOwnProperty.call(payload, 'receipt')) {
     snapshot = payload.snapshot;
     receipt = payload.receipt;
-  } else if (Object.prototype.hasOwnProperty.call(payload, 'evidenceSnapshot')
-    && Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')
-    && !Object.prototype.hasOwnProperty.call(payload, 'teamworkGraph')) {
-    // Exact envelope emitted by the installed Jira panel's JSON download.
-    if (payload.schemaVersion !== 1) {
-      process.stderr.write('INVALID: unsupported Jira panel export schemaVersion.\n');
-      process.exitCode = 2;
-      return;
-    }
+  } else if (Object.prototype.hasOwnProperty.call(payload, 'schemaVersion')
+    || (Object.prototype.hasOwnProperty.call(payload, 'evidenceSnapshot')
+      && Object.prototype.hasOwnProperty.call(payload, 'evidenceReceipt')
+      && !Object.prototype.hasOwnProperty.call(payload, 'teamworkGraph'))) {
+    // schemaVersion is the panel-export discriminator. Full investigation results
+    // may also contain evidenceSnapshot/evidenceReceipt alongside teamworkGraph.
     const allowedPanelKeys = new Set(['schemaVersion', 'evidenceSnapshot', 'evidenceReceipt']);
     if (Object.keys(payload).some((key) => !allowedPanelKeys.has(key))) {
       process.stderr.write('INVALID: unexpected field in Jira panel export envelope.\n');
+      process.exitCode = 2;
+      return;
+    }
+    if (payload.schemaVersion !== 1) {
+      process.stderr.write('INVALID: unsupported Jira panel export schemaVersion.\n');
       process.exitCode = 2;
       return;
     }
