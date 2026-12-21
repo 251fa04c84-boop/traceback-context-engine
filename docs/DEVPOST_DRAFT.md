@@ -1,4 +1,4 @@
-> **Authoritative status update — 20 December 2026:** PRs #95 and #96 are merged. The reviewed application source snapshot used by the guarded Forge workflow is `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Guarded workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0 successfully to the isolated DEV workflow target. The subsequent install step reported the app was already installed; no uninstall/reinstall was attempted. Browser acceptance then confirmed the TBTI-1 Jira panel and the separate STG Investigate panel render, and the panel JSON download action works. The actual downloaded 7,922-byte JSON passed the PR #100 CLI verifier locally; a separately tampered temporary copy was rejected with exit code 1. This verifies internal consistency only, not source authenticity. PR #97 adds panel-envelope compatibility; PR #99 enforces schemaVersion 1; PR #100 hardens malformed-envelope rejection. All remain open/unmerged pending independent review and ordered integration. The real-file CLI round-trip is complete; the unkeyed SHA-256 receipt does not authenticate source or creator. Latest exact-head CI passed for PR #97 [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000), PR #98 [#50648228139](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648228139), PR #99 [#50647576913](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50647576913) and PR #100 [#50648192293](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648192293). Repository settings currently show zero collaborators, so no independent GitHub approver is available yet. Rovo invocation, external MCP-client invocation, two-user live isolation, genuine linked Graph DevOps records, held-out real-incident evaluation, public judge install URL and public demo remain unverified/pending. Do not claim bonus eligibility. The remaining content below is a draft; older status statements must be read as historical where they conflict with this update.
+> **Authoritative status update — 21 December 2026:** The isolated synthetic DEV site has a live TraceBack Jira panel on TBTI-1. Guarded workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge Staging 2.8.0; the install step reported the app was already installed, so no reinstall occurred. Browser acceptance observed the TBTI-1 panel, evidence controls and JSON download. The exact installed source binding has not been independently surfaced. The actual downloaded 7,922-byte panel JSON passed the corrected PR #101 verifier; a separately tampered temporary copy was rejected and the original remained untouched. This proves internal consistency/tamper detection only—not source authenticity, creator identity or a digital signature. PRs #97–#101 remain open/unmerged. Exact-head CI was green on the previously recorded heads, but the latest documentation update in PR #98 requires its own fresh CI result. The normal merge attempt for independent documentation PR #98 was rejected by GitHub because at least one approving review from a reviewer with write access is required. No independent review is recorded. Do not bypass this rule or represent an AI/code inspection as a human approval. Rovo discovery/invocation, external MCP client invocation, live two-user isolation, genuine external Teamwork Graph records, public judge installation and the public demo video remain unverified or outstanding. No bonus-category acceptance is claimed.
 
 # TraceBack Context Engine — Codegeist 2026 submission draft
 
@@ -36,16 +36,22 @@ TraceBack treats evidence quality as a first-class product feature. Rather than 
 - Jira REST reads executed as the invoking user.
 - Atlassian Teamwork Graph API integration for related organizational and delivery context, subject to available records, permissions and site configuration.
 - Deterministic relevance filtering, bounded pagination, source validation and investigation-lead ranking.
-- Manifest also contains Rovo agent/skill/action and MCP modules; their live discovery and invocation are not yet verified and are not claimed as demonstrated functionality in this submission draft.
+- The manifest also declares Rovo agent/skill/action and MCP modules. Their live discovery and invocation are not verified and are not claimed as demonstrated functionality in this submission draft.
 
 ## Current evidence and limitations
 
-- Exact-head PR #94 CI [#1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed on commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`: 4,376 tests passed, 0 failed, 0 skipped; 20 synthetic benchmark cases (17 true positives, 0 false positives, 0 false negatives, 0 priority mismatches; F1 1.0); successful dependency checks, build/lint, Forge CLI lint and zero npm audit vulnerabilities.
-- The benchmark measures fixture regression consistency only, not real-world RCA accuracy or business impact.
-- The Jira panel was manually observed on isolated synthetic DEV site `traceback-dev-2026.atlassian.net`, app v2.4.0, from an earlier application source snapshot. The latest PR #94 candidate has not been redeployed there.
-- The test panel showed Jira issue/history and an explicit related Jira issue. Graph goal/deployment/pull-request result categories were empty in the observed run.
-- All test issues and benchmark scenarios are synthetic. No production incident, real operational telemetry, real-world RCA accuracy or measured MTTR reduction is claimed.
-- Rovo agent invocation, external MCP client invocation, two-user live isolation, genuine linked Graph delivery records, installed-panel export/receipt round-trip and final-build judge installation are unverified.
+- **Live Jira panel:** guarded Staging 2.8.0 deployment to the isolated synthetic DEV target was followed by browser observation of the TBTI-1 issue panel. The panel showed three timeline events, two next checks, two related Jira items and zero returned Teamwork Graph external records. TBTI-1 through TBTI-4 are synthetic. This is a single test-site observation, not customer validation or production use.
+- **Downloaded evidence export:** the actual 7,922-byte JSON downloaded from the panel was verified locally using the corrected PR #101 verifier. The original passed internal snapshot/receipt consistency validation. A separately tampered temporary copy was rejected, and the original remained untouched. The unkeyed SHA-256 receipt is not a signature and does not authenticate the source, creator or origin.
+- **Automated quality:** exact-head CI passed on the recorded PR #97, #99, #100 and #101 heads; PR #98's current documentation head must also pass fresh CI after the latest demo-script edit. Synthetic tests and benchmarks establish regression behavior on fixtures only, not real-world RCA accuracy or business impact.
+- **Pull-request integration:** #97 → #99 → #100 → #101 is the code-verifier stack; #98 is independent documentation. All remain open/unmerged. The normal merge attempt for #98 was blocked by GitHub's requirement for at least one approving review from a reviewer with write access. No independent review is recorded.
+- **Rovo:** agent declaration exists, but live discovery and action invocation are unverified.
+- **MCP:** staging external exposure is enabled, but external OAuth consent, client discovery and invocation are unverified.
+- **Teamwork Graph:** the observed TBTI-1 context returned no external deployment, pull-request, repository, service or goal records. This does not prove such records do not exist elsewhere.
+- **Permissions:** automated mocked tests do not replace a live test with two distinct authorized Atlassian accounts. Two-user live isolation is unverified.
+- **Impact:** no held-out real-incident accuracy, MTTR reduction, investigation-time saving or customer impact has been measured.
+- **Distribution and demo:** no official public Forge judge installation URL or public YouTube demo is verified. Both remain outstanding.
+
+All test issues and benchmark scenarios are synthetic. No production incident, real operational telemetry, real-world RCA accuracy or measured MTTR reduction is claimed.
 
 ## Category
 **Recommended main category: Apps for Software Teams.**
@@ -56,15 +62,16 @@ This category best matches the demonstrated Jira incident-investigation workflow
 - Official Forge judge installation URL: `[ENTRANT MUST GENERATE AND VERIFY]`
 - Public YouTube demo (under five minutes): `[ENTRANT MUST RECORD, UPLOAD PUBLICLY AND VERIFY]`
 - Judge setup instructions: [JUDGE_INSTALLATION.md](JUDGE_INSTALLATION.md)
-- Demo storyboard: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
+- Demo storyboard and real-file tamper walkthrough: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
 
 The isolated DEV tenant URL is not a judge installation link. Do not publish it as one. The current branch has not been promoted to Forge production or enabled for external sharing. No production deployment or sharing action is authorized by this draft.
 
 ## App identity
 - Forge app ID: `b7cbb6a8-de78-4ba8-91fb-48733c1c2157`
 - Source repository: https://github.com/251fa04c84-boop/traceback-context-engine
-- Current code candidate: PR #94, branch `fix/related-work-boilerplate-filter-2026-12-18`.
-- Current candidate PR: https://github.com/251fa04c84-boop/traceback-context-engine/pull/94
+- Mainline application snapshot used by the guarded staging workflow: `f251d61c62c1bda964459fd3272ed728ef9ecba8`
+- Verifier hardening under review: PRs #97, #99, #100 and #101.
+- Documentation refresh under review: PR #98.
 
 ## Project start-date evidence — entrant confirmation required
 
@@ -91,12 +98,12 @@ Development involved AI-assisted coding and review workflows, including ChatGPT,
 TraceBack belongs in Apps for Software Teams because it helps software engineers investigate Jira incidents by bringing related work and available delivery context into one read-only workflow. It emphasizes traceable evidence, explicit unknowns and verifiable next checks rather than unsupported root-cause claims.
 
 ## Final pre-submit checklist
-- [x] Fresh exact-head CI passes on PR #94 head `a28ad7db11a6615e3afe7933703ab6d45b099c24` (run #1877).
 - [ ] Independent human review is complete; merge only through the approved review process.
+- [ ] Final application source and exact-head CI are frozen and recorded.
 - [ ] Entrant/admin completes release and distribution approvals; no production action is implied by this draft.
 - [ ] Official Forge sharing/install link is generated and tested with a clean judge account.
 - [ ] Judge instructions are validated end-to-end.
-- [ ] Public YouTube demo is under five minutes and shows the actual final build.
+- [ ] Public YouTube demo is under five minutes and shows the actual final build, actual downloaded JSON and real tamper rejection.
 - [ ] All synthetic data is clearly labelled in the video and write-up.
 - [ ] Rovo/MCP/Teamwork Graph bonus claims are selected only if their exact requirements are proven.
 - [ ] Entrant verifies start date, submitter type, country, organization, AI disclosure and all legal eligibility declarations.
