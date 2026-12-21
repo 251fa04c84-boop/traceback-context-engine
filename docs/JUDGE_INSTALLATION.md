@@ -1,3 +1,30 @@
+# Current judge-installation status — 20 December 2026
+
+**NOT READY FOR PUBLIC JUDGE INSTALLATION.** The guarded DEV workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0. The install step reported the app was already installed; no uninstall/reinstall was attempted. Browser acceptance confirmed the TBTI-1 panel and separate STG Investigate action render, and the panel's JSON download action is available. This is isolated DEV acceptance, not a public judge installation.
+
+PR #97 [remains open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), awaiting independent review. Its exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all checks, including Forge CLI lint and zero-vulnerability npm audit. The actual downloaded 7,922-byte panel JSON passed the corrected PR #101 verifier locally; a separately tampered temporary copy was rejected with exit code 1. This proves internal consistency/tamper detection only, not source authenticity.
+
+## Current blockers
+
+- No official public Forge judge installation/share URL has been generated or verified.
+- No clean judge account has completed an end-to-end install.
+- PRs #97, #98, #99, #100 and #101 remain open/unmerged. Latest review checks returned zero independent reviews; the code stack still requires genuine independent review before ordered integration.
+- The exact deployed/installed source snapshot has not been independently identified from the live panel.
+- The downloaded JSON verifier check is complete locally using PR #101's corrected verifier; source authenticity remains outside the unkeyed receipt's guarantees.
+- Rovo invocation, external MCP-client invocation and two-user live permission isolation remain unverified.
+- TBTI-1 returned no external deployment, pull-request, repository, service or goal records in the scoped Graph query.
+- Held-out real-incident evaluation and public demo video under five minutes remain outstanding.
+
+## Safety and distribution
+
+- Do not use the isolated DEV tenant URL as a public judge install link.
+- No production deployment, install, upgrade, public sharing or Marketplace distribution is authorized by this document.
+- Do not use `--confirm-scopes`; do not expand manifest scopes.
+- A successful Forge staging deployment and a working DEV panel do not prove public judge access, Rovo/MCP runtime acceptance, or effective external Graph access.
+- The entrant/admin must personally generate and test the official judge installation URL and provide the required setup instructions.
+
+---
+
 # Current judge-installation status — 19 December 2026
 
 **NOT READY FOR PUBLIC JUDGE INSTALLATION.** PR #94's exact CI-validated candidate is `ff630a40bcf884c3e1085549ef48298191c4e9d4`; CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed 4,376 tests, the 20-case synthetic regression evaluator, build/lint, Forge CLI lint and strict npm audit (0 vulnerabilities). Synthetic benchmark consistency is not real-world RCA accuracy.

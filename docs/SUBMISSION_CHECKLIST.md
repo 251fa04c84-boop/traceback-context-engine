@@ -1,3 +1,59 @@
+# AUTHORITATIVE PROJECT STATUS — 20 DECEMBER 2026 (LATEST LIVE RECHECK)
+
+This section supersedes conflicting older status blocks below; historical entries are retained for audit trail.
+
+- **Merged:** PR #95 and PR #96. Branch protection remains restored.
+- **Staging deployment:** guarded workflow [#50607274505](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50607274505) deployed Forge staging app version 2.8.0; install step reported the app was already installed. No production environment was touched.
+- **Live Jira panel:** TBTI-1 renders with 3 timeline events, 2 next checks, 0 contradictions, 0 returned Graph records, 2 related Jira items and visible evidence/fingerprint controls. TBTI-1 and TBTI-2 are synthetic.
+- **Actual export click and local verification:** a fresh browser run clicked “Download TBTI-1-traceback-evidence.json” and the panel displayed its successful-download confirmation. The actual downloaded 7,922-byte JSON in Android Downloads passed the corrected PR #101 CLI verifier: `PASS: receipt is internally consistent with the supplied normalized snapshot.` A separately modified temporary copy was rejected (`FAIL`, exit code 1); the original file remained untouched. This is an internally consistent unkeyed SHA-256 check, not source/creator authentication. The browser-visible receipt hash and downloaded file are not claimed to be independently signed.
+- **PR #97:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/97), head `0990dadf5a10ad2c70aee5447756ae1aeaba9e47`; exact-head CI [#50609426000](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50609426000) passed all workflow steps. Review API returns zero reviews; no reviewer is assigned. Required independent approval blocks merge.
+- **PR #99:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/99), stacked on PR #97; head `6751db518dd4df8e3586dfc93e3b340b636e898e`. Exact-head CI [#50647576913](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50647576913) passed; schemaVersion must be exactly 1.
+- **PR #100:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/100), stacked on PR #99; hardens malformed envelope handling and adds extra-key/null-object regression tests. Exact-head CI [#50648192293](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50648192293) passed.
+- **PR #101:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/101), stacked on PR #100; corrected incomplete-envelope discriminator and diagnostic newline escapes in head `f8916a9a25507e1ebcbeb418039bcc54971f81c7`. Exact-head CI [#50650153645](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50650153645) passed. Independent review remains outstanding.
+- **PR #98:** [open/unmerged](https://github.com/251fa04c84-boop/traceback-context-engine/pull/98), documentation-only and based on `main`. Its exact-head CI is checked on every revision; because this checklist is itself included in PR #98, the current head/run are recorded in the live PR description and checks rather than self-referenced here. Review API returns zero reviews; independent approval remains outstanding.
+- **Rovo:** live DEV browser check returned 404 for five Rovo/agent/settings routes; the app switcher and Jira sidebar showed no Rovo entry. TraceBack Investigator was not discoverable and no invocation was possible. This does not identify whether the cause is organization enablement, licensing or provisioning; an authorized site/org administrator must verify.
+- **MCP:** Staging 2.8.0's “Expose tools to MCP-compatible apps” control is confirmed Enabled. The manifest declares the TraceBack Tools `rovo:mcp` module and read-only GET action. External client OAuth 2.1 consent, tool discovery and client invocation remain unverified.
+- **Teamwork Graph:** a fresh TBTI-1 context query returned a Jira link to synthetic TBTI-2 and user identity relationships, but no external deployment, PR, repository, service or goal relationships in the returned context. This does not prove such records do not exist elsewhere.
+- **Two-user isolation:** pending; only one distinct Atlassian identity has been verified.
+- **Judge distribution/demo:** no official public Forge judge-install URL or public YouTube demo is verified. Entrant must personally complete legal/provenance declarations and final Devpost submission.
+
+### Admin-level Rovo/MCP verification — 20 December 2026
+- Organization admin access to `traceback-dev-2026` was confirmed read-only.
+- Rovo is enabled and has recent usage (1 active Rovo user, 125 credits in the last 7 days), but the AI and Rovo → Agents admin directory is empty (0 agents). This directory alone is not proof that a Forge app-based agent is absent. Separate live checks of the JSM issue view, Jira home and Confluence home all found no Chat/Ask Rovo top-navigation entry, so the documented Forge agent discovery flow could not start. TraceBack Investigator live discovery and invocation remain unverified; no agent was created or published.
+- **Historical initial MCP check (superseded):** the Staging app's “Expose tools to MCP-compatible apps” control was observed Disabled during the first admin inspection. A later same-day follow-up explicitly enabled and re-opened the Staging 2.8.0 control; the authoritative current state is **Enabled**, as recorded in “Rovo and MCP runtime follow-up” below. The older Development 2.4.0 installation was already enabled and left unchanged. External client OAuth consent, tool listing and invocation remain unverified.
+- Historical browser-automation limitation: it could not retrieve the file bytes. This was resolved by locating the actual Android Downloads file and verifying it locally; see the authoritative export result above.
+
+### Rovo and MCP runtime follow-up — 20 December 2026
+- The exact deployed Staging installation (2.8.0; installation ID `ix8QO5GDvno9hakJMS52tuRijCBsCURf`) now has **“Expose tools to MCP-compatible apps” enabled**. The older Development 2.4.0 installation was already enabled and left unchanged. No other site settings, scopes, sharing, installs, deployments or production resources were changed.
+- The deployed `main` manifest at `f251d61c62c1bda964459fd3272ed728ef9ecba8` declares one `rovo:mcp` module and one tool, `get-traceback-investigation`, backed by the read-only GET action. Admin UI hides tool names while app sharing is disabled; exact tool identity is therefore based on the deployed source manifest.
+- External MCP still needs a real client OAuth 2.1 consent, tool discovery and invocation. Site-specific endpoint: `https://mcp.atlassian.com/forge/b7cbb6a8-de78-4ba8-91fb-48733c1c2157`. No connected external client is available in this session, so runtime invocation is not claimed.
+- Organization Rovo is enabled, but JSM issue view, Jira home and Confluence home all lack the Chat/Ask Rovo entry. The Forge Rovo agent discovery flow could not be started. The admin Agents directory is empty, but that is not treated as proof of Forge agent absence. The deployed main manifest does contain `rovo:agent`; live discovery and invocation remain unverified.
+- The site has Staging 2.8.0 up to date and a separate older Development 2.4.0 installation marked outdated. No pending upgrade is shown.
+- The downloaded JSON export has now passed the corrected local PR #101 verifier; a temporary tampered copy was rejected. Source authenticity is not established.
+
+## Current release gates
+
+- [x] PR #95 and PR #96 merged; branch protection restored.
+- [x] Guarded Forge staging deployment completed (version 2.8.0); install step reported existing installation.
+- [x] Live TBTI-1 Jira panel render and panel export-download confirmation observed.
+- [x] PR #97 exact-head CI passed.
+- [x] PR #98 exact-head CI is checked for each revision; latest verified head and run are recorded in the live PR description and checks.
+- [x] PR #101 corrected exact-head CI passed (#50650153645); no independent review yet.
+- [ ] Independent review and ordered merge of PR #97, PR #99, PR #100, PR #101, and PR #98 (after confirming each PR's base/head and exact-head CI).
+- [x] Obtain exact downloaded JSON bytes and run corrected PR #101 verifier; separately tampered copy rejected (unkeyed consistency check only).
+- [ ] Confirm exact deployed/installed source snapshot for the panel build.
+- [ ] Genuine two-user permission test with distinct Atlassian identities.
+- [ ] Admin-enabled live Rovo discovery and successful agent invocation.
+- [ ] Admin-enabled external MCP visibility, OAuth consent, tool discovery and client invocation.
+- [ ] Genuine linked Teamwork Graph delivery records, if available.
+- [ ] Independently labelled held-out real-incident evaluation, or explicitly keep claims synthetic-only.
+- [ ] Public judge installation link and clean-account install acceptance.
+- [ ] Public demo under five minutes and entrant's final Devpost submission.
+
+Safety: no production deployment/install/upgrade, no `--confirm-scopes`, no manifest/scope changes, no excluded-tenant access, no fabricated evidence and no branch-protection bypass.
+
+---
+
 # CURRENT PROJECT STATUS — 20 DECEMBER 2026
 
 Application source candidate (originated in PR #94 and included in PR #95): branch `fix/related-work-boilerplate-filter-2026-12-18`; exact application/test commit `ff630a40bcf884c3e1085549ef48298191c4e9d4`. Exact-head CI [run #1899](https://github.com/251fa04c84-boop/traceback-context-engine/actions/runs/50569020298) passed: **4,376 tests, 0 failures, 0 skips**; 20 synthetic benchmark scenarios (17 TP, 0 FP, 0 FN, 0 priority mismatches; F1 1.0); dependency-tree checks, patched ProseMirror validation, syntax/frontend lint, Forge CLI lint (`No issues found`), and strict npm audit (0 vulnerabilities).
